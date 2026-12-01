@@ -72,7 +72,7 @@
 
         <div class="input-style-1 mb-20">
           <label>Groq modeli</label>
-          <input type="text" name="groq_model" value="{{ old('groq_model', $settings['groq_model'] ?? '') }}" placeholder="llama-3.3-70b-versatile" />
+          <input type="text" name="groq_model" value="{{ old('groq_model', $settings['groq_model'] ?? '') }}" placeholder="openai/gpt-oss-120b" />
           @error('groq_model') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
         </div>
 

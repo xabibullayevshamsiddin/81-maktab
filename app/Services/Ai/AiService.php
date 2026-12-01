@@ -316,12 +316,13 @@ PROMPT;
     {
         $primaryModel = $this->resolveSettingOrConfig('groq_model', 'services.groq.model');
         if ($primaryModel === '') {
-            $primaryModel = 'llama-3.3-70b-versatile';
+            $primaryModel = 'openai/gpt-oss-120b';
         }
 
         $models = array_values(array_unique([
             $primaryModel,
-            'llama-3.1-8b-instant',
+            'qwen/qwen3.8-27b',
+            'openai/gpt-oss-20b',
         ]));
 
         $messages = [
@@ -345,16 +346,18 @@ PROMPT;
                 $response = Http::withToken($apiKey)
                     ->acceptJson()
                     ->connectTimeout(6)
-                    ->timeout(20)
+                    ->timeout(25)
                     ->post('https://api.groq.com/openai/v1/chat/completions', [
                         'model' => $model,
                         'messages' => $messages,
                         'temperature' => 0.25,
-                        'max_tokens' => 1024,
+                        'max_tokens' => 1200,
                     ]);
 
                 if ($response->successful()) {
-                    $content = trim((string) data_get($response->json(), 'choices.0.message.content', ''));
+                    $content = $this->sanitizeModelOutput(
+                        (string) data_get($response->json(), 'choices.0.message.content', '')
+                    );
                     if ($content !== '') {
                         return [
                             'success' => true,
@@ -387,14 +390,19 @@ PROMPT;
 
     /**
      * @param  array<int, array{role: string, text: string}>  $history
-     * @return array{success: bool, text?: string, source?: string}
+     * @return array{success: bool, text?: string, source?: string, auth_error?: bool}
      */
     private function callGemini(string $apiKey, string $systemPrompt, string $userMessage, array $history): array
     {
-        $model = trim((string) config('services.gemini.model', 'gemini-2.0-flash'));
-        if ($model === '') {
-            $model = 'gemini-2.0-flash';
+        $primaryModel = trim((string) config('services.gemini.model', 'gemini-3-flash-preview'));
+        if ($primaryModel === '') {
+            $primaryModel = 'gemini-3-flash-preview';
         }
+
+        $models = array_values(array_unique([
+            $primaryModel,
+            'gemini-flash-latest',
+        ]));
 
         $contents = [];
         foreach ($history as $turn) {
@@ -408,61 +416,71 @@ PROMPT;
             'parts' => [['text' => $userMessage]],
         ];
 
-        try {
-            $endpoint = sprintf(
-                'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s',
-                urlencode($model),
-                urlencode($apiKey)
-            );
+        foreach ($models as $model) {
+            try {
+                $endpoint = sprintf(
+                    'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s',
+                    urlencode($model),
+                    urlencode($apiKey)
+                );
 
-            $response = Http::acceptJson()
-                ->connectTimeout(6)
-                ->timeout(20)
-                ->post($endpoint, [
-                    'systemInstruction' => [
-                        'parts' => [['text' => $systemPrompt]],
-                    ],
-                    'contents' => $contents,
-                    'generationConfig' => [
-                        'temperature' => 0.25,
-                        'maxOutputTokens' => 1024,
-                    ],
+                $response = Http::acceptJson()
+                    ->connectTimeout(6)
+                    ->timeout(25)
+                    ->post($endpoint, [
+                        'systemInstruction' => [
+                            'parts' => [['text' => $systemPrompt]],
+                        ],
+                        'contents' => $contents,
+                        'generationConfig' => [
+                            'temperature' => 0.25,
+                            'maxOutputTokens' => 2048,
+                        ],
+                    ]);
+
+                if ($response->successful()) {
+                    $parts = data_get($response->json(), 'candidates.0.content.parts', []);
+                    $text = collect(is_array($parts) ? $parts : [])
+                        ->filter(static fn ($part) => ! ($part['thought'] ?? false))
+                        ->pluck('text')
+                        ->filter()
+                        ->implode("\n");
+                    $text = $this->sanitizeModelOutput($text);
+
+                    if ($text !== '') {
+                        return [
+                            'success' => true,
+                            'text' => $text,
+                            'source' => 'gemini',
+                        ];
+                    }
+                }
+
+                Log::warning('ai.gemini.failed', [
+                    'model' => $model,
+                    'status' => $response->status(),
+                    'body' => Str::limit($response->body(), 300),
                 ]);
 
-            if ($response->successful()) {
-                $parts = data_get($response->json(), 'candidates.0.content.parts', []);
-                $text = collect(is_array($parts) ? $parts : [])
-                    ->pluck('text')
-                    ->filter()
-                    ->implode("\n");
-                $text = trim($text);
-
-                if ($text !== '') {
-                    return [
-                        'success' => true,
-                        'text' => $text,
-                        'source' => 'gemini',
-                    ];
+                if (in_array($response->status(), [400, 401, 403], true) && str_contains($response->body(), 'API_KEY')) {
+                    return ['success' => false, 'auth_error' => true];
                 }
+            } catch (\Throwable $e) {
+                Log::warning('ai.gemini.exception', [
+                    'model' => $model,
+                    'message' => $e->getMessage(),
+                ]);
             }
-
-            Log::warning('ai.gemini.failed', [
-                'model' => $model,
-                'status' => $response->status(),
-                'body' => Str::limit($response->body(), 300),
-            ]);
-
-            if (in_array($response->status(), [400, 401, 403], true) && str_contains($response->body(), 'API_KEY')) {
-                return ['success' => false, 'auth_error' => true];
-            }
-        } catch (\Throwable $e) {
-            Log::warning('ai.gemini.exception', [
-                'model' => $model,
-                'message' => $e->getMessage(),
-            ]);
         }
 
         return ['success' => false];
+    }
+
+    private function sanitizeModelOutput(string $text): string
+    {
+        $clean = preg_replace('/<think>[\s\S]*?<\/think>/iu', '', $text) ?? $text;
+
+        return trim($clean);
     }
 
     private function resolveSettingOrConfig(string $settingKey, string $configKey): string
