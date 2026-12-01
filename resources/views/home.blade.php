@@ -328,8 +328,8 @@
               <img
                 src="{{ $featuredTeacher->image ? app_storage_asset($featuredTeacher->image) : app_public_asset('temp/img/teacher-default.webp') }}"
                 alt="{{ $featuredTeacher->full_name }} profil rasmi"
-                width="320"
-                height="320"
+                width="1200"
+                height="900"
                 loading="lazy"
                 decoding="async"
               />

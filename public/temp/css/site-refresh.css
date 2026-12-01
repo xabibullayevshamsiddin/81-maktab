@@ -1129,7 +1129,8 @@ body {
   }
 
   .teacher-img img {
-    height: clamp(320px, 42vw, 420px);
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
 
   .footer-container {

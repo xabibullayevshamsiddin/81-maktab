@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\Teacher;
 use App\Models\User;
 use App\Services\CourseTelegramAnnouncer;
+use App\Services\ImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -104,7 +105,7 @@ class TeacherCourseController extends Controller
 
         if ($request->hasFile('image')) {
             StorageHelper::ensureStoragePath('courses');
-            $payload['image'] = $request->file('image')->store('courses', 'public');
+            $payload['image'] = app(ImageService::class)->storeStandardCardImage($request->file('image'), 'courses');
         } else {
             // Rasm yuklanmasa, null qoldiramiz — coverImageUrl() SVG placeholder qaytaradi
             $payload['image'] = null;
@@ -279,7 +280,7 @@ class TeacherCourseController extends Controller
                 Storage::disk('public')->delete($course->image);
             }
             StorageHelper::ensureStoragePath('courses');
-            $payload['image'] = $request->file('image')->store('courses', 'public');
+            $payload['image'] = app(ImageService::class)->storeStandardCardImage($request->file('image'), 'courses');
         }
 
         $course->update($payload);

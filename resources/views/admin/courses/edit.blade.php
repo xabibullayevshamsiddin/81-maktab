@@ -119,6 +119,7 @@
               <p class="small text-muted">Joriy: <a href="{{ app_storage_asset($course->image) }}" target="_blank" rel="noopener">ko‘rish</a></p>
             @endif
             <input type="file" name="image" class="form-control" accept="image/jpeg,image/png,image/webp">
+            <small class="text-muted">Istalgan o'lchamdagi rasm yuklasangiz, tizim uni buzmasdan avtomatik 4:3 (1200×900) standart o'lchamga keltirib saqlaydi.</small>
             @error('image')
               <p class="text-danger small mt-1">{{ $message }}</p>
             @enderror

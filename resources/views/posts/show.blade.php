@@ -99,6 +99,8 @@
               onerror="this.src='{{ app_public_asset('temp/img/ChatGPT Image Jul 5, 2026, 01_48_59 AM.png') }}'; this.onerror=null; this.removeAttribute('data-zoom-src');"
               loading="lazy"
               decoding="async"
+              width="1200"
+              height="900"
               role="button"
               tabindex="0"
             />

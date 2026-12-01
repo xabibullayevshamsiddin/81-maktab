@@ -219,6 +219,7 @@
 
           <label for="course-image" class="comment-label">{{ __('public.course_create.image_label') }}</label>
           <input type="file" id="course-image" name="image" class="comment-input" accept="image/jpeg,image/png,image/webp">
+          <p class="comment-hint" style="margin:-6px 0 14px;font-size:13px;color:var(--muted, #6b7280);">Istalgan o'lchamdagi rasm yuklashingiz mumkin — sayt uni buzmasdan va yaqinlashtirmasdan avtomatik 4:3 (1200×900) standart o'lchamga keltirib saqlaydi.</p>
           @error('image')
             <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
           @enderror

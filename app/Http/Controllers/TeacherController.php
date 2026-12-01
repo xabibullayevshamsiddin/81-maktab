@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\StorageHelper;
 use App\Models\Teacher;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -77,7 +78,7 @@ class TeacherController extends Controller
             unset($validated['image']);
         } else {
             StorageHelper::ensureStoragePath('teachers');
-            $validated['image'] = $request->file('image')->store('teachers', 'public');
+            $validated['image'] = app(ImageService::class)->storeStandardCardImage($request->file('image'), 'teachers', portraitFocus: true);
         }
 
         Teacher::create($validated);
@@ -133,7 +134,7 @@ class TeacherController extends Controller
                 Storage::disk('public')->delete($teacher->image);
             }
             StorageHelper::ensureStoragePath('teachers');
-            $validated['image'] = $request->file('image')->store('teachers', 'public');
+            $validated['image'] = app(ImageService::class)->storeStandardCardImage($request->file('image'), 'teachers', portraitFocus: true);
         }
 
         $teacher->update($validated);

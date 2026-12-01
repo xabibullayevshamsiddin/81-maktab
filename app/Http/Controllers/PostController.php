@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Category;
 use App\Models\Post;
 use App\Helpers\StorageHelper;
+use App\Services\ImageService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -84,7 +85,7 @@ class PostController extends Controller
         ]);
 
         StorageHelper::ensureStoragePath('posts');
-        $validated['image'] = $request->file('image')->store('posts', 'public');
+        $validated['image'] = app(ImageService::class)->storeStandardCardImage($request->file('image'), 'posts');
         $validated['slug'] = $this->makeUniqueSlug($validated['title']);
         $validated['video_url'] = $this->normalizeVideoUrl($request->input('video_url'));
         unset($validated['video_file']);
@@ -151,7 +152,7 @@ class PostController extends Controller
             }
 
             StorageHelper::ensureStoragePath('posts');
-            $validated['image'] = $request->file('image')->store('posts', 'public');
+            $validated['image'] = app(ImageService::class)->storeStandardCardImage($request->file('image'), 'posts');
         }
 
         if ($post->title !== $validated['title']) {

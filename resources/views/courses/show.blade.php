@@ -32,8 +32,8 @@
             src="{{ $course->coverImageUrl() }}"
             alt="{{ $courseTitle }}"
             loading="eager"
-            width="960"
-            height="540"
+            width="1200"
+            height="900"
           />
         </div>
 

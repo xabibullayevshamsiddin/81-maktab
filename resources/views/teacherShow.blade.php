@@ -102,8 +102,8 @@
           <img
             src="{{ $teacher->image ? app_storage_asset($teacher->image) : app_public_asset('temp/img/teacher-default.webp') }}"
             alt="{{ $teacher->full_name }} rasmi"
-            width="360"
-            height="360"
+            width="1200"
+            height="900"
             loading="lazy"
             decoding="async"
           />

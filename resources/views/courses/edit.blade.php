@@ -148,6 +148,7 @@
             <p class="comment-hint" style="margin-top:0;">Joriy rasm: <a href="{{ $course->coverImageUrl() }}" target="_blank" rel="noopener">ko'rish</a></p>
           @endif
           <input type="file" id="course-image-edit" name="image" class="comment-input" accept="image/jpeg,image/png,image/webp">
+          <p class="comment-hint" style="margin:-6px 0 14px;font-size:13px;color:var(--muted, #6b7280);">Istalgan o'lchamdagi rasm yuklashingiz mumkin — sayt uni buzmasdan avtomatik 4:3 (1200×900) standart o'lchamga keltirib saqlaydi.</p>
           @error('image')
             <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
           @enderror

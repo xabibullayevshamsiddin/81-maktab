@@ -17,8 +17,8 @@
           src="{{ $rt->image ? app_storage_asset($rt->image) : app_public_asset('temp/img/teacher-default.webp') }}"
           alt="{{ $rt->full_name }} profil rasmi"
           class="teacher-photo"
-          width="240"
-          height="240"
+          width="1200"
+          height="900"
           loading="lazy"
           decoding="async"
         />

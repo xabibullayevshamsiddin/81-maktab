@@ -97,10 +97,10 @@
   <label>Rasm <span class="text-muted" style="font-weight:400;">- ixtiyoriy</span></label>
   <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="@error('image') is-invalid @enderror">
   @error('image') <small class="text-danger">{{ $message }}</small> @enderror
-  <small style="color:#64748b;display:block;margin-top:6px;">Rasm qo'yilmasa, saytda standart rasm ishlatiladi.</small>
+  <small style="color:#64748b;display:block;margin-top:6px;">Istalgan o'lchamdagi rasm yuklasangiz, sayt uni avtomatik 4:3 (1200×900) standart o'lchamga buzilmasdan keltiradi. Rasm qo'yilmasa, standart rasm ishlatiladi.</small>
   @if($teacher?->image)
     <div style="margin-top:10px;">
-      <img src="{{ app_storage_asset($teacher->image) }}" alt="{{ $teacher->full_name }}" style="width:140px;aspect-ratio:3/2;object-fit:cover;border-radius:10px;">
+      <img src="{{ app_storage_asset($teacher->image) }}" alt="{{ $teacher->full_name }}" style="width:160px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;">
     </div>
   @endif
 </div>
