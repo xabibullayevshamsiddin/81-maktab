@@ -571,31 +571,22 @@
           previewLoading.hidden = true;
           previewContent.hidden = false;
 
-          // Super admin and Admin prime effect
+          // Donor temalari (faqat faol donorlar uchun; staff rollar uchun maxsus animatsiya yo'q)
           var themeKey = d.donor_theme || d.donor_rank;
           var donorRankKeys = ['supporter', 'premium', 'vip'];
-          // Barcha mumkin bo'lgan tema klasslarini tozalash
           var allThemeClasses = ['is-super-admin', 'is-admin',
             'is-donor',
             'is-donor-supporter', 'is-donor-premium', 'is-donor-vip',
             'is-themed-supporter', 'is-themed-premium', 'is-themed-vip',
             'is-themed-admin-gold', 'is-themed-admin-royal', 'is-themed-admin-phoenix'
             ];
-          if (d.is_super_admin) {
-            previewDialog.classList.add('is-super-admin');
-            previewDialog.classList.remove(...allThemeClasses.filter(c => c !== 'is-super-admin'));
-          } else if (themeKey) {
+          if (themeKey) {
             previewDialog.classList.remove(...allThemeClasses);
             previewDialog.classList.add('is-themed-' + themeKey);
             if (donorRankKeys.indexOf(themeKey) !== -1) {
               previewDialog.classList.add('is-donor', 'is-donor-' + themeKey);
             }
             spawnSuperAdminParticles(previewDialog);
-          } else if (d.is_admin) {
-            previewDialog.classList.add('is-admin');
-            previewDialog.classList.remove(...allThemeClasses.filter(c => c !== 'is-admin'));
-            var oldPfx = previewDialog.querySelector('.sa-particles');
-            if (oldPfx) oldPfx.remove();
           } else {
             previewDialog.classList.remove(...allThemeClasses);
             var oldPfx2 = previewDialog.querySelector('.sa-particles');
@@ -619,18 +610,12 @@
           }
           if (previewRoleEl) {
             var rl = escChatHtml(d.role_label || '');
-            var lvlText = d.role_level ? 'LVL ' + String(d.role_level) + ' &bull; ' : '';
-            if (d.is_super_admin) {
-              previewRoleEl.innerHTML = '<span class="chat-user-preview-badge chat-user-preview-badge--super"><i class="fa-solid fa-crown"></i> ' + lvlText + rl + '</span>';
-            } else if (d.is_admin) {
-              previewRoleEl.innerHTML = '<span class="chat-user-preview-badge"><i class="fa-solid fa-shield-halved"></i> ' + lvlText + rl + '</span>';
-            } else {
-              previewRoleEl.innerHTML = '<span class="chat-user-preview-badge chat-user-preview-badge--base"><i class="fa-solid fa-user"></i> ' + lvlText + rl + '</span>';
-            }
+            previewRoleEl.innerHTML = rl
+              ? '<span class="chat-user-preview-badge chat-user-preview-badge--base">' + rl + '</span>'
+              : '';
           }
           if (previewAvatar) {
             previewAvatar.className = 'chat-user-preview-avatar';
-            if (d.is_super_admin) previewAvatar.classList.add('chat-user-preview-avatar--super');
             previewAvatar.innerHTML = '';
             if (d.avatar_url) {
               var img = document.createElement('img');
@@ -643,7 +628,6 @@
               var ini = (d.display_name || '?').trim().charAt(0).toUpperCase();
               previewAvatar.textContent = ini;
               previewAvatar.classList.add('chat-user-preview-avatar--initial');
-              if (d.is_super_admin) previewAvatar.classList.add('chat-user-preview-avatar--super-initial');
             }
           }
           if (previewDetailsEl) {
@@ -3086,8 +3070,6 @@ function refreshChatAvailability() {
     }
 
     function renderMsg(m) {
-      // Role effekti (super_admin/admin) va tema effekti alohida — aralashmaydi.
-      // Super admin o'z animatsiyasida, donor/tema o'z effektlarida.
       var themeKey = m.donor_theme || m.donor_rank;
       var donorRankKeys = ['supporter', 'premium', 'vip'];
 
@@ -3100,29 +3082,26 @@ function refreshChatAvailability() {
           cls += ' is-admin-theme';
         }
       }
-      if (m.is_super_admin) {
-        // Super admin — eski animatsiya/dizayn saqlanadi, tema effekti QO'SHILMAYDI
-        cls += ' is-super-admin';
-      } else if (m.is_admin) {
-        cls += ' is-admin';
-      } else if (false && themeKey) {
-        // Oddiy foydalanuvchi/donor — tema effekti
-        cls += ' is-themed is-theme-' + themeKey;
-        if (donorRankKeys.indexOf(themeKey) !== -1) {
-          cls += ' is-donor is-donor-' + themeKey;
-        }
-      }
 
       var badge = '';
-      if (m.is_super_admin) {
-        badge = '<span class="chat-msg-super-badge"><i class="fa-solid fa-crown"></i> Super Admin</span>';
-      } else if (m.is_admin) {
-        badge = '<span class="chat-msg-admin-badge">Admin</span>';
+      var staffRoles = ['super_admin', 'admin', 'moderator', 'editor'];
+      var roleKey = String(m.role || (m.is_super_admin ? 'super_admin' : (m.is_admin ? 'admin' : 'user')));
+      if (staffRoles.indexOf(roleKey) !== -1) {
+        var defaultRoleLabels = {
+          super_admin: 'Super Admin',
+          admin: 'Admin',
+          moderator: 'Moderator',
+          editor: 'Editor'
+        };
+        var roleText = m.role_label || defaultRoleLabels[roleKey] || '';
+        if (roleText) {
+          badge = '<span class="chat-msg-role-tag">' + escChatHtml(roleText) + '</span>';
+        }
       }
       if (m.donor_badge) {
         badge += m.donor_badge;
       }
-      var avatarCls = 'chat-msg-avatar chat-msg-avatar-btn' + (m.is_super_admin ? ' chat-msg-avatar--super' : '');
+      var avatarCls = 'chat-msg-avatar chat-msg-avatar-btn';
       var avatarInner = m.avatar_url
         ? '<img src="' + escAttr(m.avatar_url) + '" alt="" class="chat-msg-avatar-img" loading="lazy" decoding="async" />'
         : escChatHtml(m.user_initial);

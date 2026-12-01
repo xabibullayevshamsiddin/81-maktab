@@ -196,7 +196,7 @@
 
   function createMessageElement(m) {
     var div = document.createElement('div');
-    div.className = 'chat-msg' + (m.is_mine ? ' is-mine' : '') + (m.is_super_admin ? ' is-super-admin' : '') + (m.is_admin ? ' is-admin' : '');
+    div.className = 'chat-msg' + (m.is_mine ? ' is-mine' : '');
     div.dataset.msgId = m.id;
 
     var avatarHtml = '';
@@ -227,6 +227,16 @@
       nameStyle += 'font-weight:' + escAttr(m.name_font_weight) + ';';
     }
 
+    var roleTagHtml = '';
+    var staffRoles = ['super_admin', 'admin', 'moderator', 'editor'];
+    var roleKey = String(m.role || (m.is_super_admin ? 'super_admin' : (m.is_admin ? 'admin' : 'user')));
+    if (staffRoles.indexOf(roleKey) !== -1) {
+      var defaultRoleLabels = { super_admin: 'Super Admin', admin: 'Admin', moderator: 'Moderator', editor: 'Editor' };
+      var roleText = m.role_label || defaultRoleLabels[roleKey] || '';
+      if (roleText) {
+        roleTagHtml = '<span class="chat-msg-role-tag">' + escHtml(roleText) + '</span>';
+      }
+    }
     var donorBadgeHtml = m.donor_badge ? '<span class="chat-msg-donor-badge">' + m.donor_badge + '</span>' : '';
 
     div.innerHTML = '<div class="chat-msg-inner">'
@@ -234,6 +244,7 @@
       + '<div class="chat-msg-body">'
       + '<div class="chat-msg-meta">'
       + '<span class="chat-msg-name' + fontClass + '"' + ' data-user-id="' + m.user_id + '"' + (nameStyle ? ' style="' + nameStyle + '"' : '') + '>' + escHtml(m.user_name) + (m.status_emoji ? ' ' + escHtml(m.status_emoji) : '') + '</span>'
+      + roleTagHtml
       + donorBadgeHtml
       + '<span class="chat-msg-time">' + (m.date ? m.date + ' ' : '') + escHtml(m.time || '') + '</span>'
       + '</div>'

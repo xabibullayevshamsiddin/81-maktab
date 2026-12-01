@@ -6,12 +6,6 @@
     : $user->role_label;
   $donorRank = $user->donation_rank;
   $donorIsActive = $user->isDonor();
-  $profileCardStaffClass = match ($profileRoleKey) {
-    'super_admin' => 'profile-card--super-admin',
-    'admin' => 'profile-card--admin',
-    'moderator' => 'profile-card--moderator',
-    default => '',
-  };
   $profileOverviewDonorClass = $donorIsActive ? 'profile-overview--donor profile-overview--donor-' . $donorRank : '';
   $profileOverviewThemeClass = $user->donorThemeClass();
 
@@ -109,7 +103,7 @@
         <div class="profile-column profile-column-settings profile-column-settings--mobile-last">
           @if($profilePanel === 'settings')
             <!-- Facts Column (Left) -->
-            <div class="signin-card profile-card {{ $profileCardStaffClass }}">
+            <div class="signin-card profile-card">
               <div class="profile-card-head">
                 <span class="profile-card-kicker">{{ __('profile.steps.primary') }}</span>
                 <h2>{{ __('public.profile_hub.facts_title') }}</h2>

@@ -101,6 +101,8 @@ class ChatController extends Controller
                 'user_id' => (int) $m->user_id,
                 'body' => e($m->body),
                 'is_mine' => $isMine,
+                'role' => $role,
+                'role_label' => $user ? $user->localizedRoleLabel($role) : '',
                 'is_admin' => $isAdmin,
                 'is_super_admin' => $isSuperAdmin,
                 'can_delete' => $isMine || $canModerate,
