@@ -10,7 +10,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RoleSeeder::class,
-            AiKnowledgeSeeder::class,
             ChatStickerSeeder::class,
         ]);
     }

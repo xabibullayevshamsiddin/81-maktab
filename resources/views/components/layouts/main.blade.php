@@ -1433,7 +1433,6 @@
       data-ai-status-url="{{ route('ai.chat.status') }}"
       data-ai-feedback-url="{{ route('ai.chat.feedback') }}"
       data-csrf="{{ csrf_token() }}"
-      data-ai-mock-delim="{{ config('ai.mock_delimiter') }}"
       data-ai-enabled="{{ $aiChatEnabled ? '1' : '0' }}"
       data-ai-disabled-message="{{ e($aiChatDisabledMsg) }}"
       data-user-blocked="{{ $aiUserBlocked ? '1' : '0' }}"
@@ -1572,7 +1571,6 @@
         var aiStatusUrl = widget.getAttribute('data-ai-status-url');
         var aiFeedbackUrl = widget.getAttribute('data-ai-feedback-url');
         var csrfToken = widget.getAttribute('data-csrf');
-        var aiMockDelim = widget.getAttribute('data-ai-mock-delim') || '';
         var headerToggle = document.getElementById('ai-header-toggle');
         var isSending = false;
         var aiDisabledPanel = document.getElementById('ai-disabled-panel');
@@ -1835,11 +1833,6 @@
             return;
           }
           messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' });
-        }
-        function stripMockTailForDisplay(full) {
-          if (!aiMockDelim || full.indexOf(aiMockDelim) === -1) return full;
-          var head = full.split(aiMockDelim)[0].trim();
-          return head || '…';
         }
         function escapeAiHtml(value) {
           return String(value || '')
@@ -2202,7 +2195,7 @@
           if (!txt || isSending) return;
           console.log('Sending message:', txt);
           isSending = true;
-          addMessage(stripMockTailForDisplay(txt), false);
+          addMessage(txt, false);
           input.value = '';
           sendBtn.disabled = true;
           sendBtn.setAttribute('aria-busy', 'true');
