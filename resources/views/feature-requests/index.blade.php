@@ -439,18 +439,6 @@
         position: relative;
       }
 
-      .feature-reply-item.is-super-admin {
-        background: linear-gradient(135deg, rgba(88, 28, 135, 0.08), rgba(30, 64, 175, 0.06));
-        border-color: rgba(99, 102, 241, 0.35);
-        box-shadow: 0 4px 16px rgba(99, 102, 241, 0.06);
-      }
-
-      .feature-reply-item.is-admin {
-        background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(2, 132, 199, 0.06));
-        border-color: rgba(6, 182, 212, 0.35);
-        box-shadow: 0 4px 16px rgba(6, 182, 212, 0.06);
-      }
-
       .feature-reply-head-row {
         display: flex;
         justify-content: space-between;
@@ -468,26 +456,13 @@
       }
 
       .badge-role-pill {
-        font-size: 0.7rem;
-        font-weight: 800;
-        text-transform: uppercase;
+        font-size: 0.72rem;
+        font-weight: 600;
         padding: 2px 8px;
-        border-radius: 6px;
-      }
-
-      .badge-role-superadmin {
-        background: linear-gradient(135deg, #6366f1, #8b5cf6);
-        color: #fff;
-      }
-
-      .badge-role-admin {
-        background: linear-gradient(135deg, #0ea5e9, #0284c7);
-        color: #fff;
-      }
-
-      .badge-role-mod {
-        background: linear-gradient(135deg, #f59e0b, #d97706);
-        color: #fff;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.16);
+        color: var(--muted-text, #64748b);
+        border: 1px solid rgba(148, 163, 184, 0.28);
       }
 
       .feature-reply-text {
@@ -848,21 +823,21 @@
                           $isSuperAdminReply = (bool) ($reply->user?->isSuperAdmin());
                           $isAdminReply = $isSuperAdminReply || (bool) ($reply->user?->isAdmin());
                           $isModeratorReply = (bool) ($reply->user?->hasRole(\App\Models\User::ROLE_MODERATOR));
+                          $isEditorReply = (bool) ($reply->user?->hasRole(\App\Models\User::ROLE_EDITOR));
                           $replyRoleLabel = $isSuperAdminReply
                             ? 'Super Admin'
                             : ($isAdminReply
                                 ? 'Admin'
-                                : ($isModeratorReply ? 'Moderator' : 'Foydalanuvchi'));
-                          
-                          $roleClass = $isSuperAdminReply ? 'badge-role-superadmin' : ($isAdminReply ? 'badge-role-admin' : ($isModeratorReply ? 'badge-role-mod' : ''));
-                          $cardClass = $isSuperAdminReply ? 'is-super-admin' : ($isAdminReply ? 'is-admin' : '');
+                                : ($isModeratorReply
+                                    ? 'Moderator'
+                                    : ($isEditorReply ? 'Editor' : 'Foydalanuvchi')));
                         @endphp
-                        <div class="feature-reply-item {{ $cardClass }}">
+                        <div class="feature-reply-item">
                           <div class="feature-reply-head-row">
                             <div class="feature-reply-user">
-                              <span class="feature-user-avatar" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">{{ $replyInitial }}</span>
+                              <span class="feature-user-avatar">{{ $replyInitial }}</span>
                               <span>{{ $replyAuthor }}</span>
-                              <span class="badge-role-pill {{ $roleClass }}">{{ $replyRoleLabel }}</span>
+                              <span class="badge-role-pill">{{ $replyRoleLabel }}</span>
                             </div>
                             
                             <div class="d-flex align-items-center gap-2">
