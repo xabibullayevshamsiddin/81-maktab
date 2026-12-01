@@ -113,14 +113,14 @@
             @if ($post->image)
               <div class="mb-3">
                 <label class="form-label d-block">Joriy rasm</label>
-                <img src="{{ app_storage_asset($post->image) }}" alt="{{ $post->title }}" style="width:120px;height:120px;object-fit:cover;border-radius:8px;">
+                <img src="{{ app_storage_asset($post->image) }}" alt="{{ $post->title }}" style="width:160px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;">
               </div>
             @endif
 
             <div class="mb-3">
               <label class="form-label">Yangi rasm (ixtiyoriy)</label>
               <input type="file" class="form-control" name="image" accept="image/*">
-
+              <small class="text-muted">Istalgan o'lchamdagi rasm yuklashingiz mumkin — tizim uni buzmasdan avtomatik 4:3 (1200×900) standart o'lchamga keltirib saqlaydi.</small>
             </div>
 
             @if(!empty($post->video_path))

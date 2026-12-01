@@ -131,8 +131,8 @@
                 src="{{ $course->coverImageUrl() }}"
                 alt="{{ $courseTitle }}"
                 loading="lazy"
-                width="640"
-                height="360"
+                width="1200"
+                height="900"
               />
             </div>
             <div class="course-body">

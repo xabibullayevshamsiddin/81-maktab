@@ -1143,9 +1143,10 @@ section {
 
 #news .news-card img {
   width: 100%;
-  height: 180px;
+  aspect-ratio: 4 / 3;
+  height: auto;
   object-fit: cover;
-  aspect-ratio: auto;
+  object-position: center;
 }
 
 .news-card {
@@ -1185,8 +1186,8 @@ section {
   /* img tag default whitespace bo'lmasligi uchun */
   flex-shrink: 0;
   /* flex ichida rasm siqilib "galati" bo'lmasin */
-  aspect-ratio: 3 / 2;
-  /* 1200x800 uchun mos (crop bo'lmasin uchun ratio saqlanadi) */
+  aspect-ratio: 4 / 3;
+  /* 1200x900 (4:3) yagona standart o'lcham */
   height: auto;
 }
 
@@ -1446,11 +1447,13 @@ a.bookmark-btn--guest:hover {
 
 .teacher-img img {
   width: 100%;
-  height: 460px;
+  aspect-ratio: 4 / 3;
+  height: auto;
   object-fit: cover;
-  object-position: center;
+  object-position: center top;
   border-radius: 12px;
   margin-bottom: 12px;
+  display: block;
 }
 
 .teacher-img h3 {
@@ -5330,7 +5333,8 @@ section.teachers.reveal::before {
   }
 
   #news .news-card img {
-    height: 170px;
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
 
   .news-card img {
@@ -5953,8 +5957,8 @@ section.teachers.reveal::before {
 
 .course-card-media {
   position: relative;
-  aspect-ratio: 16 / 10;
-  min-height: 220px;
+  aspect-ratio: 4 / 3;
+  min-height: 0;
   background: linear-gradient(135deg, #0d3f78 0%, #1565c0 100%);
   overflow: hidden;
 }
@@ -5976,7 +5980,7 @@ section.teachers.reveal::before {
 
 .course-details-page-media img {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   height: auto;
   object-fit: cover;
   object-position: center;
@@ -6635,7 +6639,8 @@ body.modal-open {
   }
 
   .course-card-media {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 4 / 3;
+    min-height: 0;
   }
 
   .courses-stats {
@@ -8069,9 +8074,10 @@ body.modal-open {
 
 .detail-image-card img {
   width: 100%;
-  height: 460px;
+  aspect-ratio: 4 / 3;
+  height: auto;
   object-fit: cover;
-  object-position: center;
+  object-position: center top;
   display: block;
 }
 
@@ -8921,7 +8927,8 @@ button.comment-avatar.comment-avatar--btn:focus-visible {
 @media (max-width: 560px) {
 
   .detail-image-card img {
-    height: 240px;
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
 }
 
@@ -9656,9 +9663,10 @@ button.comment-avatar.comment-avatar--btn:focus-visible {
 
 .teacher-photo {
   width: 100%;
-  height: 460px;
+  aspect-ratio: 4 / 3;
+  height: auto;
   object-fit: cover;
-  object-position: center;
+  object-position: center top;
   display: block;
 }
 
@@ -10151,8 +10159,9 @@ body {
 .post-detail-card .post-detail-media>img {
   width: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 4 / 3;
   height: auto;
 }
 
@@ -14738,7 +14747,8 @@ body.exam-modal-open-lock {
   }
 
   #news .news-card img {
-    height: 190px;
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
 
   .news-card h3 {
@@ -14780,15 +14790,18 @@ body.exam-modal-open-lock {
   }
 
   .teacher-img img {
-    height: 220px;
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
 
   .teacher-photo {
-    height: 240px;
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
 
   .detail-image-card img {
-    height: 250px;
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
 
   .footer-container {
@@ -14862,15 +14875,18 @@ body.exam-modal-open-lock {
   }
 
   .teacher-img img {
-    height: 180px;
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
 
   .teacher-photo {
-    height: 210px;
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
 
   .detail-image-card img {
-    height: 220px;
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
 
   .footer-bottom {

@@ -533,7 +533,8 @@
   }
 
   .teacher-img img {
-    height: 380px;
+    aspect-ratio: 4 / 3;
+    height: auto;
     border-radius: 12px;
   }
 
@@ -558,7 +559,8 @@
   }
 
   .teacher-img img {
-    height: 340px;
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
 
   .teacher-img h3 {
@@ -780,7 +782,9 @@
   }
 
   .course-card-media {
-    height: 160px;
+    aspect-ratio: 4 / 3;
+    height: auto;
+    min-height: 0;
   }
 
   .course-body {
