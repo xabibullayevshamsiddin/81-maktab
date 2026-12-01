@@ -955,7 +955,9 @@
 
   </div>
 
+  @if($donorIsActive)
   <button type="submit" class="ap-btn-save"><i class="fa-solid fa-check"></i> {{ __('profile.appearance.save') }}</button>
+  @endif
 </form>
 
 <script>

@@ -112,7 +112,7 @@ class SendTelegramBroadcast implements ShouldQueue
         $query = User::whereNotNull('telegram_chat_id')
             ->where('telegram_chat_id', '>', 0)
             ->with('roleRelation')
-            ->select('id', 'name', 'telegram_chat_id', 'role_id', 'donation_rank');
+            ->select('id', 'name', 'telegram_chat_id', 'role_id', 'donation_rank', 'donation_rank_expires_at');
 
         if ($this->excludeUserId !== null) {
             $query->where('id', '!=', $this->excludeUserId);
@@ -120,7 +120,7 @@ class SendTelegramBroadcast implements ShouldQueue
 
         $users = match ($this->audience) {
             'teachers' => $query->get()->filter(fn($u) => $u->isTeacher()),
-            'donors' => $query->get()->filter(fn($u) => $u->donation_rank !== null),
+            'donors' => $query->get()->filter(fn($u) => $u->isDonor()),
             'students' => $query->get()->filter(fn($u) => $u->hasRole('student')),
             default => $query->get(),
         };

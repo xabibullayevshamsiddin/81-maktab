@@ -184,7 +184,7 @@ class AdminSettingsController extends Controller
 
             $query = match ($audience) {
                 'teachers' => $query->whereHas('roleRelation', fn($q) => $q->where('name', 'teacher')),
-                'donors'   => $query->whereNotNull('donation_rank'),
+                'donors'   => $query->activeDonors(),
                 'students' => $query->whereHas('roleRelation', fn($q) => $q->where('name', 'student')),
                 default    => $query,
             };

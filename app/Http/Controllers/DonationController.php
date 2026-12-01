@@ -21,7 +21,7 @@ class DonationController extends Controller
             ])
             ->selectRaw('(SELECT COALESCE(SUM(amount), 0) FROM donations WHERE donations.user_id = users.id AND donations.status = ?) as calculated_donated', [Donation::STATUS_COMPLETED])
             ->selectRaw('(SELECT COUNT(*) FROM donations WHERE donations.user_id = users.id AND donations.status = ?) as donation_count', [Donation::STATUS_COMPLETED])
-            ->whereNotNull("donation_rank")
+            ->activeDonors()
             ->orderByRaw('(SELECT COALESCE(SUM(amount), 0) FROM donations WHERE donations.user_id = users.id AND donations.status = ?) DESC', [Donation::STATUS_COMPLETED])
             ->paginate(10);
 

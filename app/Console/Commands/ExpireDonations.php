@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\User;
 use App\Services\TelegramService;
 use App\Services\UserActivityLogger;
+use App\Support\PublicStorage;
 use Illuminate\Console\Command;
 
 class ExpireDonations extends Command
@@ -16,23 +17,28 @@ class ExpireDonations extends Command
     {
         $expiredUsers = User::query()
             ->whereNotNull('donation_rank')
-            ->where('donation_rank_expires_at', '<', now())
+            ->whereNotNull('donation_rank_expires_at')
+            ->where('donation_rank_expires_at', '<=', now())
             ->get();
-
-        if ($expiredUsers->isEmpty()) {
-            $this->info('Muddati tugagan donor yo\'q.');
-            return self::SUCCESS;
-        }
 
         $count = 0;
 
         foreach ($expiredUsers as $user) {
             $oldRank = $user->donation_rank;
+            $oldBanner = $user->banner_image;
 
             $user->donation_rank = null;
             $user->donation_rank_expires_at = null;
             $user->clearDonorCustomizations();
             $user->save();
+
+            if (is_string($oldBanner) && $oldBanner !== '') {
+                try {
+                    PublicStorage::delete($oldBanner);
+                } catch (\Throwable) {
+                    // ignore
+                }
+            }
 
             UserActivityLogger::log(
                 $user,
@@ -66,7 +72,52 @@ class ExpireDonations extends Command
             $this->line("  - {$user->name} ({$user->email}): {$oldRank} → oddiy foydalanuvchi");
         }
 
-        $this->info("Jami {$count} ta donor tushirildi.");
+        // Donor emas, lekin eski donor sozlamalari qolib ketgan foydalanuvchilarni ham tozalash
+        $staleUsers = User::query()
+            ->whereNull('donation_rank')
+            ->where(function ($q) {
+                $q->whereNotNull('profile_theme')
+                    ->orWhereNotNull('username_color')
+                    ->orWhereNotNull('name_font_family')
+                    ->orWhereNotNull('status_emoji')
+                    ->orWhereNotNull('banner_image')
+                    ->orWhereNotNull('donor_cursor_type')
+                    ->orWhere('donor_cursor_animation', true)
+                    ->orWhere(function ($q2) {
+                        $q2->whereNotNull('donor_text_selection')
+                            ->where('donor_text_selection', '!=', 'off');
+                    })
+                    ->orWhere(function ($q2) {
+                        $q2->whereNotNull('profile_bg_style')
+                            ->where('profile_bg_style', '!=', 'plain');
+                    })
+                    ->orWhere(function ($q2) {
+                        $q2->whereNotNull('banner_animation')
+                            ->where('banner_animation', '!=', 'none');
+                    });
+            })
+            ->get();
+
+        $cleanedStale = 0;
+        foreach ($staleUsers as $staleUser) {
+            $oldBanner = $staleUser->banner_image;
+            $staleUser->clearDonorCustomizations(true);
+            if (is_string($oldBanner) && $oldBanner !== '') {
+                try {
+                    PublicStorage::delete($oldBanner);
+                } catch (\Throwable) {
+                    // ignore
+                }
+            }
+            $cleanedStale++;
+        }
+
+        if ($count === 0 && $cleanedStale === 0) {
+            $this->info('Muddati tugagan donor yo\'q.');
+            return self::SUCCESS;
+        }
+
+        $this->info("Jami {$count} ta donor tushirildi, {$cleanedStale} ta eski donor sozlamalari tozalandi.");
 
         return self::SUCCESS;
     }

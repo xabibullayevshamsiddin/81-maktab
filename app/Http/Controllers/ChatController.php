@@ -96,6 +96,9 @@ class ChatController extends Controller
                 }
             }
 
+            $isDonor = (bool) $user?->isDonor();
+            $showChatDonor = $isDonor && ($user->donorChatStyle() ?? 'show') !== 'hide';
+
             return [
                 'id' => $m->id,
                 'user_id' => (int) $m->user_id,
@@ -112,13 +115,13 @@ class ChatController extends Controller
                 'avatar_url' => $avatarUrl,
                 'time' => $m->created_at?->format('H:i'),
                 'date' => $m->created_at?->format('d.m'),
-                'donor_rank' => $m->user?->isDonor() ? $m->user->donation_rank : null,
-                'donor_theme' => ($m->user && ($m->user->donorChatStyle() ?? 'show') !== 'hide') ? ($m->user->effectiveTheme() ?? '') : '',
-                'donor_badge' => ($m->user && ($m->user->donorChatStyle() ?? 'show') !== 'hide') ? ($m->user->donorBadgeHtml() ?? '') : '',
-                'donor_color' => ($m->user && ($m->user->donorChatStyle() ?? 'show') !== 'hide') ? ($m->user->donorUsernameColor() ?? '') : '',
-                'name_font_weight' => ($m->user && ($m->user->donorChatStyle() ?? 'show') !== 'hide') ? $m->user->donorNameFontWeight() : '700',
-                'name_font_family' => ($m->user && ($m->user->donorChatStyle() ?? 'show') !== 'hide') ? ($m->user->donorNameFontFamily() ?? '') : '',
-                'status_emoji' => $m->user?->donorStatusEmoji() ?? '',
+                'donor_rank' => $isDonor ? $user->donation_rank : null,
+                'donor_theme' => $showChatDonor ? ($user->effectiveTheme() ?? '') : '',
+                'donor_badge' => $showChatDonor ? ($user->donorBadgeHtml() ?? '') : '',
+                'donor_color' => $showChatDonor ? ($user->donorUsernameColor() ?? '') : '',
+                'name_font_weight' => $showChatDonor ? $user->donorNameFontWeight() : '700',
+                'name_font_family' => $showChatDonor ? ($user->donorNameFontFamily() ?? '') : '',
+                'status_emoji' => $isDonor ? ($user->donorStatusEmoji() ?? '') : '',
                 'sticker_id' => $m->chat_sticker_id,
                 'sticker_url' => $m->sticker?->imageUrl(),
                 'sticker_code' => $m->sticker?->code,
@@ -174,7 +177,7 @@ class ChatController extends Controller
 
         $payload = [
             'display_name' => $displayName,
-            'status_emoji' => $user->status_emoji ?? '',
+            'status_emoji' => $user->donorStatusEmoji() ?? '',
             'avatar_url' => $avatarUrl,
             'role_label' => $roleLabel,
             'role_level' => $roleLevel,

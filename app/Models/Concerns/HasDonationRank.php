@@ -4,6 +4,8 @@ namespace App\Models\Concerns;
 
 use App\Models\Donation;
 use App\Services\UserActivityLogger;
+use App\Support\PublicStorage;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -62,6 +64,16 @@ trait HasDonationRank
     public function completedDonations(): HasMany
     {
         return $this->hasMany(Donation::class)->where("status", Donation::STATUS_COMPLETED);
+    }
+
+    public function scopeActiveDonors(Builder $query): Builder
+    {
+        return $query
+            ->whereNotNull('donation_rank')
+            ->where(function (Builder $q) {
+                $q->whereNull('donation_rank_expires_at')
+                    ->orWhere('donation_rank_expires_at', '>', now());
+            });
     }
 
     public function isDonor(): bool
@@ -341,10 +353,48 @@ trait HasDonationRank
 
     public function donorCanEmoji(): bool
     {
-        if ($this->isAdmin()) {
-            return true;
-        }
         return $this->isDonor() && in_array($this->donation_rank, [Donation::RANK_VIP], true);
+    }
+
+    /**
+     * Donor muddati o'tgan bo'lsa, darhol rank va barcha donor sozlamalarini bazadan tozalash.
+     */
+    public function expireDonationIfPast(bool $logActivity = true): bool
+    {
+        if ($this->donation_rank === null || ! $this->isDonationExpired()) {
+            return false;
+        }
+
+        $oldRank = $this->donation_rank;
+        $oldBanner = $this->banner_image;
+
+        $this->donation_rank = null;
+        $this->donation_rank_expires_at = null;
+        $this->clearDonorCustomizations(true);
+
+        if (is_string($oldBanner) && $oldBanner !== '') {
+            try {
+                PublicStorage::delete($oldBanner);
+            } catch (\Throwable) {
+                // ignore storage cleanup failure
+            }
+        }
+
+        if ($logActivity) {
+            try {
+                UserActivityLogger::log(
+                    $this,
+                    'donation_expired',
+                    "Donor muddati tugadi: {$oldRank}",
+                    ['old_rank' => $oldRank],
+                    ['old_rank' => $oldRank, 'expired_at' => now()->toDateTimeString()]
+                );
+            } catch (\Throwable) {
+                // ignore activity log failure
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -392,7 +442,7 @@ trait HasDonationRank
 
     public function donorStatusEmoji(): ?string
     {
-        if (! $this->isDonor() && ! $this->isAdmin()) {
+        if (! $this->isDonor()) {
             return null;
         }
 
@@ -401,7 +451,7 @@ trait HasDonationRank
 
     public function donorBadgePosition(): string
     {
-        if (! $this->isDonor() && ! $this->isAdmin()) {
+        if (! $this->isDonor()) {
             return 'after';
         }
 
@@ -410,7 +460,7 @@ trait HasDonationRank
 
     public function donorNameFontWeight(): string
     {
-        if (! $this->isDonor() && ! $this->isAdmin()) {
+        if (! $this->isDonor()) {
             return '700';
         }
 
@@ -419,7 +469,7 @@ trait HasDonationRank
 
     public function donorNameFontFamily(): ?string
     {
-        if (! $this->isDonor() && ! $this->isAdmin()) {
+        if (! $this->isDonor()) {
             return null;
         }
 
@@ -428,7 +478,7 @@ trait HasDonationRank
 
     public function donorProfileBgStyle(): string
     {
-        if (! $this->isDonor() && ! $this->isAdmin()) {
+        if (! $this->isDonor()) {
             return 'plain';
         }
 
@@ -437,7 +487,7 @@ trait HasDonationRank
 
     public function donorBannerAnimation(): string
     {
-        if (! $this->isDonor() && ! $this->isAdmin()) {
+        if (! $this->isDonor()) {
             return 'none';
         }
 
@@ -455,7 +505,7 @@ trait HasDonationRank
 
     public function donorCommentStyle(): ?string
     {
-        if (! $this->isDonor() && ! $this->isAdmin()) {
+        if (! $this->isDonor()) {
             return null;
         }
 
@@ -464,7 +514,7 @@ trait HasDonationRank
 
     public function donorChatStyle(): ?string
     {
-        if (! $this->isDonor() && ! $this->isAdmin()) {
+        if (! $this->isDonor()) {
             return null;
         }
 
@@ -492,8 +542,8 @@ trait HasDonationRank
         ]);
 
         // Joriy rankni saqlab qolish logikasi:
-        // Agar foydalanuvchining joriy ranki yangi rankdan yuqori bo'lsa, uni saqlab qolamiz
-        $currentRank = $this->donation_rank;
+        // Faqat joriy obuna HALI FAOL bo'lsa va yangi rankdan yuqori bo'lsa, uni saqlab qolamiz
+        $currentRank = $this->isDonor() ? $this->donation_rank : null;
         $currentRankConfig = $currentRank ? Donation::configForRank($currentRank) : null;
         $newRankConfig = Donation::configForRank($rank);
         

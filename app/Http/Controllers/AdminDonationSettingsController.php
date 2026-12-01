@@ -71,6 +71,7 @@ class AdminDonationSettingsController extends Controller
 
         $oldRank = $user->donation_rank;
         $oldExpiresAt = $user->donation_rank_expires_at;
+        $oldBanner = $user->banner_image;
 
         DB::transaction(function () use ($user, $oldRank, $oldExpiresAt) {
             $user->donation_rank = null;
@@ -87,6 +88,14 @@ class AdminDonationSettingsController extends Controller
                 'occurred_at' => now(),
             ]);
         });
+
+        if (is_string($oldBanner) && $oldBanner !== '') {
+            try {
+                \App\Support\PublicStorage::delete($oldBanner);
+            } catch (\Throwable) {
+                // ignore
+            }
+        }
 
         // Telegram xabar yuborish
         if ($user->telegram_chat_id) {
