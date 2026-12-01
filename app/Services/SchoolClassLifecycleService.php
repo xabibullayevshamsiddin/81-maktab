@@ -228,7 +228,7 @@ class SchoolClassLifecycleService
                         $summary['total_students']++;
                         $grade = normalize_school_grade((string) ($student->grade ?? ''));
 
-                        if ($grade === null || preg_match('/^(\d{1,2})-([A-Z0-9]+)$/', $grade, $matches) !== 1) {
+                        if ($grade === null || preg_match('/^(\d{1,2})-(.+)$/u', $grade, $matches) !== 1) {
                             if (! $student->is_parent) {
                                 $summary['selection_required']++;
                                 if (! $dryRun) {

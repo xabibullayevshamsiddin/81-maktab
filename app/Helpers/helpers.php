@@ -62,24 +62,24 @@ if (! function_exists('app_asset_version')) {
         static $versions = [];
 
         $normalizedPath = ltrim(str_replace('\\', '/', $path), '/');
+        $configuredVersion = trim((string) config('app.asset_version', ''));
+        $cacheKey = $normalizedPath.'|'.app()->environment().'|'.$configuredVersion;
 
-        if (isset($versions[$normalizedPath])) {
-            return $versions[$normalizedPath];
+        if (isset($versions[$cacheKey])) {
+            return $versions[$cacheKey];
         }
 
-        $configuredVersion = trim((string) config('app.asset_version', ''));
-
         if (! app()->environment('local') && $configuredVersion !== '') {
-            return $versions[$normalizedPath] = $configuredVersion;
+            return $versions[$cacheKey] = $configuredVersion;
         }
 
         $fullPath = public_path($normalizedPath);
 
         if (is_file($fullPath)) {
-            return $versions[$normalizedPath] = (string) filemtime($fullPath);
+            return $versions[$cacheKey] = (string) filemtime($fullPath);
         }
 
-        return $versions[$normalizedPath] = $configuredVersion !== '' ? $configuredVersion : '1';
+        return $versions[$cacheKey] = $configuredVersion !== '' ? $configuredVersion : '1';
     }
 }
 
@@ -109,6 +109,15 @@ if (! function_exists('app_storage_asset')) {
 
         if ($path === '') {
             return null;
+        }
+
+        // media-db diskida fayllar bazada — /media/{path} route orqali beriladi.
+        if (config('filesystems.disks.public.driver') === 'media-db') {
+            $encodedPath = implode('/', array_map('rawurlencode', explode('/', $path)));
+
+            $baseUrl = app_public_base_url();
+
+            return ($baseUrl === '' ? '' : $baseUrl).'/media/'.$encodedPath;
         }
 
         // Always build absolute URL using app_public_base_url()
@@ -454,10 +463,17 @@ if (! function_exists('render_exam_rich_text')) {
         // Xavfsiz HTML teglar ro'yxati (faqat formatlash uchun)
         $allowedTags = '<b><strong><i><em><u><s><sub><sup><ol><li><ul><br><p><span><pre><code><blockquote><h1><h2><h3><h4><h5><h6>';
 
+        // Script/style bloklarini mazmuni bilan birga butunlay olib tashlash.
+        $value = (string) preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', '', $value);
+
         $containsHtml = preg_match('/<[^>]+>/', $value) === 1;
         $html = $containsHtml
             ? strip_tags($value, $allowedTags)
             : nl2br(e($value));
+
+        // Ruxsat etilgan teglardagi xavfli atributlarni olib tashlash (onclick, onerror, javascript: ...).
+        $html = (string) preg_replace('/\son[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
+        $html = (string) preg_replace('/(?:javascript|vbscript)\s*:/i', '', $html);
 
         return new \Illuminate\Support\HtmlString($html);
     }
@@ -549,17 +565,17 @@ if (! function_exists('school_grade_map')) {
         }
 
         return [
-            1 => ['A', 'B', 'D', 'E', 'G', 'K', 'V', 'Z'],
-            2 => ['A', 'B', 'D', 'E', 'G', 'K', 'V'],
-            3 => ['A', 'B', 'D', 'E', 'G', 'K', 'V'],
-            4 => ['A', 'B', 'D', 'E', 'G', 'V'],
-            5 => ['A', 'G', 'V', 'B'],
-            6 => ['A', 'B', 'D', 'G', 'V'],
+            1 => ['A', 'B', 'D', 'E', 'G', 'K', 'V'],
+            2 => ['A', 'B', 'D', 'E', 'G', 'K', 'V', 'Z'],
+            3 => ['A', 'B', 'D', 'E', 'G', 'V'],
+            4 => ['A', 'B', 'D', 'E', 'G', 'K', 'V'],
+            5 => ['A', 'B', 'D', 'E', 'G', 'V', 'V UT/ДО'],
+            6 => ['A', 'B', 'G', 'V', 'V UT/ДО'],
             7 => ['A', 'B', 'D', 'G', 'V'],
-            8 => ['A', 'B', 'G', 'V', 'D'],
-            9 => ['A', 'D', 'E', 'V', 'B'],
-            10 => ['A', 'D', 'E', 'V', 'B'],
-            11 => ['D', 'G', 'V', 'B'],
+            8 => ['A', 'B', 'D', 'G', 'V'],
+            9 => ['A', 'B', 'D', 'G', 'V'],
+            10 => ['B', 'D', 'E', 'V'],
+            11 => ['A', 'A UT/ДО', 'B', 'D', 'E', 'V'],
         ];
     }
 }
@@ -673,15 +689,20 @@ if (! function_exists('normalize_school_grade')) {
             return null;
         }
 
-        $grade = strtoupper(trim((string) $grade));
+        $grade = mb_strtoupper(trim((string) $grade), 'UTF-8');
         if ($grade === '') {
             return null;
         }
 
-        $grade = preg_replace('/\s+/', '', $grade);
-        $grade = str_replace(['_', '/', '\\'], '-', $grade);
+        $grade = preg_replace('/\s+/u', ' ', $grade) ?? $grade;
 
-        if (preg_match('/^(\d{1,2})([A-Z])$/', $grade, $matches) === 1) {
+        if (preg_match('/^(\d{1,2})\s*[-_]\s*(.+)$/u', $grade, $matches) === 1) {
+            $section = \App\Models\SchoolClass::normalizeSection($matches[2]);
+
+            return $section !== '' ? $matches[1].'-'.$section : null;
+        }
+
+        if (preg_match('/^(\d{1,2})\s*[\/\\\\]?\s*([A-Z])$/u', $grade, $matches) === 1) {
             return $matches[1].'-'.$matches[2];
         }
 

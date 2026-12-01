@@ -15,7 +15,7 @@ class StoreSchoolClassRequest extends FormRequest
     {
         return [
             'grade_number' => ['required', 'integer', 'between:1,11'],
-            'section'      => ['required', 'string', 'max:10', 'regex:/^[A-Za-z0-9]+$/'],
+            'section'      => ['required', 'string', 'max:10', 'regex:/^[\p{L}\p{N} \/]+$/u'],
             'max_students' => ['nullable', 'integer', 'min:1', 'max:9999'],
         ];
     }

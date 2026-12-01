@@ -61,11 +61,11 @@ class RegisterRequest extends FormRequest
 
             $grade = $this->input('grade');
             if ($grade && ! $this->input('is_parent')) {
-                if (preg_match('/^(\d{1,2})-([A-Z0-9]+)$/i', $grade, $m) === 1) {
+                if (preg_match('/^(\d{1,2})-(.+)$/u', $grade, $m) === 1) {
                     $schoolClass = \App\Models\SchoolClass::query()
                         ->active()
                         ->where('grade_number', (int) $m[1])
-                        ->where('section', strtoupper($m[2]))
+                        ->where('section', \App\Models\SchoolClass::normalizeSection($m[2]))
                         ->first();
 
                     if ($schoolClass && $schoolClass->isFull()) {
