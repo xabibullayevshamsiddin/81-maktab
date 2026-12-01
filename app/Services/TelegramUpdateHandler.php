@@ -45,9 +45,9 @@ class TelegramUpdateHandler
                 $verification->update(['status' => TelegramVerification::STATUS_EXPIRED]);
             }
 
-            $baseUrl = rtrim((string) config('app.url', 'https://81-maktab.vercel.app'), '/');
+            $baseUrl = rtrim((string) config('app.url', 'https://81-school.elitemc.uz'), '/');
             if ($baseUrl === '' || str_contains($baseUrl, 'localhost')) {
-                $baseUrl = 'https://81-maktab.vercel.app';
+                $baseUrl = 'https://81-school.elitemc.uz';
             }
 
             $this->telegram->sendMessage(
@@ -83,9 +83,9 @@ class TelegramUpdateHandler
      */
     public function handleStartGeneric(int $chatId): void
     {
-        $baseUrl = rtrim((string) config('app.url', 'https://81-maktab.vercel.app'), '/');
+        $baseUrl = rtrim((string) config('app.url', 'https://81-school.elitemc.uz'), '/');
         if ($baseUrl === '' || str_contains($baseUrl, 'localhost')) {
-            $baseUrl = 'https://81-maktab.vercel.app';
+            $baseUrl = 'https://81-school.elitemc.uz';
         }
 
         $text = "👋 <b>Assalomu alaykum!</b>\n\n"
@@ -435,6 +435,37 @@ class TelegramUpdateHandler
         $data = (string) ($callbackQuery['data'] ?? '');
         $chatId = (int) ($callbackQuery['message']['chat']['id'] ?? $callbackQuery['chat']['id'] ?? 0);
 
+        if ($chatId <= 0) {
+            $this->telegram->answerCallbackQuery($callbackId, 'Chat aniqlanmadi.');
+
+            return;
+        }
+
+        try {
+            $handled = $this->dispatchCallbackQuery($data, $chatId, $callbackId, $callbackQuery);
+        } catch (\Throwable $e) {
+            // Tugma bosilganda xato yuz bersa, foydalanuvchi "yuklanmoqda" holatida qolmasin.
+            Log::error('Telegram callback_query failed', [
+                'data' => $data,
+                'chat_id' => $chatId,
+                'error' => $e->getMessage(),
+                'exception' => $e::class,
+            ]);
+            $this->telegram->answerCallbackQuery($callbackId, "Xatolik yuz berdi. Saytdan qayta urinib ko'ring.");
+
+            return;
+        }
+
+        if (! $handled) {
+            $this->telegram->answerCallbackQuery($callbackId, 'Bu amal endi mavjud emas.');
+        }
+    }
+
+    /**
+     | Callback ma'lumotiga qarab tegishli amalni bajarish.
+     */
+    private function dispatchCallbackQuery(string $data, int $chatId, string $callbackId, array $callbackQuery): bool
+    {
         if (str_starts_with($data, 'confirm_password_reset:')) {
             $token = substr($data, strlen('confirm_password_reset:'));
             $this->handlePasswordResetConfirm($chatId, $token, $callbackId, $callbackQuery);
@@ -462,7 +493,11 @@ class TelegramUpdateHandler
         } elseif (str_starts_with($data, 'reject_enrollment:')) {
             $enrollmentId = (int) substr($data, strlen('reject_enrollment:'));
             $this->handleEnrollmentDecision($chatId, $enrollmentId, false, $callbackId, $callbackQuery);
+        } else {
+            return false;
         }
+
+        return true;
     }
 
     /**
@@ -726,7 +761,7 @@ class TelegramUpdateHandler
         $enrollment->update([
             'status' => $approved ? \App\Models\CourseEnrollment::STATUS_APPROVED : \App\Models\CourseEnrollment::STATUS_REJECTED,
             'reviewed_at' => now(),
-            'reviewed_by' => $this->getUserIdFromChatId($chatId),
+            'reviewed_by' => $actingUser->id,
         ]);
 
         // Studentga xabar yuborish
@@ -757,15 +792,6 @@ class TelegramUpdateHandler
                 ."{$decisionEmoji} <b>Ariza {$decisionText}</b>";
             $this->telegram->editMessageText($chatId, $messageId, $editedText, ['inline_keyboard' => []]);
         }
-    }
-
-    /**
-     | Chat ID dan user ID ni olish.
-     */
-    private function getUserIdFromChatId(int $chatId): ?int
-    {
-        $user = \App\Models\User::where('telegram_chat_id', $chatId)->first();
-        return $user?->id;
     }
 
     /**
