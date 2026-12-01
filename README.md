@@ -305,7 +305,7 @@ O'qituvchilar: teachers, teacher_comments, teacher_comment_likes, teacher_likes
 Kurslar: courses, course_enrollments, school_classes
 Imtihonlar: exams, questions, options, results, answers
 Chat: chat_messages, chat_groups, chat_group_members, chat_group_join_requests
-Sun'iy intellekt: ai_knowledges, ai_interactions
+Sun'iy intellekt: ai_interactions (sayt jonli indekslanadi + tashqi LLM)
 Xayriya: donations, activation_keys
 Boshqa: calendar_events, contact_messages, bookmarks, feature_requests, feature_request_replies, feature_request_votes, site_settings
 Laravel tizim jadvallari: cache, cache_locks, sessions, failed_jobs, password_reset_tokens, personal_access_tokens

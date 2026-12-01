@@ -34,9 +34,6 @@ class SiteAiController extends Controller
     public function generate(GenerateAiMessageRequest $request): JsonResponse
     {
         $user = $request->user();
-        if ($user) {
-            $this->enforceAiChatLimit($user);
-        }
 
         if (SiteSetting::get('ai_chat_enabled', '1') !== '1') {
             return response()->json([
@@ -57,7 +54,6 @@ class SiteAiController extends Controller
         }
 
         $userMessage = $request->message();
-        $mockDelimiter = (string) config('ai.mock_delimiter', '<<<MOCK>>>');
         $history = $this->getConversationHistory((int) $user->id);
 
         if ($wizardResponse = $this->handleSupportWizardFlow($request, $userMessage, $user)) {
@@ -69,43 +65,13 @@ class SiteAiController extends Controller
             $history
         );
 
-        $mockAllowed = config('ai.local_mock')
-            && (
-                app()->environment('local')
-                || (config('ai.local_mock_on_host') && $user->isAdmin())
-            );
-
-        if ($mockAllowed && str_contains($userMessage, $mockDelimiter)) {
-            $parts = explode($mockDelimiter, $userMessage, 2);
-            $questionPart = trim((string) ($parts[0] ?? ''));
-            $mock = trim((string) ($parts[1] ?? ''));
-            Log::debug('AI local mock response', ['user_id' => $user->id, 'env' => app()->environment()]);
-
-            $payload = [
-                'success' => true,
-                'text' => $mock !== ''
-                    ? $this->decorateAiText($mock, $questionPart !== '' ? $questionPart : $userMessage)
-                    : "Mock javob bo'sh. Ajratgichdan keyin javob matnini yozing.",
-                'source' => 'local_mock',
-                'actions' => $this->aiService->suggestActions(
-                    $questionPart !== '' ? $questionPart : $userMessage,
-                    $user,
-                    'local_mock',
-                    $conversationContext
-                ),
-                'feedback_enabled' => true,
-                'clarification_requested' => false,
-                'support_converted' => false,
-            ];
-
-            return $this->respondWithInteraction($user, $userMessage, $payload);
-        }
-
         $normalizedMessage = $this->aiService->normalizeQuestionForAnalytics($userMessage);
         $historySignature = (string) ($conversationContext['history_signature'] ?? 'no-context');
+        $siteFingerprint = $this->aiService->siteFingerprint($user);
         $messageCacheKey = sprintf(
-            'ai:answer:v2:user:%d:message:%s:context:%s',
+            'ai:answer:v3:user:%d:site:%s:message:%s:context:%s',
             (int) $user->id,
+            $siteFingerprint,
             sha1($normalizedMessage),
             sha1($historySignature)
         );
@@ -602,9 +568,25 @@ class SiteAiController extends Controller
             return "Kechirasiz, hozir javob bo'sh chiqdi. Iltimos, savolni qayta yuboring.";
         }
 
-        // Convert URLs to Markdown links for safe frontend parsing
-        $urlRegex = '/(https?:\/\/[^\s<]+)/i';
-        $clean = preg_replace($urlRegex, '[$1]($1)', $clean);
+        // Convert bare URLs to Markdown links without corrupting existing [label](url) links
+        $clean = preg_replace_callback(
+            '/\[[^\]]+\]\(https?:\/\/[^\s)]+\)|(https?:\/\/[^\s<\)\]]+)/u',
+            static function (array $matches): string {
+                if (empty($matches[1])) {
+                    return $matches[0];
+                }
+
+                $url = $matches[1];
+                $trailing = '';
+                while ($url !== '' && in_array(substr($url, -1), ['.', ',', ';', ':', '!', '?'], true)) {
+                    $trailing = substr($url, -1).$trailing;
+                    $url = substr($url, 0, -1);
+                }
+
+                return $url !== '' ? "[{$url}]({$url}){$trailing}" : $matches[0];
+            },
+            $clean
+        ) ?? $clean;
 
         return (string) $clean;
     }

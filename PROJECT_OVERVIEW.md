@@ -44,7 +44,6 @@ Bu O'zbekiston uchun mo'ljallangan ta'lim platformasi. O'quvchilar, o'qituvchila
 
 ### 6. Chat Tizimi
 - Shaxsiy chat
-- Guruh chatlar
 - Guruhga qo'shilish so'rovlari
 - Foydalanuvchi blokirovka
 
@@ -97,7 +96,6 @@ Bu O'zbekiston uchun mo'ljallangan ta'lim platformasi. O'quvchilar, o'qituvchila
 - `calendar_events` - Tadbirlar
 - `contact_messages` - Aloqa xabarlari
 - `bookmarks` - Saqlanganlar
-- `ai_knowledges` - AI bilim bazasi
 - `ai_interactions` - AI interaktiv sessiyalari
 - `feature_requests` - Fikr va takliflar
 - `school_classes` - Maktab sinflari
@@ -133,7 +131,7 @@ Bu O'zbekiston uchun mo'ljallangan ta'lim platformasi. O'quvchilar, o'qituvchila
 - `/admin/exams/*` - Imtihonlar
 - `/admin/contact-messages/*` - Xabarlar
 - `/admin/comments/*` - Izohlar
-- `/admin/ai-knowledges/*` - AI bilim bazasi
+- `/admin/ai-reviews` - AI javoblar tahlili
 - `/admin/settings` - Sozlamalar
 
 ### Teacher Routelar (`routes/web/teacher.php`)
@@ -162,12 +160,12 @@ Bu O'zbekiston uchun mo'ljallangan ta'lim platformasi. O'quvchilar, o'qituvchila
 - `AdminExamController` - Imtihon boshqaruvi
 - `AdminCommentController` - Izoh boshqaruvi
 - `AdminContactMessageController` - Xabar boshqaruvi
-- `AdminAiKnowledgeController` - AI bilim bazasi
+- `AdminAiReviewController` - AI javoblar tahlili
 - `AdminSettingsController` - Sozlamalar
 
 ## Texnologiyalar
 
-- **Framework**: Laravel 11
+- **Framework**: Laravel 10 (10.50)
 - **Frontend**: Blade templates, TailwindCSS
 - **Database**: MySQL
 - **Authentication**: Laravel Sanctum

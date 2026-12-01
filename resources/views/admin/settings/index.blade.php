@@ -64,6 +64,24 @@
           @error('ai_chat_disabled_message') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
         </div>
 
+        <div class="input-style-1 mb-20">
+          <label>Tashqi AI — Groq API Key (asosiy)</label>
+          <input type="password" name="groq_api_key" autocomplete="new-password" value="{{ old('groq_api_key', $settings['groq_api_key'] ?? '') }}" placeholder="gsk_... (bo'sh qoldirilsa .env dagi GROQ_API_KEY ishlatiladi)" />
+          @error('groq_api_key') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
+        </div>
+
+        <div class="input-style-1 mb-20">
+          <label>Groq modeli</label>
+          <input type="text" name="groq_model" value="{{ old('groq_model', $settings['groq_model'] ?? '') }}" placeholder="llama-3.3-70b-versatile" />
+          @error('groq_model') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
+        </div>
+
+        <div class="input-style-1 mb-20">
+          <label>Tashqi AI — Google Gemini API Key (ixtiyoriy zaxira)</label>
+          <input type="password" name="gemini_api_key" autocomplete="new-password" value="{{ old('gemini_api_key', $settings['gemini_api_key'] ?? '') }}" placeholder="AIza... (bo'sh qoldirilsa .env dagi GEMINI_API_KEY ishlatiladi)" />
+          @error('gemini_api_key') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
+        </div>
+
         <hr style="margin:28px 0;border-color:#e2e8f0;">
 
         <h6 class="mb-10" style="font-size:14px;margin-top:20px;">Maktab ma'lumotlari</h6>

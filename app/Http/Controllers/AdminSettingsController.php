@@ -23,6 +23,9 @@ class AdminSettingsController extends Controller
         'global_chat_disabled_message',
         'ai_chat_enabled',
         'ai_chat_disabled_message',
+        'groq_api_key',
+        'groq_model',
+        'gemini_api_key',
     ];
 
     private const LOCKABLE_PAGES = [
@@ -119,6 +122,9 @@ class AdminSettingsController extends Controller
             'global_chat_disabled_message' => ['nullable', 'string', 'max:1000'],
             'ai_chat_enabled' => ['nullable', 'string', 'in:1,0'],
             'ai_chat_disabled_message' => ['nullable', 'string', 'max:1000'],
+            'groq_api_key' => ['nullable', 'string', 'max:255'],
+            'groq_model' => ['nullable', 'string', 'max:120'],
+            'gemini_api_key' => ['nullable', 'string', 'max:255'],
         ]);
 
         $toggleKeys = ['global_chat_enabled', 'ai_chat_enabled'];
