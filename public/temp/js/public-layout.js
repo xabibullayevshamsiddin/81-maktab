@@ -4273,7 +4273,7 @@ function refreshChatAvailability() {
 
   /** Advanced Parallax Scroll Engine for .news-hero & .profile-hero */
   function initHeroParallax() {
-    const heroSections = document.querySelectorAll('.news-hero, .profile-hero, .bv-hero');
+    const heroSections = document.querySelectorAll('.news-hero, .profile-hero');
     if (!heroSections.length) return;
 
     let ticking = false;
@@ -4284,7 +4284,7 @@ function refreshChatAvailability() {
       heroSections.forEach((hero) => {
         const rect = hero.getBoundingClientRect();
         if (rect.bottom > 0 && rect.top < window.innerHeight) {
-          const heroContent = hero.querySelector('.news-hero-content, .news-hero-text, .bv-hero-inner');
+          const heroContent = hero.querySelector('.news-hero-content, .news-hero-text');
           const heroButtons = hero.querySelectorAll('.btn-prime, .btn, .news-hero-cta');
           const donorBanner = hero.querySelector('.donor-banner');
           const heroHeight = hero.offsetHeight || 400;

@@ -423,10 +423,6 @@
                         <i class="fa-solid fa-address-book"></i>
                         {{ __('public.layout.nav.contact') }}
                       </a>
-                      <a class="nav-dropdown-item {{ request()->routeIs('books.*') ? 'active' : '' }}" href="{{ route('books.index') }}">
-                        <i class="fa-solid fa-book-open"></i>
-                        {{ __('public.layout.nav.library') }}
-                      </a>
                       <a class="nav-dropdown-item {{ request()->routeIs('donation*') ? 'active' : '' }}" href="{{ route('donation.index') }}">
                         <i class="fa-solid fa-hand-holding-heart" style="color: #f59e0b;"></i>
                         Donation
@@ -446,7 +442,6 @@
             <div class="mobile-nav-extras">	              @guest
 	                <div class="mobile-nav-actions">
                     <a href="{{ route('search') }}" class="btn btn-outline">{{ __('public.common.search') }}</a>
-                    <a href="{{ route('books.index') }}" class="btn btn-outline">{{ __('public.layout.nav.library') }}</a>
 	                  <a href="{{ route('login') }}" class="btn btn-outline">{{ __('public.common.login') }}</a>
 	                  <a href="{{ route('register') }}" class="btn">{{ __('public.common.register') }}</a>
 	                </div>
@@ -457,7 +452,6 @@
                 </div>
 			                <div class="mobile-nav-actions mobile-nav-actions--auth">
 			                  <a href="{{ route('exam.index') }}" class="btn btn-outline">{{ __('public.layout.menu.exams') }}</a>
-	                    <a href="{{ route('books.index') }}" class="btn btn-outline">{{ __('public.layout.nav.library') }}</a>
 			                  <a href="{{ route('profile.show') }}" class="btn btn-outline">{{ __('public.layout.menu.profile') }}</a>
 	                    <a href="{{ route('feature-requests.index') }}" class="btn btn-outline">{{ __('public.layout.feature_requests') }}</a>
 	                  @if($canCreateCourse)
@@ -762,7 +756,6 @@
         <div class="footer-column">
           <h4 class="footer-title">{{ __('public.layout.resources') }}</h4>
           <ul class="footer-links">
-            <li><a href="{{ route('books.index') }}">{{ __('public.layout.nav.library') }}</a></li>
             <li><a href="{{ route('calendar') }}">{{ __('public.layout.nav.calendar') }}</a></li>
             <li><a href="{{ route('teacher') }}">{{ __('public.layout.nav.teachers') }}</a></li>
             <li><a href="{{ route('feature-requests.index') }}">{{ __('public.layout.feature_requests') }}</a></li>

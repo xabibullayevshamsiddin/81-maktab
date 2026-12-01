@@ -6,7 +6,7 @@ use App\Http\Controllers\CourseEnrollmentController;
 use App\Http\Controllers\FeatureRequestController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
-use App\Http\Controllers\PublicBookController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PublicCourseController;
 use App\Http\Controllers\PublicPostController;
 use App\Http\Controllers\PublicTeacherController;
@@ -17,6 +17,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'home'])->name('home');
 Route::redirect('home', '/')->name('home.redirect');
 Route::get('lang/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
+
+// Bazada saqlangan media fayllar (Vercel: read-only fayl tizimi o'rniga).
+Route::get('media/{path}', [MediaController::class, 'show'])
+    ->where('path', '.*')
+    ->name('media.show');
 
 Route::middleware('page.lock')->group(function () {
 
@@ -103,12 +108,6 @@ Route::get('feature-requests', [FeatureRequestController::class, 'index'])->name
 Route::post('contact', [HomeController::class, 'storeContact'])
     ->middleware('throttle:10,1')
     ->name('contact.store');
-
-// Kutubxona
-Route::get('kutubxona', [PublicBookController::class, 'index'])->name('books.index');
-Route::get('kutubxona/{book}', [PublicBookController::class, 'show'])->name('books.show');
-Route::get('kutubxona/{book}/stream', [PublicBookController::class, 'stream'])->name('books.stream');
-Route::get('kutubxona/{book}/download', [PublicBookController::class, 'download'])->name('books.download');
 
 Route::get('sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('robots.txt', [SitemapController::class, 'robots'])->name('robots');
