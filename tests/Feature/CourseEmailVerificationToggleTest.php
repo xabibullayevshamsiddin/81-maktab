@@ -286,6 +286,27 @@ class CourseEmailVerificationToggleTest extends TestCase
         $pendingPage->assertDontSee('course-open-request-form', false);
     }
 
+    public function test_cabinet_course_open_button_sends_request_without_opening_course_page(): void
+    {
+        $teacherUser = $this->teacherUser('header-request@example.com', 'Header Requester');
+
+        $home = $this->actingAs($teacherUser)->get(route('home'));
+        $home->assertOk();
+        $home->assertSee('action="'.route('teacher.courses.request').'"', false);
+        $home->assertDontSee('href="'.route('teacher.courses.create').'"', false);
+
+        // Kabinetdagi tugma bosilganda so'rov yuboriladi va foydalanuvchi o'sha sahifada qoladi.
+        $response = $this->actingAs($teacherUser)
+            ->from(route('home'))
+            ->post(route('teacher.courses.request'));
+
+        $response->assertRedirect(route('home'));
+        $this->assertDatabaseHas('users', [
+            'id' => $teacherUser->id,
+            'course_open_request_pending' => true,
+        ]);
+    }
+
     public function test_admin_approval_updates_teacher_course_open_flags(): void
     {
         $admin = $this->adminUser();

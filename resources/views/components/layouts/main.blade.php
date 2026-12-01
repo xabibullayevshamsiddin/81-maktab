@@ -408,10 +408,13 @@
                           <span>{{ __('public.layout.menu.course_open') }} <small class="nav-dropdown-item-note">{{ __('public.layout.wait_admin_approval_profile') }}</small></span>
                         </span>
                       @elseif($teacherNeedsCourseOpenRequest)
-                        		                      <a class="nav-dropdown-item" href="{{ route('teacher.courses.create') }}">
-                          <i class="fa-solid fa-paper-plane"></i>
-                          {{ __('public.layout.course_request_action') }}
-                        </a>
+                        <form class="nav-dropdown-form" action="{{ route('teacher.courses.request') }}" method="POST">
+                          @csrf
+                          <button type="submit" class="nav-dropdown-item">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            {{ __('public.layout.course_request_action') }}
+                          </button>
+                        </form>
                       @endif
                       @if($canAccessDashboard)
                         <a class="nav-dropdown-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
@@ -457,7 +460,10 @@
 	                  @if($canCreateCourse)
 	                    <a href="{{ route('teacher.courses.create') }}" class="btn btn-outline">{{ __('public.layout.menu.course_open') }}</a>
 	                  @elseif($teacherNeedsCourseOpenRequest)
-	                    <a href="{{ route('teacher.courses.create') }}" class="btn btn-outline">{{ __('public.layout.course_request_short') }}</a>
+	                    <form action="{{ route('teacher.courses.request') }}" method="POST" class="mobile-nav-form">
+	                      @csrf
+	                      <button type="submit" class="btn btn-outline">{{ __('public.layout.course_request_short') }}</button>
+	                    </form>
 	                  @elseif($teacherCourseOpenPending)
 	                    <span class="btn btn-outline" style="opacity:.75;pointer-events:none;">{{ __('public.layout.course_pending_short') }}</span>
 	                  @endif

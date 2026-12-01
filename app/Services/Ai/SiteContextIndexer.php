@@ -401,7 +401,7 @@ class SiteContextIndexer
 
         $lines = [
             '=== 4-BOB: MAKTAB USTOZLARI KATALOGI (JONLI BAZA) ===',
-            '- Saytda ro\'yxatga olingan faol ustozlar soni: '.$teachers->count().' nafar (Ustozlar sahifasi: '.$this->safeRoute('teacher', '/teacher').')',
+            '- Faol ustozlar: '.$teachers->count().' nafar (Ustozlar sahifasi: '.$this->safeRoute('teacher', '/teacher').')',
         ];
 
         if ($teachers->isEmpty()) {
@@ -410,30 +410,32 @@ class SiteContextIndexer
             return implode("\n", $lines);
         }
 
-        foreach ($teachers as $teacher) {
-            $parts = [
-                $this->cleanText($teacher->full_name, 100),
-            ];
-            if (filled($teacher->subject)) {
-                $parts[] = 'Fan: '.$this->cleanText($teacher->subject, 60);
-            }
-            if (filled($teacher->lavozim)) {
-                $parts[] = 'Lavozim: '.$this->cleanText($teacher->lavozim, 60);
-            }
-            if (filled($teacher->toifa)) {
-                $parts[] = 'Toifa: '.$this->cleanText($teacher->toifa, 40);
-            }
-            if ((int) ($teacher->experience_years ?? 0) > 0) {
-                $parts[] = 'Staj: '.((int) $teacher->experience_years).' yil';
-            }
-            if (filled($teacher->grades)) {
-                $parts[] = 'Sinflar: '.$this->cleanText($teacher->grades, 40);
-            }
-            if (filled($teacher->slug)) {
-                $parts[] = 'Profil: '.$this->safeRoute('teacher.show', '/teacher/'.$teacher->slug, ['teacher' => $teacher->slug]);
-            }
+        // Fanlar bo'yicha ixcham guruhlash (barcha ustozlar to'liq ismlari bilan kiradi, token tejaydi)
+        $grouped = $teachers->groupBy(function (Teacher $t): string {
+            $subject = trim((string) $t->subject);
 
-            $lines[] = '  - '.implode(' | ', $parts);
+            return $subject !== '' ? $this->cleanText($subject, 50) : 'Boshqa fanlar';
+        });
+
+        foreach ($grouped as $subject => $subjectTeachers) {
+            $entries = $subjectTeachers->map(function (Teacher $teacher): string {
+                $meta = [];
+                if (filled($teacher->lavozim) && mb_strtolower(trim((string) $teacher->lavozim), 'UTF-8') !== "o'qituvchi") {
+                    $meta[] = $this->cleanText($teacher->lavozim, 35);
+                }
+                if (filled($teacher->toifa)) {
+                    $meta[] = $this->cleanText($teacher->toifa, 25);
+                }
+                if ((int) ($teacher->experience_years ?? 0) > 0) {
+                    $meta[] = ((int) $teacher->experience_years).'y';
+                }
+
+                $name = $this->cleanText($teacher->full_name, 70);
+
+                return $meta !== [] ? "{$name} (".implode(', ', $meta).')' : $name;
+            })->implode('; ');
+
+            $lines[] = "  - {$subject} ({$subjectTeachers->count()}): {$entries}";
         }
 
         return implode("\n", $lines);
@@ -724,17 +726,18 @@ class SiteContextIndexer
                 ->get();
 
             foreach ($matchedTeachers as $teacher) {
-                $bio = $this->cleanText((string) $teacher->bio, 600);
-                $achievements = $this->cleanText((string) $teacher->achievements, 600);
-                if ($bio === '' && $achievements === '') {
-                    continue;
-                }
-
+                $bio = $this->cleanText((string) $teacher->bio, 450);
+                $achievements = $this->cleanText((string) $teacher->achievements, 450);
                 $url = $this->safeRoute('teacher.show', '/teacher/'.$teacher->slug, ['teacher' => $teacher->slug]);
+
                 $deepLines[] = sprintf(
-                    "- [USTOZ BATAFSIL PROFILI] %s (%s, Havola: %s):%s%s",
+                    "- [USTOZ PROFILI] %s | Fan: %s | Lavozim: %s | Toifa: %s | Staj: %d yil | Sinflar: %s | Havola: %s%s%s",
                     $this->cleanText($teacher->full_name, 100),
-                    $this->cleanText((string) $teacher->subject, 60),
+                    $this->cleanText((string) ($teacher->subject ?: '-'), 60),
+                    $this->cleanText((string) ($teacher->lavozim ?: '-'), 60),
+                    $this->cleanText((string) ($teacher->toifa ?: '-'), 40),
+                    (int) ($teacher->experience_years ?? 0),
+                    $this->cleanText((string) ($teacher->grades ?: '-'), 40),
                     $url,
                     $bio !== '' ? "\n  Bio: {$bio}" : '',
                     $achievements !== '' ? "\n  Yutuqlari: {$achievements}" : ''
