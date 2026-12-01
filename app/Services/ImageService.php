@@ -55,6 +55,10 @@ class ImageService
 
         Storage::disk('public')->put($path, $binary);
 
+        if (! Storage::disk('public')->exists($path)) {
+            throw new \RuntimeException("Rasmni saqlab bo'lmadi: {$path}");
+        }
+
         return $path;
     }
 
@@ -177,6 +181,10 @@ class ImageService
 
         $path = trim($directory, '/').'/'.Str::uuid().'.webp';
         Storage::disk('public')->put($path, $binary);
+
+        if (! Storage::disk('public')->exists($path)) {
+            throw new \RuntimeException("Rasmni saqlab bo'lmadi: {$path}");
+        }
 
         return $path;
     }

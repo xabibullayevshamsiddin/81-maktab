@@ -173,11 +173,8 @@
           @endif
 
           <input type="text" name="title" class="comment-input" placeholder="{{ __('public.course_create.title_placeholder') }}" value="{{ old('title') }}" required>
-          <input type="text" name="title_en" class="comment-input" placeholder="{{ __('public.course_create.title_en_placeholder') }}" value="{{ old('title_en') }}">
           <input type="text" name="price" class="comment-input" placeholder="{{ __('public.course_create.price_placeholder') }}" value="{{ old('price') }}" required>
-          <input type="text" name="price_en" class="comment-input" placeholder="{{ __('public.course_create.price_en_placeholder') }}" value="{{ old('price_en') }}">
           <input type="text" name="duration" class="comment-input" placeholder="{{ __('public.course_create.duration_placeholder') }}" value="{{ old('duration') }}" required>
-          <input type="text" name="duration_en" class="comment-input" placeholder="{{ __('public.course_create.duration_en_placeholder') }}" value="{{ old('duration_en') }}">
           <label class="comment-label" for="course-start-date">{{ __('public.course_create.start_date') }}</label>
           @include('partials.flatpickr-inline-date-field', [
             'name' => 'start_date',
@@ -197,7 +194,6 @@
           @enderror
 
           <textarea name="description" rows="5" class="comment-input" placeholder="{{ __('public.course_create.description_placeholder') }}" required>{{ old('description') }}</textarea>
-          <textarea name="description_en" rows="5" class="comment-input" placeholder="{{ __('public.course_create.description_en_placeholder') }}">{{ old('description_en') }}</textarea>
 
           <label for="course-image" class="comment-label">{{ __('public.course_create.image_label') }}</label>
           <input type="file" id="course-image" name="image" class="comment-input" accept="image/jpeg,image/png,image/webp">

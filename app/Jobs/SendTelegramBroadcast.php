@@ -33,12 +33,14 @@ class SendTelegramBroadcast implements ShouldQueue
      * @param string $audience Audience turi: all, teachers, donors, students
      * @param int|null $broadcastId telegram_broadcasts jadvalidagi ID (logging uchun)
      * @param int|null $userId Faqat bitta foydalanuvchiga yuborish uchun
+     * @param int|null $excludeUserId Xabar yuborilmaydigan foydalanuvchi (masalan, kurs muallifi)
      */
     public function __construct(
         private readonly string $message,
         private readonly string $audience = 'all',
         private readonly ?int $broadcastId = null,
         private readonly ?int $userId = null,
+        private readonly ?int $excludeUserId = null,
     ) {
         $this->onQueue('broadcasts');
     }
@@ -111,6 +113,10 @@ class SendTelegramBroadcast implements ShouldQueue
             ->where('telegram_chat_id', '>', 0)
             ->with('roleRelation')
             ->select('id', 'name', 'telegram_chat_id', 'role_id', 'donation_rank');
+
+        if ($this->excludeUserId !== null) {
+            $query->where('id', '!=', $this->excludeUserId);
+        }
 
         $users = match ($this->audience) {
             'teachers' => $query->get()->filter(fn($u) => $u->isTeacher()),

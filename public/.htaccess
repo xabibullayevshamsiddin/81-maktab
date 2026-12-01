@@ -1,36 +1,17 @@
-# Katta video/post yuklash (50MB dan oshganda).
-# Faqat Apache + mod_php da ishlaydi. FastCGI / PHP-CGI da ishlamasa — OSPanel: modul sozlamalari → PHP → php.ini:
-#   upload_max_filesize = 1024M
-#   post_max_size = 1024M
-#   (post_max_size har doim upload_max_filesize dan katta yoki teng bo‘lsin)
-
-<IfModule php_module>
-  php_value upload_max_filesize 1024M
-  php_value post_max_size 1024M
-  php_value max_execution_time 600
-  php_value max_input_time 600
-  php_value memory_limit 512M
-</IfModule>
-
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/plain text/html text/xml text/css text/javascript
-  AddOutputFilterByType DEFLATE application/javascript application/x-javascript application/json application/xml
-  AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE text/plain text/html text/xml text/css text/javascript
+    AddOutputFilterByType DEFLATE application/javascript application/json application/xml image/svg+xml
 </IfModule>
 
 <IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresByType text/css "access plus 1 month"
-  ExpiresByType application/javascript "access plus 1 month"
-  ExpiresByType text/javascript "access plus 1 month"
-  ExpiresByType image/jpeg "access plus 1 year"
-  ExpiresByType image/png "access plus 1 year"
-  ExpiresByType image/webp "access plus 1 year"
-  ExpiresByType image/gif "access plus 1 year"
-  ExpiresByType image/svg+xml "access plus 1 year"
-  ExpiresByType image/x-icon "access plus 1 year"
-  ExpiresByType font/woff2 "access plus 1 year"
-  ExpiresByType font/woff "access plus 1 year"
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
 </IfModule>
 
 <IfModule mod_rewrite.c>
@@ -39,7 +20,6 @@
     </IfModule>
 
     RewriteEngine On
-    RewriteBase /81-maktab/public/
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
@@ -49,11 +29,6 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
-
-    # Serve storage files directly from storage/app/public (OSPanel Junction fix)
-    RewriteCond %{REQUEST_URI} ^/81-maktab/public/storage/(.*)$
-    RewriteCond %{DOCUMENT_ROOT}/81-maktab/storage/app/public/%1 -f
-    RewriteRule ^storage/(.*)$ ../../storage/app/public/$1 [L]
 
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d

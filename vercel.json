@@ -18,6 +18,10 @@
       "dest": "/public/$1"
     },
     {
+      "src": "/media/(.*)",
+      "dest": "/api/index.php"
+    },
+    {
       "src": "/(.*)\\.(css|js|png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|eot|map)",
       "dest": "/public/$1.$2"
     },
@@ -39,6 +43,7 @@
     "CACHE_LIMITER_STORE": "file",
     "AI_HISTORY_CACHE_STORE": "file",
     "SESSION_DRIVER": "cookie",
-    "LOG_CHANNEL": "stderr"
+    "LOG_CHANNEL": "stderr",
+    "MEDIA_DRIVER": "db"
   }
 }

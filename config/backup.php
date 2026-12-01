@@ -2,6 +2,9 @@
 
 return [
 
+    // Kunlik avtomatik backup jadvali yoqilgan/o'chirilgani (App\Console\Kernel).
+    'schedule_enabled' => (bool) env('BACKUP_SCHEDULE_ENABLED', false),
+
     'backup' => [
         /*
          * The name of this application. You can use this name to monitor

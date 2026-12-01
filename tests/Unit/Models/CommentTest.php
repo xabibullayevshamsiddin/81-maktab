@@ -14,7 +14,8 @@ class CommentTest extends TestCase
 
     private function createPost(): Post
     {
-        $category = Category::query()->create(["name" => "Test Cat"]);
+        $category = Category::query()->create(["name" => "Test Cat " . uniqid()]);
+
         return Post::query()->create([
             "title" => "Test Post",
             "slug" => "test-post-" . uniqid(),
@@ -25,53 +26,42 @@ class CommentTest extends TestCase
         ]);
     }
 
+    private function createComment(Post $post, array $attributes = []): Comment
+    {
+        return Comment::query()->create(array_merge([
+            "post_id" => $post->id,
+            "author_name" => "Ali",
+            "body" => "Great post!",
+            "is_approved" => true,
+        ], $attributes));
+    }
+
     public function test_can_be_created(): void
     {
         $post = $this->createPost();
-        $comment = Comment::query()->create([
-            "commentable_type" => Post::class,
-            "commentable_id" => $post->id,
-            "user_name" => "Ali",
-            "body" => "Great post!",
-            "is_approved" => true,
-        ]);
+        $this->createComment($post, ["body" => "Great post!"]);
 
         $this->assertDatabaseHas("comments", ["body" => "Great post!"]);
     }
 
-    public function test_commentable_polymorphic(): void
+    public function test_belongs_to_post(): void
     {
         $post = $this->createPost();
-        $comment = Comment::query()->create([
-            "commentable_type" => Post::class,
-            "commentable_id" => $post->id,
-            "user_name" => "Ali",
-            "body" => "Nice!",
-            "is_approved" => true,
-        ]);
+        $comment = $this->createComment($post);
 
-        $this->assertInstanceOf(Post::class, $comment->commentable);
-        $this->assertSame($post->id, $comment->commentable->id);
+        $this->assertInstanceOf(Post::class, $comment->post);
+        $this->assertSame($post->id, $comment->post->id);
     }
 
     public function test_replies_relation(): void
     {
         $post = $this->createPost();
-        $parent = Comment::query()->create([
-            "commentable_type" => Post::class,
-            "commentable_id" => $post->id,
-            "user_name" => "Parent",
-            "body" => "Parent comment",
-            "is_approved" => true,
-        ]);
+        $parent = $this->createComment($post, ["body" => "Parent comment"]);
 
-        Comment::query()->create([
-            "commentable_type" => Post::class,
-            "commentable_id" => $post->id,
+        $this->createComment($post, [
             "parent_id" => $parent->id,
-            "user_name" => "Child",
+            "author_name" => "Child",
             "body" => "Reply comment",
-            "is_approved" => true,
         ]);
 
         $this->assertCount(1, $parent->fresh()->replies);
@@ -80,26 +70,19 @@ class CommentTest extends TestCase
     public function test_approval_filter(): void
     {
         $post = $this->createPost();
-        Comment::query()->create([
-            "commentable_type" => Post::class, "commentable_id" => $post->id,
-            "user_name" => "A", "body" => "Approved", "is_approved" => true,
-        ]);
-        Comment::query()->create([
-            "commentable_type" => Post::class, "commentable_id" => $post->id,
-            "user_name" => "B", "body" => "Pending", "is_approved" => false,
-        ]);
+        $this->createComment($post, ["body" => "Approved", "is_approved" => true]);
+        $this->createComment($post, ["body" => "Pending", "is_approved" => false]);
 
         $this->assertCount(1, Comment::query()->where("is_approved", true)->get());
         $this->assertCount(1, Comment::query()->where("is_approved", false)->get());
+        $this->assertCount(1, Comment::query()->approved()->get());
+        $this->assertCount(1, Comment::query()->pending()->get());
     }
 
     public function test_likes_relation(): void
     {
         $post = $this->createPost();
-        $comment = Comment::query()->create([
-            "commentable_type" => Post::class, "commentable_id" => $post->id,
-            "user_name" => "Ali", "body" => "Liked", "is_approved" => true,
-        ]);
+        $comment = $this->createComment($post, ["body" => "Liked"]);
 
         $this->assertCount(0, $comment->likes);
     }
@@ -107,17 +90,23 @@ class CommentTest extends TestCase
     public function test_has_parent(): void
     {
         $post = $this->createPost();
-        $parent = Comment::query()->create([
-            "commentable_type" => Post::class, "commentable_id" => $post->id,
-            "user_name" => "P", "body" => "Parent", "is_approved" => true,
-        ]);
-        $child = Comment::query()->create([
-            "commentable_type" => Post::class, "commentable_id" => $post->id,
+        $parent = $this->createComment($post, ["body" => "Parent"]);
+        $child = $this->createComment($post, [
             "parent_id" => $parent->id,
-            "user_name" => "C", "body" => "Child", "is_approved" => true,
+            "body" => "Child",
         ]);
 
         $this->assertNotNull($child->parent);
         $this->assertSame($parent->id, $child->parent->id);
+    }
+
+    public function test_for_post_scope(): void
+    {
+        $post = $this->createPost();
+        $otherPost = $this->createPost();
+        $this->createComment($post);
+        $this->createComment($otherPost);
+
+        $this->assertCount(1, Comment::query()->forPost($post->id)->get());
     }
 }

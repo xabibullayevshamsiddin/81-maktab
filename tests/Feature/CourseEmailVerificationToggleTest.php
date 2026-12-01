@@ -148,7 +148,7 @@ class CourseEmailVerificationToggleTest extends TestCase
             'reason' => $requestReason,
         ]);
 
-        $requestResponse->assertRedirect(route('profile.show'));
+        $requestResponse->assertOk()->assertJson(['ok' => true]);
         $this->assertDatabaseHas('users', [
             'id' => $teacherUser->id,
             'course_open_request_pending' => true,
@@ -194,7 +194,7 @@ class CourseEmailVerificationToggleTest extends TestCase
             'start_date' => now()->addWeeks(2)->toDateString(),
         ]);
 
-        $secondCreateResponse->assertRedirect(route('profile.show'));
+        $secondCreateResponse->assertRedirect(route('profile.show', ['panel' => 'activity']));
         $this->assertDatabaseMissing('courses', [
             'title' => 'Ikkinchi kurs',
             'created_by' => $teacherUser->id,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use App\Models\User;
+use App\Services\CourseTelegramAnnouncer;
 use Illuminate\Http\Request;
 
 class AdminCourseController extends Controller
@@ -79,12 +80,19 @@ class AdminCourseController extends Controller
         ]);
 
         $status = $validated['status'];
+        $wasPublished = $course->status === Course::STATUS_PUBLISHED;
+
         $course->update([
             'status' => $status,
             'rejection_reason' => $status === 'published' ? null : ($validated['rejection_reason'] ?? $course->rejection_reason),
         ]);
         
         forget_public_course_caches();
+
+        // Kurs birinchi marta e'lon qilinsa — hammaga Telegram xabari
+        if (! $wasPublished) {
+            app(CourseTelegramAnnouncer::class)->announce($course);
+        }
 
         $msg = "Kurs holati yangilandi.";
         if ($status === 'published') {

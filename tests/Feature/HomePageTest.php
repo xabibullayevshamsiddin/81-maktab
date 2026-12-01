@@ -108,6 +108,7 @@ class HomePageTest extends TestCase
         $response = $this->post(route("contact.store"), [
             "name" => "Ali",
             "email" => "ali@example.com",
+            "phone" => "+998901234567",
             "message" => "Test message.",
         ]);
 

@@ -1,5 +1,11 @@
 <?php
 
+// Vercel'da fayl tizimi faqat o'qish uchun; media bazada saqlanadi.
+$onVercel = isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL']) || getenv('VERCEL');
+$mediaDriver = strtolower(trim((string) env('MEDIA_DRIVER', $onVercel ? 'db' : '')));
+$useMediaDatabase = $mediaDriver === 'db';
+$s3Bucket = env('AWS_BUCKET');
+
 return [
 
     /*
@@ -37,12 +43,15 @@ return [
         ],
 
         'public' => [
-            'driver'     => env('PUBLIC_FILESYSTEM_DRIVER', env('AWS_BUCKET') ? 's3' : 'local'),
+            'driver'     => $useMediaDatabase ? 'media-db' : env('PUBLIC_FILESYSTEM_DRIVER', $s3Bucket ? 's3' : 'local'),
+            // media-db diskida ildiz yo'l kerak emas — fayllar bazada saqlanadi.
             // Local va Render uchun moslashuvchan:
             // Agar public/storage oddiy papka bo'lsa (Local OSPanel), o'sha joyga yozadi.
             // Agar Render muhiti bo'lsa (symlink bo'lmasa), storage/app/public ga yozadi.
-            'root'       => env('AWS_BUCKET') ? '' : (file_exists(public_path('storage')) && !is_link(public_path('storage')) ? public_path('storage') : storage_path('app/public')),
-            'url'        => env('PUBLIC_FILESYSTEM_URL', env('AWS_URL') ?: (env('APP_URL') ? rtrim((string) env('APP_URL'), '/').'/storage' : null)),
+            'root'       => $useMediaDatabase || $s3Bucket ? '' : (file_exists(public_path('storage')) && !is_link(public_path('storage')) ? public_path('storage') : storage_path('app/public')),
+            'url'        => $useMediaDatabase
+                ? rtrim((string) env('APP_URL'), '/').'/media'
+                : env('PUBLIC_FILESYSTEM_URL', env('AWS_URL') ?: (env('APP_URL') ? rtrim((string) env('APP_URL'), '/').'/storage' : null)),
             'visibility' => 'public',
             'key'        => env('AWS_ACCESS_KEY_ID'),
             'secret'     => env('AWS_SECRET_ACCESS_KEY'),

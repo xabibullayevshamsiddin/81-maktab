@@ -85,8 +85,14 @@ class MiddlewareTest extends TestCase
 
         $this->actingAs($user)
             ->from(route("home"))
-            ->get(route("courses"))
+            ->put(route("profile.email.update"), ["email" => "new-" . uniqid() . "@test.com"])
             ->assertRedirect(route("home"));
+
+        // AJAX/JSON so'rovlar uchun ham blok saqlanadi (redirect emas, 403).
+        $this->actingAs($user)
+            ->postJson(route("chat.send"), ["message" => "Salom"])
+            ->assertForbidden()
+            ->assertJson(["user_blocked" => true]);
     }
 
     public function test_admin_can_access_admin_pages(): void
@@ -100,8 +106,13 @@ class MiddlewareTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route("admin.settings.index"))
+            ->get(route("admin.courses.index"))
             ->assertOk();
+
+        // Sozlamalar faqat super_admin uchun — admin uchun 403 bo'lishi kerak.
+        $this->actingAs($admin)
+            ->get(route("admin.settings.index"))
+            ->assertForbidden();
     }
 
     public function test_editor_cannot_access_super_admin_pages(): void
