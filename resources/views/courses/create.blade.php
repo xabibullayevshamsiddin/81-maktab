@@ -167,8 +167,6 @@
               <p class="comment-hint">{!! __('profile.course_open.intro') !!}</p>
               <form method="POST" action="{{ route('teacher.courses.request') }}" id="course-open-request-form">
                 @csrf
-                <label class="comment-label" for="course-open-reason">{{ __('profile.course_open.reason_label') }}</label>
-                <textarea id="course-open-reason" name="reason" rows="4" class="comment-input" placeholder="{{ __('profile.course_open.reason_placeholder') }}"></textarea>
                 <p class="form-message" id="course-open-request-error" style="display:none;color:#b91c1c;"></p>
                 <button type="button" class="btn" id="course-open-request-btn">
                   <i class="fa-solid fa-paper-plane"></i> {{ __('profile.course_open.request_button') }}
@@ -250,20 +248,11 @@
       var btn = document.getElementById('course-open-request-btn');
       var errorEl = document.getElementById('course-open-request-error');
       var pendingText = @json(__('profile.course_open.request_sent_pending'));
-      var minLengthText = @json(__('profile.course_open.reason_min_length'));
       var submittingText = @json(__('profile.submitting'));
       var serverErrorText = @json(__('profile.js.server_error'));
       var invalidResponseText = @json(__('profile.js.validate_fields'));
 
       btn.addEventListener('click', function () {
-        var reason = form.querySelector('textarea[name="reason"]');
-        if (reason && reason.value.trim().length < 10) {
-          errorEl.textContent = minLengthText;
-          errorEl.style.display = 'block';
-          reason.focus();
-          return;
-        }
-
         errorEl.style.display = 'none';
         btn.disabled = true;
         var originalText = btn.innerHTML;

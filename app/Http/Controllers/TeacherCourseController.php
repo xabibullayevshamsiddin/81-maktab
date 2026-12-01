@@ -399,9 +399,13 @@ class TeacherCourseController extends Controller
                 ."━━━━━━━━━━━━━━━━━━━━\n\n"
                 ."👨‍🏫 <b>O'qituvchi:</b> ".htmlspecialchars($teacher->name)."\n"
                 ."📧 <b>Email:</b> ".htmlspecialchars($teacher->email)."\n"
-                ."📞 <b>Telefon:</b> ".htmlspecialchars($teacher->phone ?? 'Ko\'rsatilmagan')."\n"
-                ."💼 <b>Sabab:</b> ".htmlspecialchars($reason ?: 'Ko\'rsatilmagan')."\n"
-                ."\n━━━━━━━━━━━━━━━━━━━━\n"
+                ."📞 <b>Telefon:</b> ".htmlspecialchars($teacher->phone ?? 'Ko\'rsatilmagan')."\n";
+
+            if ($reason !== '') {
+                $message .= "💼 <b>Sabab:</b> ".htmlspecialchars($reason)."\n";
+            }
+
+            $message .= "\n━━━━━━━━━━━━━━━━━━━━\n"
                 ."Ruxsat berasizmi?";
 
             $telegram->sendInlineConfirm(
