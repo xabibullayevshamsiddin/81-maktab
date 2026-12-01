@@ -200,7 +200,7 @@ class CourseEmailVerificationToggleTest extends TestCase
 
         $requestReason = "O'quvchilar uchun robototexnika bo'yicha amaliy kurs ochmoqchiman.";
 
-        $requestResponse = $this->actingAs($teacherUser)->post(route('teacher.courses.request'), [
+        $requestResponse = $this->actingAs($teacherUser)->postJson(route('teacher.courses.request'), [
             'reason' => $requestReason,
         ]);
 
@@ -266,12 +266,15 @@ class CourseEmailVerificationToggleTest extends TestCase
         $page->assertOk();
         $page->assertSee('Kurs ochish ruxsati');
         $page->assertSee('course-open-request-form', false);
+        $page->assertDontSee('name="reason"', false);
 
-        $requestResponse = $this->actingAs($teacherUser)->post(route('teacher.courses.request'), [
-            'reason' => "7-sinflar uchun qo'shimcha matematika kursi ochmoqchiman.",
-        ]);
+        // Oddiy forma: tugma bosilganda so'rov yuboriladi va foydalanuvchi shu sahifada qoladi.
+        $requestResponse = $this->actingAs($teacherUser)
+            ->from(route('teacher.courses.create'))
+            ->post(route('teacher.courses.request'));
 
-        $requestResponse->assertOk()->assertJson(['ok' => true]);
+        $requestResponse->assertRedirect(route('teacher.courses.create'));
+        $requestResponse->assertSessionHas('success');
         $this->assertDatabaseHas('users', [
             'id' => $teacherUser->id,
             'course_open_request_pending' => true,

@@ -136,19 +136,19 @@ class TeacherCourseController extends Controller
                 ? "Donor imtiyozlaringiz bilan jami {$user->donorCourseLimit()} ta kurs ochdingiz."
                 : "Bitta o'qituvchi akkaunti faqat bitta kurs ocha oladi.";
 
-            return response()->json(['ok' => false, 'message' => $message, 'toast_type' => 'warning']);
+            return $this->courseOpenRequestResponse($request, false, $message, 'warning');
         }
 
         if ($user->hasCourseOpenApproval()) {
             $message = 'Admin sizga ruxsat bergan, endi kursni ochishingiz mumkin.';
 
-            return response()->json(['ok' => true, 'message' => $message, 'toast_type' => 'success', 'redirect' => route('teacher.courses.create')]);
+            return $this->courseOpenRequestResponse($request, true, $message, 'success', route('teacher.courses.create'));
         }
 
         if ($user->hasPendingCourseOpenRequest()) {
             $message = "Kurs ochish so'rovingiz allaqachon yuborilgan. Admin javobini kuting.";
 
-            return response()->json(['ok' => false, 'message' => $message, 'toast_type' => 'warning']);
+            return $this->courseOpenRequestResponse($request, false, $message, 'warning');
         }
 
         $validated = $request->validated();
@@ -167,7 +167,29 @@ class TeacherCourseController extends Controller
 
         $message = "Kurs ochish uchun ruxsat so'rovi adminga yuborildi.";
 
-        return response()->json(['ok' => true, 'message' => $message, 'toast_type' => 'success']);
+        return $this->courseOpenRequestResponse($request, true, $message, 'success');
+    }
+
+    /**
+     * So'rov natijasi: AJAX uchun JSON, oddiy forma uchun o'sha sahifaga qaytish.
+     */
+    private function courseOpenRequestResponse(Request $request, bool $ok, string $message, string $toastType, ?string $redirectTo = null)
+    {
+        if ($request->expectsJson()) {
+            $payload = ['ok' => $ok, 'message' => $message, 'toast_type' => $toastType];
+
+            if ($redirectTo !== null) {
+                $payload['redirect'] = $redirectTo;
+            }
+
+            return response()->json($payload);
+        }
+
+        if ($redirectTo !== null) {
+            return redirect()->to($redirectTo)->with('success', $message)->with('toast_type', $toastType);
+        }
+
+        return back()->with($ok ? 'success' : 'error', $message)->with('toast_type', $toastType);
     }
 
     public function edit(Course $course)
