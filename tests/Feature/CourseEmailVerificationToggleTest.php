@@ -130,6 +130,62 @@ class CourseEmailVerificationToggleTest extends TestCase
         ]);
     }
 
+    public function test_zero_price_is_treated_as_free_course(): void
+    {
+        Mail::fake();
+
+        $admin = $this->adminUser();
+        $teacher = $this->activeTeacher();
+
+        config([
+            'courses.require_email_verification' => true,
+            'mail.enabled' => true,
+            'mail.code_delivery_enabled' => false,
+        ]);
+
+        $this->actingAs($admin)->post(route('teacher.courses.store'), [
+            'teacher_id' => $teacher->id,
+            'title' => 'Bepul matematika kursi',
+            'price' => '0',
+            'duration' => '1 oy',
+            'description' => 'Bepul tayyorlov kursi.',
+            'start_date' => now()->addWeek()->toDateString(),
+        ])->assertRedirect(route('courses'));
+
+        $this->actingAs($admin)->post(route('teacher.courses.store'), [
+            'teacher_id' => $teacher->id,
+            'title' => 'Bepul fizika kursi',
+            'price' => "0 so'm",
+            'duration' => '1 oy',
+            'description' => 'Bepul tayyorlov kursi.',
+            'start_date' => now()->addWeek()->toDateString(),
+        ])->assertRedirect(route('courses'));
+
+        $this->assertDatabaseHas('courses', ['title' => 'Bepul matematika kursi', 'price' => '']);
+        $this->assertDatabaseHas('courses', ['title' => 'Bepul fizika kursi', 'price' => '']);
+
+        $course = Course::query()->where('title', 'Bepul matematika kursi')->firstOrFail();
+        $this->assertSame('Bepul', $course->priceLabel());
+
+        $this->actingAs($admin)
+            ->get(route('courses.show', $course))
+            ->assertOk()
+            ->assertSee('Bepul');
+
+        $paid = Course::query()->create([
+            'created_by' => $admin->id,
+            'title' => 'Pullik kurs',
+            'price' => "450 000 so'm",
+            'duration' => '2 oy',
+            'description' => 'Pullik kurs.',
+            'start_date' => now()->addWeek()->toDateString(),
+            'status' => Course::STATUS_PUBLISHED,
+        ]);
+
+        $this->assertSame("450 000 so'm", $paid->priceLabel());
+        $this->assertFalse($paid->isZeroPrice());
+    }
+
     public function test_teacher_without_teacher_profile_can_request_approval_and_create_one_course(): void
     {
         Mail::fake();
@@ -194,12 +250,37 @@ class CourseEmailVerificationToggleTest extends TestCase
             'start_date' => now()->addWeeks(2)->toDateString(),
         ]);
 
-        $secondCreateResponse->assertRedirect(route('profile.show', ['panel' => 'activity']));
+        $secondCreateResponse->assertRedirect(route('teacher.courses.create'));
         $this->assertDatabaseMissing('courses', [
             'title' => 'Ikkinchi kurs',
             'created_by' => $teacherUser->id,
         ]);
         Mail::assertNothingSent();
+    }
+
+    public function test_teacher_can_request_course_open_from_course_create_page(): void
+    {
+        $teacherUser = $this->teacherUser('course-request@example.com', 'Course Requester');
+
+        $page = $this->actingAs($teacherUser)->get(route('teacher.courses.create'));
+        $page->assertOk();
+        $page->assertSee('Kurs ochish ruxsati');
+        $page->assertSee('course-open-request-form', false);
+
+        $requestResponse = $this->actingAs($teacherUser)->post(route('teacher.courses.request'), [
+            'reason' => "7-sinflar uchun qo'shimcha matematika kursi ochmoqchiman.",
+        ]);
+
+        $requestResponse->assertOk()->assertJson(['ok' => true]);
+        $this->assertDatabaseHas('users', [
+            'id' => $teacherUser->id,
+            'course_open_request_pending' => true,
+        ]);
+
+        $pendingPage = $this->actingAs($teacherUser)->get(route('teacher.courses.create'));
+        $pendingPage->assertOk();
+        $pendingPage->assertSee('Admin javobini kuting');
+        $pendingPage->assertDontSee('course-open-request-form', false);
     }
 
     public function test_admin_approval_updates_teacher_course_open_flags(): void

@@ -2,7 +2,7 @@
   $c = $bookmark->bookmarkable;
   $courseTitle = localized_model_value($c, 'title');
   $courseDescription = localized_model_value($c, 'description');
-  $coursePrice = localized_model_value($c, 'price');
+  $coursePrice = $c->priceLabel();
   $courseDuration = localized_model_value($c, 'duration');
 @endphp
 <article class="news-card post-card prime-glow-hover">

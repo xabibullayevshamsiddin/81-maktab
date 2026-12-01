@@ -146,6 +146,31 @@ class Course extends Model
     }
 
     /**
+     * Narx yorlig'i: 0 kiritilgan kurslar "Bepul" deb ko'rsatiladi.
+     */
+    public function priceLabel(): string
+    {
+        $price = trim(localized_model_value($this, 'price'));
+
+        if ($price !== '' && ! $this->isZeroPrice($price)) {
+            return $price;
+        }
+
+        return __('public.courses.free');
+    }
+
+    /**
+     * Narxda faqat 0 raqamlari borligini aniqlaydi (0, 0 so'm, 000 ...).
+     */
+    public function isZeroPrice(?string $price = null): bool
+    {
+        $price = trim((string) ($price ?? localized_model_value($this, 'price')));
+        $digits = preg_replace('/\D+/', '', $price);
+
+        return $digits !== '' && (int) $digits === 0;
+    }
+
+    /**
      * Karta uchun rasm: avval kurs rasmi, bo'lmasa public/temp/img/kurs.png.
      */
     public function coverImageUrl(): string

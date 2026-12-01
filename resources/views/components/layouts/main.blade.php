@@ -408,7 +408,7 @@
                           <span>{{ __('public.layout.menu.course_open') }} <small class="nav-dropdown-item-note">{{ __('public.layout.wait_admin_approval_profile') }}</small></span>
                         </span>
                       @elseif($teacherNeedsCourseOpenRequest)
-                        <a class="nav-dropdown-item" href="{{ route('profile.show', ['panel' => 'activity']) }}#course-open-request">
+                        		                      <a class="nav-dropdown-item" href="{{ route('teacher.courses.create') }}">
                           <i class="fa-solid fa-paper-plane"></i>
                           {{ __('public.layout.course_request_action') }}
                         </a>
@@ -457,7 +457,7 @@
 	                  @if($canCreateCourse)
 	                    <a href="{{ route('teacher.courses.create') }}" class="btn btn-outline">{{ __('public.layout.menu.course_open') }}</a>
 	                  @elseif($teacherNeedsCourseOpenRequest)
-	                    <a href="{{ route('profile.show', ['panel' => 'activity']) }}#course-open-request" class="btn btn-outline">{{ __('public.layout.course_request_short') }}</a>
+	                    <a href="{{ route('teacher.courses.create') }}" class="btn btn-outline">{{ __('public.layout.course_request_short') }}</a>
 	                  @elseif($teacherCourseOpenPending)
 	                    <span class="btn btn-outline" style="opacity:.75;pointer-events:none;">{{ __('public.layout.course_pending_short') }}</span>
 	                  @endif

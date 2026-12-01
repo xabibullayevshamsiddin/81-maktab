@@ -19,8 +19,14 @@ class TeacherCourseController extends Controller
         $user = $this->authorizeCreator();
         $isAdmin = $user->isAdmin();
 
-        if ($redirect = $this->teacherCourseBlockResponse($user)) {
-            return $redirect;
+        // Kurs ochish ruxsati holati shu sahifada ko'rsatiladi — profilga yubormaymiz.
+        $courseOpenState = 'approved';
+        if (! $isAdmin) {
+            if ($user->hasReachedCourseOpenLimit()) {
+                $courseOpenState = 'limit';
+            } elseif (! $user->hasCourseOpenApproval()) {
+                $courseOpenState = $user->hasPendingCourseOpenRequest() ? 'pending' : 'request';
+            }
         }
 
         $teachers = collect();
@@ -33,7 +39,7 @@ class TeacherCourseController extends Controller
                 ->get();
         }
 
-        return view('courses.create', compact('teachers', 'isAdmin', 'selectedTeacher', 'courseOwner'));
+        return view('courses.create', compact('teachers', 'isAdmin', 'selectedTeacher', 'courseOwner', 'courseOpenState'));
     }
 
     public function store(Request $request)
@@ -70,7 +76,7 @@ class TeacherCourseController extends Controller
             'image.image' => 'Fayl rasm bo‘lishi kerak.',
             'image.max' => 'Rasm hajmi 5 MB dan oshmasligi kerak.',
             'image.mimes' => 'Rasm JPG, PNG yoki WebP formatida bo‘lishi kerak.',
-            'price.regex' => "Narxda kamida bitta raqam bo'lishi kerak (masalan: 450 000 so'm).",
+            'price.regex' => "Narxda kamida bitta raqam bo'lishi kerak (bepul kurs uchun 0 yozing, masalan: 450 000 so'm).",
         ]);
 
         $teacherId = null;
@@ -85,8 +91,8 @@ class TeacherCourseController extends Controller
             'created_by' => (int) $user->id,
             'title' => $validated['title'],
             'title_en' => $validated['title_en'] ?? null,
-            'price' => $validated['price'] ?? null,
-            'price_en' => $validated['price_en'] ?? null,
+            'price' => $this->normalizePrice($validated['price'] ?? null),
+            'price_en' => $this->normalizePrice($validated['price_en'] ?? null),
             'duration' => $validated['duration'] ?? null,
             'duration_en' => $validated['duration_en'] ?? null,
             'description' => $validated['description'],
@@ -217,7 +223,7 @@ class TeacherCourseController extends Controller
             'image.image' => 'Fayl rasm bo‘lishi kerak.',
             'image.max' => 'Rasm hajmi 5 MB dan oshmasligi kerak.',
             'image.mimes' => 'Rasm JPG, PNG yoki WebP formatida bo‘lishi kerak.',
-            'price.regex' => "Narxda kamida bitta raqam bo'lishi kerak (masalan: 450 000 so'm).",
+            'price.regex' => "Narxda kamida bitta raqam bo'lishi kerak (bepul kurs uchun 0 yozing, masalan: 450 000 so'm).",
         ]);
 
         if ($isAdmin) {
@@ -236,8 +242,8 @@ class TeacherCourseController extends Controller
             'teacher_id' => $teacherId,
             'title' => $validated['title'],
             'title_en' => $validated['title_en'] ?? null,
-            'price' => $validated['price'] ?? null,
-            'price_en' => $validated['price_en'] ?? null,
+            'price' => $this->normalizePrice($validated['price'] ?? null),
+            'price_en' => $this->normalizePrice($validated['price_en'] ?? null),
             'duration' => $validated['duration'] ?? null,
             'duration_en' => $validated['duration_en'] ?? null,
             'description' => $validated['description'],
@@ -295,6 +301,26 @@ class TeacherCourseController extends Controller
             ->with('toast_type', 'warning');
     }
 
+    /**
+     * Narx 0 bo'lsa (0, 0 so'm va h.k.) kurs bepul hisoblanadi — narx bo'sh saqlanadi.
+     */
+    private function normalizePrice(?string $price): string
+    {
+        $price = trim((string) $price);
+
+        if ($price === '') {
+            return '';
+        }
+
+        $digits = preg_replace('/\D+/', '', $price);
+
+        if ($digits !== '' && (int) $digits === 0) {
+            return '';
+        }
+
+        return $price;
+    }
+
     private function authorizeCreator(): User
     {
         abort_unless(auth()->check(), 403);
@@ -323,7 +349,7 @@ class TeacherCourseController extends Controller
 
         if ($user->hasReachedCourseOpenLimit()) {
             return redirect()
-                ->route('profile.show', ['panel' => 'activity'])
+                ->route('teacher.courses.create')
                 ->with('error', $user->isDonor()
                     ? "Donor imtiyozlaringiz bilan jami {$user->donorCourseLimit()} ta kurs ochdingiz."
                     : "O'qituvchi akkaunti faqat bitta kurs yaratishi mumkin.")
@@ -333,14 +359,14 @@ class TeacherCourseController extends Controller
         if (! $user->hasCourseOpenApproval()) {
             if ($user->hasPendingCourseOpenRequest()) {
                 return redirect()
-                    ->route('profile.show', ['panel' => 'activity'])
+                    ->route('teacher.courses.create')
                     ->with('error', 'Kurs ochish uchun admin ruxsatini kuting.')
                     ->with('toast_type', 'warning');
             }
 
             return redirect()
-                ->route('profile.show', ['panel' => 'activity'])
-                ->with('error', "Kurs ochishdan oldin profildan admin ruxsatini so'rang.")
+                ->route('teacher.courses.create')
+                ->with('error', "Kurs ochish uchun avval admin ruxsatini so'rang.")
                 ->with('toast_type', 'warning');
         }
 

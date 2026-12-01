@@ -152,6 +152,31 @@
           @endif
         </div>
 
+        @if(($courseOpenState ?? 'approved') !== 'approved')
+          <div class="course-open-request-card" id="course-open-request-card" style="max-width:720px;padding:22px;border-radius:14px;border:1px solid var(--border, #d7e3f4);background:rgba(13,63,120,0.06);">
+            <h3><i class="fa-solid fa-book-open"></i> {{ __('profile.course_open.title') }}</h3>
+
+            @if($courseOpenState === 'pending')
+              <p class="comment-hint"><i class="fa-solid fa-clock"></i> {{ __('profile.course_open.pending') }}</p>
+              @if(filled(auth()->user()->course_open_request_reason))
+                <p class="comment-hint">{{ __('profile.course_open.reason_sent', ['reason' => auth()->user()->course_open_request_reason]) }}</p>
+              @endif
+            @elseif($courseOpenState === 'limit')
+              <p class="comment-hint">{{ __('profile.course_open.limit_reached') }}</p>
+            @else
+              <p class="comment-hint">{!! __('profile.course_open.intro') !!}</p>
+              <form method="POST" action="{{ route('teacher.courses.request') }}" id="course-open-request-form">
+                @csrf
+                <label class="comment-label" for="course-open-reason">{{ __('profile.course_open.reason_label') }}</label>
+                <textarea id="course-open-reason" name="reason" rows="4" class="comment-input" placeholder="{{ __('profile.course_open.reason_placeholder') }}"></textarea>
+                <p class="form-message" id="course-open-request-error" style="display:none;color:#b91c1c;"></p>
+                <button type="button" class="btn" id="course-open-request-btn">
+                  <i class="fa-solid fa-paper-plane"></i> {{ __('profile.course_open.request_button') }}
+                </button>
+              </form>
+            @endif
+          </div>
+        @else
         <form action="{{ route('teacher.courses.store') }}" method="POST" enctype="multipart/form-data" class="comment-form course-create-form" style="max-width: 720px;">
           @csrf
 
@@ -209,11 +234,73 @@
             @endif
           </button>
         </form>
+        @endif
       </div>
     </section>
   </main>
 
   @push('page_scripts')
     <script src="{{ app_public_asset('temp/js/course-create-page.js') }}?v={{ app_asset_version('temp/js/course-create-page.js') }}"></script>
+    @if(($courseOpenState ?? 'approved') === 'request')
+    <script>
+    (function () {
+      var form = document.getElementById('course-open-request-form');
+      if (!form) return;
+
+      var btn = document.getElementById('course-open-request-btn');
+      var errorEl = document.getElementById('course-open-request-error');
+      var pendingText = @json(__('profile.course_open.request_sent_pending'));
+      var minLengthText = @json(__('profile.course_open.reason_min_length'));
+      var submittingText = @json(__('profile.submitting'));
+      var serverErrorText = @json(__('profile.js.server_error'));
+      var invalidResponseText = @json(__('profile.js.validate_fields'));
+
+      btn.addEventListener('click', function () {
+        var reason = form.querySelector('textarea[name="reason"]');
+        if (reason && reason.value.trim().length < 10) {
+          errorEl.textContent = minLengthText;
+          errorEl.style.display = 'block';
+          reason.focus();
+          return;
+        }
+
+        errorEl.style.display = 'none';
+        btn.disabled = true;
+        var originalText = btn.innerHTML;
+        btn.textContent = submittingText;
+
+        fetch(form.action, {
+          method: 'POST',
+          headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
+          body: new FormData(form),
+        })
+          .then(function (response) {
+            return response.json().catch(function () {
+              return { ok: false, message: invalidResponseText };
+            });
+          })
+          .then(function (data) {
+            if (!data || !data.ok) {
+              var message = (data && data.message) || invalidResponseText;
+              if (window.showToast) window.showToast(message, (data && data.toast_type) || 'error');
+              errorEl.textContent = message;
+              errorEl.style.display = 'block';
+              return;
+            }
+
+            if (window.showToast) window.showToast(data.message, data.toast_type || 'success');
+            form.outerHTML = '<p class="comment-hint"><i class="fa-solid fa-clock"></i> ' + pendingText + '</p>';
+          })
+          .catch(function (e) {
+            if (window.showToast) window.showToast(serverErrorText + ': ' + e.message, 'error');
+          })
+          .finally(function () {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+          });
+      });
+    })();
+    </script>
+    @endif
   @endpush
 </x-loyouts.main>
