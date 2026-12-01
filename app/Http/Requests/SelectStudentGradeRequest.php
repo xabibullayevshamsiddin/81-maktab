@@ -57,15 +57,15 @@ class SelectStudentGradeRequest extends FormRequest
                 return;
             }
 
-            // Parse grade string like "3-A" into grade_number=3, section="A"
-            if (preg_match('/^(\d{1,2})-([A-Z0-9]+)$/i', $grade, $m) !== 1) {
+            // Parse grade string like "3-A" or "5-V UT/ДО" into grade_number and section
+            if (preg_match('/^(\d{1,2})-(.+)$/u', $grade, $m) !== 1) {
                 return;
             }
 
             $schoolClass = SchoolClass::query()
                 ->active()
                 ->where('grade_number', (int) $m[1])
-                ->where('section', strtoupper($m[2]))
+                ->where('section', SchoolClass::normalizeSection($m[2]))
                 ->first();
 
             if (! $schoolClass) {

@@ -29,7 +29,7 @@ class SchoolClass extends Model
     {
         static::saving(function (SchoolClass $schoolClass) {
             if (empty($schoolClass->grade_number) && !empty($schoolClass->name)) {
-                if (preg_match('/^(\d+)[-_\s]*([A-Za-z0-9]+)?/', $schoolClass->name, $matches)) {
+                if (preg_match('/^(\d+)[-_\s]*(.+)?$/u', trim($schoolClass->name), $matches)) {
                     $schoolClass->grade_number = (int) $matches[1];
                     if (empty($schoolClass->section) && !empty($matches[2])) {
                         $schoolClass->section = self::normalizeSection($matches[2]);
@@ -99,10 +99,12 @@ class SchoolClass extends Model
 
     public static function normalizeSection(string $section): string
     {
-        $section = Str::upper(trim($section));
-        $section = preg_replace('/[^A-Z0-9]/', '', $section) ?? '';
+        $section = mb_strtoupper(trim($section), 'UTF-8');
+        $section = preg_replace('/\s+/u', ' ', $section) ?? '';
+        $section = preg_replace('/[^\p{L}\p{N} \/]/u', '', $section) ?? '';
+        $section = trim($section);
 
-        return Str::limit($section, 10, '');
+        return mb_substr($section, 0, 10, 'UTF-8');
     }
 
     public static function buildName(int $gradeNumber, string $section): string
