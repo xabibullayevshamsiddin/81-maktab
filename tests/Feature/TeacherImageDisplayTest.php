@@ -51,7 +51,7 @@ class TeacherImageDisplayTest extends TestCase
         ]);
 
         $this->assertSame(
-            Storage::disk('public')->url('teachers/legacy.jpg'),
+            '/storage/teachers/legacy.jpg',
             $teacher->imageUrl()
         );
     }

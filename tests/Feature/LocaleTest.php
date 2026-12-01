@@ -13,7 +13,8 @@ class LocaleTest extends TestCase
         $response = $this->get(route("locale.switch", "ru"));
 
         $response->assertRedirect();
-        $this->assertSame("ru", app()->getLocale());
+        $this->assertSame("ru", session("locale"));
+        $this->get(route("home"))->assertSee("ВЫСОКИЙ РЕЗУЛЬТАТ", false);
     }
 
     public function test_locale_switch_to_english(): void
@@ -21,7 +22,8 @@ class LocaleTest extends TestCase
         $response = $this->get(route("locale.switch", "en"));
 
         $response->assertRedirect();
-        $this->assertSame("en", app()->getLocale());
+        $this->assertSame("en", session("locale"));
+        $this->get(route("home"))->assertSee("HIGH RESULTS", false);
     }
 
     public function test_locale_switch_to_uzbek(): void
@@ -29,13 +31,16 @@ class LocaleTest extends TestCase
         $response = $this->get(route("locale.switch", "uz"));
 
         $response->assertRedirect();
-        $this->assertSame("uz", app()->getLocale());
+        $this->assertSame("uz", session("locale"));
+        $this->get(route("home"))->assertSee("Yuqori natija", false);
     }
 
-    public function test_invalid_locale_returns_404(): void
+    public function test_invalid_locale_is_ignored(): void
     {
         $response = $this->get(route("locale.switch", "fr"));
 
-        $response->assertNotFound();
+        $response->assertRedirect();
+        $this->assertNull(session("locale"));
+        $this->get(route("home"))->assertSee("Yuqori natija", false);
     }
 }

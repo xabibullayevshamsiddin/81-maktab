@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Donation;
 use App\Models\Exam;
 use App\Models\Result;
 use App\Models\Role;
@@ -27,6 +28,7 @@ class ProfileResultExportTest extends TestCase
     {
         $user = User::factory()->create([
             'name' => 'Ali Valiyev',
+            'donation_rank' => Donation::RANK_SUPPORTER,
         ]);
 
         $exam = Exam::query()->create([
@@ -68,8 +70,12 @@ class ProfileResultExportTest extends TestCase
 
     public function test_user_cannot_export_another_users_single_result(): void
     {
-        $owner = User::factory()->create();
-        $otherUser = User::factory()->create();
+        $owner = User::factory()->create([
+            'donation_rank' => Donation::RANK_SUPPORTER,
+        ]);
+        $otherUser = User::factory()->create([
+            'donation_rank' => Donation::RANK_SUPPORTER,
+        ]);
 
         $exam = Exam::query()->create([
             'title' => 'Geometriya testi',

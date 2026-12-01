@@ -7,6 +7,7 @@ use App\Http\Requests\RequestCourseOpenAccessRequest;
 use App\Models\Course;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Services\CourseTelegramAnnouncer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -48,7 +49,7 @@ class TeacherCourseController extends Controller
             'teacher_id' => [$isAdmin ? 'required' : 'nullable', 'integer', 'exists:teachers,id'],
             'title' => ['required', 'string', 'max:255'],
             'title_en' => ['nullable', 'string', 'max:255'],
-            'price' => ['nullable', 'string', 'max:255'],
+            'price' => ['nullable', 'string', 'max:255', 'regex:/\d/'],
             'price_en' => ['nullable', 'string', 'max:255'],
             'duration' => ['nullable', 'string', 'max:255'],
             'duration_en' => ['nullable', 'string', 'max:255'],
@@ -69,6 +70,7 @@ class TeacherCourseController extends Controller
             'image.image' => 'Fayl rasm bo‘lishi kerak.',
             'image.max' => 'Rasm hajmi 5 MB dan oshmasligi kerak.',
             'image.mimes' => 'Rasm JPG, PNG yoki WebP formatida bo‘lishi kerak.',
+            'price.regex' => "Narxda kamida bitta raqam bo'lishi kerak (masalan: 450 000 so'm).",
         ]);
 
         $teacherId = null;
@@ -102,9 +104,12 @@ class TeacherCourseController extends Controller
             $payload['image'] = null;
         }
 
-        Course::create($payload);
+        $course = Course::create($payload);
         $this->resetTeacherCourseOpenFlagsAfterCreate($user, $isAdmin);
         forget_public_course_caches();
+
+        // Yangi kurs haqida Telegram ulangan barcha foydalanuvchilarga xabar yuborish
+        app(CourseTelegramAnnouncer::class)->announce($course);
 
         return redirect()
             ->route('courses')
@@ -193,7 +198,7 @@ class TeacherCourseController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'title_en' => ['nullable', 'string', 'max:255'],
-            'price' => ['nullable', 'string', 'max:255'],
+            'price' => ['nullable', 'string', 'max:255', 'regex:/\d/'],
             'price_en' => ['nullable', 'string', 'max:255'],
             'duration' => ['nullable', 'string', 'max:255'],
             'duration_en' => ['nullable', 'string', 'max:255'],
@@ -212,6 +217,7 @@ class TeacherCourseController extends Controller
             'image.image' => 'Fayl rasm bo‘lishi kerak.',
             'image.max' => 'Rasm hajmi 5 MB dan oshmasligi kerak.',
             'image.mimes' => 'Rasm JPG, PNG yoki WebP formatida bo‘lishi kerak.',
+            'price.regex' => "Narxda kamida bitta raqam bo'lishi kerak (masalan: 450 000 so'm).",
         ]);
 
         if ($isAdmin) {

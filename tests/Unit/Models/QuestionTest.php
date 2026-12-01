@@ -3,7 +3,6 @@
 namespace Tests\Unit\Models;
 
 use App\Models\Exam;
-use App\Models\Option;
 use App\Models\Question;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -12,25 +11,36 @@ class QuestionTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function createExam(string $title): Exam
+    {
+        return Exam::query()->create([
+            "title" => $title,
+            "duration_minutes" => 45,
+            "required_questions" => 1,
+            "total_points" => 10,
+            "passing_points" => 5,
+        ]);
+    }
+
     public function test_can_be_created(): void
     {
-        $exam = Exam::query()->create(["title" => "Q Exam"]);
-        $question = $exam->questions()->create([
-            "question_text" => "What is 2+2?",
+        $exam = $this->createExam("Q Exam");
+        $exam->questions()->create([
+            "body" => "What is 2+2?",
             "points" => 5,
-            "type" => "single",
+            "question_type" => Question::TYPE_MCQ,
         ]);
 
-        $this->assertDatabaseHas("questions", ["question_text" => "What is 2+2?"]);
+        $this->assertDatabaseHas("questions", ["body" => "What is 2+2?"]);
     }
 
     public function test_belongs_to_exam(): void
     {
-        $exam = Exam::query()->create(["title" => "Parent"]);
+        $exam = $this->createExam("Parent");
         $question = $exam->questions()->create([
-            "question_text" => "Q?",
+            "body" => "Q?",
             "points" => 10,
-            "type" => "single",
+            "question_type" => Question::TYPE_MCQ,
         ]);
 
         $this->assertInstanceOf(Exam::class, $question->exam);
@@ -38,17 +48,17 @@ class QuestionTest extends TestCase
 
     public function test_has_options(): void
     {
-        $exam = Exam::query()->create(["title" => "Options Test"]);
+        $exam = $this->createExam("Options Test");
         $question = $exam->questions()->create([
-            "question_text" => "Choose?",
+            "body" => "Choose?",
             "points" => 5,
-            "type" => "single",
+            "question_type" => Question::TYPE_MCQ,
         ]);
 
         $question->options()->createMany([
-            ["option_text" => "A", "is_correct" => true],
-            ["option_text" => "B", "is_correct" => false],
-            ["option_text" => "C", "is_correct" => false],
+            ["label" => "A", "body" => "Variant A", "is_correct" => true],
+            ["label" => "B", "body" => "Variant B", "is_correct" => false],
+            ["label" => "C", "body" => "Variant C", "is_correct" => false],
         ]);
 
         $this->assertCount(3, $question->fresh()->options);
@@ -56,32 +66,47 @@ class QuestionTest extends TestCase
 
     public function test_option_fields(): void
     {
-        $exam = Exam::query()->create(["title" => "Opt"]);
+        $exam = $this->createExam("Opt");
         $question = $exam->questions()->create([
-            "question_text" => "Pick",
+            "body" => "Pick",
             "points" => 1,
-            "type" => "single",
+            "question_type" => Question::TYPE_MCQ,
         ]);
 
         $option = $question->options()->create([
-            "option_text" => "Correct Answer",
+            "label" => "A",
+            "body" => "Correct Answer",
             "is_correct" => true,
         ]);
 
         $this->assertTrue($option->is_correct);
-        $this->assertSame("Correct Answer", $option->option_text);
+        $this->assertSame("Correct Answer", $option->body);
+        $this->assertSame("A", $option->label);
     }
 
     public function test_image_path(): void
     {
-        $exam = Exam::query()->create(["title" => "Img"]);
+        $exam = $this->createExam("Img");
         $question = $exam->questions()->create([
-            "question_text" => "See image",
+            "body" => "See image",
             "points" => 2,
-            "type" => "single",
+            "question_type" => Question::TYPE_MCQ,
             "image_path" => "questions/diagram.png",
         ]);
 
         $this->assertSame("questions/diagram.png", $question->image_path);
+    }
+
+    public function test_text_type_detection(): void
+    {
+        $exam = $this->createExam("Text type");
+        $question = $exam->questions()->create([
+            "body" => "Write an essay",
+            "points" => 20,
+            "question_type" => Question::TYPE_TEXT,
+        ]);
+
+        $this->assertTrue($question->isTextType());
+        $this->assertFalse($question->isMultipleChoice());
     }
 }

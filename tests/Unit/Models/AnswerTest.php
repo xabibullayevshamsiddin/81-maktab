@@ -26,6 +26,17 @@ class AnswerTest extends TestCase
         }
     }
 
+    private function createUser(string $prefix): User
+    {
+        return User::query()->create([
+            "name" => "U",
+            "email" => $prefix . "-" . uniqid() . "@test.com",
+            "password" => bcrypt("pw"),
+            "role_id" => Role::idByName(Role::NAME_USER),
+            "is_active" => true,
+        ]);
+    }
+
     private function createExam(): Exam
     {
         return Exam::query()->create([
@@ -39,29 +50,30 @@ class AnswerTest extends TestCase
 
     public function test_can_be_created(): void
     {
-        $user = User::query()->create([
-            "name" => "U",
-            "email" => "ans-" . uniqid() . "@test.com",
-            "password" => bcrypt("pw"),
-            "role_id" => Role::idByName(Role::NAME_USER),
-            "is_active" => true,
+        $user = $this->createUser("ans");
+        $exam = $this->createExam();
+
+        $question = $exam->questions()->create([
+            "body" => "Q?",
+            "points" => 10,
+            "question_type" => Question::TYPE_MCQ,
         ]);
 
-        $exam = $this->createExam();
-        $question = $exam->questions()->create([
-            "question_text" => "Q?",
-            "points" => 10,
-            "type" => "single",
+        $option = $question->options()->create([
+            "label" => "A",
+            "body" => "Variant A",
+            "is_correct" => true,
         ]);
+
         $result = Result::query()->create([
             "exam_id" => $exam->id,
             "user_id" => $user->id,
         ]);
 
-        $answer = Answer::query()->create([
+        Answer::query()->create([
             "result_id" => $result->id,
             "question_id" => $question->id,
-            "selected_option_id" => 1,
+            "option_id" => $option->id,
         ]);
 
         $this->assertDatabaseHas("answers", ["result_id" => $result->id]);
@@ -69,18 +81,12 @@ class AnswerTest extends TestCase
 
     public function test_belongs_to_result_and_question(): void
     {
-        $user = User::query()->create([
-            "name" => "U2",
-            "email" => "a2-" . uniqid() . "@test.com",
-            "password" => bcrypt("pw"),
-            "role_id" => Role::idByName(Role::NAME_USER),
-            "is_active" => true,
-        ]);
-
+        $user = $this->createUser("a2");
         $exam = $this->createExam();
-        $exam->update(["title" => "E2"]);
         $question = $exam->questions()->create([
-            "question_text" => "Q2?", "points" => 5, "type" => "single",
+            "body" => "Q2?",
+            "points" => 5,
+            "question_type" => Question::TYPE_MCQ,
         ]);
         $result = Result::query()->create(["exam_id" => $exam->id, "user_id" => $user->id]);
 
@@ -95,20 +101,12 @@ class AnswerTest extends TestCase
 
     public function test_text_answer(): void
     {
-        $user = User::query()->create([
-            "name" => "U3",
-            "email" => "a3-" . uniqid() . "@test.com",
-            "password" => bcrypt("pw"),
-            "role_id" => Role::idByName(Role::NAME_USER),
-            "is_active" => true,
-        ]);
-
+        $user = $this->createUser("a3");
         $exam = $this->createExam();
-        $exam->update(["title" => "E3"]);
         $question = $exam->questions()->create([
-            "question_text" => "Essay?",
+            "body" => "Essay?",
             "points" => 20,
-            "type" => "text",
+            "question_type" => Question::TYPE_TEXT,
         ]);
         $result = Result::query()->create(["exam_id" => $exam->id, "user_id" => $user->id]);
 

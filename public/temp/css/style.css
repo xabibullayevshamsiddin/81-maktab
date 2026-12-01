@@ -16538,12 +16538,14 @@ body:has(#chat-widget):has(#ai-widget:not([hidden])) .prime-audio-toggle {
 
 /* Mobile Adjustments */
 @media (max-width: 991px) {
-  .nav-dropdown--bomba-locale {
+  /* Faqat mobil menyu ichidagi til tanlash — headerdagi .mobile-header-locale'ga tegmasin,
+     aks holda navbar balandligi 95px gacha shishib ketadi */
+  .nav-dropdown--bomba-locale:not(.mobile-header-locale) {
     margin: 20px 0;
     width: 100%;
   }
 
-  .nav-dropdown--bomba-locale .nav-dropdown-toggle {
+  .nav-dropdown--bomba-locale:not(.mobile-header-locale) .nav-dropdown-toggle {
     width: 100%;
     justify-content: space-between;
     padding: 14px 20px;
@@ -16552,7 +16554,7 @@ body:has(#chat-widget):has(#ai-widget:not([hidden])) .prime-audio-toggle {
     color: var(--text);
   }
 
-  .nav-dropdown--bomba-locale .nav-dropdown-menu {
+  .nav-dropdown--bomba-locale:not(.mobile-header-locale) .nav-dropdown-menu {
     position: static;
     width: 100%;
     margin-top: 10px;
@@ -16560,7 +16562,7 @@ body:has(#chat-widget):has(#ai-widget:not([hidden])) .prime-audio-toggle {
     animation: none;
   }
 
-  .nav-dropdown--bomba-locale .nav-dropdown-inner {
+  .nav-dropdown--bomba-locale:not(.mobile-header-locale) .nav-dropdown-inner {
     background: transparent;
     border: none;
     box-shadow: none;

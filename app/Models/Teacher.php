@@ -130,7 +130,8 @@ class Teacher extends Model
     {
         if (! empty($this->image)) {
             $url = app_storage_asset($this->image);
-            if ($url && preg_match('#^https?://#i', $url)) {
+            // Nisbiy URL ham yaroqli (masalan "" base URL bo'lganda "/storage/...").
+            if (filled($url)) {
                 return $url;
             }
         }

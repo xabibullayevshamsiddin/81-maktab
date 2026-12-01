@@ -162,7 +162,11 @@ class Exam extends Model
             && $count >= $this->required_questions
             && $sumPoints === $total;
 
-        if ((bool) $this->is_active !== $complete) {
+        // Model atributi emas, bazadagi haqiqiy qiymat bilan solishtiramiz —
+        // aks holda yangi yaratilgan imtihonda (DB default true) holat yangilanmay qoladi.
+        $current = (bool) static::query()->whereKey($this->getKey())->value('is_active');
+
+        if ($current !== $complete) {
             $this->forceFill(['is_active' => $complete])->save();
         }
     }

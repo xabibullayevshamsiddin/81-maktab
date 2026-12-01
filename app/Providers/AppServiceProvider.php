@@ -2,12 +2,15 @@
 
 namespace App\Providers;
 
+use App\Filesystem\MediaDatabaseAdapter;
 use App\Helpers\StorageHelper;
 use App\Services\ImageService;
 use Artesaos\SEOTools\Facades\OpenGraph;
 use Artesaos\SEOTools\Facades\SEOMeta;
 use Carbon\Carbon;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         StorageHelper::ensureDirectories();
+        $this->registerMediaDatabaseDisk();
         $this->forceLocalPublicRootUrl();
         $this->applyRuntimeMailConfiguration();
 
@@ -38,6 +42,18 @@ class AppServiceProvider extends ServiceProvider
 
         OpenGraph::setSiteName('81-IDUM');
         OpenGraph::setType('website');
+    }
+
+    /**
+     * Bazada saqlovchi disk (Vercel kabi read-only fayl tizimi uchun).
+     */
+    private function registerMediaDatabaseDisk(): void
+    {
+        Storage::extend('media-db', function ($app, array $config) {
+            $adapter = new MediaDatabaseAdapter();
+
+            return new FilesystemAdapter(new \League\Flysystem\Filesystem($adapter), $adapter, $config);
+        });
     }
 
     private function forceLocalPublicRootUrl(): void
@@ -66,9 +82,8 @@ class AppServiceProvider extends ServiceProvider
         }
 
         $configuredMailer = strtolower(trim((string) config('mail.default', 'smtp')));
-        $environmentMailer = strtolower(trim((string) env('MAIL_MAILER', '')));
 
-        if (in_array($configuredMailer, ['smtp', 'resend', ''], true) || $environmentMailer === 'resend') {
+        if (in_array($configuredMailer, ['smtp', 'resend', ''], true)) {
             config(['mail.default' => 'resend']);
         }
     }
@@ -99,7 +114,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function resolvedResendApiKey(): ?string
     {
-        $apiKey = config('resend.api_key') ?? config('services.resend.key') ?? env('RESEND_API_KEY');
+        $apiKey = config('resend.api_key') ?? config('services.resend.key');
 
         return is_string($apiKey) ? trim($apiKey) : null;
     }

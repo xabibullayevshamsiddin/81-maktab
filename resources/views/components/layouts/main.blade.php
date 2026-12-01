@@ -624,7 +624,7 @@
         }
         @media (max-width: 576px) {
           .top-banner {
-            top: 120px !important;
+            top: 90px !important;
             left: 8px !important;
             right: 8px !important;
             transform: none !important;
