@@ -167,8 +167,7 @@
               <p class="comment-hint">{!! __('profile.course_open.intro') !!}</p>
               <form method="POST" action="{{ route('teacher.courses.request') }}" id="course-open-request-form">
                 @csrf
-                <p class="form-message" id="course-open-request-error" style="display:none;color:#b91c1c;"></p>
-                <button type="button" class="btn" id="course-open-request-btn">
+                <button type="submit" class="btn" id="course-open-request-btn">
                   <i class="fa-solid fa-paper-plane"></i> {{ __('profile.course_open.request_button') }}
                 </button>
               </form>
@@ -239,57 +238,5 @@
 
   @push('page_scripts')
     <script src="{{ app_public_asset('temp/js/course-create-page.js') }}?v={{ app_asset_version('temp/js/course-create-page.js') }}"></script>
-    @if(($courseOpenState ?? 'approved') === 'request')
-    <script>
-    (function () {
-      var form = document.getElementById('course-open-request-form');
-      if (!form) return;
-
-      var btn = document.getElementById('course-open-request-btn');
-      var errorEl = document.getElementById('course-open-request-error');
-      var pendingText = @json(__('profile.course_open.request_sent_pending'));
-      var submittingText = @json(__('profile.submitting'));
-      var serverErrorText = @json(__('profile.js.server_error'));
-      var invalidResponseText = @json(__('profile.js.validate_fields'));
-
-      btn.addEventListener('click', function () {
-        errorEl.style.display = 'none';
-        btn.disabled = true;
-        var originalText = btn.innerHTML;
-        btn.textContent = submittingText;
-
-        fetch(form.action, {
-          method: 'POST',
-          headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
-          body: new FormData(form),
-        })
-          .then(function (response) {
-            return response.json().catch(function () {
-              return { ok: false, message: invalidResponseText };
-            });
-          })
-          .then(function (data) {
-            if (!data || !data.ok) {
-              var message = (data && data.message) || invalidResponseText;
-              if (window.showToast) window.showToast(message, (data && data.toast_type) || 'error');
-              errorEl.textContent = message;
-              errorEl.style.display = 'block';
-              return;
-            }
-
-            if (window.showToast) window.showToast(data.message, data.toast_type || 'success');
-            form.outerHTML = '<p class="comment-hint"><i class="fa-solid fa-clock"></i> ' + pendingText + '</p>';
-          })
-          .catch(function (e) {
-            if (window.showToast) window.showToast(serverErrorText + ': ' + e.message, 'error');
-          })
-          .finally(function () {
-            btn.disabled = false;
-            btn.innerHTML = originalText;
-          });
-      });
-    })();
-    </script>
-    @endif
   @endpush
 </x-loyouts.main>
