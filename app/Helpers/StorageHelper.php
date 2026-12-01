@@ -16,7 +16,6 @@ class StorageHelper
         $directories = [
             storage_path('app/public/posts'),
             storage_path('app/public/posts/videos'),
-            storage_path('app/public/books'),
             storage_path('app/public/courses'),
             storage_path('app/public/avatars'),
             storage_path('app/public/temp'),

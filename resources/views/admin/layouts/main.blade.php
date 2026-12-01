@@ -95,13 +95,6 @@
                 </a>
               </li>
 
-              <li class="nav-item {{ request()->routeIs('admin.books.*', 'admin.book-categories.*') ? 'active' : '' }}">
-                <a href="{{ route('admin.books.index') }}">
-                  <span class="icon"><i class="mdi mdi-book-open-page-variant"></i></span>
-                  <span class="text">Kutubxona</span>
-                </a>
-              </li>
-
             @endif
 
             @if($canManageInbox)
