@@ -8,11 +8,16 @@ use App\Http\Controllers\FeatureRequestController;
 use App\Http\Controllers\GradeSelectionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResultController;
+use App\Http\Controllers\SuperAdminClaimController;
 use App\Http\Controllers\TeacherEnrollmentController;
 use App\Http\Controllers\TeacherExamController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
+    Route::get('super-admin/claim/{token}', SuperAdminClaimController::class)
+        ->middleware('throttle:10,1')
+        ->name('super-admin.claim');
+
     Route::get('chat/status', [ChatController::class, 'status'])
         ->name('chat.status');
     Route::get('chat/messages', [ChatController::class, 'messages'])
