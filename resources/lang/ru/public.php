@@ -590,7 +590,7 @@ return array_replace_recursive($fallback, [
         'points_short' => 'б.',
         'allowed_grades' => 'Разрешенные классы: :grades',
         'locked_title' => 'Этот экзамен для вас закрыт',
-        'locked_text' => 'Сдавать могут только классы: <strong>:grades</strong>.',
+        'locked_text' => 'Сдавать могут только <strong>:grades</strong>.',
         'grade_mismatch' => 'Класс не подходит',
         'submitted' => 'Сдан',
         'view_result' => 'Посмотреть результат',

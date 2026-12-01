@@ -29,8 +29,12 @@ class ExamController extends Controller
     {
         $user = $request->user()->loadMissing('roleRelation');
 
-        // Faol imtihonlar ro'yxati — cache (5 daqiqa)
-        $exams = Cache::remember('active_exams_list', now()->addMinutes(5), function () {
+        // Faol imtihonlar ro'yxati — cache (5 daqiqa). Kalit public_exams namespace
+        // versiyasiga bog'langan, shuning uchun imtihon yaratilishi/faollashishi
+        // (forget_public_exam_caches) ro'yxatni darhol yangilaydi.
+        $examsCacheKey = 'public.exams.active.v'.cache_namespace_version('public_exams');
+
+        $exams = Cache::remember($examsCacheKey, now()->addMinutes(5), function () {
             return Exam::query()
                 ->where('is_active', true)
                 ->latest('id')

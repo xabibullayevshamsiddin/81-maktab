@@ -93,26 +93,45 @@ class Exam extends Model
     {
         $grades = $this->allowedGradeItems();
 
-        if ($grades !== []) {
-            $totalOptionsCount = count(school_grade_options());
-            $gradesCount = count($grades);
-
-            if ($gradesCount === $totalOptionsCount) {
-                return 'Barcha sinflar va o\'qituvchilar';
-            }
-
-            $studentGradesCount = $totalOptionsCount - 1;
-            if ($gradesCount === $studentGradesCount && !in_array('TEACHER', $grades, true)) {
-                return 'Barcha sinflar (o\'quvchilar)';
-            }
-
-            $mapped = array_map(function($g) {
-                return $g === 'TEACHER' ? "O'qituvchilar" : $g;
-            }, $grades);
-            return implode(', ', $mapped);
+        if ($grades === []) {
+            return $fallback;
         }
 
-        return $fallback;
+        $allOptions = school_grade_options();
+
+        if (count($grades) === count($allOptions)) {
+            return 'Barcha sinflar va o\'qituvchilar';
+        }
+
+        // Uzun ro'yxat chiqmasligi uchun: ruxsat berilmagan sinflar kam bo'lsa,
+        // ularni sanab, «3-A, 4-B dan tashqari barcha sinflar» ko'rinishida ko'rsatamiz.
+        $excluded = array_values(array_diff($allOptions, $grades));
+
+        if ($excluded !== [] && count($excluded) < count($grades)) {
+            $teacherExcluded = in_array('TEACHER', $excluded, true);
+            $excludedClasses = array_values(array_diff($excluded, ['TEACHER']));
+            $base = in_array('TEACHER', $grades, true)
+                ? 'barcha sinflar va o\'qituvchilar'
+                : 'barcha sinflar';
+
+            $excludedLabel = implode(', ', $excludedClasses);
+
+            if ($teacherExcluded) {
+                $excludedLabel = $excludedLabel === ''
+                    ? "O'qituvchilardan"
+                    : $excludedLabel." va o'qituvchilardan";
+
+                return $excludedLabel.' tashqari '.$base;
+            }
+
+            return $excludedLabel.' dan tashqari '.$base;
+        }
+
+        $mapped = array_map(function($g) {
+            return $g === 'TEACHER' ? "O'qituvchilar" : $g;
+        }, $grades);
+
+        return implode(', ', $mapped);
     }
 
     public function allowsUser(?User $user): bool
