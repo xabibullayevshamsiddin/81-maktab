@@ -588,7 +588,7 @@ return [
         'points_short' => 'pts',
         'allowed_grades' => 'Allowed grades: :grades',
         'locked_title' => 'This exam is closed for you',
-        'locked_text' => 'Only <strong>:grades</strong> grades can take it.',
+        'locked_text' => 'Only <strong>:grades</strong> can take it.',
         'grade_mismatch' => 'Grade mismatch',
         'submitted' => 'Submitted',
         'view_result' => 'View result',

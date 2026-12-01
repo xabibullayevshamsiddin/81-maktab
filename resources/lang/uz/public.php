@@ -588,7 +588,7 @@ return [
         'points_short' => 'ball',
         'allowed_grades' => 'Ruxsat etilgan sinflar: :grades',
         'locked_title' => 'Bu imtihon siz uchun yopiq',
-        'locked_text' => 'Faqat <strong>:grades</strong> sinflar topshira oladi.',
+        'locked_text' => 'Faqat <strong>:grades</strong> topshira oladi.',
         'grade_mismatch' => 'Sinf mos emas',
         'submitted' => 'Topshirilgan',
         'view_result' => "Natijani ko'rish",
