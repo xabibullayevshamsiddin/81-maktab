@@ -9,7 +9,7 @@
   $teacherGrades = $course->instructorGradesLabel();
   $courseTitle = localized_model_value($course, 'title');
   $courseDescription = localized_model_value($course, 'description');
-  $coursePrice = localized_model_value($course, 'price');
+  $coursePrice = $course->priceLabel();
   $courseDuration = localized_model_value($course, 'duration');
 @endphp
 

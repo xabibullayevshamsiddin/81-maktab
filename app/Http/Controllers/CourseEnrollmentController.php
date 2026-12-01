@@ -125,10 +125,11 @@ class CourseEnrollmentController extends Controller
                 ->with('toast_type', 'error');
         }
 
-        // Kurs egasiga Telegram xabar yuborish
-        $this->notifyCreatorEnrollmentCancelled($course, $enrollment, $request->user()->name);
-
+        // Avval yozilishni o'chiramiz, keyin xabar yuboramiz —
+        // aks holda xabardagi "yozilganlar" soni bekor qilgan o'quvchini ham sanaydi.
         $enrollment->delete();
+
+        $this->notifyCreatorEnrollmentCancelled($course, $request->user()->name);
 
         return redirect()
             ->route('courses')
@@ -145,9 +146,6 @@ class CourseEnrollmentController extends Controller
         if ($creator && $creator->telegram_chat_id) {
             $telegram = app(\App\Services\TelegramService::class);
             
-            $enrollmentCount = $course->totalEnrollmentCount();
-            $limitText = $course->enrollmentLimitText();
-            
             $message = "📝 <b>Yangi kursga yozilish arizasi</b>\n"
                 ."━━━━━━━━━━━━━━━━━━━━\n\n"
                 ."📚 <b>Kurs:</b> ".htmlspecialchars($course->title)."\n"
@@ -161,13 +159,7 @@ class CourseEnrollmentController extends Controller
             }
             
             $message .= "\n━━━━━━━━━━━━━━━━━━━━\n";
-            
-            if ($limitText) {
-                $message .= "👥 <b>Yozilganlar:</b> {$limitText}\n";
-            } else {
-                $message .= "👥 <b>Jami yozilganlar:</b> {$enrollmentCount} ta\n";
-            }
-            
+            $message .= $this->enrollmentSummaryLine($course);
             $message .= "\nArizani ko'rib chiqasizmi?";
 
             $telegram->sendInlineConfirm(
@@ -231,7 +223,7 @@ class CourseEnrollmentController extends Controller
     /**
      * O'quvchi yozilishni bekor qilganda kurs egasiga xabar.
      */
-    private function notifyCreatorEnrollmentCancelled(Course $course, CourseEnrollment $enrollment, string $studentName): void
+    private function notifyCreatorEnrollmentCancelled(Course $course, string $studentName): void
     {
         $course->loadMissing('creator');
         $creator = $course->creator;
@@ -241,22 +233,33 @@ class CourseEnrollmentController extends Controller
         }
 
         $telegram = app(\App\Services\TelegramService::class);
-        
-        $enrollmentCount = $course->totalEnrollmentCount();
-        $limitText = $course->enrollmentLimitText();
-        
+
         $message = "🚫 <b>Yozilish bekor qilindi</b>\n"
             ."━━━━━━━━━━━━━━━━━━━━\n\n"
             ."📚 <b>Kurs:</b> ".htmlspecialchars($course->title)."\n"
             ."👤 <b>O'quvchi:</b> ".htmlspecialchars($studentName)."\n"
             ."━━━━━━━━━━━━━━━━━━━━\n\n";
-        
-        if ($limitText) {
-            $message .= "👥 <b>Yozilganlar:</b> {$limitText}\n";
-        } else {
-            $message .= "👥 <b>Jami yozilganlar:</b> {$enrollmentCount} ta\n";
-        }
+        $message .= $this->enrollmentSummaryLine($course);
 
         $telegram->sendMessage((int) $creator->telegram_chat_id, $message);
+    }
+
+    /**
+     * Telegram xabari uchun yozilganlar va bo'sh joylar haqida qator.
+     * Yozilganlar = kutilayotgan + tasdiqlangan arizalar (bekor qilinganlar sanalmaydi).
+     */
+    private function enrollmentSummaryLine(Course $course): string
+    {
+        $total = $course->totalEnrollmentCount();
+        $limit = (int) ($course->max_enrollments ?? 0);
+
+        if ($limit > 0) {
+            $left = max(0, $limit - $total);
+
+            return "👥 <b>Yozilganlar:</b> {$total} / {$limit} ta\n"
+                ."🪑 <b>Bo'sh joy:</b> {$left} ta\n";
+        }
+
+        return "👥 <b>Jami yozilganlar:</b> {$total} ta\n";
     }
 }

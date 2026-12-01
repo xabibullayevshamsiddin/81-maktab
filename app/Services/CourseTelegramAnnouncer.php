@@ -44,10 +44,7 @@ class CourseTelegramAnnouncer
             '📚 <b>Kurs:</b> '.$this->escape(localized_model_value($course, 'title')),
         ];
 
-        $price = localized_model_value($course, 'price');
-        if ($price !== '') {
-            $lines[] = '💰 <b>Narx:</b> '.$this->escape($price);
-        }
+        $lines[] = '💰 <b>Narx:</b> '.$this->escape($course->priceLabel());
 
         $duration = localized_model_value($course, 'duration');
         if ($duration !== '') {
