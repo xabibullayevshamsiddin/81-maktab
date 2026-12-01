@@ -15,22 +15,20 @@ class TelegramSetWebhook extends Command
         $url = $this->option('url');
         
         if (empty($url)) {
-            // Render.com o'z-o me'yorida RENDER_EXTERNAL_URL beradi
-            $url = env('RENDER_EXTERNAL_URL');
-        }
-
-        if (empty($url) || str_contains($url, 'localhost')) {
-            $appUrl = config('app.url');
-            if (! empty($appUrl) && ! str_contains($appUrl, 'localhost')) {
-                $url = $appUrl;
-            }
+            // Productionda APP_URL (config) ishlatiladi — config:cache bilan ham ishlaydi.
+            $url = (string) config('app.url');
         }
 
         if (empty($url) || str_contains($url, 'localhost')) {
             $this->warn('⚠️ Webhook URL "localhost" ko\'rsatilgan yoki topilmadi!');
             $this->line('Telegram localhost (http://localhost) webhooks qabul qilmaydi.');
-            $this->line('Render Environment variables qismida APP_URL=https://eight1-maktab.onrender.com ni kiriting.');
             return 1;
+        }
+
+        // Eski Render/Vercel servislari webhookni o'ziga tortib olmasligi uchun bloklaymiz
+        if (! $this->option('url') && (str_contains($url, 'onrender.com') || str_contains($url, 'vercel.app'))) {
+            $this->warn('⚠️ Eski Render/Vercel manziliga avtomatik webhook ulash o\'chirildi.');
+            return 0;
         }
 
         // Telegram faqat HTTPS larni qabul qiladi
