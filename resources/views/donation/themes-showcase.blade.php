@@ -110,7 +110,7 @@
       'admin-phoenix'=> ['amount'=>__('public.donation.showcase_price_special'),'note'=>__('public.donation.showcase_price_admin_note')],
     ];
     $sampleNames=['plain'=>'Aziz','supporter'=>'Jasur','premium'=>'Dilnoza','vip'=>'Sardor','admin-gold'=>'Admin','admin-royal'=>'Admin','admin-phoenix'=>'Admin'];
-    $currentTheme=$currentUser?->profile_theme??$currentUser?->donation_rank;
+    $currentTheme=$currentUser?->effectiveTheme()??'plain';
   @endphp
 
   @foreach($themes as $key => $t)

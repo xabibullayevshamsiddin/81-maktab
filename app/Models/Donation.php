@@ -290,9 +290,10 @@ class Donation extends Model
             return true;
         }
 
-        // Admin temalari — faqat super admin
+        // Admin temalari — faqat faol donor bo'lgan super admin
         if ($type === "admin") {
-            return method_exists($user, "isSuperAdmin") && $user->isSuperAdmin();
+            return method_exists($user, "isDonor") && $user->isDonor()
+                && method_exists($user, "isSuperAdmin") && $user->isSuperAdmin();
         }
 
         // Donor temalari — foydalanuvchining joriy ranki va undan pastroq ranklar

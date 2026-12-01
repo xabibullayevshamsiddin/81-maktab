@@ -1160,7 +1160,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->isDonor() && ! $user->isAdmin()) {
+        if (! $user->isDonor()) {
             return redirect()->route("profile.show", ["panel" => "appearance"])
                 ->with("error", "Ko'rinishni sozlash faqat donorlar uchun.")
                 ->with("toast_type", "error");

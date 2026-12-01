@@ -76,7 +76,7 @@
 .donor-badge i { font-size: 0.75rem; }
 .comment-donor { border-left: 4px solid; padding-left: 0.75rem; border-radius: 4px; }
 </style>
-@if(auth()->check() && auth()->user()->isDonor() && ($__selectionStyle = auth()->user()->donor_text_selection ?? 'off') !== 'off')
+@if(auth()->check() && ($__selectionStyle = auth()->user()->donorTextSelection()) !== 'off')
 @php
     /* Only text color — no background. Colors are vivid so they're visible without highlight */
     $__selMap = [
@@ -2435,7 +2435,7 @@
     </script>
 
     {{-- DONOR PREMIUM CURSOR --}}
-    @if(auth()->check() && auth()->user()->donorCursorAnimation())
+    @if(auth()->check() && auth()->user()->donorCursorAnimation() && (auth()->user()->donorCursorType() ?? 'off') !== 'off')
     <div id="d-cursor-dot"></div>
     <div id="d-cursor-ring"></div>
     <script>

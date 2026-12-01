@@ -48,7 +48,7 @@ class SiteContextIndexer
             'role' => (string) $user->role,
             'grade' => (string) ($user->grade ?? ''),
             'parent' => $user->isParent() ? '1' : '0',
-            'donor' => (string) ($user->donation_rank ?? ''),
+            'donor' => $user->isDonor() ? (string) $user->donation_rank : '',
         ];
 
         if ($this->hasTable('results')) {
