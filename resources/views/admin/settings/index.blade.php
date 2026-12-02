@@ -196,6 +196,8 @@
 
   {{-- Telegram backup & admin tools + broadcast section --}}
   <div class="col-lg-4">
+    @include('admin.settings.partials.migrations', ['pendingMigrations' => $pendingMigrations ?? []])
+
     <div class="card-style mb-30">
       <h6 class="mb-10" style="display:flex;align-items:center;gap:8px;">
         <i class="mdi mdi-database-export-outline" style="font-size:18px;color:#10b981;"></i>

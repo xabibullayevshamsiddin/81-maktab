@@ -33,6 +33,13 @@ class Question extends Model
 
     protected static function booted(): void
     {
+        // Variant migratsiyasi ishlamagan serverda yangi ustunlarni yozmaymiz.
+        static::saving(function (self $model): void {
+            if (! Exam::variantSchemaReady()) {
+                $model->offsetUnset('variant');
+            }
+        });
+
         static::updating(function (Question $question): void {
             if ($question->isDirty('image_path')) {
                 PublicStorage::delete($question->getOriginal('image_path'));

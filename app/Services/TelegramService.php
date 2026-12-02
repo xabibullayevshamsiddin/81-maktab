@@ -30,19 +30,19 @@ class TelegramService
     }
 
     /**
-     | Asosiy admin Telegram Chat ID sini olish (SiteSetting yoki .env TELEGRAM_ADMIN_CHAT_ID).
+     | Super admin Telegram Chat ID sini olish (.env TELEGRAM_ADMIN_CHAT_ID birinchi, bo'sh bo'lsa SiteSetting).
+     | Xatolik ogohlantirishlari va baza zaxirasi FAQAT shu chatga yuboriladi.
      */
     public function resolveAdminChatId(): ?int
     {
-        $raw = '';
-        try {
-            $raw = trim((string) (SiteSetting::get('telegram_admin_chat_id', '') ?? ''));
-        } catch (\Throwable) {
-            $raw = '';
-        }
+        $raw = trim((string) config('telegram.admin_chat_id', ''));
 
         if ($raw === '') {
-            $raw = trim((string) config('telegram.admin_chat_id', ''));
+            try {
+                $raw = trim((string) (SiteSetting::get('telegram_admin_chat_id', '') ?? ''));
+            } catch (\Throwable) {
+                $raw = '';
+            }
         }
 
         if ($raw === '' || ! preg_match('/^-?\d+$/', $raw)) {
@@ -55,7 +55,17 @@ class TelegramService
     }
 
     /**
-     | Berilgan Telegram chat admin ekanligini tekshirish.
+     | Xatolik ogohlantirishlari va baza zaxirasi yuborilishi ruxsat etilganmi (faqat production).
+     */
+    public function adminNotificationsEnabled(): bool
+    {
+        return (bool) config('telegram.admin_notifications_enabled', false);
+    }
+
+    /**
+     | Berilgan Telegram chat SUPER ADMIN ekanligini tekshirish
+     | (sozlangan TELEGRAM_ADMIN_CHAT_ID yoki Telegrami ulangan super_admin rolidagi foydalanuvchi).
+     | Oddiy adminlar admin buyruqlaridan foydalana olmaydi.
      */
     public function isAdminChat(int $chatId): bool
     {
@@ -74,7 +84,7 @@ class TelegramService
                 ->with('roleRelation')
                 ->first();
 
-            return $user !== null && $user->isAdmin();
+            return $user !== null && $user->isSuperAdmin();
         } catch (\Throwable) {
             return false;
         }

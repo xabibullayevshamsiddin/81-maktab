@@ -19,6 +19,12 @@ use PDO;
  */
 class DatabaseBackupService
 {
+    /** Avtomatik zaxira vaqti (Asia/Tashkent). Boshqa vaqtda va qo'lda zaxira olinmaydi. */
+    public const BACKUP_TIME = '04:00';
+
+    /** Telegramga zaxira yuborishga ruxsat etilgan yagona triggerlar (kunlik 04:00 jadval). */
+    private const ALLOWED_TRIGGERS = ['scheduled', 'cron'];
+
     /** Ephemeral tables whose schema is backed up, while transient rows are skipped. */
     private const SKIP_DATA_TABLES = [
         'sessions',
@@ -146,13 +152,41 @@ class DatabaseBackupService
     }
 
     /**
-     * Create a backup and send it directly to the configured admin Telegram chat.
+     * Kunlik avtomatik baza zaxirasini yaratib, FAQAT super admin Telegram chatiga yuborish.
      *
-     * @return array{ok: bool, message: string, meta?: array<string,mixed>}
+     * Qoidalar:
+     *  - faqat avtomatik triggerlar ("scheduled", "cron") ruxsat etiladi — qo'lda/qo'shimcha zaxiralar yo'q;
+     *  - faqat soat 04:00 (Toshkent) dan keyin va kuniga 1 marta (muvaffaqiyatli zaxiradan keyin qayta olinmaydi);
+     *  - faqat production serverdan (lokal/test muhitdan hech narsa yuborilmaydi);
+     *  - qabul qiluvchi doim TELEGRAM_ADMIN_CHAT_ID (super admin); $chatId parametri e'tiborga olinmaydi.
+     *
+     * @return array{ok: bool, message: string, skipped?: bool, meta?: array<string,mixed>}
      */
     public function sendBackupToTelegram(?int $chatId = null, string $trigger = 'scheduled'): array
     {
-        $targetChatId = $chatId ?: $this->telegram->resolveAdminChatId();
+        if (! in_array($trigger, self::ALLOWED_TRIGGERS, true)) {
+            return [
+                'ok' => false,
+                'message' => "Qo'shimcha zaxira o'chirilgan: baza zaxirasi faqat har kuni ".self::BACKUP_TIME.' da avtomatik olinadi va faqat super adminga yuboriladi.',
+            ];
+        }
+
+        if (! $this->telegram->adminNotificationsEnabled()) {
+            return [
+                'ok' => false,
+                'message' => "Zaxira faqat production serverdan yuboriladi (lokal/test muhitda o'chirilgan).",
+            ];
+        }
+
+        $enabledSetting = SiteSetting::get('telegram_backup_enabled', null);
+        $backupEnabled = $enabledSetting !== null
+            ? $enabledSetting === '1'
+            : (bool) config('telegram.backup_enabled', true);
+        if (! $backupEnabled) {
+            return ['ok' => false, 'message' => "Avtomatik baza zaxirasi o'chirib qo'yilgan."];
+        }
+
+        $targetChatId = $this->telegram->resolveAdminChatId();
         if ($targetChatId === null) {
             return [
                 'ok' => false,
@@ -161,6 +195,21 @@ class DatabaseBackupService
         }
 
         $now = now('Asia/Tashkent');
+
+        if ($now->format('H:i') < self::BACKUP_TIME) {
+            return [
+                'ok' => false,
+                'message' => 'Baza zaxirasi faqat soat '.self::BACKUP_TIME.' (Toshkent) dan keyin olinadi.',
+            ];
+        }
+
+        if (SiteSetting::get('last_telegram_backup_date') === $now->toDateString()) {
+            return [
+                'ok' => true,
+                'skipped' => true,
+                'message' => 'Bugungi zaxira allaqachon super adminga yuborilgan.',
+            ];
+        }
 
         try {
             $meta = $this->createBackup();

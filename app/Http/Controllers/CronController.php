@@ -11,25 +11,26 @@ use Illuminate\Support\Facades\Cache;
 
 class CronController extends Controller
 {
+    /**
+     * Kunlik 04:00 zaxira (EliteHost jadvali). Qo'shimcha/majburiy zaxira yo'q:
+     * kuniga 1 marta, faqat 04:00 dan keyin, faqat super adminga (DatabaseBackupService qoidalari).
+     */
     public function backup(Request $request, string $secret, DatabaseBackupService $backupService): JsonResponse
     {
         if (! $this->isValidSecret($secret)) {
             return response()->json(['ok' => false, 'error' => 'Forbidden'], 403);
         }
 
-        $today = now('Asia/Tashkent')->toDateString();
-        $force = $request->boolean('force');
+        $result = $backupService->sendBackupToTelegram(null, 'cron');
 
-        if (! $force && SiteSetting::get('last_telegram_backup_date') === $today) {
+        if (! empty($result['skipped'])) {
             return response()->json([
                 'ok' => true,
                 'skipped' => true,
-                'message' => 'Bugungi zaxira allaqachon yuborilgan.',
+                'message' => $result['message'],
                 'last_backup_at' => SiteSetting::get('last_telegram_backup_at'),
             ]);
         }
-
-        $result = $backupService->sendBackupToTelegram(null, 'cron');
 
         return response()->json([
             'ok' => $result['ok'],
@@ -41,7 +42,7 @@ class CronController extends Controller
         ], $result['ok'] ? 200 : 500);
     }
 
-    public function tick(Request $request, string $secret, DatabaseBackupService $backupService): JsonResponse
+    public function tick(Request $request, string $secret): JsonResponse
     {
         if (! $this->isValidSecret($secret)) {
             return response()->json(['ok' => false, 'error' => 'Forbidden'], 403);
@@ -70,29 +71,8 @@ class CronController extends Controller
         } catch (\Throwable) {
         }
 
-        // 2. Kunlik baza zaxirasi (soat 04:00 dan keyin, kuniga 1 marta)
-        $enabledSetting = SiteSetting::get('telegram_backup_enabled', null);
-        $backupEnabled = $enabledSetting !== null
-            ? $enabledSetting === '1'
-            : (bool) config('telegram.backup_enabled', true);
-
-        $backupTime = trim((string) (SiteSetting::get('telegram_backup_time', '') ?: config('telegram.backup_time', '04:00')));
-        if (! preg_match('/^\d{2}:\d{2}$/', $backupTime)) {
-            $backupTime = '04:00';
-        }
-
-        $backupResult = null;
-        if (
-            $backupEnabled
-            && $now->format('H:i') >= $backupTime
-            && SiteSetting::get('last_telegram_backup_date') !== $today
-            && Cache::add('tg_backup_daily_lock_'.$today, 1, 300)
-        ) {
-            $backupResult = $backupService->sendBackupToTelegram(null, 'scheduled');
-            $ran[] = 'db:backup-telegram';
-        }
-
-        // 3. Kunlik statistika hisoboti (soat 08:00 dan keyin, kuniga 1 marta)
+        // 2. Kunlik statistika hisoboti (soat 08:00 dan keyin, kuniga 1 marta)
+        // Eslatma: baza zaxirasi bu yerda olinmaydi — u faqat 04:00 jadvalida (cron/backup) olinadi.
         if ($now->format('H:i') >= '08:00' && SiteSetting::get('last_daily_stats_report_date') !== $today) {
             try {
                 Artisan::call('stats:send-report', ['--period' => 'daily']);
@@ -106,7 +86,6 @@ class CronController extends Controller
             'ok' => true,
             'time_tashkent' => $now->format('Y-m-d H:i:s'),
             'ran' => $ran,
-            'backup' => $backupResult ? ['ok' => $backupResult['ok'], 'message' => $backupResult['message']] : null,
         ]);
     }
 

@@ -11,6 +11,7 @@ use App\Services\ExamImport\ExamImportService;
 use App\Traits\AuthorizesExamManagement;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,6 +32,9 @@ class ExamImportController extends Controller
     public function create(Request $request, Exam $exam)
     {
         $this->ensureUserOwnsExam($request->user(), $exam);
+        if ($redirect = $this->redirectIfNotMigrated($request, $exam)) {
+            return $redirect;
+        }
 
         $drafts = $exam->imports()
             ->where('status', ExamImport::STATUS_DRAFT)
@@ -50,6 +54,9 @@ class ExamImportController extends Controller
     public function store(UploadExamImportRequest $request, Exam $exam): RedirectResponse
     {
         $this->ensureUserOwnsExam($request->user(), $exam);
+        if ($redirect = $this->redirectIfNotMigrated($request, $exam)) {
+            return $redirect;
+        }
 
         $import = $this->importService->import(
             $exam,
@@ -166,6 +173,19 @@ class ExamImportController extends Controller
             'Cache-Control' => 'private, max-age=600',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    /**
+     * Kod yangilangan, lekin migratsiya ishga tushmagan serverda 500 o'rniga tushunarli xabar.
+     */
+    private function redirectIfNotMigrated(Request $request, Exam $exam): ?RedirectResponse
+    {
+        if (Schema::hasTable('exam_imports') && Exam::variantSchemaReady()) {
+            return null;
+        }
+
+        return redirect()->route($this->routes($request)['questions'], $exam)
+            ->with('error', 'Fayldan import uchun bazani yangilash kerak: Admin panel → Sozlamalar → «Migratsiyalarni ishga tushirish».');
     }
 
     private function authorizeImport(Request $request, Exam $exam, ExamImport $import): void
