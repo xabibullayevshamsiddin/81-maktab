@@ -501,9 +501,8 @@ class TelegramUpdateHandler
                 ."💡 Buyruqni guruh chatida yuborishingiz mumkin.";
 
             if ($this->telegram->isAdminChat($chatId)) {
-                $text .= "\n\n🛡 <b>Admin buyruqlari:</b>\n"
+                $text .= "\n\n🛡 <b>Super admin buyruqlari:</b>\n"
                     ."/admin — Admin boshqaruv menyusi\n"
-                    ."/backup — Hozir baza zaxirasini olish\n"
                     ."/server — Server va baza holati\n"
                     ."/stats — Jonli statistika\n"
                     ."/errors — Oxirgi server xatolari\n"

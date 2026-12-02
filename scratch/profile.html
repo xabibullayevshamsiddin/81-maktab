@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="csrf-token" content="" />
+    <title>81-IDUM | Profil</title>
+    <title>81-IDUM</title>
+<meta name="description" content="81-sonli ixtisoslashtirilgan davlat umumta&#039;lim maktabi — yangiliklar, o&#039;qituvchilar, kurslar, imtihonlar.">
+<meta name="keywords" content="maktab, ta'lim, 81-maktab, o'quvchilar, o'zbekiston">
+<link rel="canonical" href="http://81-maktab.local">
+<meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="81-IDUM">
+<meta property="og:type" content="website">
+<meta property="og:title" content="81-IDUM - 81-sonli Maktab">
+<meta property="og:description" content="81-sonli maktab - zamonaviy ta&#039;lim, kuchli qadriyatlar va o&#039;quvchi muvaffaqiyati uchun xizmat qiladi.">
+<meta property="og:url" content="http://81-maktab.local">
+
+        <link rel="dns-prefetch" href="//cdnjs.cloudflare.com" />
+    <link rel="dns-prefetch" href="//fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="//fonts.gstatic.com" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+            <script src="/temp/js/theme-init.js?v=1791650502"></script>
+    <link rel="stylesheet" href="/temp/css/style.css?v=1796190605&cb=12" />
+        <link rel="stylesheet" href="/temp/css/site-boot-loader.css?v=1791650502" />
+        <link rel="stylesheet" href="/temp/css/extracted-public.css?v=1796194993" />
+	    <link rel="stylesheet" href="/temp/css/mobile-public.css?v=1796188998" />
+	    <link rel="stylesheet" href="/temp/css/confirm-modal.css?v=1782235778" media="print" onload="this.media='all'" />
+	    <noscript><link rel="stylesheet" href="/temp/css/confirm-modal.css?v=1782235778" /></noscript>
+	    	    <link rel="stylesheet" href="/temp/css/site-refresh.css?v=1796192209" />
+    <link rel="stylesheet" href="/temp/css/light-mode-fixes.css?v=1796192050" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/temp/img/favicon-32.png?v=1782235778" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/temp/img/favicon-16.png?v=1782235778" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/temp/img/favicon-180.png?v=1782235778" />
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <style>
+    :root {
+      --user-color: #6366f1;
+    }
+  </style>
+    <link rel="stylesheet"
+    href="/temp/css/profile-fix.css?v=1791650502">
+  <style>
+    .page-header .header-main {
+      width: calc(100% - 40px) !important;
+      max-width: 1140px !important;
+      top: 18px !important;
+    }
+
+    .profile-hero {
+      padding-top: 150px !important;
+      padding-bottom: 48px !important;
+      display: block !important;
+      min-height: auto !important;
+      background: var(--profile-bg) !important;
+      animation: none !important;
+    }
+
+    .profile-hero::before,
+    .profile-hero::after {
+      display: none !important;
+    }
+
+    .news-hero-content {
+      margin-top: 20px !important;
+      position: relative !important;
+      z-index: 10 !important;
+    }
+
+    .profile-overview-panel {
+      margin-top: 0 !important;
+      position: relative !important;
+      z-index: 20 !important;
+    }
+
+    @media (max-width: 991px) {
+      .page-header .header-main {
+        width: calc(100% - 20px) !important;
+        top: 10px !important;
+      }
+
+      .profile-hero {
+        padding-top: 120px !important;
+        padding-bottom: 100px !important;
+      }
+
+      .news-hero-content {
+        margin-top: 10px !important;
+      }
+    }
+  </style>
+<style>
+.donor-badge { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 600; padding: 0.1rem 0.5rem; border-radius: 9999px; }
+.donor-badge i { font-size: 0.75rem; }
+.comment-donor { border-left: 4px solid; padding-left: 0.75rem; border-radius: 4px; }
+</style>
+    <script>
+      // ═══════════════════════════════════════════════════════════════
+      // SERVICE WORKER — PWA / Offline Mode
+      // ═══════════════════════════════════════════════════════════════
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js')
+            .then(function(registration) {
+              console.log('[PWA] Service Worker registered:', registration.scope);
+              
+              // Yangi versiya mavjud bo'lsa, yangilash
+              registration.addEventListener('updatefound', function() {
+                const newWorker = registration.installing;
+                newWorker.addEventListener('statechange', function() {
+                  if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                    // Foydalanuvchiga xabar berish — sahifani yangilash
+                    console.log('[PWA] New version available');
+                  }
+                });
+              });
+            })
+            .catch(function(error) {
+              console.log('[PWA] Service Worker registration failed:', error);
+            });
+        });
+        
+        // Online/offline holatini kuzatish
+        window.addEventListener('online', function() {
+          console.log('[PWA] Back online');
+          document.body.classList.remove('offline');
+        });
+        
+        window.addEventListener('offline', function() {
+          console.log('[PWA] Gone offline');
+          document.body.classList.add('offline');
+        });
+      }
+    </script>
+  </head>
+    <body
+        class="site-boot-loading page-inner"
+        data-theme="light"
+	        data-donor-theme=""
+	        data-fast-nav="0"
+	        data-site-success=""
+	        data-site-error=""
+	        data-site-toast-type=""
+	        data-site-first-error=""
+		        data-phone-pattern="(?:\+?998[\s-]?)?[\d\s\-]{9,12}"
+		        data-phone-title="Telefon raqam 90 123 45 67 yoki +998 90 123 45 67 ko&#039;rinishida bo&#039;lishi kerak."
+		        		      >
+    <a class="site-skip-link" href="#site-content">Asosiy kontentga o‘tish</a>
+        <div id="site-boot-loader" class="site-boot-loader" aria-busy="true" aria-live="polite" role="status">
+      <div class="site-boot-loader__backdrop" aria-hidden="true"></div>
+      <div class="site-boot-loader__content">
+        <div class="site-boot-loader__visual">
+          <div class="site-boot-loader__orbit" aria-hidden="true">
+            <div class="site-boot-loader__ring site-boot-loader__ring--1"></div>
+            <div class="site-boot-loader__ring site-boot-loader__ring--2"></div>
+            <div class="site-boot-loader__ring site-boot-loader__ring--3"></div>
+          </div>
+          
+          <div class="site-boot-loader__brand-overlay">
+            <div class="site-boot-loader__brand-glass">
+              <span class="site-boot-loader__num">81</span>
+              <span class="site-boot-loader__name">IDUM</span>
+            </div>
+          </div>
+        </div>
+        <div class="site-boot-loader__info">
+          <p class="site-boot-loader__hint" id="site-boot-loader-hint">Tizim tayyorlanmoqda...</p>
+          <div class="site-boot-loader__bar">
+            <div class="site-boot-loader__bar-fill"></div>
+          </div>
+          <div class="site-boot-loader__actions" id="site-boot-loader-actions" style="display: none;">
+            <button type="button" class="site-boot-loader__btn site-boot-loader__btn--reload" onclick="window.location.reload()">
+              <i class="fa-solid fa-rotate-right"></i> Sahifani yangilash
+            </button>
+            <a href="http://81-maktab.local" class="site-boot-loader__btn site-boot-loader__btn--home">
+              <i class="fa-solid fa-house"></i> Bosh sahifa
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+        <!-- First visit welcome overlay -->
+    <div id="bomba-welcome" class="bomba-welcome" style="display: none;">
+      <div class="bomba-welcome__inner">
+        <div class="bomba-welcome__icon">🚀</div>
+        <h2 class="bomba-welcome__title">Xush kelibsiz, Ali! 🎉</h2>
+        <p class="bomba-welcome__text">81-IDUM platformasiga xush kelibsiz. Eng yaxshi ta&#039;lim tajribasini siz bilan birga quramiz!</p>
+      </div>
+    </div>
+    <script>
+      (function() {
+        if (!localStorage.getItem('bomba_welcome_shown')) {
+          window.addEventListener('load', function() {
+            var welcome = document.getElementById('bomba-welcome');
+            if (welcome) {
+              // Wait for boot loader to fade out slightly
+              setTimeout(function() {
+                welcome.style.display = 'flex';
+                setTimeout(function() {
+                  welcome.classList.add('is-active');
+                  // Auto hide after 4 seconds
+                  setTimeout(function() {
+                    welcome.classList.remove('is-active');
+                    setTimeout(function() {
+                      welcome.style.display = 'none';
+                    }, 800);
+                  }, 4000);
+                }, 100);
+              }, 1200);
+              localStorage.setItem('bomba_welcome_shown', 'true');
+            }
+          });
+        }
+      })();
+    </script>
+        		    	    	    <header class="page-header">
+	      <div class="container">
+	        <div class="header-main header-main--offset" id="navbar">
+          <a class="logo" href="http://81-maktab.local" aria-label="Bosh sahifa">
+            <picture>
+              <source srcset="/temp/img/logo.webp" type="image/webp">
+              <img
+                src="/temp/img/photo_2026-02-06_11-05-24-2.jpg"
+                alt="81-IDUM logotipi"
+                width="48"
+                height="48"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </picture>
+          </a>
+          <div class="mobile-header-actions">
+            <button class="theme-toggle mobile-search-btn" type="button" data-global-search-open aria-label="Qidirish" title="Qidirish">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+            <div class="mobile-header-locale nav-dropdown nav-dropdown--bomba-locale">
+            <details class="nav-dropdown-details js-header-dropdown">
+              <summary class="nav-link nav-dropdown-toggle">
+                <span class="locale-current">
+                  <span class="locale-flag"><img src="https://flagcdn.com/24x18/uz.png" srcset="https://flagcdn.com/48x36/uz.png 2x" width="24" height="18" alt="UZ" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;"></span>
+                  <span class="locale-code">UZ</span>
+                </span>
+              </summary>
+              <div class="nav-dropdown-menu">
+                <div class="nav-dropdown-inner">
+                                      <a
+                      href="http://81-maktab.local/lang/uz"
+                      class="nav-dropdown-item active"
+                      data-locale-switch
+                    >
+                                              <span class="locale-flag"><img src="https://flagcdn.com/24x18/uz.png" srcset="https://flagcdn.com/48x36/uz.png 2x" width="24" height="18" alt="UZ" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;"></span>
+                                            <span class="locale-name">UZ</span>
+                                              <i class="fa-solid fa-check-circle active-indicator"></i>
+                                          </a>
+                                      <a
+                      href="http://81-maktab.local/lang/en"
+                      class="nav-dropdown-item "
+                      data-locale-switch
+                    >
+                                              <span class="locale-flag"><img src="https://flagcdn.com/24x18/gb.png" srcset="https://flagcdn.com/48x36/gb.png 2x" width="24" height="18" alt="EN" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;"></span>
+                                            <span class="locale-name">EN</span>
+                                          </a>
+                                      <a
+                      href="http://81-maktab.local/lang/ru"
+                      class="nav-dropdown-item "
+                      data-locale-switch
+                    >
+                                              <span class="locale-flag"><img src="https://flagcdn.com/24x18/ru.png" srcset="https://flagcdn.com/48x36/ru.png 2x" width="24" height="18" alt="RU" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;"></span>
+                                            <span class="locale-name">RU</span>
+                                          </a>
+                                  </div>
+              </div>
+            </details>
+          </div>
+          <button
+            class="menu-toggle"
+            id="menu-toggle"
+            type="button"
+            aria-label="Mobil menyu"
+            aria-controls="site-nav"
+            aria-expanded="false"
+          >
+            <span class="burger-bar"></span>
+            <span class="burger-bar"></span>
+            <span class="burger-bar"></span>
+          </button>
+          </div>
+          <nav id="site-nav">
+            <ul>
+              <li><a class="nav-link "  href="http://81-maktab.local">Bosh sahifa</a></li>
+              <li><a class="nav-link "  href="http://81-maktab.local/about">Maktab haqida</a></li>
+              <li><a class="nav-link "  href="http://81-maktab.local/courses">Kurslar</a></li>
+              <li><a class="nav-link "  href="http://81-maktab.local/oyinlar">O‘yinlar</a></li>
+              <li><a class="nav-link "  href="http://81-maktab.local/post">Yangiliklar</a></li>
+              <li><a class="nav-link "  href="http://81-maktab.local/taqvim">Taqvim</a></li>
+              <li><a class="nav-link "  href="http://81-maktab.local/teacher">Ustozlar</a></li>
+              <li class="mobile-theme-toggle-wrap">
+                <button class="theme-toggle js-theme-toggle" type="button" aria-label="Tungi rejimni yoqish yoki o&#039;chirish" title="Tungi rejimni yoqish yoki o&#039;chirish">
+                  <i class="fa-solid fa-moon theme-toggle-light-icon"></i>
+                  <i class="fa-solid fa-sun theme-toggle-dark-icon"></i>
+                </button>
+              </li>
+                              <li class="mobile-ai-toggle-wrap">
+                  <button
+                    class="nav-link ai-header-toggle"
+                    id="ai-header-toggle"
+                    type="button"
+                    aria-label="AI yordamchi"
+                    title="AI yordamchi"
+                  >
+                    <i class="fa-solid fa-brain" style="background: linear-gradient(135deg, #38bdf8, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-right:6px; vertical-align:middle;"></i>
+                    <span>AI yordamchi</span>
+                  </button>
+                </li>
+                            	                <li class="nav-dropdown nav-dropdown--offset">
+                  <details class="nav-dropdown-details js-header-dropdown">
+                    <summary class="nav-link nav-dropdown-toggle prime-dd-toggle ">
+                      Kabinet
+                      <i class="fa-solid fa-chevron-down nav-dd-chevron"></i>
+                    </summary>
+                    <div class="nav-dropdown-menu">
+                      
+                      <a href="http://81-maktab.local/profile" class="nav-dropdown-user-badge">
+                                                  <span class="nav-dd-avatar-fallback">A</span>
+                                                <span class="nav-dd-user-info">
+                          <span class="nav-dd-name">Ali</span>
+                          <span class="nav-dd-role">O&#039;qituvchi</span>
+                        </span>
+                      </a>
+                      <div class="nav-dropdown-divider"></div>
+                      
+                      <a class="nav-dropdown-item " href="http://81-maktab.local/exams">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        Imtihonlar
+                      </a>
+		                      <a class="nav-dropdown-item " href="http://81-maktab.local/feature-requests">
+		                        <i class="fa-solid fa-lightbulb"></i>
+		                        Takliflar
+	                      </a>
+                                              <form class="nav-dropdown-form" action="http://81-maktab.local/course-open/request" method="POST">
+                          <input type="hidden" name="_token" value="" autocomplete="off">                          <button type="submit" class="nav-dropdown-item">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            Kurs ochish — ruxsat so&#039;rang
+                          </button>
+                        </form>
+                                                                  <a class="nav-dropdown-item " href="http://81-maktab.local/contact">
+                        <i class="fa-solid fa-address-book"></i>
+                        Aloqa
+                      </a>
+                      <a class="nav-dropdown-item " href="http://81-maktab.local/donation">
+                        <i class="fa-solid fa-hand-holding-heart" style="color: #f59e0b;"></i>
+                        Donation
+                      </a>
+                      <form class="nav-dropdown-form" action="http://81-maktab.local/logout" method="POST">
+                        <input type="hidden" name="_token" value="" autocomplete="off">                        <button type="submit" class="nav-dropdown-item">
+                          <i class="fa-solid fa-right-from-bracket"></i>
+                          Chiqish
+                        </button>
+                      </form>
+                    </div>
+                  </details>
+                </li>
+                          </ul>
+            <div class="mobile-nav-extras">	                              <div class="mobile-nav-user">
+                  <span class="mobile-nav-user-name">Ali</span>
+                  <span class="mobile-nav-user-role">O&#039;qituvchi</span>
+                </div>
+			                <div class="mobile-nav-actions mobile-nav-actions--auth">
+			                  <a href="http://81-maktab.local/exams" class="btn btn-outline">Imtihonlar</a>
+			                  <a href="http://81-maktab.local/profile" class="btn btn-outline">Profil</a>
+	                    <a href="http://81-maktab.local/feature-requests" class="btn btn-outline">Takliflar</a>
+	                  	                    <form action="http://81-maktab.local/course-open/request" method="POST" class="mobile-nav-form">
+	                      <input type="hidden" name="_token" value="" autocomplete="off">	                      <button type="submit" class="btn btn-outline">Kurs — ruxsat so&#039;rang</button>
+	                    </form>
+	                  	                  	                  <form action="http://81-maktab.local/logout" method="POST" class="mobile-nav-form">
+	                    <input type="hidden" name="_token" value="" autocomplete="off">	                    <button type="submit" class="btn">Chiqish</button>
+	                  </form>
+	                </div>
+	              	            </div>
+          </nav>
+	          <div class="login desktop-header-tools ">
+	            <div class="nav-dropdown nav-dropdown--bomba-locale desktop-only">
+                <details class="nav-dropdown-details js-header-dropdown">
+                  <summary class="nav-link nav-dropdown-toggle">
+                    <span class="locale-current">
+                      <span class="locale-flag"><img src="https://flagcdn.com/24x18/uz.png" srcset="https://flagcdn.com/48x36/uz.png 2x" width="24" height="18" alt="UZ" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;"></span>
+                      <span class="locale-code">UZ</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down nav-dd-chevron"></i>
+                  </summary>
+                  <div class="nav-dropdown-menu">
+                    <div class="nav-dropdown-inner">
+                                              <a
+                          href="http://81-maktab.local/lang/uz"
+                          class="nav-dropdown-item active"
+                          data-locale-switch
+                        >
+                                                      <span class="locale-flag"><img src="https://flagcdn.com/24x18/uz.png" srcset="https://flagcdn.com/48x36/uz.png 2x" width="24" height="18" alt="UZ" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;"></span>
+                                                    <span class="locale-name">UZ</span>
+                                                      <i class="fa-solid fa-check-circle active-indicator"></i>
+                                                  </a>
+                                              <a
+                          href="http://81-maktab.local/lang/en"
+                          class="nav-dropdown-item "
+                          data-locale-switch
+                        >
+                                                      <span class="locale-flag"><img src="https://flagcdn.com/24x18/gb.png" srcset="https://flagcdn.com/48x36/gb.png 2x" width="24" height="18" alt="EN" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;"></span>
+                                                    <span class="locale-name">EN</span>
+                                                  </a>
+                                              <a
+                          href="http://81-maktab.local/lang/ru"
+                          class="nav-dropdown-item "
+                          data-locale-switch
+                        >
+                                                      <span class="locale-flag"><img src="https://flagcdn.com/24x18/ru.png" srcset="https://flagcdn.com/48x36/ru.png 2x" width="24" height="18" alt="RU" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;"></span>
+                                                    <span class="locale-name">RU</span>
+                                                  </a>
+                                          </div>
+                  </div>
+                </details>
+	            </div>
+	              <div class="header-tool-cluster">
+	  	            <button class="theme-toggle nav-search-trigger" type="button" data-global-search-open aria-label="Qidirish" title="Qidirish">
+	  	              <i class="fa-solid fa-magnifying-glass"></i>
+	  	            </button>
+	              </div>
+	            <button class="theme-toggle js-theme-toggle" type="button" aria-label="Tungi rejimni yoqish yoki o&#039;chirish" title="Tungi rejimni yoqish yoki o&#039;chirish">
+	              <i class="fa-solid fa-moon theme-toggle-light-icon"></i>
+	              <i class="fa-solid fa-sun theme-toggle-dark-icon"></i>
+            </button>
+                      </div>
+	        </div>
+	      </div>
+    </header>
+              <style>
+        .top-banner {
+          position: fixed;
+          top: 100px;
+          left: 50%;
+          transform: translateX(-50%) translateY(0);
+          width: calc(100% - 32px);
+          max-width: 1180px;
+          z-index: 999998;
+          border-radius: 18px;
+          padding: 10px 18px;
+          display: flex;
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+          transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+          opacity: 1;
+        }
+        .top-banner--info {
+          background: rgba(15, 23, 42, 0.85);
+          border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+        .top-banner--warning {
+          background: rgba(15, 23, 42, 0.85);
+          border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+        .top-banner--urgent {
+          background: rgba(15, 23, 42, 0.85);
+          border: 1px solid rgba(248, 113, 113, 0.45);
+        }
+        :root:not([data-theme='dark']) .top-banner {
+          background: rgba(255, 255, 255, 0.92);
+          box-shadow: 0 8px 25px rgba(15, 23, 42, 0.1);
+        }
+        .top-banner-inner {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          flex-wrap: wrap;
+          width: 100%;
+          color: var(--text, #1e293b);
+        }
+        :root[data-theme='dark'] .top-banner-inner { color: #f1f5f9; }
+        .top-banner--info i:first-child { color: #38bdf8; }
+        .top-banner--warning i:first-child { color: #f59e0b; }
+        .top-banner--urgent i:first-child { color: #f87171; }
+        .top-banner-btn {
+          padding: 6px 16px;
+          border-radius: 999px;
+          background: var(--accent, #14b8a6);
+          color: #fff;
+          font-size: 13px;
+          font-weight: 700;
+          text-decoration: none;
+          transition: transform 0.2s ease;
+        }
+        .top-banner-btn:hover { transform: translateY(-1px); }
+        .top-banner-close {
+          border: none;
+          background: rgba(148, 163, 184, 0.15);
+          color: inherit;
+          width: 26px;
+          height: 26px;
+          border-radius: 50%;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          margin-left: 4px;
+          transition: background 0.2s ease;
+        }
+        .top-banner-close:hover { background: rgba(148, 163, 184, 0.3); }
+        .top-banner.is-hiding {
+          transform: translateX(-50%) translateY(-140%);
+          opacity: 0;
+        }
+        .top-banner.is-entering {
+          transform: translateX(-50%) translateY(-140%);
+          opacity: 0;
+          transition: none;
+        }
+        @media (max-width: 576px) {
+          .top-banner {
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            right: auto !important;
+            transform: none !important;
+            width: calc(100% - 16px) !important;
+            max-width: none !important;
+            margin: 84px 8px 0 !important;
+            padding: 10px 12px !important;
+            border-radius: 14px !important;
+            font-size: 12.5px !important;
+            z-index: 999998 !important;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35) !important;
+          }
+          .top-banner.is-hiding {
+            transform: none !important;
+            opacity: 0 !important;
+            transition: opacity 0.3s ease !important;
+          }
+          .top-banner.is-entering {
+            transform: none !important;
+            opacity: 0 !important;
+          }
+          .top-banner-inner {
+            position: relative !important;
+            padding: 0 32px 0 0 !important;
+            gap: 8px !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+          }
+          .top-banner-inner > i:first-child {
+            flex-shrink: 0 !important;
+          }
+          .top-banner-inner span {
+            font-size: 12.5px !important;
+            line-height: 1.35 !important;
+            flex: 1 1 calc(100% - 28px) !important;
+            min-width: 0 !important;
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
+          }
+          .top-banner-btn {
+            padding: 6px 14px !important;
+            font-size: 12px !important;
+            flex-shrink: 0 !important;
+          }
+          .top-banner-close {
+            position: absolute !important;
+            top: 0 !important;
+            right: 0 !important;
+            margin-left: 0 !important;
+            width: 26px !important;
+            height: 26px !important;
+            flex-shrink: 0 !important;
+          }
+        }
+      </style>
+    <script>
+      (function () {
+        var banner = document.getElementById('top-banner');
+        if (!banner) return;
+        banner.classList.add('is-entering');
+        requestAnimationFrame(function () {
+          setTimeout(function () {
+            banner.classList.remove('is-entering');
+          }, 400);
+        });
+        var closeBtn = document.getElementById('top-banner-close');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', function () {
+            banner.classList.add('is-hiding');
+            setTimeout(function () { banner.remove(); }, 450);
+          });
+        }
+      })();
+    </script>
+    <script>
+	      (function() {
+	        var nav = document.getElementById('navbar');
+	        if (!nav) return;
+	        function updateFixedNav() {
+	          if (window.scrollY > 20) {
+	            nav.classList.add('scrolled');
+	          } else {
+	            nav.classList.remove('scrolled');
+	          }
+	        }
+	        updateFixedNav();
+	        window.addEventListener('scroll', updateFixedNav, { passive: true });
+	      })();
+	    </script>
+	    	    <div class="site-shell" id="site-content" tabindex="-1" data-locale-shell>
+      <div class="prime-progress-container" aria-hidden="true">
+        <div class="prime-progress-bar" id="prime-scroll-bar"></div>
+      </div>
+	    <section class="news-hero profile-hero  banner-anim-none">
+  <div class="container">
+        <div class="news-hero-content prime-reveal">
+      <span class="badge">Shaxsiy kabinet</span>
+      <h1 class="js-split-text"><strong>Profil</strong></h1>
+      <p>Profilingizni yangilang, emailni tasdiqlang va barcha faolliklaringizni bitta sahifada boshqaring.</p>
+    </div>
+
+    <section class="profile-overview-panel   profile-bg-plain" style="margin-top:32px;">
+    <div class="profile-overview-main">
+      <div class="profile-avatar "
+        data-profile-avatar-box
+        data-profile-avatar-initial="A"
+        data-profile-avatar-url=""
+        >
+                  A
+              </div>
+
+      <div class="profile-overview-copy">
+        <div class="profile-overview-headline">
+          <span class="profile-kicker">
+            <i class="fa-solid fa-id-card"></i>
+            Sizning profilingiz
+          </span>
+          <span class="profile-overview-pulse">
+            <i class="fa-solid fa-star"></i>
+            Profil markazi
+          </span>
+        </div>
+        <div class="profile-overview-title-row">
+                                        <h2 class="profile-overview-name">
+            <span style="color: inherit; font-weight: inherit;">Ali Uzbekdsadsa</span>
+          </h2>
+                  </div>
+        <p class="profile-overview-intro">
+          Ism, telefon va email shu joydan boshqariladi. Pastdagi bloklarda esa imtihon, kurs va izohlar bo&#039;yicha barcha faolligingiz jamlangan.
+        </p>
+
+        <div class="profile-overview-tags">
+          <span
+            class="profile-role-badge comment-role-badge role-teacher">O&#039;qituvchi</span>
+          <span class="profile-chip">
+            <i class="fa-solid fa-user-graduate"></i>
+            Barcha sinflar
+          </span>
+          <span class="profile-chip">
+            <i class="fa-solid fa-phone"></i>
+            +998777365155
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-stats-grid">
+              <div class="profile-stat-card stagger-item">
+          <span class="profile-stat-icon"><i class="fa-regular fa-comments"></i></span>
+          <strong class="num-counter" data-count="0">0</strong>
+          <span>Izohlar</span>
+        </div>
+              <div class="profile-stat-card stagger-item">
+          <span class="profile-stat-icon"><i class="fa-solid fa-book-open"></i></span>
+          <strong class="num-counter" data-count="1">1</strong>
+          <span>Yozilgan kurslar</span>
+        </div>
+              <div class="profile-stat-card stagger-item">
+          <span class="profile-stat-icon"><i class="fa-solid fa-layer-group"></i></span>
+          <strong class="num-counter" data-count="0">0</strong>
+          <span>Yaratilgan kurslar</span>
+        </div>
+          </div>
+  </section>
+
+  <section class="profile-panel-switcher">
+    <div class="profile-panel-switcher-head">
+      <span class="profile-panel-switcher-kicker">Profil bo&#039;limlari</span>
+      <p>Kerakli blokni tanlang.</p>
+    </div>
+    <nav class="profile-panel-tabs" aria-label="Profil bo&#039;limlari">
+      <a href="http://81-maktab.local/profile?panel=settings" class="profile-panel-tab ">
+        <i class="fa-solid fa-user-gear"></i>
+        <span>Sozlamalar</span>
+      </a>
+      <a href="http://81-maktab.local/profile?panel=security" class="profile-panel-tab ">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Xavfsizlik</span>
+      </a>
+      <a href="http://81-maktab.local/profile/natijalar" class="profile-panel-tab ">
+        <i class="fa-solid fa-chart-column"></i>
+        <span>Natijalar</span>
+      </a>
+
+      <a href="http://81-maktab.local/profile?panel=activity" class="profile-panel-tab is-active">
+        <i class="fa-solid fa-wave-square"></i>
+        <span>Faollik</span>
+      </a>
+      <a href="http://81-maktab.local/profile/bookmarks" class="profile-panel-tab ">
+        <i class="fa-solid fa-bookmark"></i>
+        <span>Saqlangan</span>
+      </a>
+      <a href="http://81-maktab.local/profile?panel=appearance" class="profile-panel-tab ">
+        <i class="fa-solid fa-palette" style="color: #8b5cf6;"></i>
+        <span>Donat ko&#039;rinishi</span>
+      </a>
+    </nav>
+  </section>
+  </div>
+</section>
+
+  <main class="profile-main" data-profile-i18n='{"showPassword":"Parolni ko\u0027rsatish","hidePassword":"Parolni yashirish","preparingAvatar":"Rasm tayyorlanmoqda...","avatarReady":"Tayyor: WebP, :size, :dimensions.","avatarFallback":"Brauzer optimallashtira olmadi. Server yuklash paytida rasmni o\u0027zi WebPga moslaydi.","avatarRemoved":"Rasm olib tashlanadi. Saqlasangiz bosh harf ko\u0027rinadi.","avatarTooBig":"Rasm hajmi :max MB dan oshmasin. Sizning rasm: :size. Donor bo\u2018lish orqali kattaroq rasm yuklang.","saveError":"Saqlashda xatolik yuz berdi.","saved":"Saqlandi.","serverError":"Server bilan bog\u0027lanishda xatolik yuz berdi."}' data-active-panel="activity" style="padding-top: 0;">
+    <div class="container">
+      <div class="profile-layout profile-layout--stack-mobile">
+        <div class="profile-column profile-column-settings profile-column-settings--mobile-last">
+                  </div>
+
+        <div class="profile-column profile-column-activity profile-column-activity--mobile-first">
+                                              <section class="profile-activity-block reveal">
+                <div class="profile-block-head">
+                  <div class="profile-block-copy">
+                    <h3><i class="fa-solid fa-pen-nib"></i> Mening imtihonlarim</h3>
+                    <p>Siz yaratgan imtihonlar va o&#039;quvchilar natijalarini boshqaring.</p>
+                  </div>
+                  <span class="profile-section-count">0</span>
+                </div>
+
+                                  <p class="profile-empty">Hali hech qanday imtihon yaratmadingiz.</p>
+                
+                <div class="profile-actions-row">
+                  <a href="http://81-maktab.local/profile/exams" class="btn btn-sm">Boshqarish</a>
+                  <a href="http://81-maktab.local/profile/exams/create" class="btn btn-outline btn-sm">Yangi imtihon</a>
+                </div>
+              </section>
+            
+
+
+            <section class="profile-activity-block reveal">
+              <div class="profile-block-head">
+                <div class="profile-block-copy">
+                  <h3><i class="fa-solid fa-clipboard-question"></i> Onlayn imtihonlar</h3>
+                  <p>Sinfingizga mos imtihonlarni ochib, test topshirish bo&#039;limiga tez o&#039;tasiz.</p>
+                </div>
+                <span class="profile-section-count">Ochish</span>
+              </div>
+
+              <div class="profile-actions-row">
+                <a href="http://81-maktab.local/exams" class="btn btn-sm">Imtihonlar sahifasi</a>
+              </div>
+            </section>
+
+            <section class="profile-activity-block reveal">
+              <div class="profile-block-head">
+                <div class="profile-block-copy">
+                  <h3><i class="fa-solid fa-chart-column"></i> Mening natijalarim</h3>
+                  <p>Topshirgan imtihonlaringiz endi alohida sahifada jamlanadi.</p>
+                </div>
+                <span class="profile-section-count">2 ta</span>
+              </div>
+
+              <div class="profile-actions-row">
+                <a href="http://81-maktab.local/profile/natijalar" class="btn btn-sm">Imtihon natijalari</a>
+                                  <a href="http://81-maktab.local/profile/natijalar/export" class="btn btn-outline btn-sm">
+                    <i class="fa-solid fa-file-csv"></i> Barchasini Excel (CSV)
+                  </a>
+                              </div>
+            </section>
+
+            
+            <section class="profile-activity-block reveal">
+              <div class="profile-card family-link-card">
+        <div class="profile-card-header">
+            <h3 class="profile-card-title">
+                <i class="fa-solid fa-family"></i>
+                Ota-onamni bog'lash
+            </h3>
+        </div>
+
+        <form method="POST" action="http://81-maktab.local/profile/family/link" class="family-link-form">
+            <input type="hidden" name="_token" value="" autocomplete="off">            <div class="family-link-input-row">
+                <input
+                    type="text"
+                    name="code"
+                    class="form-control family-link-input"
+                    placeholder="Ota-ona kodi (8 ta harf)"
+                    maxlength="8"
+                    required
+                    style="text-transform: uppercase; letter-spacing: 2px;"
+                >
+                <button type="submit" class="btn btn-sm">
+                    <i class="fa-solid fa-link"></i> Bog'lash
+                </button>
+            </div>
+        </form>
+
+                    <div class="family-link-list">
+                <p class="family-link-list-title">Bog'langan ota-onalar:</p>
+                                    <div class="family-link-item">
+                        <div class="family-link-item-info">
+                            <span class="family-link-item-name">shamsiddin xabibullayev</span>
+                            <span class="family-link-item-date">
+                                17.09.2026
+                            </span>
+                        </div>
+                        <button type="button" class="family-link-unlink-btn" onclick="openFamilyModal('unlink', 'shamsiddin xabibullayev', 'http://81-maktab.local/profile/family/1')">
+                            <i class="fa-solid fa-xmark"></i> Uzish
+                        </button>
+                    </div>
+                            </div>
+            </div>
+
+
+<div id="family-confirm-modal" class="fl-modal-overlay" style="display:none;" onclick="closeFamilyModal(event)">
+    <div class="fl-modal" onclick="event.stopPropagation()">
+        <div class="fl-modal-icon" id="fl-modal-icon">
+            <i class="fa-solid fa-link-slash"></i>
+        </div>
+        <h3 class="fl-modal-title" id="fl-modal-title">Bog'lanishni uzish</h3>
+        <p class="fl-modal-text" id="fl-modal-text">Haqiqatan ham bog'lanishni uzmoqchimisiz?</p>
+        <div class="fl-modal-actions">
+            <button type="button" class="fl-modal-btn fl-modal-btn-cancel" onclick="closeFamilyModal()">
+                <i class="fa-solid fa-xmark"></i> Bekor qilish
+            </button>
+            <form method="POST" id="fl-modal-form" style="display:inline;">
+                <input type="hidden" name="_token" value="" autocomplete="off">                <input type="hidden" name="_method" value="DELETE">                <button type="submit" class="fl-modal-btn fl-modal-btn-danger" id="fl-modal-submit">
+                    <i class="fa-solid fa-check"></i> Ha, uzish
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ═══ Family Link Card ═══ */
+.family-link-card {
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+.profile-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+.profile-card-title {
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.profile-card-badge {
+    background: rgba(99, 102, 241, 0.1);
+    color: #818cf8;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.family-link-code-box {
+    background: rgba(99, 102, 241, 0.08);
+    border: 1px dashed rgba(99, 102, 241, 0.3);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 16px;
+}
+.family-link-code-label {
+    font-size: 13px;
+    color: var(--muted, #64748b);
+    margin-bottom: 8px;
+}
+.family-link-code {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: var(--primary, #3b82f6);
+    font-family: 'Orbitron', monospace;
+    margin-bottom: 8px;
+    user-select: all;
+}
+.family-link-code-hint {
+    font-size: 12px;
+    color: var(--muted, #64748b);
+}
+.family-link-empty {
+    text-align: center;
+    padding: 16px;
+    color: var(--muted, #64748b);
+    font-size: 14px;
+}
+.family-link-form {
+    margin-bottom: 16px;
+}
+.family-link-input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.family-link-input {
+    flex: 1;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 3px;
+}
+.family-link-list {
+    border-top: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+    padding-top: 12px;
+}
+.family-link-list-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted, #64748b);
+    margin-bottom: 10px;
+}
+.family-link-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    margin-bottom: 6px;
+}
+.family-link-item-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.family-link-item-name {
+    font-weight: 600;
+    font-size: 14px;
+}
+.family-link-item-grade {
+    font-size: 12px;
+    color: var(--muted, #64748b);
+    background: rgba(148, 163, 184, 0.1);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+.family-link-item-date {
+    font-size: 12px;
+    color: var(--muted, #64748b);
+}
+.family-link-unlink-btn {
+    background: none;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.family-link-unlink-btn:hover {
+    background: rgba(239, 68, 68, 0.1);
+}
+
+/* ═══ Confirm Modal ═══ */
+.fl-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: flFadeIn 0.2s ease;
+}
+.fl-modal {
+    background: linear-gradient(145deg, #1e1b2e, #16132b);
+    border: 1px solid rgba(129, 140, 248, 0.2);
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(129, 140, 248, 0.1);
+    animation: flSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fl-modal-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 24px;
+    color: #ef4444;
+    transition: transform 0.3s ease;
+}
+.fl-modal-icon.fl-icon-regen {
+    background: rgba(99, 102, 241, 0.15);
+    color: #818cf8;
+}
+.fl-modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #e2e8f0;
+}
+.fl-modal-text {
+    font-size: 14px;
+    color: #94a3b8;
+    margin-bottom: 24px;
+    line-height: 1.6;
+}
+.fl-modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+.fl-modal-btn {
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.fl-modal-btn-cancel {
+    background: rgba(148, 163, 184, 0.1);
+    color: #94a3b8;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+}
+.fl-modal-btn-cancel:hover {
+    background: rgba(148, 163, 184, 0.2);
+    color: #e2e8f0;
+}
+.fl-modal-btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+.fl-modal-btn-danger:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+}
+.fl-modal-btn-danger:active {
+    transform: translateY(0);
+}
+.fl-modal-btn-regen {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+}
+.fl-modal-btn-regen:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+}
+
+@keyframes flFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes flSlideUp {
+    from { opacity: 0; transform: translateY(20px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+</style>
+
+<script>
+(function() {
+    var modal = document.getElementById('family-confirm-modal');
+    if (!modal) return;
+
+    window.openFamilyModal = function(type, name, url) {
+        var icon = document.getElementById('fl-modal-icon');
+        var title = document.getElementById('fl-modal-title');
+        var text = document.getElementById('fl-modal-text');
+        var form = document.getElementById('fl-modal-form');
+        var submitBtn = document.getElementById('fl-modal-submit');
+
+        if (type === 'unlink') {
+            icon.innerHTML = '<i class="fa-solid fa-link-slash"></i>';
+            icon.className = 'fl-modal-icon';
+            title.textContent = "Bog'lanishni uzish";
+            text.innerHTML = "<strong>" + name + "</strong> bilan bog'lanishni uzmoqchimisiz?<br><small style='color:#64748b;'>Bu amal bekor qilib bo'lmaydi.</small>";
+            form.action = url;
+            form.method = 'POST';
+            // DELETE methodni qayta yozish
+            var existingMethod = form.querySelector('input[name="_method"]');
+            if (!existingMethod) {
+                var methodInput = document.createElement('input');
+                methodInput.type = 'hidden';
+                methodInput.name = '_method';
+                methodInput.value = 'DELETE';
+                form.appendChild(methodInput);
+            }
+            submitBtn.className = 'fl-modal-btn fl-modal-btn-danger';
+            submitBtn.innerHTML = '<i class="fa-solid fa-check"></i> Ha, uzish';
+        } else if (type === 'regen') {
+            icon.innerHTML = '<i class="fa-solid fa-rotate"></i>';
+            icon.className = 'fl-modal-icon fl-icon-regen';
+            title.textContent = 'Kodni qayta generatsiya qilish';
+            text.innerHTML = "Eski kod <strong>bekor bo'ladi</strong> va yangi kod yaratiladi.<br><small style='color:#64748b;'>Davom etasizmi?</small>";
+            form.action = 'http://81-maktab.local/profile/family/generate-code';
+            form.method = 'POST';
+            var existingMethod2 = form.querySelector('input[name="_method"]');
+            if (existingMethod2) existingMethod2.remove();
+            submitBtn.className = 'fl-modal-btn fl-modal-btn-regen';
+            submitBtn.innerHTML = '<i class="fa-solid fa-check"></i> Ha, yangisini yaratish';
+        }
+
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    };
+
+    window.closeFamilyModal = function(e) {
+        if (e && e.target !== modal) return;
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+    };
+
+    // ESC tugmasi bilan yopish
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.style.display === 'flex') {
+            window.closeFamilyModal();
+        }
+    });
+})();
+</script>
+            </section>
+
+                          <section class="profile-activity-block reveal" id="course-open-request">
+                <div class="profile-block-head">
+                  <div class="profile-block-copy">
+                    <h3><i class="fa-solid fa-book-open"></i> Kurs ochish ruxsati</h3>
+                    <p>Teacher akkaunti faqat <strong>bitta</strong> kurs yaratishi mumkin. Ustoz kartasiga bog'lash shart emas; kurs ochishdan oldin faqat admin ruxsati kerak.</p>
+                                      </div>
+                </div>
+                                  <form method="POST" action="http://81-maktab.local/course-open/request" id="course-request-form">
+                    <input type="hidden" name="_token" value="" autocomplete="off">                    <input type="hidden" name="reason" value="" />
+                    <button type="button" class="btn btn-sm" id="course-req-btn" onclick="submitCourseRequest(this)">
+                      Kurs ochish uchun admin ruxsatini so&#039;rash
+                    </button>
+                  </form>
+                              </section>
+            
+            
+            <section class="profile-activity-block reveal">
+              <div class="profile-block-head">
+                <div class="profile-block-copy">
+                  <h3><i class="fa-regular fa-comments"></i> Yangiliklar postlariga izohlar</h3>
+                  <p>Yangiliklar ostida qoldirgan izohlaringiz shu yerda saqlanadi.</p>
+                </div>
+                <span class="profile-section-count">0</span>
+              </div>
+
+              <ul class="profile-activity-list profile-activity-list-compact profile-activity-list--trimmed" data-activity-list data-preview-limit="8">
+                                  <li class="profile-empty">Hozircha izoh yo&#039;q.</li>
+                              </ul>
+                          </section>
+
+            <section class="profile-activity-block reveal">
+              <div class="profile-block-head">
+                <div class="profile-block-copy">
+                  <h3><i class="fa-regular fa-message"></i> Ustozlar sahifasidagi izohlar</h3>
+                  <p>Ustozlar sahifasida yozgan izohlaringiz va javoblaringiz shu yerda turadi.</p>
+                </div>
+                <span class="profile-section-count">0</span>
+              </div>
+
+              <ul class="profile-activity-list profile-activity-list-compact profile-activity-list--trimmed" data-activity-list data-preview-limit="8">
+                                  <li class="profile-empty">Hozircha izoh yo&#039;q.</li>
+                              </ul>
+                          </section>
+
+            <section class="profile-activity-block reveal">
+              <div class="profile-block-head">
+                <div class="profile-block-copy">
+                  <h3><i class="fa-solid fa-clipboard-list"></i> Yozilgan kurslar</h3>
+                  <p>Qaysi kurslarga yozilganingiz va arizangiz qaysi holatda turgani shu yerda ko&#039;rsatiladi.</p>
+                </div>
+                <span class="profile-section-count">1</span>
+              </div>
+
+              <ul class="profile-activity-list">
+                                  <li>
+                                          <span class="profile-activity-title">algebra</span>
+                                              <span
+                          class="profile-tag profile-tag--approved">Qabul</span>
+                      
+                      <div class="profile-inline-meta">
+                        <span><i class="fa-solid fa-user-tie"></i> shamsiddin xabibullayev</span>
+                        <span><i class="fa-solid fa-book-open"></i> <a class="profile-activity-link"
+                            href="http://81-maktab.local/courses">Kurslar sahifasi</a></span>
+                      </div>
+                    
+                                          <p class="profile-enroll-note">fdsfsdfsdsfd</p>
+                    
+                    <span class="profile-activity-date">2 ой аввал</span>
+                  </li>
+                              </ul>
+            </section>
+
+                      
+
+
+          
+        </div>
+      </div>
+    </div>
+  </main>
+	        <div id="image-lightbox" class="image-lightbox" aria-hidden="true">
+      <button type="button" class="image-lightbox-close" aria-label="Rasmni yopish">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="image-lightbox-stage">
+        <img id="image-lightbox-img" class="image-lightbox-img" alt="" />
+        <p id="image-lightbox-caption" class="image-lightbox-caption" hidden></p>
+      </div>
+    </div>
+    <footer class="footer prime-reveal">
+      <div class="footer-container container prime-stagger">
+        <!-- Column 1: Branding -->
+        <div class="footer-column footer-brand">
+          <a href="http://81-maktab.local" class="footer-logo">
+            <picture>
+              <source srcset="/temp/img/logo.webp" type="image/webp">
+              <img src="/temp/img/photo_2026-02-06_11-05-24-2.jpg" alt="81-IDUM logotipi" width="48" height="48" loading="lazy" decoding="async" />
+            </picture>
+            <span>81-IDUM</span>
+          </a>
+          <p class="footer-desc">81-sonli maktab zamonaviy va sifatli ta&#039;lim, kuchli qadriyatlar hamda o&#039;quvchi muvaffaqiyati uchun xizmat qiladi.</p>
+          <div class="footer-socials">
+                        <a href="https://t.me/tashabbus81IDUM" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Telegram" title="Telegram"><i class="fa-brands fa-telegram"></i></a>
+            <a href="https://www.instagram.com/81_idum/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://www.facebook.com/groups/751099325082714" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Facebook" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="https://www.youtube.com/@81-idum" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="YouTube" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+        <!-- Column 2: Explore -->
+        <div class="footer-column">
+          <h4 class="footer-title">Tezkor havolalar</h4>
+          <ul class="footer-links">
+            <li><a href="http://81-maktab.local">Bosh sahifa</a></li>
+            <li><a href="http://81-maktab.local/about">Maktab haqida</a></li>
+            <li><a href="http://81-maktab.local/courses">Kurslar</a></li>
+            <li><a href="http://81-maktab.local/oyinlar">O‘yinlar</a></li>
+            <li><a href="http://81-maktab.local/post">Yangiliklar</a></li>
+          </ul>
+        </div>
+        <!-- Column 3: Resources -->
+        <div class="footer-column">
+          <h4 class="footer-title">Resurslar</h4>
+          <ul class="footer-links">
+            <li><a href="http://81-maktab.local/taqvim">Taqvim</a></li>
+            <li><a href="http://81-maktab.local/teacher">Ustozlar</a></li>
+            <li><a href="http://81-maktab.local/feature-requests">Takliflar</a></li>
+                          <li><a href="http://81-maktab.local/exams">Imtihonlar</a></li>
+                        <li><a href="http://81-maktab.local/contact">Aloqa</a></li>
+          </ul>
+        </div>
+        <!-- Column 4: Contact -->
+        <div class="footer-column">
+          <h4 class="footer-title">Aloqa</h4>
+          <ul class="footer-contact-list">
+            <li>
+              <i class="fa-solid fa-location-dot"></i>
+              <span>Uchtepa tumani, Toshkent, O&#039;zbekiston</span>
+            </li>
+            <li>
+              <i class="fa-solid fa-phone"></i>
+              <a href="tel:+998777365152">+998777365152</a>
+            </li>
+                      </ul>
+          <div class="footer-map-action">
+            <a href="https://maps.app.goo.gl/erCMfrDY42DCogHL6" target="_blank" rel="noopener" class="btn btn-sm btn-outline-footer btn-prime">
+              <i class="fa-solid fa-map-location-dot"></i> <span>Xaritada ko&#039;rish</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+          <p>&copy; <span id="year"></span> 81-sonli maktab. Barcha huquqlar himoyalangan.</p>
+          <div class="footer-bottom-links">
+            <a href="http://81-maktab.local/privacy-policy">Maxfiylik siyosati</a>
+            <a href="http://81-maktab.local/terms">Foydalanish shartlari</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+	    	    </div>
+                            <div id="chat-widget" class="chat-widget"
+        data-chat-status-url="http://81-maktab.local/chat/status"
+        data-chat-messages-url="http://81-maktab.local/chat/messages"
+        data-chat-send-url="http://81-maktab.local/chat/send"
+        data-chat-delete-url="http://81-maktab.local/chat"
+        data-chat-clear-url="http://81-maktab.local/chat"
+        data-chat-block-url="http://81-maktab.local/chat/block"
+        data-chat-user-preview-base="http://81-maktab.local/chat/user"
+        data-csrf=""
+        data-user-id="5"
+        data-chat-enabled="1"
+        data-chat-disabled-message="Global chat vaqtincha o‘chirilgan. Keyinroq urinib ko‘ring."
+        data-chat-texts='{"global_chat":"Global chat","chat_network_error":"Chat: tarmoq xatosi","chat_action_failed":"Amal bajarilmadi","chat_sending":"Yuborish","chat_fullscreen_exit":"Kichiklashtirish","chat_fullscreen_enter":"To\u2018liq ekran","chat_exit_fullscreen":"public.layout.exit_full_screen","global_chat_cleared":"Global chat tozalandi.","global_chat_clear_failed":"Chatni tozalab bo\u2018lmadi.","global_chat_clear_confirm":"Global chatdagi barcha xabarlar o\u2018chiriladimi?","global_chat_clear_confirm_title":"Global chatni tozalash","global_chat_clear_ok":"Tozalash"}'
+        data-user-blocked="0"
+        data-blocked-until-ts="0"
+      >
+        <button type="button" class="chat-bubble" id="chat-bubble" aria-label="Chat">
+          <i class="fa-solid fa-comments"></i>
+          <span class="chat-bubble-badge" id="chat-badge" hidden>0</span>
+        </button>
+        <div class="chat-panel" id="chat-panel" hidden>
+          <div class="chat-panel-header">
+            <div class="chat-panel-title">
+              <i class="fa-solid fa-comments"></i>
+              <span id="chat-panel-title-label">Global chat</span>
+            </div>
+            <div class="chat-panel-actions">
+                            <button type="button" class="chat-panel-btn" id="chat-fullscreen-btn" aria-label="Kengaytirish" title="To‘liq ekran">
+                <i class="fa-solid fa-expand"></i>
+              </button>
+              <button type="button" class="chat-panel-btn" id="chat-close-btn" aria-label="Yopish">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          </div>
+          <div id="chat-disabled-panel" class="chat-disabled-panel"  hidden >
+            <div class="chat-disabled-panel-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></div>
+            <p id="chat-disabled-panel-text" class="chat-disabled-panel-text"></p>
+          </div>
+          <div id="chat-panel-main" class="chat-panel-main" >
+          <div class="chat-feed-stack">
+            <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+          </div>
+          <div class="chat-compose-status" id="chat-compose-status" hidden>
+            <span class="chat-compose-status-icon" aria-hidden="true">
+              <i class="fa-solid fa-pen-nib"></i>
+            </span>
+            <span class="chat-compose-status-text" id="chat-compose-status-text">Yozilyapti</span>
+            <span class="chat-compose-status-dots" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+          </div>
+          <form class="chat-input-wrap" id="chat-form">
+                                    <div class="chat-sticker-row chat-sticker-row--simple" id="chat-sticker-row-simple">
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="🔥" title="Fire">🔥</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="👏" title="Clap">👏</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="😄" title="Smile">😄</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="👍" title="Like">👍</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="🎉" title="Party">🎉</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="❤️" title="Love">❤️</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="😢" title="Sad">😢</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="🙏" title="Thanks">🙏</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="💯" title="Score">💯</button>
+            </div>
+                        <input type="text" id="chat-input" class="chat-input" placeholder="Xabar yozing..." maxlength="1000" autocomplete="off" />
+            <button type="submit" class="chat-send-btn" id="chat-send-btn" aria-label="Yuborish">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+          <div id="chat-user-blocked-bar" class="chat-user-blocked-bar"  hidden >
+            <div class="chat-blocked-inline-content">
+              <div class="chat-blocked-lock-badge">
+                <i class="fa-solid fa-lock"></i>
+              </div>
+              <div class="chat-blocked-info">
+                <div class="chat-blocked-top-row">
+                  <span class="chat-blocked-label">Hisobingiz bloklangan</span>
+                                  </div>
+                <div class="chat-blocked-timer-row">
+                  <div class="chat-blocked-timer-digits" id="chat-blocked-timer-digits">
+                    <i class="fa-solid fa-clock-rotate-left chat-timer-icon"></i>
+                    <span class="timer-unit-group" id="chat-timer-d-wrap"><strong class="timer-num" id="chat-timer-d">00</strong><small class="timer-lbl">k</small><span class="timer-sep">:</span></span>
+                    <span class="timer-unit-group"><strong class="timer-num" id="chat-timer-h">00</strong><small class="timer-lbl">s</small><span class="timer-sep">:</span></span>
+                    <span class="timer-unit-group"><strong class="timer-num" id="chat-timer-m">00</strong><small class="timer-lbl">d</small><span class="timer-sep">:</span></span>
+                    <span class="timer-unit-group"><strong class="timer-num timer-num--sec" id="chat-timer-s">00</strong><small class="timer-lbl">son</small></span>
+                  </div>
+                  <div class="chat-blocked-permanent" id="chat-blocked-permanent" hidden>
+                    <i class="fa-solid fa-infinity"></i>
+                    <span>Doimiy blok</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+      <span id="user-preview-config" hidden
+        data-user-preview-base="http://81-maktab.local/chat/user"
+        data-csrf=""
+        data-current-user-id="5"
+      ></span>
+                  <button
+      id="scroll-top"
+      class="scroll-top"
+      type="button"
+      aria-label="Yuqoriga"
+    >
+      <i class="fa-solid fa-chevron-up"></i>
+    </button>
+        <div id="prime-confirm-modal" class="prime-confirm prime-confirm--danger" role="presentation" aria-hidden="true">
+  <div class="prime-confirm__backdrop" aria-hidden="true"></div>
+  <div class="prime-confirm__dialog" role="dialog" aria-modal="true" aria-labelledby="prime-confirm-title">
+    <div class="prime-confirm__icon" aria-hidden="true">
+      <span class="prime-confirm__icon-inner">!</span>
+    </div>
+    <h2 id="prime-confirm-title" class="prime-confirm__title">Tasdiqlash</h2>
+    <p class="prime-confirm__message" id="prime-confirm-message"></p>
+    <div class="prime-confirm__actions">
+      <button type="button" class="prime-confirm__btn prime-confirm__btn--ghost" data-prime-confirm-cancel>Bekor qilish</button>
+      <button type="button" class="prime-confirm__btn prime-confirm__btn--danger" data-prime-confirm-ok>Ha, davom etish</button>
+    </div>
+  </div>
+</div>
+    <div id="global-modal-root"></div>
+    <span id="global-search-config" hidden data-search-url="http://81-maktab.local/search"></span>
+    <div id="global-search-modal" class="global-search-modal" hidden>
+      <div class="bomba-mesh"></div>
+      <div class="global-search-shell" role="dialog" aria-modal="true" aria-labelledby="global-search-label">
+        <label id="global-search-label" for="global-search-input" class="global-search-label">Butun sayt bo‘yicha qidiruv</label>
+        <div class="global-search-input-wrap">
+          <i class="fa-solid fa-magnifying-glass" style="cursor: pointer" aria-hidden="true"></i>
+          <input
+            id="global-search-input"
+            type="search"
+            autocomplete="off"
+            placeholder="Post, ustoz, kurs, imtihon..."
+            maxlength="120"
+          >
+        </div>
+        <div id="global-search-results" class="global-search-results">
+          <div class="global-search-empty">
+            <div class="global-search-empty-icon">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <p class="global-search-empty-text">Qidirishni boshlash uchun so&#039;z kiriting.</p>
+            <div class="global-search-hints">
+              <span class="global-search-hint-tag"><i class="fa-solid fa-newspaper"></i> Yangiliklar</span>
+              <span class="global-search-hint-tag"><i class="fa-solid fa-chalkboard-user"></i> Ustozlar</span>
+              <span class="global-search-hint-tag"><i class="fa-solid fa-book-open"></i> Kurslar</span>
+              <span class="global-search-hint-tag"><i class="fa-solid fa-file-lines"></i> Imtihonlar</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+                <dialog id="chat-user-preview-dialog" class="chat-user-preview-dialog" aria-labelledby="chat-user-preview-name">
+        <div class="chat-user-preview-shell">
+          <button type="button" class="chat-user-preview-close" id="chat-user-preview-close" aria-label="Yopish">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <div class="chat-user-preview-body">
+            <p class="chat-user-preview-loading" id="chat-user-preview-loading">Yuklanmoqda...</p>
+            <div class="chat-user-preview-content" id="chat-user-preview-content" hidden>
+              <div class="chat-user-preview-avatar" id="chat-user-preview-avatar"></div>
+              <h3 class="chat-user-preview-name" id="chat-user-preview-name"></h3>
+              <p class="chat-user-preview-role" id="chat-user-preview-role"></p>
+              <ul class="chat-user-preview-details" id="chat-user-preview-details"></ul>
+              <div class="chat-user-preview-extra" id="chat-user-preview-extra"></div>
+              <div class="chat-user-preview-admin-actions" id="chat-user-preview-admin-actions" hidden></div>
+              <div class="chat-user-preview-contact" id="chat-user-preview-contact" hidden></div>
+            </div>
+          </div>
+        </div>
+      </dialog>
+                  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+                
+      <div id="prime-audio-slot" class="prime-audio-slot"></div>
+          <script src="/temp/js/confirm-modal.js?v=1782235778"></script>
+	    <script src="/temp/js/public-layout.js?v=1796155182&cb=11"></script>
+	    <script src="/temp/js/fast-nav.js?v=1787567919" defer></script>
+      <script src="/temp/js/site-refresh.js?v=1782235778"></script>
+	    <script>
+      (function() {
+        /**
+         * PRIME ANIMATION ENGINE v3.0 (Pro Max Ultra)
+         * - Letter-by-letter split text
+         * - Scroll progress bar tracking
+         * - Staggered grid/list entry
+         * - Universal intersection reveals
+         */
+        const primeEngine = {
+          initProgressBar() {
+            const bar = document.getElementById('prime-scroll-bar');
+            if (!bar) return;
+            const updateBar = () => {
+              const h = document.documentElement;
+              const st = h.scrollTop || document.body.scrollTop;
+              const sh = h.scrollHeight || document.body.scrollHeight;
+              const scrollPercent = (st / (sh - h.clientHeight)) * 100;
+              bar.style.width = scrollPercent + "%";
+            };
+            window.addEventListener('scroll', updateBar, { passive: true });
+            updateBar();
+          },
+          splitText(target) {
+            if (target.dataset.animated === 'true') return;
+            target.dataset.animated = 'true';
+            // H1/H2 (yoki ularning ichidagi js-split-text) uchun harfma-harf animatsiyani o‘chirib,
+            // oddiy ko‘rinish qoldiramiz. Bu "son sanashga o‘xshash" effektni yo‘q qiladi.
+            const headingHost = target.closest('h1, h2');
+            if (headingHost) {
+              target.classList.add('active');
+              return;
+            }
+            const processNode = (node, state) => {
+              if (node.nodeType === 3) {
+                const fragment = document.createDocumentFragment();
+                const words = node.textContent.split(/(\s+)/);
+                words.forEach((word) => {
+                  if (word.trim() === '') {
+                    fragment.appendChild(document.createTextNode(word));
+                    return;
+                  }
+                  const wordSpan = document.createElement('span');
+                  wordSpan.className = 'anim-word';
+                  wordSpan.style.cssText = 'display:inline-block; white-space:nowrap; vertical-align:top;';
+                  [...word].forEach((char) => {
+                    const letter = document.createElement('span');
+                    letter.textContent = char;
+                    letter.className = 'letter';
+                    const lift = 88;
+                    /* Klassik: barcha harflar yuqoridan pastga (eski Prime split-text) */
+                    letter.style.transform = `translate3d(0, ${-lift}px, 0)`;
+                    wordSpan.appendChild(letter);
+                    setTimeout(() => letter.classList.add('active'), 100 + state.delay);
+                    state.delay += 25;
+                  });
+                  fragment.appendChild(wordSpan);
+                });
+                node.parentNode.replaceChild(fragment, node);
+              } else if (node.nodeType === 1) {
+                Array.from(node.childNodes).forEach(child => processNode(child, state));
+              }
+            };
+            const state = { delay: 0 };
+            Array.from(target.childNodes).forEach(c => processNode(c, state));
+            /* Brauzer/setTimeout xatolari uchun: ba’zi harflar .active olmasa ham matn ko‘rinsin */
+            const safetyMs = 100 + state.delay + 400;
+            window.setTimeout(() => {
+              target.querySelectorAll('.letter:not(.active)').forEach((el) => el.classList.add('active'));
+            }, safetyMs);
+          },
+          stagger(target) {
+            if (target.dataset.animated === 'true') return;
+            target.dataset.animated = 'true';
+            const children = target.children;
+            const delayStep = 100;
+            Array.from(children).forEach((child, i) => {
+              setTimeout(() => {
+                child.style.opacity = '1';
+                child.style.transform = 'translateY(0)';
+              }, i * delayStep);
+            });
+            target.classList.add('active');
+          },
+          reveal(target) {
+            target.classList.add('active');
+          }
+        };
+        const initAllAnimations = () => {
+          // Delay initialization by 350ms to allow browser scroll restoration to finish
+          window.setTimeout(() => {
+            primeEngine.initProgressBar();
+            const activatePrimeEl = (el, staggerIdx = 0) => {
+              const delay = staggerIdx * 100;
+              window.setTimeout(() => {
+                if (el.classList.contains('js-split-text')) primeEngine.splitText(el);
+                else if (el.classList.contains('prime-stagger')) primeEngine.stagger(el);
+                else if (el.classList.contains('prime-reveal')) primeEngine.reveal(el);
+              }, delay);
+            };
+            const observer = new IntersectionObserver((entries) => {
+              entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                  // No stagger needed for normal scroll reveals
+                  activatePrimeEl(entry.target, 0);
+                  observer.unobserve(entry.target);
+                }
+              });
+            }, { threshold: 0, rootMargin: '120px 0px 120px 0px' });
+            const nodes = document.querySelectorAll('.js-split-text, .prime-stagger, .prime-reveal');
+            nodes.forEach(el => observer.observe(el));
+            /* Birinchi ekrandagi bloklar uchun: staggered yuklanish */
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                const vh = window.innerHeight || document.documentElement.clientHeight;
+                let inViewCount = 0;
+                nodes.forEach((el) => {
+                  const r = el.getBoundingClientRect();
+                  if (r.bottom > 0 && r.top < vh) {
+                    activatePrimeEl(el, inViewCount);
+                    observer.unobserve(el);
+                    inViewCount++;
+                  }
+                });
+              });
+            });
+          }, 350);
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initAllAnimations);
+        } else {
+          initAllAnimations();
+        }
+        /* Expose to window for AJAX pages */
+        window.initPrimeAnimations = initAllAnimations;
+      })();
+    </script>
+        <script src="/temp/js/site-boot-loader.js?v=1794498834"></script>
+    <script>
+      (function() {
+        var loader = document.getElementById('site-boot-loader');
+        if (!loader) return;
+        var isDonorUser = document.body.getAttribute('data-donor-theme') !== '';
+        var slowTimer = null;
+
+        function resetSlowState() {
+          if (slowTimer) {
+            clearTimeout(slowTimer);
+            slowTimer = null;
+          }
+          var hint = document.getElementById('site-boot-loader-hint');
+          var actions = document.getElementById('site-boot-loader-actions');
+          if (hint) hint.innerText = "Tizim tayyorlanmoqda...";
+          if (actions) actions.style.display = 'none';
+        }
+
+        function hideFullScreenLoader() {
+          resetSlowState();
+          loader.classList.add('site-boot-loader--done');
+          document.body.classList.remove('site-boot-loading');
+          loader.setAttribute('aria-busy', 'false');
+          if (window.hideSiteBootLoader) {
+            window.hideSiteBootLoader();
+          }
+        }
+
+        function showFullScreenLoader() {
+          if (isDonorUser) return;
+          resetSlowState();
+          loader.classList.remove('site-boot-loader--done');
+          document.body.classList.add('site-boot-loading');
+          loader.setAttribute('aria-busy', 'true');
+          if (!loader.parentNode) {
+            document.body.appendChild(loader);
+          }
+
+          // 7 soniyadan keyin agar sahifa hali yuklanmagan bo'lsa:
+          // yangilash va bosh sahifaga o'tish tugmalarini ko'rsatish
+          slowTimer = setTimeout(function() {
+            var hint = document.getElementById('site-boot-loader-hint');
+            var actions = document.getElementById('site-boot-loader-actions');
+            if (hint) hint.innerText = "Yuklanish odatdagidan sekinroq kechmoqda...";
+            if (actions) actions.style.display = 'flex';
+          }, 7000);
+        }
+
+        window.showFullScreenLoader = showFullScreenLoader;
+        window.hideFullScreenLoader = hideFullScreenLoader;
+
+        // Hide loader when navigating via browser Back/Forward (BFCache)
+        window.addEventListener('pageshow', function() {
+          hideFullScreenLoader();
+        });
+        window.addEventListener('popstate', function() {
+          hideFullScreenLoader();
+        });
+
+        document.addEventListener('click', function(e) {
+          var link = e.target.closest('a[href]');
+          if (!link) return;
+          var href = link.getAttribute('href');
+          if (!href) return;
+          if (
+            link.target === '_blank' ||
+            link.hasAttribute('download') ||
+            link.hasAttribute('data-confirm') ||
+            link.hasAttribute('data-no-loader') ||
+            href.startsWith('#') ||
+            href.startsWith('javascript:') ||
+            href.startsWith('mailto:') ||
+            href.startsWith('tel:') ||
+            href.match(/\.(pdf|csv|xlsx|xls|doc|docx|zip|rar|png|jpg|jpeg|gif|svg)$/i) ||
+            (href.startsWith('http') && !href.startsWith(window.location.origin))
+          ) return;
+          try {
+            var url = new URL(href, window.location.href);
+            if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+          } catch(err) { return; }
+          showFullScreenLoader();
+        });
+        document.addEventListener('submit', function(e) {
+          var form = e.target;
+          if (!form || form.method === 'dialog') return;
+          // AJAX formalarni o'tkazib yuborish
+          if (
+            form.classList.contains('js-like-form') ||
+            form.classList.contains('js-bookmark-form') ||
+            form.classList.contains('js-comment-form') ||
+            form.classList.contains('chat-input-wrap') ||
+            form.id === 'chat-form' ||
+            form.id === 'ai-chat-form' ||
+            form.id === 'contact-form' ||
+            form.getAttribute('data-ajax') ||
+            form.getAttribute('data-no-loader')
+          ) return;
+          showFullScreenLoader();
+        });
+      })();
+    </script>
+                          <div
+      id="ai-widget"
+      class="ai-widget"
+      data-ai-url="http://81-maktab.local/ai-chat"
+      data-ai-status-url="http://81-maktab.local/ai-chat/status"
+      data-ai-feedback-url="http://81-maktab.local/ai-chat/feedback"
+      data-csrf=""
+      data-ai-enabled="1"
+      data-ai-disabled-message="AI yordamchi vaqtincha o‘chirilgan. Keyinroq urinib ko‘ring."
+      data-user-blocked="0"
+      data-blocked-until-ts="0"
+      data-blocked-reason=""
+    >
+      <button type="button" class="ai-bubble prime-3d-target" id="ai-bubble" aria-label="AI yordamchi" title="AI yordamchi">
+        <i class="fa-solid fa-brain ai-icon-fa"></i>
+      </button>
+      <div class="chat-panel ai-panel" id="ai-panel">
+        <div class="chat-panel-header">
+          <div class="chat-panel-title">
+            <i class="fa-solid fa-brain ai-icon-fa-panel"></i>
+            <span>81-AI yordamchi</span>
+          </div>
+          <div class="chat-panel-actions">
+            <button type="button" class="chat-panel-btn" id="ai-close-btn" aria-label="Yopish">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+        <div id="ai-disabled-panel" class="ai-disabled-panel chat-disabled-panel"  hidden >
+          <div class="chat-disabled-panel-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></div>
+          <p id="ai-disabled-panel-text" class="chat-disabled-panel-text"></p>
+        </div>
+        <div id="ai-panel-main" class="ai-panel-main" >
+        <div class="chat-panel-intro">
+          <div class="chat-panel-kicker">
+            <span class="chat-panel-live-dot chat-panel-live-dot--ai" aria-hidden="true"></span>
+            <span>AI yordamchi</span>
+          </div>
+                  </div>
+        <div class="chat-messages ai-messages" id="ai-messages" aria-live="polite">
+          <div class="chat-msg is-ai reveal">
+            <div class="chat-msg-content">Salom! Men 81-maktabning AI yordamchisiman. Sizga qanday yordam bera olaman? 😊</div>
+          </div>
+        </div>
+        <div class="chat-compose-status ai-status" id="ai-compose-status" hidden>
+          <span class="chat-compose-status-icon ai-typing-indicator">
+             <i class="fa-solid fa-circle-notch fa-spin"></i>
+          </span>
+          <span class="chat-compose-status-text">O‘ylamoqda...</span>
+        </div>
+        <div class="ai-quick-actions" id="ai-quick-actions" style="display:flex; flex-wrap:wrap; gap:8px; padding:0 12px 10px;" >
+                      <button type="button" class="ai-action-btn" data-msg="Qaysi kurslar bor?" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">Kurslar 📚</button>
+            <button type="button" class="ai-action-btn" data-msg="Mening imtihon natijalarimni ko'rsat" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">Natijalarim 📝</button>
+            <button type="button" class="ai-action-btn" data-msg="Maktab manzili va telefon raqami qanday?" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">Aloqa 📞</button>
+                  </div>
+        <form class="chat-input-wrap" id="ai-chat-form" >
+          <textarea
+            class="chat-textarea"
+            id="ai-textarea"
+            placeholder="Savolingizni kiriting..."
+            rows="1"
+            maxlength="5000"
+            style="resize:none; padding:10px; border-radius:12px; font-family:inherit"
+          ></textarea>
+          <button type="submit" class="chat-send-btn" id="ai-send-btn" aria-label="Yuborish">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+        <div id="ai-user-blocked-bar" class="chat-user-blocked-bar ai-user-blocked-bar"  hidden >
+          <div class="chat-blocked-inline-content">
+            <div class="chat-blocked-lock-badge">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <div class="chat-blocked-info">
+              <div class="chat-blocked-top-row">
+                <span class="chat-blocked-label">Hozircha yozish imkoniyati cheklangan</span>
+                              </div>
+              <div class="chat-blocked-timer-row">
+                <div class="chat-blocked-timer-digits" id="ai-blocked-timer-digits">
+                  <i class="fa-solid fa-clock-rotate-left chat-timer-icon"></i>
+                  <span class="timer-unit-group" id="ai-timer-d-wrap"><strong class="timer-num" id="ai-timer-d">00</strong><small class="timer-lbl">k</small><span class="timer-sep">:</span></span>
+                  <span class="timer-unit-group"><strong class="timer-num" id="ai-timer-h">00</strong><small class="timer-lbl">s</small><span class="timer-sep">:</span></span>
+                  <span class="timer-unit-group"><strong class="timer-num" id="ai-timer-m">00</strong><small class="timer-lbl">d</small><span class="timer-sep">:</span></span>
+                  <span class="timer-unit-group"><strong class="timer-num timer-num--sec" id="ai-timer-s">00</strong><small class="timer-lbl">son</small></span>
+                </div>
+                <div class="chat-blocked-permanent" id="ai-blocked-permanent" hidden>
+                  <i class="fa-solid fa-infinity"></i>
+                  <span>Muddat belgilanmagan</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+                <script>
+      (function() {
+        console.log('AI Script Initialized');
+        var widget = document.getElementById('ai-widget');
+        if (!widget) { console.log('AI Widget not found'); return; }
+        var aiText = {"feedback_question":"Bu javob foydali bo\u2018ldimi?","feedback_useful":"Foydali","feedback_not_useful":"Foydasiz","feedback_preset_unclear":"Noaniq javob","feedback_preset_wrong_direction":"Noto\u2018g\u2018ri yo\u2018naltirdi","feedback_preset_not_enough_info":"Ma\u2019lumot yetarli emas","feedback_reason_placeholder":"Qisqacha yozing...","feedback_send":"Yuborish","feedback_send_without_reason":"Sababsiz yuborish","thinking":"O\u2018ylamoqda...","ai_disabled_default":"AI yordamchi vaqtincha o\u2018chirilgan. Keyinroq urinib ko\u2018ring."};
+        var bubble = document.getElementById('ai-bubble');
+        var panel = document.getElementById('ai-panel');
+        var closeBtn = document.getElementById('ai-close-btn');
+        var messagesEl = document.getElementById('ai-messages');
+        var form = document.getElementById('ai-chat-form');
+        var input = document.getElementById('ai-textarea');
+        var sendBtn = document.getElementById('ai-send-btn');
+        var statusWrap = document.getElementById('ai-compose-status');
+        var statusText = statusWrap ? statusWrap.querySelector('.chat-compose-status-text') : null;
+        var aiUrl = widget.getAttribute('data-ai-url');
+        var aiStatusUrl = widget.getAttribute('data-ai-status-url');
+        var aiFeedbackUrl = widget.getAttribute('data-ai-feedback-url');
+        var csrfToken = widget.getAttribute('data-csrf');
+        var headerToggle = document.getElementById('ai-header-toggle');
+        var isSending = false;
+        var aiDisabledPanel = document.getElementById('ai-disabled-panel');
+        var aiPanelMain = document.getElementById('ai-panel-main');
+        var aiDisabledText = document.getElementById('ai-disabled-panel-text');
+        var aiEnabled = widget.getAttribute('data-ai-enabled') !== '0';
+        var isAiUserBlocked = widget.getAttribute('data-user-blocked') === '1';
+        var aiBlockedUntilTs = parseInt(widget.getAttribute('data-blocked-until-ts') || '0', 10);
+        var aiUserBlockedBar = document.getElementById('ai-user-blocked-bar');
+        var aiQuickActions = document.getElementById('ai-quick-actions');
+        var aiBlockCountdownTimer = null;
+        var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function updateAiBlockCountdownUI(targetTs) {
+          var dEl = document.getElementById('ai-timer-d');
+          var dWrap = document.getElementById('ai-timer-d-wrap');
+          var dSep = document.getElementById('ai-timer-d-sep');
+          var hEl = document.getElementById('ai-timer-h');
+          var mEl = document.getElementById('ai-timer-m');
+          var sEl = document.getElementById('ai-timer-s');
+          var digitsBox = document.getElementById('ai-blocked-timer-digits');
+          var permBox = document.getElementById('ai-blocked-permanent');
+
+          if (!targetTs || targetTs <= 0) {
+            if (digitsBox) digitsBox.hidden = true;
+            if (permBox) permBox.hidden = false;
+            return true;
+          }
+
+          if (permBox) permBox.hidden = true;
+          if (digitsBox) digitsBox.hidden = false;
+
+          var nowTs = Math.floor(Date.now() / 1000);
+          var diff = targetTs - nowTs;
+
+          if (diff <= 0) {
+            if (dEl) dEl.textContent = '00';
+            if (hEl) hEl.textContent = '00';
+            if (mEl) mEl.textContent = '00';
+            if (sEl) sEl.textContent = '00';
+            return false;
+          }
+
+          var days = Math.floor(diff / 86400);
+          var hours = Math.floor((diff % 86400) / 3600);
+          var minutes = Math.floor((diff % 3600) / 60);
+          var seconds = Math.floor(diff % 60);
+
+          if (dWrap) {
+            if (days > 0) {
+              dWrap.style.display = 'inline-flex';
+              if (dEl) dEl.textContent = String(days).padStart(2, '0');
+            } else {
+              dWrap.style.display = 'none';
+            }
+          }
+
+          if (hEl) hEl.textContent = String(hours).padStart(2, '0');
+          if (mEl) mEl.textContent = String(minutes).padStart(2, '0');
+          if (sEl) sEl.textContent = String(seconds).padStart(2, '0');
+
+          return true;
+        }
+
+        function startAiBlockCountdown(targetTs) {
+          if (aiBlockCountdownTimer) {
+            clearInterval(aiBlockCountdownTimer);
+            aiBlockCountdownTimer = null;
+          }
+
+          var active = updateAiBlockCountdownUI(targetTs);
+          if (!active && targetTs > 0) {
+            setAiUserBlockedState(false, 0);
+            return;
+          }
+
+          if (targetTs > 0) {
+            aiBlockCountdownTimer = setInterval(function() {
+              var running = updateAiBlockCountdownUI(targetTs);
+              if (!running) {
+                clearInterval(aiBlockCountdownTimer);
+                aiBlockCountdownTimer = null;
+                setAiUserBlockedState(false, 0);
+              }
+            }, 1000);
+          }
+        }
+
+        function setAiUserBlockedState(blocked, targetTs) {
+          isAiUserBlocked = !!blocked;
+          aiBlockedUntilTs = parseInt(targetTs || '0', 10);
+          widget.setAttribute('data-user-blocked', isAiUserBlocked ? '1' : '0');
+          widget.setAttribute('data-blocked-until-ts', String(aiBlockedUntilTs));
+
+          if (aiUserBlockedBar) {
+            aiUserBlockedBar.hidden = !isAiUserBlocked;
+          }
+          if (form) {
+            form.hidden = isAiUserBlocked || !aiEnabled;
+          }
+          if (aiQuickActions) {
+            aiQuickActions.hidden = isAiUserBlocked;
+          }
+
+          if (isAiUserBlocked) {
+            startAiBlockCountdown(aiBlockedUntilTs);
+          } else if (aiBlockCountdownTimer) {
+            clearInterval(aiBlockCountdownTimer);
+            aiBlockCountdownTimer = null;
+          }
+        }
+
+        if (isAiUserBlocked) {
+          setAiUserBlockedState(true, aiBlockedUntilTs);
+        }
+
+        /* PRIME AI Typewriter v2.0 — all keyframes live in style.css, nothing to inject */
+        function setAiEnabledState(enabled, message) {
+          aiEnabled = !!enabled;
+          widget.setAttribute('data-ai-enabled', aiEnabled ? '1' : '0');
+          if (message && aiDisabledText) {
+            aiDisabledText.textContent = message;
+          }
+          if (aiDisabledPanel && aiPanelMain) {
+            aiPanelMain.hidden = !aiEnabled;
+            aiDisabledPanel.hidden = aiEnabled;
+          }
+          if (form) {
+            form.hidden = !aiEnabled || isAiUserBlocked;
+          }
+          if (aiQuickActions) {
+            aiQuickActions.hidden = !aiEnabled || isAiUserBlocked;
+          }
+        }
+        function refreshAiAvailability() {
+          if (!aiStatusUrl) {
+            return Promise.resolve(aiEnabled);
+          }
+          return fetch(aiStatusUrl, {
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            credentials: 'same-origin',
+          })
+            .then(function (res) {
+              if (!res.ok) return null;
+              return res.json();
+            })
+            .then(function (data) {
+              if (!data) return aiEnabled;
+              if (data.user_blocked !== undefined) {
+                setAiUserBlockedState(data.user_blocked, data.blocked_until_ts);
+              }
+              setAiEnabledState(!!data.enabled, data.disabled_message || data.error || widget.getAttribute('data-ai-disabled-message'));
+              return aiEnabled;
+            })
+            .catch(function () {
+              return aiEnabled;
+            });
+        }
+        function syncAiDockState() {
+          document.body.classList.toggle('ai-panel-open', panel.classList.contains('is-open'));
+        }
+        function showAiComposeStatus(text) {
+          if (!statusWrap) return;
+          if (statusText) {
+            /* PRIME v2: Show animated bounce-dot thinking indicator */
+            statusText.innerHTML = '<span class="ai-thinking-dots" aria-label="' + (text || aiText.thinking) + '"><span></span><span></span><span></span></span>';
+          }
+          statusWrap.style.display = 'flex';
+          statusWrap.removeAttribute('hidden');
+        }
+        function resetAiComposeState() {
+          isSending = false;
+          if (sendBtn) {
+            sendBtn.disabled = false;
+            sendBtn.removeAttribute('aria-busy');
+            sendBtn.style.pointerEvents = 'auto';
+          }
+          if (input) {
+            input.disabled = false;
+            input.removeAttribute('aria-busy');
+          }
+          if (actionBtns && actionBtns.forEach) {
+            actionBtns.forEach(function (b) {
+              b.disabled = false;
+              b.style.opacity = '1';
+              b.style.cursor = 'pointer';
+            });
+          }
+          if (statusWrap) {
+            statusWrap.style.display = 'none';
+            statusWrap.setAttribute('hidden', '');
+          }
+          if (statusText) {
+            statusText.innerHTML = ''; /* clear animated dots on reset */
+          }
+        }
+        function closePanel() {
+          if (!isSending) {
+            resetAiComposeState();
+          }
+          panel.classList.remove('is-open');
+          widget.classList.remove('is-open');
+          syncAiDockState();
+        }
+        function openPanel() {
+          if (typeof window.primeCloseGlobalChatPanel === 'function') {
+            window.primeCloseGlobalChatPanel();
+          }
+          panel.classList.add('is-open');
+          widget.classList.add('is-open');
+          syncAiDockState();
+          if (!aiEnabled && aiDisabledPanel && aiPanelMain) {
+            setAiEnabledState(false, widget.getAttribute('data-ai-disabled-message') || aiText.ai_disabled_default);
+            refreshAiAvailability().then(function (enabled) {
+              if (!enabled) return;
+              if (!isSending) {
+                resetAiComposeState();
+                input.focus();
+              }
+            });
+            if (window.playPrimeSuccess) window.playPrimeSuccess();
+            return;
+          }
+          setAiEnabledState(true);
+          if (!isSending) {
+            resetAiComposeState();
+          }
+          if (window.playPrimeSuccess) window.playPrimeSuccess();
+          if (!isSending) {
+            input.focus();
+          }
+        }
+        window.primeCloseAiPanel = function() {
+          if (panel.classList.contains('is-open')) closePanel();
+        };
+        function togglePanel(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (panel.classList.contains('is-open')) {
+            closePanel();
+          } else {
+            openPanel();
+          }
+        }
+        bubble.addEventListener('click', togglePanel);
+        if (headerToggle) headerToggle.addEventListener('click', togglePanel);
+        document.addEventListener('click', function (e) {
+          if (panel.classList.contains('is-open') && !panel.contains(e.target) && !bubble.contains(e.target)) {
+            closePanel();
+          }
+        });
+        closeBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          closePanel();
+        });
+        function scrollToBottom(immediate) {
+          if (!messagesEl) return;
+          if (immediate) {
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+            return;
+          }
+          messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' });
+        }
+        function escapeAiHtml(value) {
+          return String(value || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+        function formatPlainMessageHtml(text) {
+          return escapeAiHtml(text).replace(/\n/g, '<br>');
+        }
+        function formatAiMessageHtml(text) {
+          var safe = escapeAiHtml(text).replace(/\r\n?/g, '\n');
+          safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong style="color:inherit;font-weight:700;">$1</strong>');
+          safe = safe.replace(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" class="ai-response-link" target="_blank" rel="noopener noreferrer">$1</a>');
+          var lines = safe.split('\n');
+          var html = '';
+          var listItems = [];
+          function flushList() {
+            if (!listItems.length) return;
+            html += '<ul style="margin:8px 0 10px 18px;padding:0;">' + listItems.join('') + '</ul>';
+            listItems = [];
+          }
+          lines.forEach(function (rawLine) {
+            var line = rawLine.trim();
+            if (!line) {
+              flushList();
+              html += '<div style="height:8px;"></div>';
+              return;
+            }
+            if (/^(-|•)\s+/.test(line)) {
+              listItems.push('<li style="margin:0 0 6px 0;">' + line.replace(/^(-|•)\s+/, '') + '</li>');
+              return;
+            }
+            flushList();
+            html += '<div style="margin:0 0 6px 0;line-height:1.6;color:inherit;">' + line + '</div>';
+          });
+          flushList();
+          return html;
+        }
+        function sendAiMessage(message) {
+          if (!message || isSending || !aiEnabled) return;
+          input.value = message;
+          form.dispatchEvent(new Event('submit'));
+        }
+        function buildActionNode(action) {
+          if (!action || !action.label) return null;
+          var commonStyle = 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.04);color:inherit;font-size:12px;text-decoration:none;cursor:pointer;';
+          if (action.type === 'link' && action.url) {
+            var link = document.createElement('a');
+            link.href = action.url;
+            link.textContent = action.label;
+            link.style.cssText = commonStyle;
+            return link;
+          }
+          if (action.type === 'reply' && action.message) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = action.label;
+            btn.style.cssText = commonStyle;
+            btn.addEventListener('click', function () {
+              sendAiMessage(action.message);
+            });
+            return btn;
+          }
+          return null;
+        }
+        function submitAiFeedback(interactionId, helpful, holder, reason) {
+          if (!interactionId || !aiFeedbackUrl || !holder) return;
+          var payload = { interaction_id: interactionId, helpful: helpful };
+          if (typeof reason === 'string' && reason.trim()) {
+            payload.reason = reason.trim();
+          }
+          fetch(aiFeedbackUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify(payload)
+          })
+          .then(function (res) {
+            return res.json();
+          })
+          .then(function (data) {
+            holder.innerHTML = '<small style="opacity:.8;">' + escapeAiHtml((data && data.message) || 'Rahmat!') + '</small>';
+          })
+          .catch(function () {
+            holder.innerHTML = '<small style="opacity:.8;">Fikr yuborilmadi. Keyinroq qayta urinib ko\'ring.</small>';
+          });
+        }
+        function renderUnhelpfulFeedbackPrompt(interactionId, holder) {
+          if (!interactionId || !holder) return;
+          holder.innerHTML = '';
+          holder.style.cssText = 'display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:10px;padding:10px;border-radius:14px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.22);';
+          var title = document.createElement('small');
+          title.textContent = 'Nima noto\'g\'ri edi?';
+          title.style.cssText = 'color:var(--text);opacity:.88;font-weight:600;';
+          holder.appendChild(title);
+          var presetsWrap = document.createElement('div');
+          presetsWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;';
+          [aiText.feedback_preset_unclear, aiText.feedback_preset_wrong_direction, aiText.feedback_preset_not_enough_info].forEach(function (preset) {
+            var presetBtn = document.createElement('button');
+            presetBtn.type = 'button';
+            presetBtn.textContent = preset;
+            presetBtn.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border-radius:999px;border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.12);color:var(--text);font-size:12px;cursor:pointer;';
+            presetBtn.addEventListener('click', function () {
+              textarea.value = preset;
+              textarea.focus();
+            });
+            presetsWrap.appendChild(presetBtn);
+          });
+          holder.appendChild(presetsWrap);
+          var textarea = document.createElement('textarea');
+          textarea.rows = 2;
+          textarea.maxLength = 500;
+          textarea.placeholder = aiText.feedback_reason_placeholder;
+          textarea.style.cssText = 'width:100%;resize:none;padding:8px 10px;border-radius:12px;border:1px solid rgba(148,163,184,.25);background:var(--bg);color:var(--text);font:inherit;';
+          holder.appendChild(textarea);
+          var actionsWrap = document.createElement('div');
+          actionsWrap.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
+          var sendBtn = document.createElement('button');
+          sendBtn.type = 'button';
+          sendBtn.textContent = aiText.feedback_send;
+          sendBtn.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border-radius:999px;border:1px solid rgba(248,113,113,.55);background:rgba(248,113,113,.18);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;';
+          sendBtn.addEventListener('click', function () {
+            submitAiFeedback(interactionId, false, holder, textarea.value);
+          });
+          actionsWrap.appendChild(sendBtn);
+          var skipBtn = document.createElement('button');
+          skipBtn.type = 'button';
+          skipBtn.textContent = aiText.feedback_send_without_reason;
+          skipBtn.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.35);background:rgba(148,163,184,.10);color:var(--text);font-size:12px;cursor:pointer;';
+          skipBtn.addEventListener('click', function () {
+            submitAiFeedback(interactionId, false, holder, '');
+          });
+          actionsWrap.appendChild(skipBtn);
+          holder.appendChild(actionsWrap);
+        }
+        function buildMessageElement(isAi) {
+          var el = document.createElement('div');
+          el.className = 'chat-msg ' + (isAi ? 'is-ai' : 'is-user');
+          var aiSvgAvatar = '<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="aiBrA" x1="4" y1="4" x2="28" y2="28"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><circle cx="16" cy="16" r="14" fill="url(#aiBrA)" opacity="0.2"/><circle cx="16" cy="16" r="14" stroke="url(#aiBrA)" stroke-width="1.5" fill="none"/><circle cx="11" cy="12" r="2.5" fill="#38bdf8"/><circle cx="21" cy="12" r="2.5" fill="#a855f7"/><circle cx="16" cy="20" r="2.5" fill="#6366f1"/><line x1="11" y1="12" x2="21" y2="12" stroke="#38bdf8" stroke-width="0.8" opacity="0.5"/><line x1="11" y1="12" x2="16" y2="20" stroke="#6366f1" stroke-width="0.8" opacity="0.5"/><line x1="21" y1="12" x2="16" y2="20" stroke="#a855f7" stroke-width="0.8" opacity="0.5"/></svg>';
+          var avatarHtml = isAi ? '<div class="ai-avatar">' + aiSvgAvatar + '</div>' : '<div class="ai-avatar"><i class="fa-solid fa-user-circle"></i></div>';
+          el.innerHTML = avatarHtml + '<div class="chat-msg-content"></div>';
+          messagesEl.appendChild(el);
+          void el.offsetWidth;
+          el.classList.add('reveal');
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+          scrollToBottom();
+          return el;
+        }
+        function attachAiMeta(contentEl, meta) {
+          if (!contentEl || !meta) return;
+          if (Array.isArray(meta.actions) && meta.actions.length) {
+            var actionsWrap = document.createElement('div');
+            actionsWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;';
+            meta.actions.forEach(function (action) {
+              var node = buildActionNode(action);
+              if (node) actionsWrap.appendChild(node);
+            });
+            if (actionsWrap.childNodes.length) {
+              contentEl.appendChild(actionsWrap);
+            }
+          }
+          if (meta.feedbackEnabled && meta.interactionId) {
+            var feedbackWrap = document.createElement('div');
+            feedbackWrap.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:rgba(148,163,184,.10);border:1px solid rgba(148,163,184,.18);';
+            var label = document.createElement('small');
+            label.textContent = aiText.feedback_question;
+            label.style.cssText = 'color:var(--text);opacity:.82;';
+            feedbackWrap.appendChild(label);
+            var feedbackBtnBaseStyle = 'display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border-radius:999px;color:var(--text);font-size:12px;font-weight:600;line-height:1;cursor:pointer;backdrop-filter:blur(10px);transition:transform .18s ease, box-shadow .18s ease, background .18s ease;';
+            var yesBtn = document.createElement('button');
+            yesBtn.type = 'button';
+            yesBtn.textContent = aiText.feedback_useful;
+            yesBtn.style.cssText = feedbackBtnBaseStyle + 'border:1px solid rgba(16,185,129,.55);background:rgba(16,185,129,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);';
+            yesBtn.addEventListener('click', function () {
+              submitAiFeedback(meta.interactionId, true, feedbackWrap);
+            });
+            feedbackWrap.appendChild(yesBtn);
+            var noBtn = document.createElement('button');
+            noBtn.type = 'button';
+            noBtn.textContent = aiText.feedback_not_useful;
+            noBtn.style.cssText = feedbackBtnBaseStyle + 'border:1px solid rgba(248,113,113,.55);background:rgba(248,113,113,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);';
+            noBtn.addEventListener('click', function () {
+              renderUnhelpfulFeedbackPrompt(meta.interactionId, feedbackWrap);
+            });
+            feedbackWrap.appendChild(noBtn);
+            contentEl.appendChild(feedbackWrap);
+          }
+          scrollToBottom();
+        }
+        /**
+         * PRIME AI TYPEWRITER v2.0 — "Holographic Spring" Engine
+         *
+         * Skill 1 — Physics-based per-character spring-pop reveal:
+         *   Each character is wrapped in a .ai-msg-char span with a
+         *   staggered animation-delay. The keyframe (aiCharSpring in CSS)
+         *   shoots the char up from below with blur, overshoots (scale 1.08),
+         *   then settles — simulating a spring/bounce physics feel.
+         *   For long texts (>400 chars) we switch to word-level wave mode
+         *   (aiWordWave) for performance — each word lands as a wave.
+         *
+         * Skill 2 — Holographic gradient cursor:
+         *   A thin vertical bar (.ai-holo-cursor) with a cycling linear-gradient
+         *   (purple → indigo → blue → emerald) that animates background-position
+         *   AND box-shadow color simultaneously — creating a living holographic
+         *   glow effect. Blinks independently via a second animation layer.
+         *   On completion the cursor fades out and a shimmer sweep (.ai-msg-done)
+         *   runs across the finished bubble once.
+         */
+        function animateAiMessage(contentEl, text, meta) {
+          if (!contentEl) return Promise.resolve();
+          var fullText = String(text || '');
+          /* Reduced motion or empty → instant render */
+          if (!fullText.trim() || prefersReducedMotion) {
+            contentEl.innerHTML = formatAiMessageHtml(fullText);
+            attachAiMeta(contentEl, meta);
+            scrollToBottom();
+            return Promise.resolve();
+          }
+          /* Tune speed based on length */
+          var isLong = fullText.length > 400;
+          /* charDelay: ms between revealing each character/word */
+          var charDelay = fullText.length > 1200 ? 14
+                        : fullText.length > 700  ? 18
+                        : fullText.length > 300  ? 22
+                        : 28;
+          /* --- BUILD HOLOGRAPHIC CURSOR --- */
+          var cursor = document.createElement('span');
+          cursor.className = 'ai-holo-cursor';
+          cursor.setAttribute('aria-hidden', 'true');
+          /* Helper: append cursor after current content */
+          function appendCursor() {
+            if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+            contentEl.appendChild(cursor);
+          }
+          return new Promise(function (resolve) {
+            if (isLong) {
+              /* =========================================
+                 WORD-WAVE MODE (long text)
+                 Each word gets .ai-msg-word with staggered
+                 animation-delay for a cascading wave effect.
+                 ========================================= */
+              var words = fullText.split(/(\s+)/);
+              var wordIndex = 0;
+              var accDelay = 0;
+              function revealNextWord() {
+                if (wordIndex >= words.length) {
+                  /* Done — remove cursor, shimmer, attach meta */
+                  if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+                  contentEl.innerHTML = formatAiMessageHtml(fullText);
+                  var msgBubble = contentEl.closest('.chat-msg');
+                  if (msgBubble) msgBubble.classList.add('ai-msg-done');
+                  attachAiMeta(contentEl, meta);
+                  scrollToBottom();
+                  resolve();
+                  return;
+                }
+                var chunk = words[wordIndex];
+                wordIndex++;
+                /* Whitespace chunks: invisible spans, no animation */
+                if (!chunk.trim()) {
+                  /* Append as text node so spaces render correctly */
+                  var space = document.createElement('span');
+                  space.className = 'ai-msg-char--space';
+                  space.textContent = chunk;
+                  contentEl.appendChild(space);
+                  appendCursor();
+                  scrollToBottom(true);
+                  revealNextWord();
+                  return;
+                }
+                var wordSpan = document.createElement('span');
+                wordSpan.className = 'ai-msg-word';
+                wordSpan.style.animationDelay = '0ms'; /* immediate — delay is setTimeout-driven */
+                /* Render word with bold/formatting preserved */
+                wordSpan.innerHTML = formatAiMessageHtml(chunk);
+                contentEl.appendChild(wordSpan);
+                appendCursor();
+                scrollToBottom(true);
+                /* Pause with punctuation rhythm */
+                var extra = 0;
+                var lastChar = chunk[chunk.length - 1];
+                if (/[.!?]/.test(lastChar))  extra = 90;
+                else if (/[,:;]/.test(lastChar)) extra = 40;
+                else if (chunk === '\n') extra = 60;
+                window.setTimeout(revealNextWord, charDelay + extra);
+              }
+              revealNextWord();
+            } else {
+              /* =========================================
+                 CHAR-SPRING MODE (short/medium text)
+                 Each character gets .ai-msg-char with a
+                 staggered delay creating a cascading spring
+                 pop from bottom-blur to final position.
+                 ========================================= */
+              var chars = fullText.split('');
+              var charIndex = 0;
+              function revealNextChar() {
+                if (charIndex >= chars.length) {
+                  /* Done — rebuild with full formatter, add shimmer class */
+                  if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+                  contentEl.innerHTML = formatAiMessageHtml(fullText);
+                  var msgBubble = contentEl.closest('.chat-msg');
+                  if (msgBubble) msgBubble.classList.add('ai-msg-done');
+                  attachAiMeta(contentEl, meta);
+                  scrollToBottom();
+                  resolve();
+                  return;
+                }
+                var ch = chars[charIndex];
+                charIndex++;
+                if (ch === ' ' || ch === '\u00a0') {
+                  var spaceSpan = document.createElement('span');
+                  spaceSpan.className = 'ai-msg-char--space';
+                  spaceSpan.textContent = ch;
+                  contentEl.appendChild(spaceSpan);
+                } else if (ch === '\n') {
+                  contentEl.appendChild(document.createElement('br'));
+                } else {
+                  var charSpan = document.createElement('span');
+                  charSpan.className = 'ai-msg-char';
+                  charSpan.style.animationDelay = '0ms';
+                  charSpan.textContent = ch;
+                  contentEl.appendChild(charSpan);
+                }
+                appendCursor();
+                scrollToBottom(true);
+                var extra = 0;
+                if (ch === '\n')          extra = 70;
+                else if (/[.!?]/.test(ch))  extra = 55;
+                else if (/[,:;]/.test(ch))  extra = 25;
+                window.setTimeout(revealNextChar, charDelay + extra);
+              }
+              revealNextChar();
+            }
+          });
+        }
+        function addMessage(text, isAi, meta) {
+          if (!text || !text.trim()) return Promise.resolve(null);
+          var el = buildMessageElement(isAi);
+          var contentEl = el.querySelector('.chat-msg-content');
+          if (!contentEl) {
+            return Promise.resolve(el);
+          }
+          if (!isAi) {
+            contentEl.innerHTML = formatPlainMessageHtml(text);
+            scrollToBottom();
+            return Promise.resolve(el);
+          }
+          return animateAiMessage(contentEl, text, meta).then(function () {
+            return el;
+          });
+        }
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!aiEnabled) return;
+          var txt = input.value.trim();
+          if (!txt || isSending) return;
+          console.log('Sending message:', txt);
+          isSending = true;
+          addMessage(txt, false);
+          input.value = '';
+          sendBtn.disabled = true;
+          sendBtn.setAttribute('aria-busy', 'true');
+          sendBtn.style.pointerEvents = 'none';
+          input.disabled = true;
+          input.setAttribute('aria-busy', 'true');
+          if (actionBtns && actionBtns.forEach) {
+            actionBtns.forEach(function (b) {
+              b.disabled = true;
+              b.style.opacity = '0.5';
+              b.style.cursor = 'not-allowed';
+            });
+          }
+          showAiComposeStatus(aiText.thinking);
+          scrollToBottom();
+          fetch(aiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            body: JSON.stringify({ message: txt })
+          })
+          .then(function(res) {
+            return res.json().then(function(data) {
+              return { ok: res.ok, status: res.status, data: data };
+            });
+          })
+          .then(function(payload) {
+            var data = payload.data;
+            if (payload.status === 403 && (data && (data.error === 'Account blocked' || data.user_blocked))) {
+              setAiUserBlockedState(true, (data && data.blocked_until_ts) || aiBlockedUntilTs);
+              resetAiComposeState();
+              return;
+            }
+            if (data && data.disabled) {
+              data.error = data.error || "Yordamchimiz hozircha mavjud emas. Birozdan so'ng qayta urinib ko'ring.";
+              setAiEnabledState(false, data.error);
+              showAiComposeStatus('Yozmoqda...');
+              return addMessage(data.error || "Yordamchimiz hozircha mavjud emas. Birozdan so'ng qayta urinib ko'ring.", true).then(function () {
+                resetAiComposeState();
+              });
+            }
+            if (!data || !data.success) {
+              var backendError = (data && (data.error || data.message))
+                || (data && data.errors && Object.values(data.errors)[0] && Object.values(data.errors)[0][0])
+                || "Kechirasiz, javob tayyorlay olmadim. Iltimos, qayta yuboring.";
+              showAiComposeStatus('Yozmoqda...');
+              return addMessage(backendError, true, null).then(function () {
+                resetAiComposeState();
+              });
+            }
+            if (data && data.success) {
+              showAiComposeStatus('Yozmoqda...');
+              return addMessage(data.text, true, {
+                actions: data.actions || [],
+                interactionId: data.interaction_id,
+                feedbackEnabled: !!data.feedback_enabled
+              }).then(function () {
+                resetAiComposeState();
+                if (window.playPrimeResultPass) window.playPrimeResultPass();
+              });
+            } else if (data && data.disabled) {
+              data.error = data.error || "Yordamchimiz hozircha mavjud emas. Birozdan so'ng qayta urinib ko'ring.";
+              setAiEnabledState(false, data.error);
+              addMessage(data.error || 'Yordamchimiz hozircha mavjud emas. Birozdan so‘ng qayta urinib ko‘ring.', true);
+            } else {
+              var backendError = (data && (data.error || data.message))
+                || (data && data.errors && Object.values(data.errors)[0] && Object.values(data.errors)[0][0])
+                || "Kechirasiz, javob tayyorlay olmadim. Iltimos, qayta yuboring.";
+              addMessage(backendError, true, null);
+            }
+          })
+          .catch(function(err) {
+            console.error('AI Fetch error:', err);
+            resetAiComposeState();
+            addMessage("Aloqa biroz uzildi. Iltimos, xabaringizni qayta yuboring.", true, null);
+          });
+        });
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            form.dispatchEvent(new Event('submit'));
+          }
+        });
+        // Quick Action Buttons Handler
+        var actionBtns = document.querySelectorAll('.ai-action-btn');
+        actionBtns.forEach(function(btn) {
+          btn.addEventListener('click', function() {
+             if (!aiEnabled || btn.disabled || isSending) return;
+             var msg = this.getAttribute('data-msg');
+             sendAiMessage(msg);
+          });
+        });
+      })();
+    </script>
+                    <script src="/temp/js/profile-page.js?v=1796224579"></script>
+        <script>
+    window.submitCourseRequest = function(btn) {
+      if (!btn || btn.disabled) return;
+
+      var form = btn.closest('form');
+      if (!form) return;
+
+      var textarea = form.querySelector('textarea[name="reason"]');
+      var errorEl  = document.getElementById('course-req-error');
+
+      /* Client-side validation */
+      if (textarea && textarea.value.trim().length < 10) {
+        if (errorEl) { errorEl.textContent = 'Sabab kamida 10 ta belgidan iborat bo&#039;lishi kerak.'; errorEl.style.display = 'block'; }
+        textarea.focus();
+        return;
+      }
+      if (errorEl) errorEl.style.display = 'none';
+
+      btn.disabled = true;
+      var originalText = btn.textContent;
+      btn.textContent = 'Yuborilmoqda...';
+
+      var formData = new FormData(form);
+
+      fetch(form.action, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
+        body: formData,
+      })
+      .then(function(r) {
+        if (r.status === 422) {
+          return r.json().then(function(data) {
+            /* Validation error */
+            var msg = '';
+            if (data.errors && data.errors.reason) {
+              msg = data.errors.reason[0];
+            } else {
+              msg = data.message || 'Maydonlarni tekshiring.';
+            }
+            if (errorEl) { errorEl.textContent = msg; errorEl.style.display = 'block'; }
+            return { ok: false, _handled: true };
+          });
+        }
+        return r.json().catch(function() { return { ok: false, message: 'Server javobi noto\'g\'ri.' }; });
+      })
+      .then(function(data) {
+        if (!data || data._handled) return;
+
+        if (!data.ok) {
+          /* Show toast error, not alert */
+          if (window.showToast) window.showToast(data.message || 'Xato yuz berdi.', data.toast_type || 'error');
+          return;
+        }
+
+        /* SUCCESS — show toast, update section inline without reload */
+        if (window.showToast) window.showToast(data.message || 'So\'rovingiz yuborildi!', data.toast_type || 'success');
+
+        /* Replace form with "pending" message inline */
+        var section = form.closest('section');
+        if (section) {
+          var body = section.querySelector('.profile-block-head') ? section : null;
+          var pendingHtml = '<div class="course-req-sent" style="margin-top:8px;">'
+            + '<p class="profile-empty" style="margin:0;"><i class="fa-solid fa-clock" style="color:var(--primary-2);"></i> So\&#039;rovingiz adminga yuborildi. Javob kutilmoqda.</p>'
+            + '</div>';
+          form.outerHTML = pendingHtml;
+        }
+
+        if (data.redirect) {
+          setTimeout(function() { window.location.href = data.redirect; }, 1000);
+        }
+      })
+      .catch(function(e) {
+        if (window.showToast) window.showToast('Server bilan bog&#039;lanishda xatolik yuz berdi.: ' + e.message, 'error');
+      })
+      .finally(function() {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      });
+    };
+    </script>
+              
+    <!-- Exam session body lock tozalash — BFCache yoki navigatsiya ortidan qolgan inline style'larni olib tashlaydi -->
+    <script>
+      (function() {
+        var b = document.body;
+        if (b && (b.style.position === 'fixed' || b.style.top)) {
+          var savedTop = parseInt(b.style.top || '0', 10) || 0;
+          b.style.position = '';
+          b.style.top = '';
+          b.style.width = '';
+          b.style.overflow = '';
+          document.documentElement.style.overflow = '';
+          if (savedTop !== 0) window.scrollTo(0, Math.abs(savedTop));
+        }
+      })();
+    </script>
+
+    
+    
+  </body>
+</html>

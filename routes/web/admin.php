@@ -8,6 +8,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminCourseController;
 use App\Http\Controllers\AdminCourseEnrollmentController;
 use App\Http\Controllers\AdminExamController;
+use App\Http\Controllers\AdminMaintenanceController;
 use App\Http\Controllers\AdminQuestionController;
 use App\Http\Controllers\AdminSchoolClassController;
 use App\Http\Controllers\AdminSettingsController;
@@ -139,6 +140,7 @@ Route::prefix('admin')->middleware(['auth', 'active', 'role:super_admin,admin,ed
     Route::middleware('role:super_admin')->group(function () {
         Route::get('settings', [AdminSettingsController::class, 'index'])->name('admin.settings.index');
         Route::put('settings', [AdminSettingsController::class, 'update'])->name('admin.settings.update');
+        Route::post('settings/migrate', [AdminMaintenanceController::class, 'migrate'])->middleware('throttle:5,10')->name('admin.settings.migrate');
         Route::post('settings/telegram-backup-now', [AdminSettingsController::class, 'telegramBackupNow'])->name('admin.settings.telegram-backup-now');
         Route::post('settings/telegram-test-admin', [AdminSettingsController::class, 'telegramTestAdmin'])->name('admin.settings.telegram-test-admin');
         Route::post('settings/broadcast-telegram', [AdminSettingsController::class, 'broadcastTelegram'])->name('admin.settings.broadcast-telegram');

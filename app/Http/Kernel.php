@@ -40,7 +40,6 @@ class Kernel extends HttpKernel
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\EnsureStudentGradeSelectionIsResolved::class,
             \App\Http\Middleware\TrackSiteVisits::class,
-            \App\Http\Middleware\RunScheduledTelegramBackup::class,
         ],
 
         'api' => [

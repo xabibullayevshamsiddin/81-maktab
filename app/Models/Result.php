@@ -37,6 +37,17 @@ class Result extends Model
         'passed' => 'boolean',
     ];
 
+    protected static function booted(): void
+    {
+        // Variant migratsiyasi ishlamagan serverda yangi ustunlarni yozmaymiz.
+        static::saving(function (self $model): void {
+            if (! Exam::variantSchemaReady()) {
+                $model->offsetUnset('variant');
+                $model->offsetUnset('option_order_json');
+            }
+        });
+    }
+
     public function exam(): BelongsTo
     {
         return $this->belongsTo(Exam::class)->withTrashed();

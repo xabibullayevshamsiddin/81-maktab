@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Services;
 
@@ -35,7 +35,6 @@ class TelegramAdminToolkit
         return [
             'inline_keyboard' => [
                 [
-                    ['text' => '💾 Baza zaxirasi', 'callback_data' => 'admin_cmd:backup'],
                     ['text' => '🖥 Server holati', 'callback_data' => 'admin_cmd:server'],
                 ],
                 [
@@ -53,20 +52,19 @@ class TelegramAdminToolkit
     public function sendAdminMenu(int $chatId): void
     {
         if (! $this->telegram->isAdminChat($chatId)) {
-            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat sayt administratori uchun.");
+            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat super admin uchun.");
 
             return;
         }
 
-        $backupTime = trim((string) (SiteSetting::get('telegram_backup_time', '') ?: config('telegram.backup_time', '04:00')));
+        $backupTime = DatabaseBackupService::BACKUP_TIME;
         $lastBackup = SiteSetting::get('last_telegram_backup_at', 'Hali olinmagan') ?: 'Hali olinmagan';
 
-        $text = "🛡 <b>81-IDUM — Admin Boshqaruv Paneli</b>\n"
+        $text = "🛡 <b>81-IDUM — Super Admin Boshqaruv Paneli</b>\n"
             ."━━━━━━━━━━━━━━━━━━━━\n\n"
-            ."⏰ Avtomatik baza zaxirasi: <b>har kuni {$backupTime}</b> (Toshkent)\n"
+            ."⏰ Avtomatik baza zaxirasi: <b>faqat har kuni {$backupTime}</b> (Toshkent) — faqat sizga yuboriladi\n"
             ."💾 Oxirgi zaxira: <b>".htmlspecialchars((string) $lastBackup)."</b>\n\n"
             ."<b>Tezkor buyruqlar:</b>\n"
-            ."• /backup — Hozir baza zaxirasini olish\n"
             ."• /server — Server, baza va navbatlar holati\n"
             ."• /stats — Bugungi va umumiy statistika\n"
             ."• /errors — Oxirgi server xatolari\n"
@@ -77,22 +75,29 @@ class TelegramAdminToolkit
         $this->telegram->sendMessage($chatId, $text, $this->adminMenuMarkup());
     }
 
+    /**
+     * Qo'lda zaxira olish o'chirilgan: zaxira faqat har kuni 04:00 da avtomatik olinadi.
+     */
     public function handleBackupCommand(int $chatId): void
     {
         if (! $this->telegram->isAdminChat($chatId)) {
-            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat sayt administratori uchun.");
+            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat super admin uchun.");
 
             return;
         }
 
-        $this->telegram->sendMessage($chatId, "⏳ <b>Baza zaxirasi tayyorlanmoqda...</b>\nBiroz kuting.");
-        $this->backupService->sendBackupToTelegram($chatId, 'telegram');
+        $this->telegram->sendMessage(
+            $chatId,
+            "ℹ️ Baza zaxirasi qo'lda olinmaydi.\n\n"
+            .'⏰ Zaxira faqat har kuni <b>'.DatabaseBackupService::BACKUP_TIME.'</b> (Toshkent) da avtomatik olinadi va faqat sizga yuboriladi.',
+            $this->adminMenuMarkup()
+        );
     }
 
     public function handleServerStatusCommand(int $chatId): void
     {
         if (! $this->telegram->isAdminChat($chatId)) {
-            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat sayt administratori uchun.");
+            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat super admin uchun.");
 
             return;
         }
@@ -147,7 +152,7 @@ class TelegramAdminToolkit
     public function handleStatsCommand(int $chatId): void
     {
         if (! $this->telegram->isAdminChat($chatId)) {
-            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat sayt administratori uchun.");
+            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat super admin uchun.");
 
             return;
         }
@@ -190,7 +195,7 @@ class TelegramAdminToolkit
     public function handleClearCacheCommand(int $chatId): void
     {
         if (! $this->telegram->isAdminChat($chatId)) {
-            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat sayt administratori uchun.");
+            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat super admin uchun.");
 
             return;
         }
@@ -219,7 +224,7 @@ class TelegramAdminToolkit
     public function handleExpireDonorsCommand(int $chatId): void
     {
         if (! $this->telegram->isAdminChat($chatId)) {
-            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat sayt administratori uchun.");
+            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat super admin uchun.");
 
             return;
         }
@@ -246,7 +251,7 @@ class TelegramAdminToolkit
     public function handleErrorsCommand(int $chatId): void
     {
         if (! $this->telegram->isAdminChat($chatId)) {
-            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat sayt administratori uchun.");
+            $this->telegram->sendMessage($chatId, "⛔ Bu buyruq faqat super admin uchun.");
 
             return;
         }
@@ -304,6 +309,11 @@ class TelegramAdminToolkit
             return;
         }
 
+        // Faqat production serverdagi xatolar yuboriladi (lokal/test muhit "shovqin" qilmasin)
+        if (! $this->telegram->adminNotificationsEnabled()) {
+            return;
+        }
+
         $enabled = SiteSetting::get('telegram_error_alerts_enabled', null);
         $isEnabled = $enabled !== null
             ? $enabled === '1'
@@ -313,6 +323,7 @@ class TelegramAdminToolkit
             return;
         }
 
+        // Xatolik ogohlantirishi FAQAT super admin chatiga (TELEGRAM_ADMIN_CHAT_ID) yuboriladi
         $chatId = $this->telegram->resolveAdminChatId();
         if ($chatId === null) {
             return;

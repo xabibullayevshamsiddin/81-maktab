@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 
 class Exam extends Model
 {
@@ -38,8 +39,43 @@ class Exam extends Model
         'shuffle_options' => 'boolean',
     ];
 
+    private static ?bool $variantSchemaReady = null;
+
+    /**
+     * Variant/aralashtirish ustunlari bazada bormi (2026_12_02_140000 migratsiyasi ishlaganmi)?
+     * Kod yangilanib, migratsiya hali ishga tushmagan serverda sahifalar 500 bermasligi uchun.
+     */
+    public static function variantSchemaReady(): bool
+    {
+        if (self::$variantSchemaReady === null) {
+            try {
+                self::$variantSchemaReady = Schema::hasColumn('questions', 'variant')
+                    && Schema::hasColumn('results', 'variant')
+                    && Schema::hasColumn('results', 'option_order_json')
+                    && Schema::hasColumn('exams', 'shuffle_options');
+            } catch (\Throwable) {
+                self::$variantSchemaReady = false;
+            }
+        }
+
+        return self::$variantSchemaReady;
+    }
+
+    public static function forgetVariantSchemaState(): void
+    {
+        self::$variantSchemaReady = null;
+    }
+
     protected static function booted(): void
     {
+        // Migratsiya ishlamagan bo'lsa, yangi ustunlarni yozishga urinmaymiz.
+        static::saving(function (Exam $exam): void {
+            if (! self::variantSchemaReady()) {
+                $exam->offsetUnset('shuffle_questions');
+                $exam->offsetUnset('shuffle_options');
+            }
+        });
+
         static::deleting(function (Exam $exam): void {
             PublicStorage::deleteMany(
                 $exam->questions()
@@ -185,6 +221,10 @@ class Exam extends Model
      */
     public function variantNumbers(): array
     {
+        if (! self::variantSchemaReady()) {
+            return [];
+        }
+
         return $this->questions()
             ->whereNotNull('variant')
             ->distinct()
@@ -197,7 +237,7 @@ class Exam extends Model
 
     public function hasVariants(): bool
     {
-        return $this->questions()->whereNotNull('variant')->exists();
+        return self::variantSchemaReady() && $this->questions()->whereNotNull('variant')->exists();
     }
 
     /**
@@ -208,7 +248,7 @@ class Exam extends Model
     {
         $query = $this->questions();
 
-        if ($variant === null) {
+        if ($variant === null || ! self::variantSchemaReady()) {
             return $query;
         }
 
@@ -225,6 +265,14 @@ class Exam extends Model
      */
     public function variantStats(): array
     {
+        if (! self::variantSchemaReady()) {
+            return [[
+                'variant' => null,
+                'count' => (int) $this->questions()->count(),
+                'points' => (int) $this->questions()->sum('points'),
+            ]];
+        }
+
         $rows = $this->questions()
             ->toBase()
             ->selectRaw('variant, COUNT(*) as aggregate_count, COALESCE(SUM(points), 0) as aggregate_points')

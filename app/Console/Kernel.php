@@ -26,13 +26,10 @@ class Kernel extends ConsoleKernel
         // Donor muddati tugashidan oldin ogohlantirish — kuniga 1 marta (ertalab 9:00)
         $schedule->command('donors:warn-expiring')->dailyAt('09:00');
 
-        // Kunlik baza zaxirasini soat 04:00 da (Toshkent vaqti) admin Telegramiga yuborish
-        $backupTime = (string) config('telegram.backup_time', '04:00');
-        if (! preg_match('/^\d{2}:\d{2}$/', $backupTime)) {
-            $backupTime = '04:00';
-        }
+        // Kunlik baza zaxirasi — FAQAT soat 04:00 da (Toshkent), FAQAT super admin Telegramiga.
+        // Boshqa vaqt va qo'lda zaxira yo'q (DatabaseBackupService::BACKUP_TIME).
         $schedule->command('db:backup-telegram --trigger=scheduled')
-            ->dailyAt($backupTime)
+            ->dailyAt(\App\Services\DatabaseBackupService::BACKUP_TIME)
             ->timezone('Asia/Tashkent')
             ->withoutOverlapping();
 

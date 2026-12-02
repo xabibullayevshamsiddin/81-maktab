@@ -73,7 +73,9 @@ class AdminSettingsController extends Controller
             'resolved_chat_id' => app(TelegramService::class)->resolveAdminChatId(),
         ];
 
-        return view('admin.settings.index', compact('settings', 'backupStatus'));
+        $pendingMigrations = app(\App\Services\DatabaseMigrationService::class)->pending();
+
+        return view('admin.settings.index', compact('settings', 'backupStatus', 'pendingMigrations'));
     }
 
     public function pageLocks()
