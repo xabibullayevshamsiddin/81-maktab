@@ -130,54 +130,11 @@
       @if(!empty($games))
         <div class="games-grid">
           @foreach($games as $game)
-            @php
-              $gSlug = (string) ($game['slug'] ?? '');
-              $gTitle = (string) ($game['title'] ?? '');
-              $gDesc = trim(strip_tags((string) ($game['description'] ?? '')));
-              $gCat = $game['category']['name'] ?? null;
-              $gTpl = (string) ($game['template_name'] ?? $game['template'] ?? '');
-              $gItems = (int) ($game['item_count'] ?? 0);
-              $gPlays = (int) ($game['plays_count'] ?? 0);
-              $gCover = $game['cover_url'] ?? null;
-            @endphp
-            <article class="game-card">
-              <a href="{{ route('games.show', ['slug' => $gSlug]) }}" class="game-card-cover">
-                @if(!empty($gCover))
-                  <img src="{{ $gCover }}" alt="{{ $gTitle }}" loading="lazy" />
-                @else
-                  <div class="game-card-cover-fallback">
-                    <i class="fa-solid fa-puzzle-piece"></i>
-                    <span>{{ $gCat ?: $gTpl }}</span>
-                  </div>
-                @endif
-                <div class="game-card-badges">
-                  @if($gCat)
-                    <span class="game-pill">{{ $gCat }}</span>
-                  @endif
-                  @if($gTpl !== '')
-                    <span class="game-pill">{{ $gTpl }}</span>
-                  @endif
-                </div>
-              </a>
-              <div class="game-card-body">
-                <h3 class="game-card-title">
-                  <a href="{{ route('games.show', ['slug' => $gSlug]) }}">{{ $gTitle }}</a>
-                </h3>
-                <p class="game-card-desc">
-                  {{ $gDesc !== '' ? \Illuminate\Support\Str::limit($gDesc, 130) : ($gCat ? $gCat . ' — ' . $gTpl : $gTpl) }}
-                </p>
-                <div class="game-card-stats">
-                  @if($gItems > 0)
-                    <span><i class="fa-solid fa-list-check"></i> {{ __('public.games.items_count', ['count' => $gItems]) }}</span>
-                  @endif
-                  <span><i class="fa-solid fa-play"></i> {{ __('public.games.plays_count', ['count' => number_format($gPlays)]) }}</span>
-                </div>
-                <a href="{{ route('games.show', ['slug' => $gSlug]) }}" class="game-card-play">
-                  <i class="fa-solid fa-play"></i>
-                  <span>{{ __('public.games.play_button') }}</span>
-                </a>
-              </div>
-            </article>
+            @include('games.partials.game-card', [
+              'game' => $game,
+              'showDescription' => true,
+              'index' => $loop->index,
+            ])
           @endforeach
         </div>
 
