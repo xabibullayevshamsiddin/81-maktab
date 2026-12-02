@@ -859,43 +859,55 @@
   }
 
   .course-card-toolbar {
-    gap: 6px;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   .course-info-trigger {
-    font-size: 11px;
-    padding: 6px 10px;
-    min-height: 34px;
-    flex: 1 1 100px;
+    font-size: 13px;
+    padding: 8px 14px;
+    min-height: 38px;
+    flex: 1 1 100%;
+    width: 100%;
+    white-space: normal;
   }
 
   .course-info-trigger i {
-    display: none;
+    display: inline-block;
   }
 
   .course-card-toolbar .share-btn {
-    font-size: 11px;
-    padding: 6px 10px;
-    min-height: 34px;
-    flex: 1 1 80px;
+    font-size: 13px;
+    padding: 8px 12px;
+    min-height: 38px;
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   .course-card-toolbar .share-btn i {
-    display: none;
+    display: inline-block;
+  }
+
+  .course-card-toolbar .js-bookmark-form {
+    flex: 0 0 auto;
+    margin: 0;
   }
 
   .bookmark-btn {
-    font-size: 12px;
-    padding: 6px 10px;
-    min-height: 34px;
-    min-width: 38px;
+    font-size: 13px;
+    padding: 8px 12px;
+    min-height: 38px;
+    min-width: 42px;
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
 
   .bookmark-btn i {
-    display: inline-block;
+    display: inline-block !important;
+    font-size: 15px;
+    line-height: 1;
   }
 
   .course-card-manage-row {
@@ -1547,6 +1559,52 @@
     footer.footer .container {
       padding-bottom: calc(16px + env(safe-area-inset-bottom));
     }
+  }
+}
+
+/* ====================================================================
+   29B. 360px TELEFON REJIMI — ANIQ KENGILIK VA PASTKI BO'SHLIQ
+   ==================================================================== */
+@media (max-width: 580px) {
+  .site-section-nav {
+    width: 100%;
+    max-width: 100%;
+    padding: 8px !important;
+    gap: 6px !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    box-sizing: border-box;
+  }
+
+  .site-section-nav-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 36px !important;
+    padding: 7px 10px !important;
+    font-size: 12px !important;
+    text-align: center;
+  }
+
+  /* Pastki suzuvchi tugmalar footer matni va havolalarini yopmasin */
+  footer.footer,
+  .footer {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .scroll-top {
+    width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    left: 12px !important;
+    right: auto !important;
+    bottom: 16px !important;
+  }
+
+  .prime-audio-toggle {
+    width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    right: 12px !important;
   }
 }
 

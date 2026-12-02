@@ -3125,6 +3125,29 @@ button.is-loading::after {
   animation: orbitRotate2 28s linear infinite reverse;
 }
 
+@media (max-width: 580px) {
+  .about-hero-visual,
+  .about-hero-3d-scene {
+    overflow: hidden;
+    overflow: clip;
+    max-width: 100%;
+  }
+
+  .hero-3d-orbit--1 {
+    width: 190px;
+    height: 190px;
+    margin-top: -95px;
+    margin-left: -95px;
+  }
+
+  .hero-3d-orbit--2 {
+    width: 230px;
+    height: 230px;
+    margin-top: -115px;
+    margin-left: -115px;
+  }
+}
+
 @keyframes orbitRotate1 {
   0% { transform: rotateX(65deg) rotateZ(0deg); }
   100% { transform: rotateX(65deg) rotateZ(360deg); }

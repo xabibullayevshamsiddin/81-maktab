@@ -24,6 +24,7 @@
     href="{{ route('login') }}"
     class="bookmark-btn bookmark-btn--guest"
     title="{{ $loginHint }}"
+    aria-label="{{ $ariaLabel }}"
   >
     <i class="fa-regular fa-bookmark"></i>
     <span class="bookmark-btn__text">{{ __('public.bookmark.label') }}</span>
