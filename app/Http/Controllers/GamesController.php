@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\DavraGamesService;
+use App\Support\DavraGameVisuals;
 use Artesaos\SEOTools\Facades\OpenGraph;
 use Artesaos\SEOTools\Facades\SEOMeta;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ class GamesController extends Controller
         $lang = current_locale();
         $q = trim(mb_substr((string) $request->query('q', ''), 0, 80));
         $selectedCategory = trim((string) $request->query('category', ''));
+        $teamOnly = $request->boolean('team');
         $sort = in_array($request->query('sort'), ['popular', 'new'], true)
             ? (string) $request->query('sort')
             : 'popular';
@@ -33,6 +35,7 @@ class GamesController extends Controller
         $catalog = $this->games->listGames([
             'q' => $q,
             'category' => $selectedCategory,
+            'team' => $teamOnly,
             'sort' => $sort,
             'page' => $page,
             'per_page' => 12,
@@ -48,6 +51,9 @@ class GamesController extends Controller
             'errorMessage' => $catalog['error'],
             'q' => $q,
             'selectedCategory' => $selectedCategory,
+            'teamOnly' => $teamOnly,
+            'teamGamesCount' => $this->games->teamGamesCount(),
+            'teamJoinUrl' => $this->games->teamJoinUrl(),
             'activeCategoryObj' => $activeCategoryObj,
             'sort' => $sort,
             'isConfigured' => $this->games->isConfigured(),
@@ -114,6 +120,9 @@ class GamesController extends Controller
             'relatedGames' => $related,
             'davraOrigin' => $this->games->baseUrl(),
             'createGameUrl' => $this->games->createGameUrl(route('games.index')),
+            'supportsTeam' => DavraGameVisuals::supportsTeam($game['template'] ?? null),
+            'teamHostUrl' => $this->games->teamHostUrl((string) $game['slug']),
+            'teamJoinUrl' => $this->games->teamJoinUrl(),
         ]);
     }
 }

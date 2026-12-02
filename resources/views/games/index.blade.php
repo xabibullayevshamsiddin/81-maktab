@@ -27,32 +27,42 @@
             {{ __('public.games.create_note') }}
           </p>
         </div>
-        <div class="news-hero-visual" aria-hidden="true">
-          <div class="news-hero-3d-scene">
-            <svg viewBox="0 0 350 280" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <ellipse cx="175" cy="245" rx="125" ry="15" fill="url(#gameGlow)" opacity="0.5"/>
-              <rect x="65" y="75" width="220" height="135" rx="34" fill="url(#padGrad)" stroke="rgba(96,165,250,0.45)" stroke-width="2"/>
-              <rect x="108" y="128" width="44" height="14" rx="5" fill="rgba(255,255,255,0.85)"/>
-              <rect x="123" y="113" width="14" height="44" rx="5" fill="rgba(255,255,255,0.85)"/>
-              <circle cx="222" cy="122" r="10" fill="#38bdf8"/>
-              <circle cx="244" cy="142" r="10" fill="#a855f7"/>
-              <circle cx="222" cy="162" r="10" fill="#34d399"/>
-              <circle cx="200" cy="142" r="10" fill="#fbbf24"/>
-              <circle cx="90" cy="45" r="3" fill="#38bdf8"><animate attributeName="cy" values="45;30;45" dur="3s" repeatCount="indefinite"/></circle>
-              <circle cx="275" cy="52" r="3.5" fill="#a855f7"><animate attributeName="cy" values="52;36;52" dur="3.6s" repeatCount="indefinite"/></circle>
-              <defs>
-                <linearGradient id="padGrad" x1="65" y1="75" x2="285" y2="210">
-                  <stop offset="0%" stop-color="rgba(29,78,216,0.92)"/>
-                  <stop offset="100%" stop-color="rgba(15,23,42,0.96)"/>
-                </linearGradient>
-                <radialGradient id="gameGlow" cx="0.5" cy="0.5" r="0.5">
-                  <stop offset="0%" stop-color="rgba(56,189,248,0.45)"/>
-                  <stop offset="100%" stop-color="rgba(56,189,248,0)"/>
-                </radialGradient>
-              </defs>
-            </svg>
-            <div class="news-hero-glow"></div>
-          </div>
+        <div class="news-hero-visual">
+          <form method="GET" action="{{ $teamJoinUrl }}" target="_blank" rel="noopener noreferrer" class="gm-entry-ticket">
+            <div class="gm-entry-tiles" aria-hidden="true">
+              <span>A</span><span>B</span><span>C</span><span>D</span>
+            </div>
+            <span class="gm-live-badge"><i aria-hidden="true"></i>{{ __('public.games.live_badge') }}</span>
+            <label for="game-pin" class="gm-entry-label">{{ __('public.games.pin_title') }}</label>
+            <p id="game-pin-hint" class="gm-entry-hint">{{ __('public.games.pin_hint') }}</p>
+            <div class="gm-entry-action">
+              <input
+                id="game-pin"
+                name="pin"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                minlength="6"
+                required
+                autocomplete="off"
+                placeholder="••••••"
+                aria-describedby="game-pin-hint"
+                oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"
+              />
+              <button type="submit">
+                <span>{{ __('public.games.pin_submit') }}</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </button>
+            </div>
+            <p class="gm-entry-host">
+              {{ __('public.games.pin_host_prompt') }}
+              <a href="{{ route('games.index', ['team' => 1]) }}">
+                {{ __('public.games.team_filter_label') }}
+                <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </form>
         </div>
       </div>
     </div>
@@ -60,14 +70,22 @@
 
   <main class="games-page" id="site-content">
     <section class="container">
-      {{-- Fanlar (Kategoriyalar) bo'yicha tezkor filtr --}}
-      @if(!empty($categories))
+      {{-- Fanlar (Kategoriyalar) va Jamoaviy rejim bo'yicha tezkor filtr --}}
+      @if(!empty($categories) || ($teamGamesCount ?? 0) > 0)
         <div class="games-subjects-wrap">
           <div class="games-subjects-bar" role="navigation" aria-label="{{ __('public.games.all_subjects') }}">
-            <a href="{{ route('games.index', array_filter(['q' => $q ?: null, 'sort' => $sort !== 'popular' ? $sort : null])) }}"
-               class="games-subject-chip {{ $selectedCategory === '' ? 'is-active' : '' }}">
+            <a href="{{ route('games.index', array_filter(['q' => $q ?: null, 'sort' => $sort !== 'popular' ? $sort : null, 'team' => !empty($teamOnly) ? 1 : null])) }}"
+               class="games-subject-chip {{ $selectedCategory === '' && empty($teamOnly) ? 'is-active' : '' }}">
               <i class="fa-solid fa-layer-group"></i>
               <span>{{ __('public.games.all_subjects') }}</span>
+            </a>
+            <a href="{{ route('games.index', array_filter(['category' => $selectedCategory ?: null, 'q' => $q ?: null, 'sort' => $sort !== 'popular' ? $sort : null, 'team' => empty($teamOnly) ? 1 : null])) }}"
+               class="games-subject-chip games-team-chip {{ !empty($teamOnly) ? 'is-active' : '' }}">
+              <i class="fa-solid fa-users"></i>
+              <span>{{ __('public.games.team_filter_label') }}</span>
+              @if(($teamGamesCount ?? 0) > 0)
+                <span class="games-subject-count">{{ $teamGamesCount }}</span>
+              @endif
             </a>
             @foreach($categories as $cat)
               @php
@@ -76,7 +94,7 @@
                 $catCount = (int) ($cat['games_count'] ?? 0);
               @endphp
               @if($catSlug !== '')
-                <a href="{{ route('games.index', array_filter(['category' => $catSlug, 'q' => $q ?: null, 'sort' => $sort !== 'popular' ? $sort : null])) }}"
+                <a href="{{ route('games.index', array_filter(['category' => $catSlug, 'q' => $q ?: null, 'sort' => $sort !== 'popular' ? $sort : null, 'team' => !empty($teamOnly) ? 1 : null])) }}"
                    class="games-subject-chip {{ $selectedCategory === $catSlug ? 'is-active' : '' }}">
                   <span>{{ $catName }}</span>
                   @if($catCount > 0)
@@ -94,6 +112,9 @@
         <form method="GET" action="{{ route('games.index') }}" class="games-search-form">
           @if($selectedCategory !== '')
             <input type="hidden" name="category" value="{{ $selectedCategory }}">
+          @endif
+          @if(!empty($teamOnly))
+            <input type="hidden" name="team" value="1">
           @endif
           <div class="games-search-input-wrap">
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -117,7 +138,7 @@
 
         <div class="games-toolbar-meta">
           <span>{{ __('public.games.total_count', ['count' => (int) ($meta['total'] ?? count($games))]) }}</span>
-          @if($q !== '' || $selectedCategory !== '')
+          @if($q !== '' || $selectedCategory !== '' || !empty($teamOnly))
             <a href="{{ route('games.index') }}" class="games-reset-link">
               <i class="fa-solid fa-rotate-left"></i>
               {{ __('public.common.clear_filters') }}
@@ -144,6 +165,7 @@
             $lastPage = (int) ($meta['last_page'] ?? 1);
             $baseQuery = array_filter([
               'category' => $selectedCategory ?: null,
+              'team' => !empty($teamOnly) ? 1 : null,
               'q' => $q ?: null,
               'sort' => $sort !== 'popular' ? $sort : null,
             ]);

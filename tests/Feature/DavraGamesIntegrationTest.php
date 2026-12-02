@@ -265,4 +265,61 @@ class DavraGamesIntegrationTest extends TestCase
         $this->assertDatabaseHas('davra_games', ['davra_id' => 701, 'slug' => 'kimyo-jadval']);
         $this->assertDatabaseMissing('davra_games', ['davra_id' => 999]);
     }
+
+    public function test_team_filter_and_team_room_controls_render_cleanly(): void
+    {
+        DavraGame::create([
+            'davra_id' => 801,
+            'slug' => 'bilim-jangi-team',
+            'title' => 'Geografiya Jamoaviy Jang',
+            'template' => 'boss_battle',
+            'template_name' => 'Bilim jangi',
+            'category_slug' => 'geografiya',
+            'category_name' => 'Geografiya',
+            'status' => DavraGame::STATUS_APPROVED,
+        ]);
+
+        DavraGame::create([
+            'davra_id' => 802,
+            'slug' => 'soz-qidiruv-solo',
+            'title' => 'Faqat Yakka Soz Qidiruv',
+            'template' => 'word_search',
+            'template_name' => 'So‘z qidiruv',
+            'category_slug' => 'geografiya',
+            'category_name' => 'Geografiya',
+            'status' => DavraGame::STATUS_APPROVED,
+        ]);
+
+        Http::fake([
+            'https://davrabooks.uz/api/v1/games/categories*' => Http::response(['data' => []]),
+            'https://davrabooks.uz/api/v1/games/bilim-jangi-team/embed' => Http::response([
+                'embed_url' => 'https://davrabooks.uz/embed/oyinlar/bilim-jangi-team?embed_token=tok1',
+            ]),
+            'https://davrabooks.uz/api/v1/games/bilim-jangi-team*' => Http::response([
+                'data' => [
+                    'id' => 801,
+                    'slug' => 'bilim-jangi-team',
+                    'title' => 'Geografiya Jamoaviy Jang',
+                    'template' => 'boss_battle',
+                    'template_name' => 'Bilim jangi',
+                    'category' => ['slug' => 'geografiya', 'name' => 'Geografiya'],
+                ],
+            ]),
+            'https://davrabooks.uz/api/v1/games?*' => Http::response(['data' => [], 'meta' => ['total' => 0]]),
+        ]);
+
+        // ?team=1 must return ONLY team-compatible games and show the live PIN entry form
+        $index = $this->get('/oyinlar?team=1');
+        $index->assertOk();
+        $index->assertSee('Geografiya Jamoaviy Jang');
+        $index->assertDontSee('Faqat Yakka Soz Qidiruv');
+        $index->assertSee('https://davrabooks.uz/oyinlar/jonli', false);
+
+        // /oyinlar/{slug} must render the #team-room host & PIN join section
+        $show = $this->get('/oyinlar/bilim-jangi-team');
+        $show->assertOk();
+        $show->assertSee('id="team-room"', false);
+        $show->assertSee('https://davrabooks.uz/oyinlar/bilim-jangi-team#team-room', false);
+        $show->assertSee('https://davrabooks.uz/oyinlar/jonli', false);
+    }
 }
