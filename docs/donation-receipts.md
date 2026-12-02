@@ -32,6 +32,8 @@ AI chekda yozilgan summa, valyuta, oluvchi ismi, karta oxirgi 4 raqami, vaqt, op
 
 API xatosi, vaqt tugashi yoki yaroqsiz JSON bo‘lsa ariza pending holatida qoladi, AI holati failed bo‘ladi va xavf balli ko‘rsatilmaydi. Admin qayta tahlil qiladi yoki bankdan tekshirib qo‘lda qaror beradi.
 
+Xatolar logda donation.receipt_analysis_failed nomi bilan faqat ariza IDsi, xato turi va HTTP kodi orqali qayd etiladi. API kaliti, chek va tashqi xizmat javobining mazmuni logga yozilmaydi. 503 bo‘lsa keyin qayta urinib ko‘ring; 401/403 bo‘lsa serverdagi kalit va ruxsatlarni tekshiring. Xizmat mavjud bo‘lmasa ham admin bank tekshiruvini davom ettirishi mumkin.
+
 API shartnomasi: [Gemini generateContent](https://aistudio.google.com/api-reference/generate-content), [structured output](https://aistudio.google.com/docs/structured-output).
 
 ## Tekshirish
@@ -39,3 +41,5 @@ API shartnomasi: [Gemini generateContent](https://aistudio.google.com/api-refere
 **php vendor/bin/phpunit tests/Feature/DonationReceiptTest.php**
 
 Testlar haqiqiy bank yoki AI xizmatiga ulanmaydi; Gemini javoblari test uchun beriladi. Ruxsatlar, maxfiylik, narxni o‘zgartirish, fayl turi/hajmi, bir chekni qayta yuborish, bank reference dublikati, takroriy tasdiqlash, tarif muddatlari, AI roziligi/xatosi va eski kalit yo‘llari tekshiriladi.
+
+2026-12-02: 17 donat testi (175 assertion) o‘tdi. Brauzerda sun’iy chek bilan yuborish, admin tasdiqlashi, donor muddati va mobil/light/dark ko‘rinish tekshirildi. Jonli Gemini ikki marta HTTP 503 qaytargani sabab real tahlilning muvaffaqiyatli javobi ushbu sinovda tasdiqlanmadi; xizmat xatosida qo‘lda tasdiqlash ishladi. Sinov ma’lumotlari faqat alohida lokal SQLite bazasida.

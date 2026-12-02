@@ -5,10 +5,10 @@
 - Ariza, maxfiy chek, admin qarori va donor huquqlari: complete.
 - Gemini tahlili va izohli xavf ko‘rsatkichlari: complete.
 - Foydalanuvchi/admin UI va eski kalit yo‘llarini yopish: complete.
-- Ruxsatlar, takroriy to‘lov, xato holatlari va brauzer tekshiruvi: in_progress.
+- Ruxsatlar, takroriy to‘lov, xato holatlari va brauzer tekshiruvi: complete.
 
 ## Next Step
-Lokal brauzer, to‘liq test to‘plami va deploy yo‘riqnomasini yakunlash.
+Kod va deploy yo‘riqnomasi tayyor. Foydalanuvchi Gitga push qiladi. Serverda migratsiya va admin rekvizitlari kerak; jonli Gemini xizmati sinovda HTTP 503 qaytardi, qo‘lda tasdiqlash ishlaydi.
 
 ## Maqsad
 Mavjud sayt kodini va asosiy foydalanuvchi oqimlarini tekshirish, aniq topilgan muammolarni tuzatish, dizayn va foydalanish qulayligini yaxshilash hamda testlar bilan tasdiqlash.

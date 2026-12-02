@@ -7,6 +7,7 @@ use App\Models\SiteSetting;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -91,6 +92,11 @@ class ReceiptAnalyzer
             return true;
         } catch (\Throwable $e) {
             // Never log provider bodies, API keys or receipt contents; review can continue manually.
+            Log::warning('donation.receipt_analysis_failed', [
+                'request_id' => $submission->id,
+                'category' => class_basename($e),
+                'http_status' => $e instanceof \Illuminate\Http\Client\RequestException ? $e->response->status() : null,
+            ]);
             DonationRequest::whereKey($submission->id)->where('ai_attempt_id', $attempt)->update([
                 'ai_status' => 'failed', 'ai_result' => null, 'risk_score' => null,
                 'risk_reasons' => null, 'ai_reference_hash' => null, 'ai_analyzed_at' => now(),

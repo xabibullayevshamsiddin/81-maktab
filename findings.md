@@ -1,12 +1,15 @@
 # Topilmalar
 
 ## Donat yangilanishi
-- Hozir checkout Telegramga yo‘naltiradi; ariza/chek saqlash mavjud emas.
+- Dastlab checkout Telegramga yo‘naltirardi; endi maxfiy chek yuklash, ariza tarixi va admin qarori orqali ishlaydi.
 - Donation tarixini saqlab, yangi donation_requests jadvali orqali admin qaroriga bog‘lash.
 - Cheklar shifrlangan DB maydonida saqlanadi; public media diskiga tushmaydi (Vercel bilan ham mos).
 - AI faqat foydalanuvchi roziligi bilan Gemini orqali hujjatdan ma’lumot ajratadi. Bank tushumini tasdiqlamaydi, grant bermaydi.
 - Tasdiq tranzaksiyada, bir martalik; chek hash va tasdiqlangan bank operatsiyasi raqami takrorini cheklash.
 - Yangi to‘lov pastroq tarif orqali yuqori tarifni arzon uzaytira olmaydi.
+- Brauzerda alohida SQLite bazasi va sun’iy chek bilan to‘liq yuborish → tasdiqlash → donor muddati oqimi tekshirildi. 390px mobil hamda desktop light/dark ko‘rinishlari tekshirildi.
+- Jonli Gemini sinovining ikkala urinishida HTTP 503 qaytdi; real ekstraksiya natijasi shu muhitda tasdiqlanmadi. Xato arizani yo‘qotmadi va bankni qo‘lda tekshirish oqimini to‘xtatmadi. Muvaffaqiyatli ekstraksiya, nomuvofiqlik, 503, yaroqsiz vaqt va qayta urinishlar HTTP fake bilan testlangan.
+- Umumiy 431 testdan 430 tasi dastlab o‘tdi. Bitta eski auth testi telefon usulida emailni majburiy deb kutardi; amaldagi telefon/email tanloviga moslashtirildi. Yakuniy maqsadli 19 test va 213 assertion o‘tdi (17 donat, 2 auth route).
 
 - Repozitoriy toza `main` branchida.
 - Backend Laravel 10, frontend Blade, Tailwind 3 va Alpine.js; Vite kirish nuqtalari `resources/css/app.css` hamda `resources/js/app.js`.
