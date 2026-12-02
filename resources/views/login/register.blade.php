@@ -226,23 +226,26 @@
           <form action="{{ route('register.store') }}" method="POST" class="register-form" id="register-form-server">
             @csrf
             @php
-              $initialAuthMethod = old('auth_method', 'phone');
+              $canUseEmailRegister = !empty($emailOtpConfigured);
+              $initialAuthMethod = $canUseEmailRegister ? old('auth_method', 'phone') : 'phone';
               if (!in_array($initialAuthMethod, ['phone', 'email'], true)) {
                 $initialAuthMethod = 'phone';
               }
             @endphp
             <input type="hidden" name="auth_method" id="reg-auth-method" value="{{ $initialAuthMethod }}">
 
-            <div class="reg-method-tabs" role="tablist" aria-label="{{ __('auth_pages.register.method_label') }}">
-              <button type="button" class="reg-method-tab {{ $initialAuthMethod === 'phone' ? 'is-active' : '' }}" data-reg-method="phone" role="tab" aria-selected="{{ $initialAuthMethod === 'phone' ? 'true' : 'false' }}">
-                <i class="fa-solid fa-phone"></i>
-                <span>{{ __('auth_pages.register.method_phone') }}</span>
-              </button>
-              <button type="button" class="reg-method-tab {{ $initialAuthMethod === 'email' ? 'is-active' : '' }}" data-reg-method="email" role="tab" aria-selected="{{ $initialAuthMethod === 'email' ? 'true' : 'false' }}">
-                <i class="fa-regular fa-envelope"></i>
-                <span>{{ __('auth_pages.register.method_email') }}</span>
-              </button>
-            </div>
+            @if ($canUseEmailRegister)
+              <div class="reg-method-tabs" role="tablist" aria-label="{{ __('auth_pages.register.method_label') }}">
+                <button type="button" class="reg-method-tab {{ $initialAuthMethod === 'phone' ? 'is-active' : '' }}" data-reg-method="phone" role="tab" aria-selected="{{ $initialAuthMethod === 'phone' ? 'true' : 'false' }}">
+                  <i class="fa-solid fa-phone"></i>
+                  <span>{{ __('auth_pages.register.method_phone') }}</span>
+                </button>
+                <button type="button" class="reg-method-tab {{ $initialAuthMethod === 'email' ? 'is-active' : '' }}" data-reg-method="email" role="tab" aria-selected="{{ $initialAuthMethod === 'email' ? 'true' : 'false' }}">
+                  <i class="fa-regular fa-envelope"></i>
+                  <span>{{ __('auth_pages.register.method_email') }}</span>
+                </button>
+              </div>
+            @endif
 
             @if ($errors->any())
               <div class="register-alert">
