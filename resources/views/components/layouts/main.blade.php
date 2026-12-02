@@ -4,6 +4,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>{{ $title }}</title>
     {!! \Artesaos\SEOTools\Facades\SEOMeta::generate() !!}
     {!! \Artesaos\SEOTools\Facades\OpenGraph::generate() !!}
@@ -167,6 +168,7 @@
 		        data-cursor-type="{{ auth()->user()->donorCursorType() ?? 'orbit' }}"
 		        @endif
 		      >
+    <a class="site-skip-link" href="#site-content">{{ __('public.layout.skip_to_content') }}</a>
     @unless(request()->routeIs('exam.session'))
     <div id="site-boot-loader" class="site-boot-loader" aria-busy="true" aria-live="polite" role="status">
       <div class="site-boot-loader__backdrop" aria-hidden="true"></div>
@@ -201,11 +203,12 @@
         </div>
       </div>
     </div>
-    <!-- BOMBA WELCOME OVERLAY -->
+    @auth
+    <!-- First visit welcome overlay -->
     <div id="bomba-welcome" class="bomba-welcome" style="display: none;">
       <div class="bomba-welcome__inner">
         <div class="bomba-welcome__icon">🚀</div>
-        <h2 class="bomba-welcome__title">{{ __('public.common.welcome_title', ['name' => auth()->check() ? auth()->user()->first_name : '']) }}</h2>
+        <h2 class="bomba-welcome__title">{{ __('public.common.welcome_title', ['name' => auth()->user()->first_name ?: auth()->user()->name]) }}</h2>
         <p class="bomba-welcome__text">{{ __('public.common.welcome_subtitle') }}</p>
       </div>
     </div>
@@ -235,6 +238,7 @@
         }
       })();
     </script>
+    @endauth
     @endunless
 		    @php
 		      $authUser = auth()->user();
@@ -323,6 +327,7 @@
             id="menu-toggle"
             type="button"
             aria-label="{{ __('public.layout.mobile_menu') }}"
+            aria-controls="site-nav"
             aria-expanded="false"
           >
             <span class="burger-bar"></span>
@@ -332,14 +337,14 @@
           </div>
           <nav id="site-nav">
             <ul>
-              <li><a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">{{ __('public.layout.nav.home') }}</a></li>
-              <li><a class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">{{ __('public.layout.nav.about') }}</a></li>
-              <li><a class="nav-link {{ request()->routeIs('courses') ? 'active' : '' }}" href="{{ route('courses') }}">{{ __('public.layout.nav.courses') }}</a></li>
-              <li><a class="nav-link {{ request()->routeIs('post') ? 'active' : '' }}" href="{{ route('post') }}">{{ __('public.layout.nav.posts') }}</a></li>
-              <li><a class="nav-link {{ request()->routeIs('calendar') ? 'active' : '' }}" href="{{ route('calendar') }}">{{ __('public.layout.nav.calendar') }}</a></li>
-              <li><a class="nav-link {{ request()->routeIs('teacher') || request()->routeIs('teacher.show') ? 'active' : '' }}" href="{{ route('teacher') }}">{{ __('public.layout.nav.teachers') }}</a></li>
+              <li><a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" @if(request()->routeIs('home')) aria-current="page" @endif href="{{ route('home') }}">{{ __('public.layout.nav.home') }}</a></li>
+              <li><a class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}" @if(request()->routeIs('about')) aria-current="page" @endif href="{{ route('about') }}">{{ __('public.layout.nav.about') }}</a></li>
+              <li><a class="nav-link {{ request()->routeIs('courses*') ? 'active' : '' }}" @if(request()->routeIs('courses*')) aria-current="page" @endif href="{{ route('courses') }}">{{ __('public.layout.nav.courses') }}</a></li>
+              <li><a class="nav-link {{ request()->routeIs('post*') ? 'active' : '' }}" @if(request()->routeIs('post*')) aria-current="page" @endif href="{{ route('post') }}">{{ __('public.layout.nav.posts') }}</a></li>
+              <li><a class="nav-link {{ request()->routeIs('calendar') ? 'active' : '' }}" @if(request()->routeIs('calendar')) aria-current="page" @endif href="{{ route('calendar') }}">{{ __('public.layout.nav.calendar') }}</a></li>
+              <li><a class="nav-link {{ request()->routeIs('teacher') || request()->routeIs('teacher.show') ? 'active' : '' }}" @if(request()->routeIs('teacher') || request()->routeIs('teacher.show')) aria-current="page" @endif href="{{ route('teacher') }}">{{ __('public.layout.nav.teachers') }}</a></li>
               @auth
-              <li><a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.show') }}">{{ __('public.layout.menu.profile') }}</a></li>
+              <li><a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" @if(request()->routeIs('profile.*')) aria-current="page" @endif href="{{ route('profile.show') }}">{{ __('public.layout.menu.profile') }}</a></li>
               @endauth
               <li class="mobile-theme-toggle-wrap">
                 <button class="theme-toggle js-theme-toggle" type="button" aria-label="{{ __('public.layout.dark_mode_toggle') }}" title="{{ __('public.layout.dark_mode_toggle') }}">
@@ -630,12 +635,14 @@
         }
         @media (max-width: 576px) {
           .top-banner {
-            top: 84px !important;
-            left: 8px !important;
-            right: 8px !important;
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            right: auto !important;
             transform: none !important;
-            width: auto !important;
+            width: calc(100% - 16px) !important;
             max-width: none !important;
+            margin: 84px 8px 0 !important;
             padding: 10px 12px !important;
             border-radius: 14px !important;
             font-size: 12.5px !important;
@@ -722,7 +729,7 @@
 	      })();
 	    </script>
 	    @endunless
-	    <div class="site-shell" data-locale-shell>
+	    <div class="site-shell" id="site-content" tabindex="-1" data-locale-shell>
       <div class="prime-progress-container" aria-hidden="true">
         <div class="prime-progress-bar" id="prime-scroll-bar"></div>
       </div>
@@ -751,13 +758,18 @@
           <p class="footer-desc">{{ __('public.layout.footer.description') }}</p>
           <div class="footer-socials">
             @php
-              $tg = \App\Models\SiteSetting::get('social_telegram', '#');
-              $ig = \App\Models\SiteSetting::get('social_instagram', '#');
-              $fb = \App\Models\SiteSetting::get('social_facebook', '#');
+              $tg = \App\Models\SiteSetting::get('social_telegram') ?: 'https://t.me/tashabbus81IDUM';
+              $ig = \App\Models\SiteSetting::get('social_instagram') ?: 'https://www.instagram.com/81_idum/';
+              $fb = \App\Models\SiteSetting::get('social_facebook') ?: 'https://www.facebook.com/groups/751099325082714';
+              $yt = \App\Models\SiteSetting::get('social_youtube') ?: 'https://www.youtube.com/@81-idum';
+              $schoolPhone = \App\Models\SiteSetting::get('school_phone') ?: '+99890-958-00-67';
+              $schoolEmail = trim((string) \App\Models\SiteSetting::get('school_email'));
+              $schoolAddress = \App\Models\SiteSetting::get('school_address') ?: __('public.layout.address');
             @endphp
-            <a href="{{ $tg }}" {!! $tg !== '#' ? 'target="_blank" rel="noopener"' : '' !!} class="social-link" title="Telegram"><i class="fa-brands fa-telegram"></i></a>
-            <a href="{{ $ig }}" {!! $ig !== '#' ? 'target="_blank" rel="noopener"' : '' !!} class="social-link" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-            <a href="{{ $fb }}" {!! $fb !== '#' ? 'target="_blank" rel="noopener"' : '' !!} class="social-link" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="{{ $tg }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Telegram" title="Telegram"><i class="fa-brands fa-telegram"></i></a>
+            <a href="{{ $ig }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="{{ $fb }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Facebook" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="{{ $yt }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="YouTube" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
           </div>
         </div>
         <!-- Column 2: Explore -->
@@ -791,16 +803,18 @@
           <ul class="footer-contact-list">
             <li>
               <i class="fa-solid fa-location-dot"></i>
-              <span>{{ __('public.layout.address') }}</span>
+              <span>{{ $schoolAddress }}</span>
             </li>
             <li>
               <i class="fa-solid fa-phone"></i>
-              <a href="tel:+998711234567">+998 71 123 45 67</a>
+              <a href="tel:{{ preg_replace('/[^\d+]/', '', $schoolPhone) }}">{{ $schoolPhone }}</a>
             </li>
+            @if($schoolEmail !== '')
             <li>
               <i class="fa-solid fa-envelope"></i>
-              <a href="mailto:info@school81.uz">info@school81.uz</a>
+              <a href="mailto:{{ $schoolEmail }}">{{ $schoolEmail }}</a>
             </li>
+            @endif
           </ul>
           <div class="footer-map-action">
             <a href="https://maps.app.goo.gl/erCMfrDY42DCogHL6" target="_blank" rel="noopener" class="btn btn-sm btn-outline-footer btn-prime">

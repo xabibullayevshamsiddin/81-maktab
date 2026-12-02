@@ -1,3 +1,8 @@
+@php
+  $contactAddress = trim((string) \App\Models\SiteSetting::get('school_address'));
+  $contactPhone = \App\Models\SiteSetting::get('school_phone') ?: '+99890-958-00-67';
+  $contactEmail = trim((string) \App\Models\SiteSetting::get('school_email'));
+@endphp
 <x-layouts.main :title="__('public.contact.page_title')">
   <section class="news-hero news-hero-v2" id="home">
     <div class="container">
@@ -71,8 +76,12 @@
             </div>
             <div class="contact-card-text">
               <h3>{{ __('public.contact.address_title') }}</h3>
-              <p style="margin:0 0 6px;">{{ __('public.contact.address_line1') }}</p>
-              <p style="margin:0 0 10px;color:#64748b;">{{ __('public.contact.address_line2') }}</p>
+              @if($contactAddress !== '')
+                <p style="margin:0 0 10px;">{{ $contactAddress }}</p>
+              @else
+                <p style="margin:0 0 6px;">{{ __('public.contact.address_line1') }}</p>
+                <p style="margin:0 0 10px;color:#64748b;">{{ __('public.contact.address_line2') }}</p>
+              @endif
               <a
                 href="https://maps.app.goo.gl/erCMfrDY42DCogHL6"
                 class="btn btn-prime"
@@ -90,10 +99,11 @@
             </div>
             <div class="contact-card-text">
               <h3>{{ __('public.contact.phone_title') }}</h3>
-              <p><a href="tel:+998711234567">+998 71 123 45 67</a></p>
+              <p><a href="tel:{{ preg_replace('/[^\d+]/', '', $contactPhone) }}">{{ $contactPhone }}</a></p>
             </div>
           </article>
 
+          @if($contactEmail !== '')
           <article class="contact-card">
             <div class="contact-card-icon">
               <i class="fa-solid fa-envelope"></i>
@@ -102,15 +112,16 @@
               <h3>{{ __('public.contact.email_title') }}</h3>
               <p>
                 <a
-                  href="{{ gmail_compose_url('info@school81.uz', __('public.contact.email_subject')) }}"
+                  href="{{ gmail_compose_url($contactEmail, __('public.contact.email_subject')) }}"
                   target="_blank"
                   rel="noopener"
                 >
-                  info@school81.uz
+                  {{ $contactEmail }}
                 </a>
               </p>
             </div>
           </article>
+          @endif
         </div>
 
         <div class="contact-form-wrap prime-reveal">

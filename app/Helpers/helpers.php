@@ -55,7 +55,7 @@ if (! function_exists('app_public_asset')) {
 if (! function_exists('app_asset_version')) {
     /**
      * Static asset cache-busting versiyasi.
-     * Production: APP_ASSET_VERSION. Local: fayl mtime (request ichida bir marta).
+     * Production: APP_ASSET_VERSION va fayl mtime. Local: fayl mtime (request ichida bir marta).
      */
     function app_asset_version(string $path): string
     {
