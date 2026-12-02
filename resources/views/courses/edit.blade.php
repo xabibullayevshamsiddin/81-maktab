@@ -46,7 +46,7 @@
           <a href="{{ route('profile.show') }}#profile-created-courses" class="btn btn-outline btn-sm">
             <i class="fa-solid fa-arrow-left"></i> Profilga qaytish
           </a>
-          <a href="{{ route('courses.show', $course) }}" class="btn btn-outline btn-sm" style="margin-left:8px;">
+          <a href="{{ route('courses.show', $course) }}" class="btn btn-outline btn-sm u-ml-8">
             <i class="fa-solid fa-eye"></i> Kursni ko'rish
           </a>
         </p>
@@ -138,19 +138,19 @@
             'required' => true,
           ])
           @error('start_date')
-            <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
+            <p class="form-message u-text-danger">{{ $message }}</p>
           @enderror
           <textarea name="description" rows="5" class="comment-input" placeholder="Kurs tavsifi" required>{{ old('description', $course->description) }}</textarea>
           <textarea name="description_en" rows="5" class="comment-input" placeholder="Course description (EN, optional)">{{ old('description_en', $course->description_en) }}</textarea>
 
           <label for="course-image-edit" class="comment-label">Kurs rasmi (ixtiyoriy, yangi yuklasangiz almashtiriladi)</label>
           @if($course->image)
-            <p class="comment-hint" style="margin-top:0;">Joriy rasm: <a href="{{ $course->coverImageUrl() }}" target="_blank" rel="noopener">ko'rish</a></p>
+            <p class="comment-hint u-mt-0">Joriy rasm: <a href="{{ $course->coverImageUrl() }}" target="_blank" rel="noopener">ko'rish</a></p>
           @endif
           <input type="file" id="course-image-edit" name="image" class="comment-input" accept="image/jpeg,image/png,image/webp">
-          <p class="comment-hint" style="margin:-6px 0 14px;font-size:13px;color:var(--muted, var(--gray-500));">Istalgan o'lchamdagi rasm yuklashingiz mumkin — sayt uni buzmasdan avtomatik 4:3 (1200×900) standart o'lchamga keltirib saqlaydi.</p>
+          <p class="comment-hint u-fs-13" style="margin:-6px 0 14px; color:var(--muted, var(--gray-500));">Istalgan o'lchamdagi rasm yuklashingiz mumkin — sayt uni buzmasdan avtomatik 4:3 (1200×900) standart o'lchamga keltirib saqlaydi.</p>
           @error('image')
-            <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
+            <p class="form-message u-text-danger">{{ $message }}</p>
           @enderror
 
           <button class="btn" type="submit">

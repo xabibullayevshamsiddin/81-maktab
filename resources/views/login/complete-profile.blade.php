@@ -94,7 +94,7 @@
                 <h2>{{ __('auth_pages.complete_profile.card_title') }}</h2>
                 <p class="register-subtitle">{{ __('auth_pages.complete_profile.subtitle') }}</p>
 
-                <div style="text-align:center;">
+                <div class="u-text-center">
                     <span class="onboarding-badge">
                         <i class="fa-solid fa-circle-check"></i>
                         <span>{{ $providerLabel }} tasdiqlandi: {{ $verifiedValue }}</span>
@@ -124,7 +124,7 @@
                                 autocomplete="given-name"
                             />
                             @error('first_name')
-                                <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+                                <p class="form-message u-text-danger">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="register-field">
@@ -139,7 +139,7 @@
                                 autocomplete="family-name"
                             />
                             @error('last_name')
-                                <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+                                <p class="form-message u-text-danger">{{ $message }}</p>
                             @enderror
                         </div>
                     </div>
@@ -182,7 +182,7 @@
                             </div>
                         </div>
                         @error('grade')
-                            <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+                            <p class="form-message u-text-danger">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -200,7 +200,7 @@
 
                     @if ($provider === 'telegram')
                         <div class="register-field">
-                            <label for="cp-email">{{ __('auth_pages.register.email') }} <span style="opacity:0.65;font-weight:500;">({{ __('auth_pages.common.optional') }})</span></label>
+                            <label for="cp-email">{{ __('auth_pages.register.email') }} <span class="u-fw-500" style="opacity:0.65;">({{ __('auth_pages.common.optional') }})</span></label>
                             <input
                                 type="email"
                                 id="cp-email"
@@ -210,12 +210,12 @@
                                 autocomplete="email"
                             />
                             @error('email')
-                                <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+                                <p class="form-message u-text-danger">{{ $message }}</p>
                             @enderror
                         </div>
                     @else
                         <div class="register-field">
-                            <label for="cp-phone">{{ __('auth_pages.register.phone') }} <span style="opacity:0.65;font-weight:500;">({{ __('auth_pages.common.optional') }})</span></label>
+                            <label for="cp-phone">{{ __('auth_pages.register.phone') }} <span class="u-fw-500" style="opacity:0.65;">({{ __('auth_pages.common.optional') }})</span></label>
                             <div class="phone-input-wrap">
                                 <span class="phone-prefix">+998</span>
                                 <input
@@ -232,7 +232,7 @@
                                 />
                             </div>
                             @error('phone')
-                                <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+                                <p class="form-message u-text-danger">{{ $message }}</p>
                             @enderror
                         </div>
                     @endif

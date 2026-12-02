@@ -611,9 +611,9 @@
   @method("PUT")
 
   {{-- ====== TEMALAR BO'LIMI (to'liq kenglik) ====== --}}
-  <div class="ap-section-title" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+  <div class="ap-section-title u-justify-between u-items-center u-mb-8" style="display:flex;">
     <span><i class="fa-solid fa-palette"></i> {{ __('profile.appearance.themes_title') }}</span>
-    <a href="{{ route('donation.themes') }}" style="font-size:0.65rem; font-weight:700; color:var(--primary); text-decoration:none;">
+    <a class="u-fw-700 u-text-primary u-no-underline" href="{{ route('donation.themes') }}" style="font-size:0.65rem;">
       {{ __('profile.appearance.themes_view_all') }} <i class="fa-solid fa-arrow-right" style="font-size:0.55rem;"></i>
     </a>
   </div>
@@ -664,7 +664,7 @@
       <div class="ap-preview-row">
         <div class="ap-preview-box">
           <div class="apb-label">{{ __('profile.appearance.preview_profile') }}</div>
-          <div class="apb-name"><i class="{{ $themeIcon }}" style="font-size:0.75rem;"></i> {{ $user->name ?? $user->buildNameFromParts() }}</div>
+          <div class="apb-name"><i class="{{ $themeIcon }} u-fs-12"></i> {{ $user->name ?? $user->buildNameFromParts() }}</div>
           @if($donorIsActive)
             {!! $user->donorBadgeHtml() !!}
           @endif
@@ -678,9 +678,9 @@
         </div>
       </div>
     @else
-      <div style="padding:0.75rem; text-align:center;">
-        <p style="color:var(--muted); font-size:0.8rem; margin:0;">{{ __('profile.appearance.preview_locked') }}</p>
-        <a href="{{ route('donation.index') }}" class="btn btn-sm" style="margin-top:0.5rem;"><i class="fa-solid fa-star"></i> {{ __('profile.appearance.preview_donate_btn') }}</a>
+      <div class="u-text-center" style="padding:0.75rem;">
+        <p class="u-text-muted u-m-0" style="font-size:0.8rem;">{{ __('profile.appearance.preview_locked') }}</p>
+        <a href="{{ route('donation.index') }}" class="btn btn-sm u-mt-8"><i class="fa-solid fa-star"></i> {{ __('profile.appearance.preview_donate_btn') }}</a>
       </div>
     @endif
   </div>
@@ -930,7 +930,7 @@
     <div class="ap-setting-row {{ !$donorIsActive ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
-          <i class="fa-solid fa-i-cursor" style="font-size:0.75rem; opacity:0.7;"></i>
+          <i class="fa-solid fa-i-cursor u-fs-12" style="opacity:0.7;"></i>
           Matn tanlash effekti
           @if(!$donorIsActive) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>

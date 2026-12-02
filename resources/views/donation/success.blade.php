@@ -14,11 +14,11 @@
     <span style="display:inline-flex; align-items:center; gap:0.5rem; padding:0.5rem 1.5rem; border-radius:9999px; font-weight:700; font-size:1.1rem; background:{{$color}}20; color:{{$color}};">
         <i class="{{ $config['badge_icon'] ?? '' }}"></i> {{ $config['label'] ?? '' }}
     </span>
-    <p style="margin-top:1rem;">
+    <p class="u-mt-16">
         {{ __('public.donation.success_activated', ['label' => $config['label'] ?? '']) }}<br>
         {{ __('public.donation.success_enjoy') }}
     </p>
-    <a href="{{ route('home') }}" style="display:inline-block; padding:0.8rem 2rem; border-radius:9999px; background:var(--primary); color:#fff; text-decoration:none; font-weight:600;">
+    <a class="u-no-underline u-fw-600" href="{{ route('home') }}" style="display:inline-block; padding:0.8rem 2rem; border-radius:9999px; background:var(--primary); color:#fff;">
         {{ __('public.donation.success_home') }}
     </a>
 </div>

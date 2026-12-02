@@ -32,7 +32,7 @@
   <div class="exam-field">
     <label for="exam-max-participants">Maksimal ishtirokchilar soni</label>
     <input id="exam-max-participants" type="number" min="0" max="100000" name="max_participants" value="{{ old('max_participants', $exam->max_participants ?? '') }}" placeholder="0 yoki bo'sh = cheksiz">
-    <p class="exam-form-hint" style="margin-top:4px; margin-bottom:0; font-size:12px; color:var(--muted);">
+    <p class="exam-form-hint u-mt-4 u-mb-0 u-fs-12 u-text-muted">
       Belgilangan son topshirilgandan keyin imtihon boshqa ishtirokchilar uchun yopiladi. 0 yoki bo'sh qoldirsangiz — cheksiz.
     </p>
     @if ($errors->has('max_participants'))
@@ -63,40 +63,40 @@
   @endif
 </div>
 
-<div class="exam-form-section" style="margin-top: 1.5rem;">
-  <h6 class="exam-form-section-title" style="display:flex;align-items:center;gap:8px;">
-    <i class="fa-solid fa-chalkboard-user" style="color: var(--primary);"></i>
+<div class="exam-form-section u-mt-24">
+  <h6 class="exam-form-section-title u-items-center u-gap-8" style="display:flex;">
+    <i class="fa-solid fa-chalkboard-user u-text-primary"></i>
     O'qituvchilar uchun ruxsat
   </h6>
-  <p class="exam-form-hint" style="margin-bottom:1rem;">
+  <p class="exam-form-hint u-mb-16">
     Agar belgilansa, maktab o'qituvchilari (shu jumladan siz ham) bu imtihonni topshirish imkoniyatiga ega bo'ladilar.
   </p>
-  <label class="cursor-pointer" style="display:flex;align-items:flex-start;gap:12px;user-select:none;padding:1rem;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);width:100%;box-sizing:border-box;">
-    <input
+  <label class="cursor-pointer u-items-start u-gap-12 u-w-full" style="display:flex; user-select:none; padding:1rem; border-radius:10px; border:1.5px solid var(--border); background:var(--surface); box-sizing:border-box;">
+    <input class="u-pointer u-shrink-0"
       type="checkbox"
       name="allowed_grades[]"
       value="TEACHER"
       {{ in_array('TEACHER', $selectedAllowedGrades, true) ? 'checked' : '' }}
-      style="width:1.3rem;height:1.3rem;cursor:pointer;accent-color:var(--primary);flex-shrink:0;margin-top:2px;"
+      style="width:1.3rem; height:1.3rem; accent-color:var(--primary); margin-top:2px;"
     >
-    <span style="flex:1;min-width:0;">
-      <strong style="color:var(--text);display:block;margin-bottom:4px;">O'qituvchilar ham imtihonni topshirishi mumkin</strong>
-      <span style="color:var(--muted);font-size:0.85rem;line-height:1.5;display:block;">
+    <span class="u-flex-1" style="min-width:0;">
+      <strong class="u-text-body u-mb-4" style="display:block;">O'qituvchilar ham imtihonni topshirishi mumkin</strong>
+      <span class="u-text-muted u-lh-normal" style="font-size:0.85rem; display:block;">
         O'qituvchi akkauntlari orqali imtihon boshlash va topshirishga ruxsat beriladi
       </span>
     </span>
   </label>
 </div>
 
-<div class="exam-form-section" style="margin-top: 1.5rem;">
-  <h6 class="exam-form-section-title" style="display:flex;align-items:center;gap:8px;">
-    <i class="fa-solid fa-shield-halved" style="color: var(--primary);"></i>
+<div class="exam-form-section u-mt-24">
+  <h6 class="exam-form-section-title u-items-center u-gap-8" style="display:flex;">
+    <i class="fa-solid fa-shield-halved u-text-primary"></i>
     Xavfsizlik rejimi
   </h6>
-  <p class="exam-form-hint" style="margin-bottom:1rem;">
+  <p class="exam-form-hint u-mb-16">
     Yoqilsa — o'quvchi imtihon boshlagan zahoti to'liq ekran (fullscreen) rejimi yonadi, sahifadan chiqsa yoki skrinshot olsa ogohlantirish keladi va qoidabuzarlik hisoblanadi. O'chirilsa — hech qanday cheklov bo'lmaydi, imtihon oddiy rejimda o'tadi.
   </p>
-  <label class="cursor-pointer" style="display:flex;align-items:flex-start;gap:12px;user-select:none;padding:1rem;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);width:100%;box-sizing:border-box;">
+  <label class="cursor-pointer u-items-start u-gap-12 u-w-full" style="display:flex; user-select:none; padding:1rem; border-radius:10px; border:1.5px solid var(--border); background:var(--surface); box-sizing:border-box;">
     <input
       type="checkbox"
       name="security_enabled"
@@ -105,9 +105,9 @@
       {{ old('security_enabled', isset($exam) ? ($exam->security_enabled ?? true) : true) ? 'checked' : '' }}
       style="width:1.3rem;height:1.3rem;cursor:pointer;accent-color:var(--primary);flex-shrink:0;margin-top:2px;"
     >
-    <span style="flex:1;min-width:0;">
-      <strong style="color:var(--text);display:block;margin-bottom:4px;">Xavfsizlik himoyasini yoqish</strong>
-      <span style="color:var(--muted);font-size:0.85rem;line-height:1.5;display:block;">
+    <span class="u-flex-1" style="min-width:0;">
+      <strong class="u-text-body u-mb-4" style="display:block;">Xavfsizlik himoyasini yoqish</strong>
+      <span class="u-text-muted u-lh-normal" style="font-size:0.85rem; display:block;">
         Fullscreen, tab o'zgartirish va skrinshot ogohlantirishlari faollashtiriladi
       </span>
     </span>
@@ -119,9 +119,9 @@
   <p class="exam-form-hint mb-20">
     Savollar: <strong>{{ $exam->questions_count }}</strong> / {{ $exam->required_questions }} -
     @if($exam->is_active)
-      <span style="color:var(--green-600);font-weight:600;">Faol (foydalanuvchilar ko'ra oladi)</span>
+      <span class="u-text-success u-fw-600">Faol (foydalanuvchilar ko'ra oladi)</span>
     @else
-      <span style="color:var(--amber-600);font-weight:600;">Tayyorlanmoqda (savollar to'liq emas)</span>
+      <span class="u-fw-600" style="color:var(--amber-600);">Tayyorlanmoqda (savollar to'liq emas)</span>
     @endif
     <br>
     Ruxsat etilgan sinflar: <strong>{{ $exam->allowedGradesLabel() }}</strong>
@@ -131,7 +131,7 @@
       <br>
       Ishtirokchilar: <strong>{{ $exam->participantLimitLabel() }}</strong>
       @if($exam->isParticipantLimitReached())
-        <span style="color:var(--red-600);font-weight:600;">(limit to'ldi!)</span>
+        <span class="u-text-danger u-fw-600">(limit to'ldi!)</span>
       @endif
     @endif
   </p>

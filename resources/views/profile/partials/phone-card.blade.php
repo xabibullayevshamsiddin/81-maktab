@@ -37,10 +37,10 @@
       </span>
     </p>
 
-    <div class="profile-email-telegram-notice" style="text-align:center; padding:1rem; background:rgba(42,171,238,0.08); border-radius:12px; border:1px solid rgba(42,171,238,0.2); margin-bottom:1rem;">
-      <i class="fa-brands fa-telegram" style="font-size:1.5rem; color:#229ED9; margin-bottom:0.5rem; display:block;"></i>
-      <p style="font-size:0.9rem; color:var(--text); margin:0;">Telegram'da tasdiqlash xabarini tekshiring</p>
-      <p style="font-size:0.8rem; color:var(--muted); margin:0.25rem 0 0;">✅ yoki ❌ tugmasini bosing</p>
+    <div class="profile-email-telegram-notice u-text-center u-mb-16" style="padding:1rem; background:rgba(42,171,238,0.08); border-radius:12px; border:1px solid rgba(42,171,238,0.2);">
+      <i class="fa-brands fa-telegram u-mb-8" style="font-size:1.5rem; color:#229ED9; display:block;"></i>
+      <p class="u-text-body u-m-0" style="font-size:0.9rem;">Telegram'da tasdiqlash xabarini tekshiring</p>
+      <p class="u-text-muted" style="font-size:0.8rem; margin:0.25rem 0 0;">✅ yoki ❌ tugmasini bosing</p>
     </div>
 
     <div class="profile-form-actions">
@@ -56,7 +56,7 @@
           <i class="fa-solid fa-paper-plane"></i> <span class="phone-resend-text">Qayta yuborish</span>
         </button>
       </form>
-      <div class="phone-resend-countdown" style="font-size:0.78rem;color:var(--muted);margin-top:4px;width:100%;text-align:center;"></div>
+      <div class="phone-resend-countdown u-text-muted u-mt-4 u-w-full u-text-center" style="font-size:0.78rem;"></div>
       <form action="{{ route('profile.phone.cancel') }}" method="POST" style="display:inline;" data-profile-async="phone">
         @csrf
         <button class="btn btn-outline" type="submit">

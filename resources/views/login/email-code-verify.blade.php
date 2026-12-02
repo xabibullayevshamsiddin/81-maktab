@@ -149,10 +149,10 @@
                 <div class="verify-card-icon">
                     <i class="fa-solid fa-envelope-open-text"></i>
                 </div>
-                <h2 style="font-size:1.35rem;font-weight:700;color:var(--text);margin-bottom:0.5rem;">
+                <h2 class="u-fw-700 u-text-body u-mb-8" style="font-size:1.35rem;">
                     {{ __('auth_pages.email_code.verify_card_title') }}
                 </h2>
-                <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem;">
+                <p class="u-text-muted u-mb-16" style="font-size:0.9rem;">
                     {{ __('auth_pages.email_code.verify_subtitle') }}
                 </p>
 
@@ -181,7 +181,7 @@
                     </div>
 
                     @error('code')
-                        <p class="form-message" style="color:var(--red-600);margin-bottom:1rem;">{{ $message }}</p>
+                        <p class="form-message u-text-danger u-mb-16">{{ $message }}</p>
                     @enderror
 
                     <button class="verify-btn" type="submit">
@@ -197,7 +197,7 @@
                         <span id="email-resend-text">{{ __('auth_pages.email_code.resend') }}</span>
                     </button>
                 </form>
-                <div id="email-resend-countdown" style="font-size:0.82rem;color:var(--muted);margin-bottom:0.5rem;"></div>
+                <div class="u-text-muted u-mb-8" id="email-resend-countdown" style="font-size:0.82rem;"></div>
 
                 <a href="{{ $backRoute }}" class="verify-back">
                     <i class="fa-solid fa-arrow-left"></i>

@@ -20,7 +20,7 @@
                 <p class="family-link-code-label">Sizning bog'lanish kodingiz:</p>
                 <div class="family-link-code">{{ $user->family_link_code }}</div>
                 <p class="family-link-code-hint">Ushbu kodni farzandingizga bering — u profil bo'limida kiritsin.</p>
-                <form method="POST" action="{{ route('profile.family.generate-code') }}" style="margin-top: 10px;" id="regen-code-form">
+                <form class="u-mt-10" method="POST" action="{{ route('profile.family.generate-code') }}" id="regen-code-form">
                     @csrf
                     <button type="button" class="btn btn-sm btn-outline" onclick="openFamilyModal('regen')">
                         <i class="fa-solid fa-rotate"></i> Qayta generatsiya qilish

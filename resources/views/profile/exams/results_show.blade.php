@@ -20,7 +20,7 @@
         <h1 class="results-title">
             {{ $result->user->name }} — {{ $exam->title }}
             @if($exam?->trashed())
-                <span class="badge bg-danger ms-2" style="font-size: 12px; vertical-align: middle;">{{ __('public.profile_results.deleted_exam') }}</span>
+                <span class="badge bg-danger ms-2 u-fs-12" style="vertical-align: middle;">{{ __('public.profile_results.deleted_exam') }}</span>
             @endif
         </h1>
         <p class="text-muted">{!! __('public.profile_results.detail_intro', ['grade' => $result->user_grade ?? $result->user->grade ?? '—']) !!}</p>
@@ -96,25 +96,25 @@
         <div class="card-body p-4 d-flex flex-column flex-md-row align-items-center justify-content-center gap-4">
             <div style="width: 200px; height: 200px; position: relative;">
                 <canvas id="examResultChart"></canvas>
-                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; line-height: 1.2;">
+                <div class="u-text-center" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); line-height: 1.2;">
                     @php $pct = $result->points_max > 0 ? round($result->points_earned / $result->points_max * 100) : 0; @endphp
-                    <span style="font-size: 24px; font-weight: 800; color: var(--text);">{{ $pct }}%</span><br>
-                    <span style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Natija</span>
+                    <span class="u-fw-800 u-text-body" style="font-size: 24px;">{{ $pct }}%</span><br>
+                    <span class="u-fs-11" style="color: var(--text-muted); text-transform: uppercase;">Natija</span>
                 </div>
             </div>
             <div class="text-md-start text-center">
-                <h3 class="fw-bold mb-2" style="color: var(--text);">{{ __('public.profile_results.stats_title') }}</h3>
+                <h3 class="fw-bold mb-2 u-text-body">{{ __('public.profile_results.stats_title') }}</h3>
                 <p class="text-muted mb-3">Sizning umumiy natijangiz va o'zlashtirish ko'rsatkichi.</p>
                 <div class="d-flex flex-column gap-2">
                     <div class="d-flex align-items-center gap-2">
                         <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--green-500);"></span>
                         <span class="fw-medium text-muted">To'g'ri javoblar:</span>
-                        <strong style="color: var(--text);">{{ $result->points_earned }} ball</strong>
+                        <strong class="u-text-body">{{ $result->points_earned }} ball</strong>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--red-500);"></span>
                         <span class="fw-medium text-muted">Yo'qotilgan ball:</span>
-                        <strong style="color: var(--text);">{{ max(0, ($result->points_max ?? 0) - $result->points_earned) }} ball</strong>
+                        <strong class="u-text-body">{{ max(0, ($result->points_max ?? 0) - $result->points_earned) }} ball</strong>
                     </div>
                 </div>
             </div>
@@ -161,7 +161,7 @@
     @endpush
 
     <div class="mb-4 d-flex justify-content-between align-items-center">
-        <h4 class="mb-0 fw-bold" style="color: var(--primary);">{{ __('public.profile_results.answers_title') }}</h4>
+        <h4 class="mb-0 fw-bold u-text-primary">{{ __('public.profile_results.answers_title') }}</h4>
         <a href="{{ $backLink }}" class="btn btn-outline-secondary btn-sm">
             <i class="fa-solid fa-arrow-left me-1"></i> Ortga qaytish
         </a>

@@ -47,7 +47,7 @@
 
           @php $bookmarkedCourseIds = $bookmarkedCourseIds ?? collect(); @endphp
           <div class="course-details-toolbar icon-links" style="margin: 12px 0 0; padding-left: 0; padding-right: 0;">
-            <div class="icon-link" style="flex:1;">
+            <div class="icon-link u-flex-1">
               <button
                 type="button"
                 class="btn btn-sm btn-outline share-btn js-share-trigger"

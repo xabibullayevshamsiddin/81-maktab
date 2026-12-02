@@ -12,7 +12,7 @@
           {!! __('public.exam.points_line', ['points' => $exam->total_points ?? '-']) !!} ·
           {!! __('public.exam.questions_line', ['count' => $exam->required_questions ?? '-']) !!}
         </p>
-        <p class="exam-hero-lead exam-hero-hint" style="font-size:0.95rem;margin-top:8px;">
+        <p class="exam-hero-lead exam-hero-hint u-mt-8" style="font-size:0.95rem;">
           <i class="fa-solid fa-users"></i>
           {{ __('public.exam.allowed_grades', ['grades' => $exam->allowedGradesLabel()]) }}
         </p>
@@ -27,34 +27,34 @@
         @endif
       </header>
 
-      <article class="exam-card" style="text-align:center;">
+      <article class="exam-card u-text-center">
         @if($existing && ($existing->status === 'submitted' || $existing->status === 'expired'))
-          <p style="margin:0 0 16px;color:var(--muted);">{{ __('public.exam.already_submitted') }}</p>
+          <p class="u-text-muted" style="margin:0 0 16px;">{{ __('public.exam.already_submitted') }}</p>
           <a href="{{ route('exam.result.show', $existing) }}" class="btn">
             {{ __('public.exam.view_result') }}
             <i class="fa-solid fa-chart-simple"></i>
           </a>
         @elseif($existing)
-          <p style="margin:0 0 16px;color:var(--muted);">{{ __('public.exam.in_progress') }}</p>
+          <p class="u-text-muted" style="margin:0 0 16px;">{{ __('public.exam.in_progress') }}</p>
           <a href="{{ route('exam.session', $existing) }}" class="btn">
             {{ __('public.exam.continue') }}
             <i class="fa-solid fa-arrow-right"></i>
           </a>
         @elseif(!($canStartNow ?? true))
-          <p style="margin:0 0 12px;font-size:15px;color:var(--text);line-height:1.5;">
-            <i class="fa-regular fa-calendar-days" style="margin-right:6px;opacity:0.85;"></i>
+          <p class="u-fs-15 u-text-body u-lh-normal" style="margin:0 0 12px;">
+            <i class="fa-regular fa-calendar-days u-mr-6" style="opacity:0.85;"></i>
             {!! __('public.exam.scheduled_start', ['date' => $exam->availableFromLabel()]) !!}
           </p>
-          <p style="margin:0;font-size:14px;color:var(--muted);">{{ __('public.exam.scheduled_wait') }}</p>
+          <p class="u-m-0 u-fs-14 u-text-muted">{{ __('public.exam.scheduled_wait') }}</p>
         @else
           <form action="{{ route('exam.start', $exam) }}" method="POST">
             @csrf
-            <button type="submit" class="btn" style="width:100%;justify-content:center;">
+            <button type="submit" class="btn u-w-full u-justify-center">
               {{ __('public.exam.start_button') }}
               <i class="fa-solid fa-bolt"></i>
             </button>
           </form>
-          <p style="margin:16px 0 0;font-size:12px;color:var(--muted);line-height:1.5;">
+          <p class="u-fs-12 u-text-muted u-lh-normal" style="margin:16px 0 0;">
             {{ __('public.exam.start_notice') }}
           </p>
         @endif

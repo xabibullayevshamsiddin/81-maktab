@@ -19,9 +19,9 @@
           <span class="badge">{{ __('public.about.badge') }}</span>
           <h1 class="js-split-text">{!! __('public.about.hero_title') !!}</h1>
           <p>{{ __('public.about.hero_text') }}</p>
-          <a href="#overview" style="margin-top: 20px;" class="btn about-hero-cta">
+          <a href="#overview" class="btn about-hero-cta u-mt-20">
             {{ __('public.about.jump') }}
-            <i class="fa-solid fa-arrow-right" style="margin-left: 8px"></i>
+            <i class="fa-solid fa-arrow-right u-ml-8"></i>
           </a>
         </div>
         <div class="about-hero-visual" id="aboutHeroTilt">
@@ -197,7 +197,7 @@
       </div>
 
       <div class="glass-section prime-reveal" style="margin-top: 26px">
-        <h3 style="margin-bottom: 12px; color: var(--primary)">
+        <h3 class="u-mb-12 u-text-primary">
           {{ __('public.about.quick_facts_title') }}
         </h3>
         <ul class="fact-list">
@@ -255,7 +255,7 @@
       </div>
 
       <div class="glass-section prime-reveal" style="margin-top: 26px">
-        <h3 style="margin-bottom: 12px; color: var(--primary)">
+        <h3 class="u-mb-12 u-text-primary">
           {{ __('public.about.results_title') }}
         </h3>
         <ul class="fact-list">
@@ -297,7 +297,7 @@
       </div>
 
       <div class="glass-section site-credits-block prime-reveal" style="margin-top: 26px">
-        <h3 style="margin-bottom: 10px; color: var(--primary)">{{ __('public.about.site_credits_title') }}</h3>
+        <h3 class="u-mb-10 u-text-primary">{{ __('public.about.site_credits_title') }}</h3>
         <p class="site-credits-intro">{{ __('public.about.site_credits_intro') }}</p>
         <ul class="site-credits-list">
           @foreach($siteCreditsMembers as $member)
@@ -316,7 +316,7 @@
           @endforeach
         </ul>
         @if(is_array($siteCreditsContributors) && count($siteCreditsContributors) > 0)
-          <h4 style="margin: 18px 0 10px; color: var(--primary)">{{ __('public.about.site_credits_contributors_title') }}</h4>
+          <h4 class="u-text-primary" style="margin: 18px 0 10px;">{{ __('public.about.site_credits_contributors_title') }}</h4>
           <ul class="site-credits-list">
             @foreach($siteCreditsContributors as $member)
               <li class="site-credits-item">
@@ -337,7 +337,7 @@
         </div>
         <a href="{{ route('contact') }}" class="btn">
           {{ __('public.about.cta_button') }}
-          <i class="fa-solid fa-arrow-right" style="margin-left: 6px"></i>
+          <i class="fa-solid fa-arrow-right u-ml-6"></i>
         </a>
       </div>
     </section>

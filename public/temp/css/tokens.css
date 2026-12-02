@@ -103,6 +103,11 @@
   --radius-lg: 16px;
   --radius-xl: 20px;
   --radius-full: 9999px;
+
+  /* Kartalar: butun saytda bir xil burchak va ichki oraliq */
+  --card-radius: 20px;
+  --card-radius-sm: 14px;
+  --card-padding: 24px;
 }
 
 /* Sahifa sarlavhasi (hero) foni — barcha sahifalarda bir xil.

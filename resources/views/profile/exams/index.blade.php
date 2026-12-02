@@ -523,7 +523,7 @@
                 @endphp
                 <tr>
                   <td>
-                    <span style="font-weight: 700; color: var(--muted-text, var(--gray-500));">{{ $exam->id }}</span>
+                    <span class="u-fw-700 u-text-muted">{{ $exam->id }}</span>
                   </td>
 
                   {{-- Imtihon nomi --}}
@@ -555,14 +555,14 @@
                   {{-- Jami ball & O'tish bali --}}
                   <td>
                     <strong style="color: var(--brand-600); font-size: 0.9rem;">{{ $exam->total_points }} ball</strong>
-                    <div style="font-size: 0.76rem; color: var(--muted-text, var(--gray-500));">
+                    <div class="u-text-muted" style="font-size: 0.76rem;">
                       O'tish: {{ $exam->passing_points ?? '—' }}
                     </div>
                   </td>
 
                   {{-- Boshlanish vaqti & Sinf --}}
                   <td>
-                    <div style="font-size: 0.82rem; font-weight: 600;">
+                    <div class="u-fw-600" style="font-size: 0.82rem;">
                       {{ $exam->availableFromLabel() ?? 'Ixtiyoriy vaqt' }}
                     </div>
                     <div style="margin-top: 2px;">
@@ -591,7 +591,7 @@
                       <a href="{{ route('profile.exams.edit', $exam) }}" class="btn-action-icon btn-action-icon--edit" title="{{ __('public.profile_exams.edit_btn') }}">
                         <i class="fa-solid fa-pen-to-square"></i>
                       </a>
-                      <form method="POST" action="{{ route('profile.exams.destroy', $exam) }}" style="display:inline; margin:0;" data-confirm="Imtihon va barcha savollari o'chirilsinmi?" data-confirm-title="Imtihonni o'chirish" data-confirm-variant="danger" data-confirm-ok="O'chirish">
+                      <form class="u-m-0" method="POST" action="{{ route('profile.exams.destroy', $exam) }}" style="display:inline;" data-confirm="Imtihon va barcha savollari o'chirilsinmi?" data-confirm-title="Imtihonni o'chirish" data-confirm-variant="danger" data-confirm-ok="O'chirish">
                         @csrf
                         @method('DELETE')
                         <button class="btn-action-icon btn-action-icon--delete" type="submit" title="{{ __('public.profile_exams.delete_btn') }}">
@@ -603,9 +603,9 @@
                 </tr>
               @empty
                 <tr>
-                  <td colspan="7" style="padding: 40px 20px; text-align: center; color: var(--muted-text, var(--gray-500));">
+                  <td class="u-text-center u-text-muted" colspan="7" style="padding: 40px 20px;">
                     <i class="fa-solid fa-folder-open mb-2" style="font-size: 2.5rem; opacity: 0.4; display: block;"></i>
-                    <span style="font-weight: 600; font-size: 1rem;">{{ __('public.profile_exams.empty') }}</span>
+                    <span class="u-fw-600 u-fs-16">{{ __('public.profile_exams.empty') }}</span>
                   </td>
                 </tr>
               @endforelse
@@ -669,7 +669,7 @@
 
                 <div class="exam-card-mobile__item" style="grid-column: span 2;">
                   <span class="exam-card-mobile__label">Boshlanish vaqti / Ishtirok:</span>
-                  <span class="exam-card-mobile__val" style="font-size:0.82rem;font-weight:500;">
+                  <span class="exam-card-mobile__val u-fw-500" style="font-size:0.82rem;">
                     📅 {{ $exam->availableFromLabel() ?? 'Ixtiyoriy vaqt' }} · 👥 {{ $exam->participantLimitLabel() }}
                   </span>
                 </div>
@@ -689,7 +689,7 @@
                   </a>
                 </div>
 
-                <form method="POST" action="{{ route('profile.exams.destroy', $exam) }}" style="margin:0;" data-confirm="Imtihon va barcha savollari o'chirilsinmi?" data-confirm-title="Imtihonni o'chirish" data-confirm-variant="danger" data-confirm-ok="O'chirish">
+                <form class="u-m-0" method="POST" action="{{ route('profile.exams.destroy', $exam) }}" data-confirm="Imtihon va barcha savollari o'chirilsinmi?" data-confirm-title="Imtihonni o'chirish" data-confirm-variant="danger" data-confirm-ok="O'chirish">
                   @csrf
                   @method('DELETE')
                   <button class="btn-action-icon btn-action-icon--delete" type="submit" title="O'chirish">
@@ -699,9 +699,9 @@
               </div>
             </div>
           @empty
-            <div style="padding: 30px 16px; text-align: center; color: var(--muted-text, var(--gray-500));">
+            <div class="u-text-center u-text-muted" style="padding: 30px 16px;">
               <i class="fa-solid fa-folder-open mb-2" style="font-size: 2.2rem; opacity: 0.4; display: block;"></i>
-              <span style="font-weight: 600;">{{ __('public.profile_exams.empty') }}</span>
+              <span class="u-fw-600">{{ __('public.profile_exams.empty') }}</span>
             </div>
           @endforelse
         </div>

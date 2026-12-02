@@ -183,7 +183,7 @@
       <span class="exam-focus-guard-badge">{{ __('public.exam.session.protected_mode') }}</span>
       <h3 id="exam-focus-guard-title">{{ __('public.exam.session.focus_title') }}</h3>
       <p id="exam-focus-guard-text">{{ __('public.exam.session.focus_text') }}</p>
-      <button type="button" class="btn" id="exam-focus-guard-resume" style="width:100%;justify-content:center;">
+      <button type="button" class="btn u-w-full u-justify-center" id="exam-focus-guard-resume">
         {{ __('public.exam.session.focus_resume') }}
       </button>
     </div>
@@ -194,7 +194,7 @@
     <div class="exam-rule-modal-box">
       <h3 id="exam-rule-modal-title">{{ __('public.exam.session.rules_title') }}</h3>
       <p>{!! __('public.exam.session.rules_text') !!}</p>
-      <button type="button" class="btn" id="exam-rule-modal-ok" style="width:100%;justify-content:center;margin-top:8px;">{{ __('public.exam.session.rules_ok') }}</button>
+      <button type="button" class="btn u-w-full u-justify-center u-mt-8" id="exam-rule-modal-ok">{{ __('public.exam.session.rules_ok') }}</button>
     </div>
   </div>
 

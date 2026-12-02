@@ -266,7 +266,7 @@
                   autocomplete="given-name"
                 />
                 @error('first_name')
-                  <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
+                  <p class="form-message u-text-danger">{{ $message }}</p>
                 @enderror
               </div>
               <div class="register-field">
@@ -281,7 +281,7 @@
                   autocomplete="family-name"
                 />
                 @error('last_name')
-                  <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
+                  <p class="form-message u-text-danger">{{ $message }}</p>
                 @enderror
               </div>
             </div>
@@ -300,7 +300,7 @@
                 autocomplete="email"
               />
               @error('email')
-                <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
+                <p class="form-message u-text-danger">{{ $message }}</p>
               @enderror
             </div>
             <div class="register-field-grid">
@@ -372,7 +372,7 @@
                   })();
                 </script>
                 @error('phone')
-                  <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
+                  <p class="form-message u-text-danger">{{ $message }}</p>
                 @enderror
               </div>
               <div class="register-field" id="reg-grade-field">
@@ -421,7 +421,7 @@
                   </div>
                 </div>
                 @error('grade')
-                  <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
+                  <p class="form-message u-text-danger">{{ $message }}</p>
                 @enderror
               </div>
             </div>
@@ -545,7 +545,7 @@
                 </button>
               </div>
               @error('password')
-                <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
+                <p class="form-message u-text-danger">{{ $message }}</p>
               @enderror
             </div>
             <div class="register-field">
@@ -582,7 +582,7 @@
 
           @include('login.partials.social-auth-buttons')
 
-          <p class="register-signin" style="margin-top:20px;">
+          <p class="register-signin u-mt-20">
             {{ __('auth_pages.register.login_text') }} <a href="{{ route('login') }}">{{ __('auth_pages.register.login_link') }}</a>
           </p>
         </div>

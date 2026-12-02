@@ -160,13 +160,13 @@
             'required' => true,
           ])
           @error('start_date')
-            <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
+            <p class="form-message u-text-danger">{{ $message }}</p>
           @enderror
 
           <label class="comment-label" for="course-max-enrollments">{{ __('public.course_create.max_enrollments') }}</label>
           <input type="number" id="course-max-enrollments" name="max_enrollments" class="comment-input" placeholder="{{ __('public.course_create.max_enrollments_placeholder') }}" value="{{ old('max_enrollments') }}" min="1" max="10000">
           @error('max_enrollments')
-            <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
+            <p class="form-message u-text-danger">{{ $message }}</p>
           @enderror
 
           <textarea name="description" rows="5" class="comment-input" placeholder="{{ __('public.course_create.description_placeholder') }}" required>{{ old('description') }}</textarea>
@@ -174,7 +174,7 @@
           <label for="course-image" class="comment-label">{{ __('public.course_create.image_label') }}</label>
           <input type="file" id="course-image" name="image" class="comment-input" accept="image/jpeg,image/png,image/webp">
           @error('image')
-            <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
+            <p class="form-message u-text-danger">{{ $message }}</p>
           @enderror
 
           <button class="btn" type="submit">

@@ -537,9 +537,9 @@
 
       {{-- Success message --}}
       @if (session('success'))
-        <div class="alert-box success-alert mb-4" style="border-radius: 14px; padding: 14px 20px; display: flex; align-items: center; gap: 10px;">
+        <div class="alert-box success-alert mb-4 u-items-center u-gap-10" style="border-radius: 14px; padding: 14px 20px; display: flex;">
           <i class="fa-solid fa-circle-check text-success" style="font-size: 1.2rem;"></i>
-          <span style="font-weight: 600;">{{ session('success') }}</span>
+          <span class="u-fw-600">{{ session('success') }}</span>
         </div>
       @endif
 
@@ -620,7 +620,7 @@
 
                   {{-- Fan darajasi --}}
                   <td>
-                    <span style="font-weight: 600;">{{ $row->subject_level ?: '—' }}</span>
+                    <span class="u-fw-600">{{ $row->subject_level ?: '—' }}</span>
                   </td>
 
                   {{-- Holat --}}
@@ -644,13 +644,13 @@
                   <td>
                     @if($row->isPending())
                       <div class="action-btn-group">
-                        <form action="{{ route('teacher.enrollments.approve', $row) }}" method="POST" style="margin:0;">
+                        <form class="u-m-0" action="{{ route('teacher.enrollments.approve', $row) }}" method="POST">
                           @csrf
                           <button type="submit" class="btn-approve-modern" title="Tasdiqlash">
                             <i class="fa-solid fa-check"></i> Tasdiqlash
                           </button>
                         </form>
-                        <form action="{{ route('teacher.enrollments.reject', $row) }}" method="POST" style="margin:0;" data-confirm="Ushbu arizani rad etishni xohlaysizmi?" data-confirm-title="Arizani rad etish" data-confirm-variant="primary" data-confirm-ok="Rad etish">
+                        <form class="u-m-0" action="{{ route('teacher.enrollments.reject', $row) }}" method="POST" data-confirm="Ushbu arizani rad etishni xohlaysizmi?" data-confirm-title="Arizani rad etish" data-confirm-variant="primary" data-confirm-ok="Rad etish">
                           @csrf
                           <button type="submit" class="btn-reject-modern" title="Rad etish">
                             <i class="fa-solid fa-xmark"></i> Rad etish
@@ -664,7 +664,7 @@
 
                   {{-- Olib tashlash --}}
                   <td class="text-end">
-                    <form action="{{ route('teacher.enrollments.destroy', $row) }}" method="POST" style="display:inline-block; margin:0;" data-confirm="Yozilish arizasini butunlay olib tashlamoqchimisiz?" data-confirm-title="Arizani o'chirish" data-confirm-variant="danger" data-confirm-ok="Olib tashlash">
+                    <form class="u-m-0" action="{{ route('teacher.enrollments.destroy', $row) }}" method="POST" style="display:inline-block;" data-confirm="Yozilish arizasini butunlay olib tashlamoqchimisiz?" data-confirm-title="Arizani o'chirish" data-confirm-variant="danger" data-confirm-ok="Olib tashlash">
                       @csrf
                       @method('DELETE')
                       <button type="submit" class="btn-delete-icon" title="Olib tashlash">
@@ -675,9 +675,9 @@
                 </tr>
               @empty
                 <tr>
-                  <td colspan="8" style="padding: 40px 20px; text-align: center; color: var(--muted-text, var(--gray-500));">
+                  <td class="u-text-center u-text-muted" colspan="8" style="padding: 40px 20px;">
                     <i class="fa-solid fa-inbox mb-2" style="font-size: 2.5rem; opacity: 0.4; display: block;"></i>
-                    <span style="font-weight: 600; font-size: 1rem;">Hozircha kurslaringizga yozilish arizalari yo'q.</span>
+                    <span class="u-fw-600 u-fs-16">Hozircha kurslaringizga yozilish arizalari yo'q.</span>
                   </td>
                 </tr>
               @endforelse
@@ -763,7 +763,7 @@
 
                 <div class="enrollment-card-mobile__item">
                   <span class="enrollment-card-mobile__label">Ariza vaqti:</span>
-                  <span class="enrollment-card-mobile__val" style="font-size: 0.8rem; font-weight: 500;">
+                  <span class="enrollment-card-mobile__val u-fw-500" style="font-size: 0.8rem;">
                     {{ $row->created_at?->format('d.m.Y H:i') ?: '—' }}
                   </span>
                 </div>
@@ -781,13 +781,13 @@
                 <div>
                   @if($row->isPending())
                     <div class="action-btn-group">
-                      <form action="{{ route('teacher.enrollments.approve', $row) }}" method="POST" style="margin:0;">
+                      <form class="u-m-0" action="{{ route('teacher.enrollments.approve', $row) }}" method="POST">
                         @csrf
                         <button type="submit" class="btn-approve-modern">
                           <i class="fa-solid fa-check"></i> Tasdiqlash
                         </button>
                       </form>
-                      <form action="{{ route('teacher.enrollments.reject', $row) }}" method="POST" style="margin:0;" data-confirm="Ushbu arizani rad etishni xohlaysizmi?" data-confirm-title="Arizani rad etish" data-confirm-variant="primary" data-confirm-ok="Rad etish">
+                      <form class="u-m-0" action="{{ route('teacher.enrollments.reject', $row) }}" method="POST" data-confirm="Ushbu arizani rad etishni xohlaysizmi?" data-confirm-title="Arizani rad etish" data-confirm-variant="primary" data-confirm-ok="Rad etish">
                         @csrf
                         <button type="submit" class="btn-reject-modern">
                           <i class="fa-solid fa-xmark"></i> Rad etish
@@ -799,7 +799,7 @@
                   @endif
                 </div>
 
-                <form action="{{ route('teacher.enrollments.destroy', $row) }}" method="POST" style="margin:0;" data-confirm="Yozilish arizasini butunlay olib tashlamoqchimisiz?" data-confirm-title="Arizani o'chirish" data-confirm-variant="danger" data-confirm-ok="Olib tashlash">
+                <form class="u-m-0" action="{{ route('teacher.enrollments.destroy', $row) }}" method="POST" data-confirm="Yozilish arizasini butunlay olib tashlamoqchimisiz?" data-confirm-title="Arizani o'chirish" data-confirm-variant="danger" data-confirm-ok="Olib tashlash">
                   @csrf
                   @method('DELETE')
                   <button type="submit" class="btn-delete-icon" title="Olib tashlash">
@@ -809,9 +809,9 @@
               </div>
             </div>
           @empty
-            <div style="padding: 30px 16px; text-align: center; color: var(--muted-text, var(--gray-500));">
+            <div class="u-text-center u-text-muted" style="padding: 30px 16px;">
               <i class="fa-solid fa-inbox mb-2" style="font-size: 2.2rem; opacity: 0.4; display: block;"></i>
-              <span style="font-weight: 600;">Hozircha kurslaringizga yozilish arizalari yo'q.</span>
+              <span class="u-fw-600">Hozircha kurslaringizga yozilish arizalari yo'q.</span>
             </div>
           @endforelse
         </div>

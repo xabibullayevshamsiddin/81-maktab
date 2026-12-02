@@ -34,7 +34,7 @@
         <div class="icon" style="color: {{ $color }};"><i class="{{ $iconClass }}"></i></div>
         <h2>{{ $label }}</h2>
         <div class="price-text">{{ $price }} <small>som</small></div>
-        <p style="color: var(--muted); margin-top: -0.5rem; margin-bottom: 1rem;">{{ $durationLabel }} uchun</p>
+        <p class="u-text-muted u-mb-16" style="margin-top: -0.5rem;">{{ $durationLabel }} uchun</p>
         <div class="steps">
             <h4>{{ __('public.donation.checkout_how_title') }}</h4>
             <ol>

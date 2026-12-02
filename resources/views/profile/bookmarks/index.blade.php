@@ -12,13 +12,13 @@
   @include('profile.partials.header', ['activePanel' => 'bookmarks'])
 
   <main class="news profile-main" style="padding-top: 0;">
-    <section class="container news glass-section prime-reveal" style="padding-top: 24px; padding-bottom: 48px; margin-top: 0;">
-      <div class="section-head" style="margin-bottom: 24px;">
+    <section class="container news glass-section prime-reveal u-mt-0" style="padding-top: 24px; padding-bottom: 48px;">
+      <div class="section-head u-mb-24">
         <div>
           <h1 class="js-split-text" style="margin: 0 0 8px;">{{ __('profile.bookmarks.title') }}</h1>
-          <p style="margin: 0; color: var(--muted); max-width: 640px;">{{ __('profile.bookmarks.intro') }}</p>
+          <p class="u-m-0 u-text-muted" style="max-width: 640px;">{{ __('profile.bookmarks.intro') }}</p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
+        <div class="u-wrap u-gap-8 u-justify-end" style="display:flex;">
           <a href="{{ route('post') }}" class="btn btn-sm btn-outline">{{ __('public.posts.page_title') }}</a>
           <a href="{{ route('teacher') }}" class="btn btn-sm btn-outline">{{ __('public.teachers.page_title') }}</a>
           <a href="{{ route('courses') }}" class="btn btn-sm">{{ __('public.courses.page_title') }}</a>

@@ -454,9 +454,9 @@
 
         {{-- Filters Bar --}}
         <div class="results-filter-box">
-          <form method="get" action="{{ route('profile.exams.results') }}" class="d-flex flex-wrap gap-2 align-items-center" id="results-filter-form" style="flex: 1; min-width: 240px;">
-            <div style="flex: 1; min-width: 200px;">
-              <select name="exam_id" class="form-select" onchange="this.form.submit()" style="border-radius: 12px; padding: 10px 14px; font-weight: 600;">
+          <form method="get" action="{{ route('profile.exams.results') }}" class="d-flex flex-wrap gap-2 align-items-center u-flex-1" id="results-filter-form" style="min-width: 240px;">
+            <div class="u-flex-1" style="min-width: 200px;">
+              <select name="exam_id" class="form-select u-fw-600" onchange="this.form.submit()" style="border-radius: 12px; padding: 10px 14px;">
                 <option value="">— Barcha imtihonlar —</option>
                 @foreach($exams as $ex)
                   <option value="{{ $ex->id }}" {{ (string) $selectedExamId === (string) $ex->id ? 'selected' : '' }}>
@@ -470,7 +470,7 @@
             @endif
           </form>
 
-          <div style="flex: 1; max-width: 380px; min-width: 220px;">
+          <div class="u-flex-1" style="max-width: 380px; min-width: 220px;">
             @include('admin.partials.search-bar', [
               'placeholder' => 'Ism, email yoki telefon...',
               'action' => route('profile.exams.results'),
@@ -533,7 +533,7 @@
                   {{-- Imtihon (agar tanlanmagan bo'lsa) --}}
                   @if(!$selectedExamId)
                     <td>
-                      <span style="font-weight: 700; color: var(--brand-600);">
+                      <span class="u-fw-700" style="color: var(--brand-600);">
                         {{ $result->exam->title ?? '—' }}
                         @if($result->exam?->trashed())
                           <small class="text-danger">(O'chirilgan)</small>
@@ -573,7 +573,7 @@
 
                   {{-- Sinf --}}
                   <td>
-                    <span class="badge" style="background:rgba(99,102,241,0.08); color:var(--brand-600); font-weight:700; border:1px solid rgba(99,102,241,0.2);">
+                    <span class="badge u-fw-700" style="background:rgba(99,102,241,0.08); color:var(--brand-600); border:1px solid rgba(99,102,241,0.2);">
                       {{ $result->user_grade ?? $result->user->grade ?? '—' }}
                     </span>
                   </td>
@@ -581,8 +581,8 @@
                   {{-- Sana --}}
                   <td>
                     <div class="d-flex flex-column" style="font-size: 0.85rem;">
-                      <span style="font-weight: 700;">{{ $result->submitted_at?->format('d.m.Y') ?? '-' }}</span>
-                      <span style="color: var(--muted-text, var(--gray-500)); font-size: 0.78rem;">{{ $result->submitted_at?->format('H:i') ?? '' }}</span>
+                      <span class="u-fw-700">{{ $result->submitted_at?->format('d.m.Y') ?? '-' }}</span>
+                      <span class="u-text-muted" style="font-size: 0.78rem;">{{ $result->submitted_at?->format('H:i') ?? '' }}</span>
                     </div>
                   </td>
 
@@ -595,9 +595,9 @@
                 </tr>
               @empty
                 <tr>
-                  <td colspan="{{ $selectedExamId ? 7 : 8 }}" style="padding: 40px 20px; text-align: center; color: var(--muted-text, var(--gray-500));">
+                  <td class="u-text-center u-text-muted" colspan="{{ $selectedExamId ? 7 : 8 }}" style="padding: 40px 20px;">
                     <i class="fa-solid fa-folder-open mb-2" style="font-size: 2.5rem; opacity: 0.4; display: block;"></i>
-                    <span style="font-weight: 600; font-size: 1rem;">Hali birorta ham natija mavjud emas.</span>
+                    <span class="u-fw-600 u-fs-16">Hali birorta ham natija mavjud emas.</span>
                   </td>
                 </tr>
               @endforelse
@@ -680,7 +680,7 @@
 
                 <div class="result-card-mobile__item" style="grid-column: span 2;">
                   <span class="result-card-mobile__label">Topshirilgan vaqt:</span>
-                  <span class="result-card-mobile__val" style="font-size:0.82rem;font-weight:500;">
+                  <span class="result-card-mobile__val u-fw-500" style="font-size:0.82rem;">
                     📅 {{ $result->submitted_at?->format('d.m.Y H:i') ?? '-' }}
                   </span>
                 </div>
@@ -695,9 +695,9 @@
               </div>
             </div>
           @empty
-            <div style="padding: 30px 16px; text-align: center; color: var(--muted-text, var(--gray-500));">
+            <div class="u-text-center u-text-muted" style="padding: 30px 16px;">
               <i class="fa-solid fa-folder-open mb-2" style="font-size: 2.2rem; opacity: 0.4; display: block;"></i>
-              <span style="font-weight: 600;">Hali birorta ham natija mavjud emas.</span>
+              <span class="u-fw-600">Hali birorta ham natija mavjud emas.</span>
             </div>
           @endforelse
         </div>

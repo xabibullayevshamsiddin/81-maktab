@@ -644,7 +644,7 @@
           <i class="fa-solid fa-lock mb-2" style="font-size: 2.2rem; color: var(--brand-500); opacity: 0.8;"></i>
           <h3 class="feature-submit-title">{{ __('public.feature_requests.login_required') }}</h3>
           <p class="feature-submit-subtitle mb-3">Taklif qoldirish va boshqalarning g'oyalariga ovoz berish uchun tizimga kiring.</p>
-          <a href="{{ route('login') }}" class="btn-submit-proposal" style="text-decoration: none;">
+          <a href="{{ route('login') }}" class="btn-submit-proposal u-no-underline">
             <i class="fa-solid fa-right-to-bracket"></i> {{ __('public.feature_requests.login') }}
           </a>
         </div>
@@ -663,8 +663,8 @@
       {{-- 3. Proposals List --}}
       @if($featureRequests->count() === 0)
         <div class="feature-submit-card text-center" style="padding: 48px 20px;">
-          <i class="fa-solid fa-comment-dots mb-3" style="font-size: 3rem; opacity: 0.3; color: var(--gray-500);"></i>
-          <h3 class="feature-submit-title" style="color: var(--muted-text, var(--gray-500));">{{ __('public.feature_requests.empty') }}</h3>
+          <i class="fa-solid fa-comment-dots mb-3 u-text-muted" style="font-size: 3rem; opacity: 0.3;"></i>
+          <h3 class="feature-submit-title u-text-muted">{{ __('public.feature_requests.empty') }}</h3>
         </div>
       @else
         <div class="feature-list">
@@ -712,7 +712,7 @@
               <div>
                 @auth
                   @if($canVote)
-                    <form method="POST" action="{{ route('feature-requests.vote', $requestItem) }}" style="margin:0;">
+                    <form class="u-m-0" method="POST" action="{{ route('feature-requests.vote', $requestItem) }}">
                       @csrf
                       <button type="submit" class="feature-vote-box {{ $hasVoted ? 'is-voted' : '' }}" title="{{ $hasVoted ? 'Ovozni bekor qilish' : 'Ovoz berish' }}">
                         <i class="fa-solid {{ $hasVoted ? 'fa-check' : 'fa-chevron-up' }} vote-icon"></i>
@@ -744,7 +744,7 @@
                     <h3 class="feature-title-text">{{ $requestItem->title }}</h3>
                     <div class="feature-author-meta">
                       <span class="feature-user-avatar">{{ $authorInitial }}</span>
-                      <span style="font-weight: 600; color: var(--text-color, var(--gray-700));">{{ $authorName }}</span>
+                      <span class="u-fw-600" style="color: var(--text-color, var(--gray-700));">{{ $authorName }}</span>
                       <span>·</span>
                       <span>{{ $requestItem->created_at?->format('d.m.Y H:i') }}</span>
                     </div>
@@ -790,7 +790,7 @@
 
                     @if($canDelete)
                       <div class="ms-auto">
-                        <form method="POST" action="{{ route('feature-requests.destroy', $requestItem) }}" style="margin:0;"
+                        <form class="u-m-0" method="POST" action="{{ route('feature-requests.destroy', $requestItem) }}"
                           data-confirm="{{ __('public.feature_requests.delete_confirm') }}"
                           data-confirm-title="{{ __('public.feature_requests.delete_title') }}"
                           data-confirm-variant="danger"
@@ -847,7 +847,7 @@
                                   $canDeleteReply = (int) auth()->id() === (int) $reply->user_id || (auth()->user()->isAdmin() || auth()->user()->isSuperAdmin());
                                 @endphp
                                 @if($canDeleteReply)
-                                  <form method="POST" action="{{ route('feature-requests.replies.destroy', $reply) }}" style="margin:0;"
+                                  <form class="u-m-0" method="POST" action="{{ route('feature-requests.replies.destroy', $reply) }}"
                                     data-confirm="{{ __('public.feature_requests.reply_delete_confirm') }}"
                                     data-confirm-title="{{ __('public.feature_requests.reply_delete_title') }}"
                                     data-confirm-variant="danger"
@@ -875,7 +875,7 @@
 
         {{-- Pagination --}}
         @if($featureRequests->hasPages())
-          <div style="margin-top: 24px; display: flex; justify-content: center;">
+          <div class="u-mt-24 u-justify-center" style="display: flex;">
             {{ $featureRequests->links() }}
           </div>
         @endif

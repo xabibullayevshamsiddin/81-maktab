@@ -13,7 +13,7 @@
           <p>{{ __('public.contact.hero_text') }}</p>
           <a href="#contact-main" class="news-hero-cta">
             {{ __('public.contact.hero_button') }}
-            <i class="fa-solid fa-arrow-down" style="margin-left: 8px"></i>
+            <i class="fa-solid fa-arrow-down u-ml-8"></i>
           </a>
         </div>
         <div class="news-hero-visual">
@@ -80,7 +80,7 @@
                 <p style="margin:0 0 10px;">{{ $contactAddress }}</p>
               @else
                 <p style="margin:0 0 6px;">{{ __('public.contact.address_line1') }}</p>
-                <p style="margin:0 0 10px;color:var(--gray-500);">{{ __('public.contact.address_line2') }}</p>
+                <p class="u-text-muted" style="margin:0 0 10px;">{{ __('public.contact.address_line2') }}</p>
               @endif
               <a
                 href="https://maps.app.goo.gl/erCMfrDY42DCogHL6"
@@ -126,13 +126,13 @@
 
         <div class="contact-form-wrap prime-reveal">
           @auth
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
-              <h2 style="margin:0;">{{ __('public.contact.form_title') }}</h2>
+            <div class="u-wrap u-items-center u-justify-between u-gap-12 u-mb-20" style="display:flex;">
+              <h2 class="u-m-0">{{ __('public.contact.form_title') }}</h2>
               <x-site-rule-items area="contact" />
             </div>
 
             <div class="contact-auth-info">
-              <i class="fa-solid fa-user-check" style="margin-right:6px; color:var(--primary);"></i>
+              <i class="fa-solid fa-user-check u-mr-6 u-text-primary"></i>
               {!! __('public.contact.form_info', ['name' => '<strong>'.e(auth()->user()->name).'</strong>', 'phone' => e(auth()->user()->phone)]) !!}
             </div>
 
@@ -166,23 +166,23 @@
                 required
               >{{ old('message', request()->query('message')) }}</textarea>
               
-              <div class="contact-file-upload" style="margin-bottom: 20px;">
-                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:8px; color:var(--text);">
+              <div class="contact-file-upload u-mb-20">
+                <label class="u-fw-700 u-mb-8 u-text-body" style="display:block; font-size:0.8rem;">
                   Rasm biriktirish (ixtiyoriy)
                 </label>
-                <div class="custom-file-upload-wrapper" style="position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:1.25rem 1rem; border:2px dashed var(--border); border-radius:12px; background:rgba(0,0,0,0.15); cursor:pointer; text-align:center; transition: border-color 0.2s, background-color 0.2s;">
-                  <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.8rem; color:var(--primary); margin-bottom:8px;"></i>
-                  <span class="file-upload-text" style="font-size:0.82rem; font-weight:600; color:var(--text);">Rasm tanlash uchun bosing</span>
-                  <span class="file-upload-hint" style="font-size:0.7rem; color:var(--muted); margin-top:4px;">
+                <div class="custom-file-upload-wrapper u-flex-col u-items-center u-justify-center u-pointer u-text-center" style="position:relative; display:flex; padding:1.25rem 1rem; border:2px dashed var(--border); border-radius:12px; background:rgba(0,0,0,0.15); transition: border-color 0.2s, background-color 0.2s;">
+                  <i class="fa-solid fa-cloud-arrow-up u-text-primary u-mb-8" style="font-size:1.8rem;"></i>
+                  <span class="file-upload-text u-fw-600 u-text-body" style="font-size:0.82rem;">Rasm tanlash uchun bosing</span>
+                  <span class="file-upload-hint u-text-muted u-mt-4" style="font-size:0.7rem;">
                     @if(auth()->check() && auth()->user()->isDonor())
                       Siz <strong>{{ auth()->user()->donorRankLabel() }}</strong> bo'lganingiz uchun maksimal: <strong>{{ $maxMb }} MB</strong> rasm yuklay olasiz.
                     @else
                       Maksimal ruxsat etilgan hajm: <strong>2 MB</strong>. Ko'proq yuklash uchun Donat qiling!
                     @endif
                   </span>
-                  <input type="file" id="contact-image" name="image" accept="image/*" style="position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer;" onchange="updateFileName(this)">
+                  <input class="u-w-full u-pointer" type="file" id="contact-image" name="image" accept="image/*" style="position:absolute; top:0; left:0; height:100%; opacity:0;" onchange="updateFileName(this)">
                 </div>
-                <div id="file-name-display" style="display:none; align-items:center; gap:8px; margin-top:8px; font-size:0.75rem; color:var(--primary); font-weight:600;">
+                <div class="u-items-center u-gap-8 u-mt-8 u-fs-12 u-text-primary u-fw-600" id="file-name-display" style="display:none;">
                   <i class="fa-solid fa-paperclip"></i> <span id="file-name-text"></span>
                 </div>
               </div>
@@ -221,7 +221,7 @@
               <h2 class="contact-auth-prompt-title">{{ __('public.contact.guest_title') }}</h2>
               <p class="contact-auth-prompt-text">{{ __('public.contact.guest_text') }}</p>
               <a href="{{ route('login') }}" class="btn">
-                <i class="fa-solid fa-right-to-bracket" style="margin-right:8px;"></i>
+                <i class="fa-solid fa-right-to-bracket u-mr-8"></i>
                 {{ __('public.contact.guest_login') }}
               </a>
             </div>

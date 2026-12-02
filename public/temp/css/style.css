@@ -533,6 +533,130 @@ a {
   background: linear-gradient(135deg, var(--amber-500), var(--amber-600));
 }
 
+/* ==========================================================================
+   Ma'lumot kartalari va bo'lim sarlavhalari — matnli sahifalar uchun umumiy
+   komponentlar (shartlar, maxfiylik va boshqalar). Inline style o'rniga shu
+   klasslardan foydalaning.
+   ========================================================================== */
+.section-pad { padding: 4rem 0; }
+
+.section-header {
+  text-align: center;
+  padding-bottom: 2rem;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.section-heading {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.section-lead {
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.info-card {
+  padding: var(--card-padding);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+}
+
+.info-card--row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.info-card--split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.info-card__head {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.info-card__head--spaced {
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.info-card__title {
+  font-size: 1.2rem;
+  color: var(--text);
+  margin: 0 0 0.5rem;
+}
+
+.info-card__subtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0.2rem 0 0;
+}
+
+.info-card__text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0 0 0.75rem;
+}
+
+.info-card__text:last-child { margin-bottom: 0; }
+
+.info-card__note {
+  display: block;
+  opacity: 0.75;
+}
+
+.info-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 45px;
+  height: 45px;
+  border-radius: var(--radius-md);
+  font-size: 1.2rem;
+  color: var(--brand-400);
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.info-icon--sm {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+}
+
+.info-icon--amber { color: var(--amber-400); background: rgba(245, 158, 11, 0.1); }
+.info-icon--green { color: var(--green-400); background: rgba(34, 197, 94, 0.1); }
+.info-icon--red { color: var(--red-400); background: rgba(239, 68, 68, 0.1); }
+
+.table-scroll { overflow-x: auto; }
+
 .btn1 {
   display: inline-flex;
   padding: 9px 16px;
@@ -1083,7 +1207,7 @@ section {
 .about-card {
   display: flex;
   flex-direction: column;
-  border-radius: 24px;
+  border-radius: var(--card-radius);
   border: 1px solid var(--card-border);
   background: var(--card-bg);
   backdrop-filter: blur(15px);
@@ -1201,7 +1325,7 @@ section {
   background: var(--card-bg);
   backdrop-filter: blur(15px);
   border: 1px solid var(--card-border);
-  border-radius: 24px;
+  border-radius: var(--card-radius);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -5141,14 +5265,14 @@ section.teachers.reveal::before {
 }
 
 .contact-card {
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
   padding: 20px;
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  box-shadow: 0 10px 26px rgba(13, 63, 120, 0.08);
+  box-shadow: var(--shadow);
 }
 
 .contact-card-icon {
@@ -5419,12 +5543,12 @@ section.teachers.reveal::before {
 }
 
 .course-card {
-  background: rgba(255, 255, 255, 0.72) !important;
+  background: var(--card-bg) !important;
   backdrop-filter: blur(15px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  border-radius: 24px;
+  border: 1px solid var(--card-border) !important;
+  border-radius: var(--card-radius);
   overflow: hidden;
-  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.04) !important;
+  box-shadow: var(--shadow) !important;
   display: flex;
   flex-direction: column;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -5855,7 +5979,7 @@ body.modal-open {
 
 .course-teacher-card {
   padding: 20px;
-  border-radius: 20px;
+  border-radius: var(--card-radius);
   background: var(--bg);
   border: 1px solid var(--border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
@@ -6923,7 +7047,7 @@ body.modal-open {
   margin: 0 auto;
   background: rgba(255, 255, 255, 0.72) !important;
   backdrop-filter: blur(20px) saturate(180%);
-  border-radius: 30px;
+  border-radius: var(--card-radius);
   padding: 48px;
   border: 1px solid rgba(255, 255, 255, 0.3) !important;
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.06) !important;
@@ -7712,14 +7836,14 @@ body.modal-open {
 }
 
 .comment-card {
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
   padding: 18px;
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  box-shadow: 0 10px 26px rgba(13, 63, 120, 0.08);
+  box-shadow: var(--shadow);
 }
 
 .comment-avatar {
@@ -8326,7 +8450,7 @@ button.comment-avatar.comment-avatar--btn:focus-visible {
   margin: 0 auto;
   background: rgba(255, 255, 255, 0.72) !important;
   backdrop-filter: blur(20px) saturate(180%);
-  border-radius: 30px;
+  border-radius: var(--card-radius);
   padding: 48px;
   border: 1px solid rgba(255, 255, 255, 0.3) !important;
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.06) !important;
@@ -8888,11 +9012,11 @@ button.comment-avatar.comment-avatar--btn:focus-visible {
 }
 
 .teacher-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
   padding: 14px;
-  box-shadow: 0 8px 26px rgba(13, 63, 120, 0.08);
+  box-shadow: var(--shadow);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   display: flex;
   flex-direction: column;
@@ -10937,9 +11061,9 @@ body {
 }
 
 .profile-exam-result-card {
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border-radius: var(--card-radius);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
   overflow: hidden;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -11382,11 +11506,11 @@ body {
 
 .exam-card {
   position: relative;
-  border-radius: 16px;
+  border-radius: var(--card-radius);
   padding: 22px 22px 20px;
-  background: var(--card-bg, rgba(255, 255, 255, 0.92));
-  border: 1px solid var(--border);
-  box-shadow: 0 12px 40px rgba(13, 63, 120, 0.08);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow);
   overflow: hidden;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -11518,8 +11642,8 @@ body {
 }
 
 .grade-matrix-card {
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius-sm);
   background: var(--surface);
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(13, 63, 120, 0.06);
@@ -12313,12 +12437,12 @@ body {
 }
 
 .exam-q-card {
-  border-radius: 14px;
+  border-radius: var(--card-radius);
   padding: 20px 20px 18px;
   margin-bottom: 16px;
-  background: var(--card-bg, rgba(255, 255, 255, 0.95));
-  border: 1px solid var(--border);
-  box-shadow: 0 4px 20px rgba(13, 63, 120, 0.06);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow);
 }
 
 .exam-q-head {
@@ -14873,6 +14997,7 @@ body:has(#chat-widget):has(#ai-widget:not([hidden])) .prime-audio-toggle {
 /* News Card Links */
 .news-card {
   transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1) !important;
+  border-radius: var(--card-radius);
 }
 
 .news-card:hover {

@@ -222,7 +222,7 @@
             <i class="fa-solid fa-plus-circle"></i> Yangi savol qo'shish
           </a>
         @else
-          <span class="badge" style="background:var(--green-100); color:var(--green-800); padding:8px 16px; border-radius:12px; font-weight:700;">
+          <span class="badge u-fw-700" style="background:var(--green-100); color:var(--green-800); padding:8px 16px; border-radius:12px;">
             <i class="fa-solid fa-circle-check me-1"></i> Barcha savollar to'ldi
           </span>
         @endif
@@ -233,22 +233,22 @@
 
         {{-- Progress & Stats Bar --}}
         <div class="questions-stats-bar">
-          <div style="font-size: 0.92rem; font-weight: 600;">
+          <div class="u-fw-600" style="font-size: 0.92rem;">
             <span>Savollar: <strong>{{ $qCount }}</strong> / {{ $need }} ta</span> ·
             <span>Ballar: <strong>{{ $pointsSum ?? 0 }}</strong> / {{ $exam->total_points }} ball</span>
           </div>
 
           <div>
             @if($qCount >= $need && ! $pointsOk)
-              <span style="color:var(--red-700); font-weight:700; font-size:0.85rem;">
+              <span class="u-text-danger u-fw-700" style="font-size:0.85rem;">
                 <i class="fa-solid fa-triangle-exclamation me-1"></i> Ballar umumiyga teng emas!
               </span>
             @elseif($ready)
-              <span style="color:var(--green-600); font-weight:700; font-size:0.85rem;">
+              <span class="u-text-success u-fw-700" style="font-size:0.85rem;">
                 <i class="fa-solid fa-circle-check me-1"></i> Imtihon to'liq faol
               </span>
             @else
-              <span style="color:var(--amber-600); font-weight:700; font-size:0.85rem;">
+              <span class="u-fw-700" style="color:var(--amber-600); font-size:0.85rem;">
                 <i class="fa-solid fa-hourglass-half me-1"></i> Yana {{ max(0, $need - $qCount) }} ta savol kerak
               </span>
             @endif
@@ -273,21 +273,21 @@
               <span class="text-muted small">#{{ $loop->iteration }}</span>
             </div>
 
-            <div class="exam-admin-preview" style="font-size: 1rem; font-weight: 600; line-height: 1.5;">
+            <div class="exam-admin-preview u-fs-16 u-fw-600 u-lh-normal">
               {!! render_exam_rich_text($question->body) !!}
             </div>
 
             @if($question->image_url)
-              <div style="margin-top: 12px;">
+              <div class="u-mt-12">
                 <img src="{{ $question->image_url }}" alt="Savol rasmi" style="max-width: 100%; max-height: 280px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.2);" loading="lazy">
               </div>
             @endif
 
             @if($question->isTextType())
               <div style="margin-top:14px; padding:14px; border-radius:12px; background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.25);">
-                <p style="margin:0 0 6px; font-size:0.8rem; font-weight:800; color:var(--amber-700); text-transform:uppercase;">Matnli savol (Ochiq javob)</p>
-                <p style="margin:0; font-size:0.88rem; color:var(--gray-600);"><strong>Namunaviy javob:</strong></p>
-                <div style="margin-top:4px; white-space:pre-wrap; font-size:0.88rem;">{{ $question->model_answer ?: "Namunaviy javob kiritilmagan." }}</div>
+                <p class="u-fw-800" style="margin:0 0 6px; font-size:0.8rem; color:var(--amber-700); text-transform:uppercase;">Matnli savol (Ochiq javob)</p>
+                <p class="u-m-0" style="font-size:0.88rem; color:var(--gray-600);"><strong>Namunaviy javob:</strong></p>
+                <div class="u-mt-4" style="white-space:pre-wrap; font-size:0.88rem;">{{ $question->model_answer ?: "Namunaviy javob kiritilmagan." }}</div>
               </div>
             @else
               <ul class="question-options-list">
@@ -309,7 +309,7 @@
               <a href="{{ route('profile.exams.questions.edit', [$exam, $question]) }}" class="btn btn-warning btn-sm" style="border-radius: 8px;">
                 <i class="fa-solid fa-pen-to-square me-1"></i> Tahrirlash
               </a>
-              <form method="POST" action="{{ route('profile.exams.questions.destroy', [$exam, $question]) }}" style="margin:0;" data-confirm="Savolni o'chirmoqchimisiz?" data-confirm-title="Savolni o'chirish" data-confirm-variant="danger" data-confirm-ok="O'chirish">
+              <form class="u-m-0" method="POST" action="{{ route('profile.exams.questions.destroy', [$exam, $question]) }}" data-confirm="Savolni o'chirmoqchimisiz?" data-confirm-title="Savolni o'chirish" data-confirm-variant="danger" data-confirm-ok="O'chirish">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger btn-sm" style="border-radius: 8px;">
@@ -319,9 +319,9 @@
             </div>
           </div>
         @empty
-          <div style="padding: 40px 20px; text-align: center; color: var(--muted-text, var(--gray-500));">
+          <div class="u-text-center u-text-muted" style="padding: 40px 20px;">
             <i class="fa-solid fa-clipboard-question mb-2" style="font-size: 2.5rem; opacity: 0.4; display: block;"></i>
-            <span style="font-weight: 600; font-size: 1rem;">Savollar hali qo'shilmagan.</span>
+            <span class="u-fw-600 u-fs-16">Savollar hali qo'shilmagan.</span>
           </div>
         @endforelse
 

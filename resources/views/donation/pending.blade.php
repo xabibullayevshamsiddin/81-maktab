@@ -13,7 +13,7 @@
     <div class="spinner"></div>
     <h2>{{ __('public.donation.pending_title') }}</h2>
     <p>{{ __('public.donation.pending_text') }}</p>
-    <a href="{{ route('donation.index') }}" style="display:inline-block; margin-top:1.5rem; color:var(--primary);">
+    <a class="u-mt-24 u-text-primary" href="{{ route('donation.index') }}" style="display:inline-block;">
         {{ __('public.donation.pending_back') }}
     </a>
 </div>

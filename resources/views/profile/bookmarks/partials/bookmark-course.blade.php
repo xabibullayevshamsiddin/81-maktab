@@ -15,12 +15,12 @@
     role="button"
     tabindex="0"
   />
-  <div style="padding: 0 16px; margin-top: 10px;">
-    <span class="badge" style="margin-bottom: 0;">{{ __('public.courses.badge') }}</span>
+  <div class="u-mt-10" style="padding: 0 16px;">
+    <span class="badge u-mb-0">{{ __('public.courses.badge') }}</span>
   </div>
   <h3>{{ $courseTitle }}</h3>
   <p>{{ \Illuminate\Support\Str::limit(strip_tags($courseDescription), 220) }}</p>
-  <ul class="course-meta course-meta--grid" style="padding: 0 16px; margin-bottom: 12px;">
+  <ul class="course-meta course-meta--grid u-mb-12" style="padding: 0 16px;">
     <li><i class="fa-solid fa-user"></i> {{ $c->instructorName() }}</li>
     <li><i class="fa-regular fa-clock"></i> {{ $courseDuration }}</li>
     <li><i class="fa-solid fa-money-bill"></i> {{ $coursePrice }}</li>

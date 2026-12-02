@@ -26,16 +26,16 @@
         <h2>{{ __('auth_pages.reset.card_title') }}</h2>
         <p class="signin-subtitle">{{ __('auth_pages.reset.subtitle') }}</p>
 
-        <div class="signin-helper-box" style="text-align:center;margin-bottom:24px;">
-          <strong style="font-size:14px;color:var(--muted);display:block;margin-bottom:8px;">
+        <div class="signin-helper-box u-text-center u-mb-24">
+          <strong class="u-fs-14 u-text-muted u-mb-8" style="display:block;">
             {{ $isEmailChannel ? __('auth_pages.reset.selected_email') : __('auth_pages.reset.selected_phone') }}
           </strong>
-          <input
+          <input class="u-w-full u-text-body u-fs-15 u-text-center u-fw-600"
             type="text"
             value="{{ $targetDisplay }}"
             disabled
             readonly
-            style="width:100%;border:1px solid var(--border);border-radius:14px;padding:14px 18px;background:var(--surface);color:var(--text);font-size:15px;text-align:center;font-weight:600;cursor:not-allowed;opacity:0.85;"
+            style="border:1px solid var(--border); border-radius:14px; padding:14px 18px; background:var(--surface); cursor:not-allowed; opacity:0.85;"
           />
         </div>
 
@@ -59,13 +59,13 @@
             autocomplete="one-time-code"
           />
           @error('code')
-            <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+            <p class="form-message u-text-danger">{{ $message }}</p>
           @enderror
           @error('email')
-            <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+            <p class="form-message u-text-danger">{{ $message }}</p>
           @enderror
           @error('phone')
-            <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+            <p class="form-message u-text-danger">{{ $message }}</p>
           @enderror
 
           <label for="reset-password">{{ __('auth_pages.reset.password') }}</label>
@@ -100,21 +100,21 @@
             </button>
           </div>
           @error('password')
-            <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+            <p class="form-message u-text-danger">{{ $message }}</p>
           @enderror
 
           <button class="btn" type="submit">{{ __('auth_pages.reset.submit') }}</button>
         </form>
 
-        <div class="signin-inline-actions" style="display:flex;gap:12px;margin-top:16px;">
-          <form action="{{ route('password.reset.resend') }}" method="POST" class="signin-secondary-form" style="flex:1;">
+        <div class="signin-inline-actions u-gap-12 u-mt-16" style="display:flex;">
+          <form action="{{ route('password.reset.resend') }}" method="POST" class="signin-secondary-form u-flex-1">
             @csrf
             @if ($isEmailChannel)
               <input type="hidden" name="email" value="{{ $email }}">
             @else
               <input type="hidden" name="phone" value="{{ $phone }}">
             @endif
-            <button class="btn btn-outline" type="submit" style="width:100%;height:48px;border-radius:14px;font-size:14px;font-weight:600;">{{ __('auth_pages.reset.resend') }}</button>
+            <button class="btn btn-outline u-w-full u-fs-14 u-fw-600" type="submit" style="height:48px; border-radius:14px;">{{ __('auth_pages.reset.resend') }}</button>
           </form>
 
           <a href="{{ route('password.forgot.form', ['identifier' => $targetDisplay]) }}" class="btn btn-outline" style="flex:1;height:48px;border-radius:14px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none;">

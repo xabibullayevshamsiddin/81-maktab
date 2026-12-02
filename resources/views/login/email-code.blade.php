@@ -75,7 +75,7 @@
                 @endif
 
                 <div class="email-otp-info">
-                    <i class="fa-solid fa-circle-info" style="color:var(--sky-600);margin-right:6px;"></i>
+                    <i class="fa-solid fa-circle-info u-mr-6" style="color:var(--sky-600);"></i>
                     {{ __('auth_pages.email_code.hint') }}
                 </div>
 
@@ -93,16 +93,16 @@
                         autofocus
                     />
                     @error('email')
-                        <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+                        <p class="form-message u-text-danger">{{ $message }}</p>
                     @enderror
 
-                    <button class="btn" type="submit" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;">
+                    <button class="btn u-items-center u-justify-center u-gap-8" type="submit" style="display:inline-flex;">
                         <i class="fa-solid fa-paper-plane"></i>
                         <span>{{ __('auth_pages.email_code.submit') }}</span>
                     </button>
                 </form>
 
-                <div style="text-align:center;">
+                <div class="u-text-center">
                     <a href="{{ route('login') }}" class="email-otp-back">
                         <i class="fa-solid fa-arrow-left"></i>
                         {{ __('auth_pages.email_code.back_to_login') }}
