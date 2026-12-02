@@ -44,7 +44,7 @@
     [
       'icon' => 'fa-solid fa-envelope',
       'label' => __('profile.facts.current_email.label'),
-      'value' => $user->email,
+      'value' => $user->email ?: __('public.common.not_entered'),
       'hint' => __('profile.facts.current_email.hint'),
       'track_email' => true,
     ],

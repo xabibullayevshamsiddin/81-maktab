@@ -73,6 +73,124 @@
         :root[data-theme='dark'] .phone-input {
           color: #f1f5f9;
         }
+        .reg-method-tabs {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+          padding: 5px;
+          border-radius: 14px;
+          background: rgba(148, 163, 184, 0.14);
+          border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+          margin-bottom: 18px;
+        }
+        .reg-method-tab {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 7px;
+          padding: 10px 12px;
+          border-radius: 10px;
+          border: none;
+          background: transparent;
+          color: var(--muted, #64748b);
+          font-size: 13.5px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+        .reg-method-tab.is-active {
+          background: var(--surface, #ffffff);
+          color: var(--primary, #2563eb);
+          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+        :root[data-theme='dark'] .reg-method-tabs {
+          background: rgba(15, 23, 42, 0.55);
+          border-color: rgba(148, 163, 184, 0.2);
+        }
+        :root[data-theme='dark'] .reg-method-tab.is-active {
+          background: rgba(37, 99, 235, 0.24);
+          color: #93c5fd;
+        }
+        .reg-optional-tag {
+          font-size: 12px;
+          font-weight: 500;
+          color: var(--muted, #94a3b8);
+          margin-left: 4px;
+        }
+        .signin-divider {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          margin: 22px 0 18px;
+          color: var(--muted, #94a3b8);
+          font-size: 13px;
+          font-weight: 600;
+        }
+        .signin-divider::before,
+        .signin-divider::after {
+          content: '';
+          flex: 1;
+          height: 1px;
+          background: var(--border, rgba(148, 163, 184, 0.25));
+        }
+        .auth-providers-stack {
+          display: flex;
+          flex-direction: column;
+          gap: 11px;
+        }
+        .auth-provider-form {
+          margin: 0;
+          width: 100%;
+        }
+        .auth-provider-btn {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 11px;
+          width: 100%;
+          min-height: 49px;
+          padding: 11px 16px;
+          border-radius: 12px;
+          border: 1px solid rgba(148, 163, 184, 0.32);
+          background: var(--surface, #ffffff);
+          color: var(--text, #0f172a);
+          font-size: 14.5px;
+          font-weight: 600;
+          text-decoration: none;
+          cursor: pointer;
+          transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+          box-sizing: border-box;
+        }
+        .auth-provider-btn:hover {
+          transform: translateY(-1px);
+          border-color: rgba(59, 130, 246, 0.55);
+          background: rgba(59, 130, 246, 0.05);
+          box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+        }
+        .auth-provider-icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 22px;
+          height: 22px;
+          flex-shrink: 0;
+          font-size: 17px;
+        }
+        .auth-provider-icon--email { color: #0284c7; }
+        .auth-provider-icon--telegram { color: #229ED9; font-size: 19px; }
+        :root[data-theme='dark'] .auth-provider-btn {
+          background: rgba(15, 23, 42, 0.55);
+          border-color: rgba(148, 163, 184, 0.22);
+          color: #f1f5f9;
+        }
+        :root[data-theme='dark'] .auth-provider-btn:hover {
+          background: rgba(30, 41, 59, 0.85);
+          border-color: rgba(56, 189, 248, 0.5);
+        }
+        :root[data-theme='dark'] .auth-provider-icon--email,
+        :root[data-theme='dark'] .auth-provider-icon--telegram {
+          color: #38bdf8;
+        }
       </style>
     @endpush
 
@@ -107,6 +225,25 @@
 
           <form action="{{ route('register.store') }}" method="POST" class="register-form" id="register-form-server">
             @csrf
+            @php
+              $initialAuthMethod = old('auth_method', 'phone');
+              if (!in_array($initialAuthMethod, ['phone', 'email'], true)) {
+                $initialAuthMethod = 'phone';
+              }
+            @endphp
+            <input type="hidden" name="auth_method" id="reg-auth-method" value="{{ $initialAuthMethod }}">
+
+            <div class="reg-method-tabs" role="tablist" aria-label="{{ __('auth_pages.register.method_label') }}">
+              <button type="button" class="reg-method-tab {{ $initialAuthMethod === 'phone' ? 'is-active' : '' }}" data-reg-method="phone" role="tab" aria-selected="{{ $initialAuthMethod === 'phone' ? 'true' : 'false' }}">
+                <i class="fa-solid fa-phone"></i>
+                <span>{{ __('auth_pages.register.method_phone') }}</span>
+              </button>
+              <button type="button" class="reg-method-tab {{ $initialAuthMethod === 'email' ? 'is-active' : '' }}" data-reg-method="email" role="tab" aria-selected="{{ $initialAuthMethod === 'email' ? 'true' : 'false' }}">
+                <i class="fa-regular fa-envelope"></i>
+                <span>{{ __('auth_pages.register.method_email') }}</span>
+              </button>
+            </div>
+
             @if ($errors->any())
               <div class="register-alert">
                 <i class="fa-solid fa-circle-exclamation"></i>
@@ -145,15 +282,18 @@
                 @enderror
               </div>
             </div>
-            <div class="register-field">
-              <label for="reg-email">{{ __('auth_pages.register.email') }}</label>
+            <div class="register-field" id="reg-email-field">
+              <label for="reg-email">
+                {{ __('auth_pages.register.email') }}
+                <span class="reg-optional-tag" id="reg-email-optional" style="{{ $initialAuthMethod === 'email' ? 'display:none;' : '' }}">({{ __('auth_pages.common.optional') }})</span>
+              </label>
               <input
                 type="email"
                 id="reg-email"
                 name="email"
                 value="{{ old('email') }}"
                 placeholder="{{ __('auth_pages.register.email_placeholder') }}"
-                required
+                {{ $initialAuthMethod === 'email' ? 'required' : '' }}
                 autocomplete="email"
               />
               @error('email')
@@ -161,8 +301,11 @@
               @enderror
             </div>
             <div class="register-field-grid">
-              <div class="register-field">
-                <label for="reg-phone">{{ __('auth_pages.register.phone') }}</label>
+              <div class="register-field" id="reg-phone-field">
+                <label for="reg-phone">
+                  {{ __('auth_pages.register.phone') }}
+                  <span class="reg-optional-tag" id="reg-phone-optional" style="{{ $initialAuthMethod === 'phone' ? 'display:none;' : '' }}">({{ __('auth_pages.common.optional') }})</span>
+                </label>
                 <div class="phone-input-wrap">
                   <span class="phone-prefix">+998</span>
                   <input
@@ -171,7 +314,7 @@
                     name="phone"
                     value="{{ old('phone') }}"
                     placeholder="90 123 45 67"
-                    required
+                    {{ $initialAuthMethod === 'phone' ? 'required' : '' }}
                     autocomplete="tel"
                     inputmode="tel"
                     maxlength="17"
@@ -182,6 +325,37 @@
                 <script>
                   (function() {
                     var phoneInput = document.getElementById('reg-phone');
+                    var emailInput = document.getElementById('reg-email');
+                    var methodHidden = document.getElementById('reg-auth-method');
+                    var emailOpt = document.getElementById('reg-email-optional');
+                    var phoneOpt = document.getElementById('reg-phone-optional');
+                    var tabs = document.querySelectorAll('[data-reg-method]');
+
+                    function applyMethod(method) {
+                      if (methodHidden) methodHidden.value = method;
+                      tabs.forEach(function(btn) {
+                        var active = btn.dataset.regMethod === method;
+                        btn.classList.toggle('is-active', active);
+                        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+                      });
+                      if (method === 'email') {
+                        if (emailInput) emailInput.setAttribute('required', '');
+                        if (phoneInput) phoneInput.removeAttribute('required');
+                        if (emailOpt) emailOpt.style.display = 'none';
+                        if (phoneOpt) phoneOpt.style.display = '';
+                      } else {
+                        if (phoneInput) phoneInput.setAttribute('required', '');
+                        if (emailInput) emailInput.removeAttribute('required');
+                        if (phoneOpt) phoneOpt.style.display = 'none';
+                        if (emailOpt) emailOpt.style.display = '';
+                      }
+                    }
+
+                    tabs.forEach(function(btn) {
+                      btn.addEventListener('click', function() { applyMethod(btn.dataset.regMethod); });
+                    });
+                    if (methodHidden) applyMethod(methodHidden.value || 'phone');
+
                     if (!phoneInput) return;
                     var form = phoneInput.closest('form');
                     if (form) {
@@ -403,11 +577,13 @@
             ></p>
           </form>
 
-          <p class="register-signin">
+          @include('login.partials.social-auth-buttons')
+
+          <p class="register-signin" style="margin-top:20px;">
             {{ __('auth_pages.register.login_text') }} <a href="{{ route('login') }}">{{ __('auth_pages.register.login_link') }}</a>
           </p>
         </div>
       </div>
     </main>
 
-</x-loyouts.main>
+</x-layouts.main>

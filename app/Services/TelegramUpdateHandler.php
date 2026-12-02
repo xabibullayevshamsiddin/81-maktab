@@ -67,6 +67,52 @@ class TelegramUpdateHandler
             return;
         }
 
+        if (
+            $verification->purpose === TelegramVerification::PURPOSE_LOGIN
+            && ($verification->session_payload['mode'] ?? null) === 'direct_telegram_login'
+        ) {
+            $existingUser = User::query()->where('telegram_chat_id', $chatId)->first();
+
+            if ($existingUser) {
+                $verification->update([
+                    'telegram_chat_id' => $chatId,
+                    'user_id' => $existingUser->id,
+                ]);
+
+                $displayName = htmlspecialchars($existingUser->buildNameFromParts() ?: $existingUser->name);
+                $this->telegram->sendMessage(
+                    $chatId,
+                    "🔐 <b>81-IDUM saytiga kirish</b>\n"
+                    ."━━━━━━━━━━━━━━━━━━━━\n\n"
+                    ."👤 <b>Hisob:</b> {$displayName}\n\n"
+                    ."Saytga kirishni tasdiqlaysizmi?",
+                    [
+                        'inline_keyboard' => [
+                            [
+                                ['text' => '✅ Ha, saytga kirish', 'callback_data' => 'confirm_telegram_login:'.$token],
+                                ['text' => '❌ Bekor qilish', 'callback_data' => 'cancel_telegram_login:'.$token],
+                            ],
+                        ],
+                    ]
+                );
+
+                return;
+            }
+
+            // Telegram hali hisobga bog'lanmagan — telefon raqamini so'raymiz
+            $verification->update([
+                'telegram_chat_id' => $chatId,
+            ]);
+
+            $this->telegram->requestContact($chatId,
+                "📱 <b>Telegram orqali kirish</b>\n\n"
+                ."Pastda paydo bo'lgan <b>\"📱 Telefon raqamni ulashish\"</b> tugmasini bosing.\n\n"
+                ."Agar shu raqam bilan hisobingiz bo'lsa darhol kirasiz, aks holda yangi hisob ochiladi."
+            );
+
+            return;
+        }
+
         $promptText = 'register' === $verification->purpose
             ? 'Saytda kiritgan telefon raqamingizni tasdiqlash uchun pastdagi tugmani bosing.'
             : "Hisobingizga bog'langan raqamni tasdiqlash uchun pastdagi tugmani bosing.";
@@ -137,13 +183,50 @@ class TelegramUpdateHandler
 
         $normalizedPhone = $this->normalizePhone($phoneNumber);
 
-        // Ulangan raqamga mos pending yozuvni topish (ikki odam bir vaqtda tasdiqlasa, xato olinmasin)
+        // 1. Ulangan raqamga mos pending yozuvni topish (register / telefon bilan login)
         $verification = TelegramVerification::query()
             ->where('status', TelegramVerification::STATUS_PENDING)
             ->where('expires_at', '>', now())
             ->where('phone', $normalizedPhone)
             ->latest('id')
             ->first();
+
+        // 2. Telegram orqali tezkor kirish (raqam hali kiritilmagan, chat_id biriktirilgan)
+        if (! $verification) {
+            $directVerification = TelegramVerification::query()
+                ->where('status', TelegramVerification::STATUS_PENDING)
+                ->where('expires_at', '>', now())
+                ->where('purpose', TelegramVerification::PURPOSE_LOGIN)
+                ->where('telegram_chat_id', $chatId)
+                ->where('phone', '')
+                ->latest('id')
+                ->first();
+
+            if ($directVerification) {
+                $phoneUser = User::query()->where('phone', $normalizedPhone)->first();
+                $payload = is_array($directVerification->session_payload) ? $directVerification->session_payload : [];
+                $payload['user_id'] = $phoneUser?->id;
+                $payload['telegram_first_name'] = (string) ($message['contact']['first_name'] ?? $message['from']['first_name'] ?? '');
+                $payload['telegram_last_name'] = (string) ($message['contact']['last_name'] ?? $message['from']['last_name'] ?? '');
+
+                $directVerification->update([
+                    'phone' => $normalizedPhone,
+                    'user_id' => $phoneUser?->id,
+                    'telegram_chat_id' => $chatId,
+                    'session_payload' => $payload,
+                    'status' => TelegramVerification::STATUS_VERIFIED,
+                    'verified_at' => now(),
+                ]);
+
+                $this->telegram->sendMessage($chatId,
+                    "✅ <b>Tasdiqlandi!</b>\n\n"
+                    ."Saytga qaytishingiz mumkin — siz avtomatik davom ettirilasiz.",
+                    ['remove_keyboard' => true]
+                );
+
+                return;
+            }
+        }
 
         if (! $verification) {
             $this->telegram->sendMessage($chatId,
@@ -477,7 +560,13 @@ class TelegramUpdateHandler
      */
     private function dispatchCallbackQuery(string $data, int $chatId, string $callbackId, array $callbackQuery): bool
     {
-        if (str_starts_with($data, 'confirm_password_reset:')) {
+        if (str_starts_with($data, 'confirm_telegram_login:')) {
+            $token = substr($data, strlen('confirm_telegram_login:'));
+            $this->handleTelegramLoginConfirm($chatId, $token, $callbackId);
+        } elseif (str_starts_with($data, 'cancel_telegram_login:')) {
+            $token = substr($data, strlen('cancel_telegram_login:'));
+            $this->handleTelegramLoginCancel($chatId, $token, $callbackId);
+        } elseif (str_starts_with($data, 'confirm_password_reset:')) {
             $token = substr($data, strlen('confirm_password_reset:'));
             $this->handlePasswordResetConfirm($chatId, $token, $callbackId, $callbackQuery);
         } elseif (str_starts_with($data, 'confirm_email_change:')) {
@@ -512,6 +601,65 @@ class TelegramUpdateHandler
         }
 
         return true;
+    }
+
+    /**
+     | Telegram orqali 1-bosishda kirishni tasdiqlash.
+     */
+    private function handleTelegramLoginConfirm(int $chatId, string $token, string $callbackId): void
+    {
+        $verification = TelegramVerification::query()
+            ->where('token', $token)
+            ->where('purpose', TelegramVerification::PURPOSE_LOGIN)
+            ->where('status', TelegramVerification::STATUS_PENDING)
+            ->first();
+
+        if (! $verification || $verification->isExpired()) {
+            if ($verification) {
+                $verification->update(['status' => TelegramVerification::STATUS_EXPIRED]);
+            }
+            $this->telegram->answerCallbackQuery($callbackId, 'Havola eskirgan.');
+            $this->telegram->sendMessage($chatId, "⚠️ Kirish havolasi eskirgan. Saytga qaytib qayta urinib ko'ring.");
+
+            return;
+        }
+
+        if ($verification->telegram_chat_id && (int) $verification->telegram_chat_id !== $chatId) {
+            $this->telegram->answerCallbackQuery($callbackId, 'Ruxsat etilmagan.');
+
+            return;
+        }
+
+        $verification->update([
+            'status' => TelegramVerification::STATUS_VERIFIED,
+            'telegram_chat_id' => $chatId,
+            'verified_at' => now(),
+        ]);
+
+        $this->telegram->answerCallbackQuery($callbackId, 'Kirish tasdiqlandi!');
+        $this->telegram->sendMessage($chatId,
+            "✅ <b>Kirish tasdiqlandi!</b>\n\n"
+            ."Saytga qaytishingiz mumkin — siz avtomatik tizimga kiritilasiz."
+        );
+    }
+
+    /**
+     | Telegram orqali kirishni bekor qilish.
+     */
+    private function handleTelegramLoginCancel(int $chatId, string $token, string $callbackId): void
+    {
+        $verification = TelegramVerification::query()
+            ->where('token', $token)
+            ->where('purpose', TelegramVerification::PURPOSE_LOGIN)
+            ->where('status', TelegramVerification::STATUS_PENDING)
+            ->first();
+
+        if ($verification && (! $verification->telegram_chat_id || (int) $verification->telegram_chat_id === $chatId)) {
+            $verification->update(['status' => TelegramVerification::STATUS_EXPIRED]);
+        }
+
+        $this->telegram->answerCallbackQuery($callbackId, 'Bekor qilindi.');
+        $this->telegram->sendMessage($chatId, "❌ Saytga kirish so'rovi bekor qilindi.");
     }
 
     /**

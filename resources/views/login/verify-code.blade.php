@@ -112,8 +112,8 @@
 
   <section class="tg-verify-hero">
     <div class="container">
-      <h1>Telegram orqali tasdiqlash</h1>
-      <p>Telefon raqamingizni Telegram bot orqali tasdiqlang</p>
+      <h1>{{ !empty($isDirectLogin) ? 'Telegram orqali kirish' : 'Telegram orqali tasdiqlash' }}</h1>
+      <p>{{ !empty($isDirectLogin) ? 'Telegram botimiz orqali hisobingizga bir bosishda kiring yoki yangi hisob oching' : 'Telefon raqamingizni Telegram bot orqali tasdiqlang' }}</p>
     </div>
   </section>
 
@@ -123,7 +123,7 @@
         <div class="tg-verify-card-icon">
           <i class="fa-brands fa-telegram"></i>
         </div>
-        <h2>Tasdiqlash kerak</h2>
+        <h2>{{ !empty($isDirectLogin) ? 'Telegram bilan tasdiqlang' : 'Tasdiqlash kerak' }}</h2>
         <p class="tg-subtitle">Quyidagi tugmani bosib, Telegram'da tasdiqlang</p>
 
         @php
@@ -152,12 +152,20 @@
         </div>
 
         {{-- Qo'llanma --}}
-        <ol class="tg-steps">
-          <li><span class="step-num">1</span><span>Telegram'da ochish tugmasini bosing</span></li>
-          <li><span class="step-num">2</span><span>Botga <strong>/start</strong> yuboring</span></li>
-          <li><span class="step-num">3</span><span><strong>"📱 Telefon raqamni ulashish"</strong> tugmasini bosing</span></li>
-          <li><span class="step-num">4</span><span>Raqamingizni ulang</span></li>
-        </ol>
+        @if (!empty($isDirectLogin))
+          <ol class="tg-steps">
+            <li><span class="step-num">1</span><span>Telegram'da ochish tugmasini bosing (yoki QR skanerlang)</span></li>
+            <li><span class="step-num">2</span><span>Botga <strong>/start</strong> yuboring</span></li>
+            <li><span class="step-num">3</span><span>Hisobingiz ulangan bo'lsa <strong>"✅ Ha, saytga kirish"</strong> tugmasini, aks holda <strong>"📱 Telefon raqamni ulashish"</strong> tugmasini bosing</span></li>
+          </ol>
+        @else
+          <ol class="tg-steps">
+            <li><span class="step-num">1</span><span>Telegram'da ochish tugmasini bosing</span></li>
+            <li><span class="step-num">2</span><span>Botga <strong>/start</strong> yuboring</span></li>
+            <li><span class="step-num">3</span><span><strong>"📱 Telefon raqamni ulashish"</strong> tugmasini bosing</span></li>
+            <li><span class="step-num">4</span><span>Raqamingizni ulang</span></li>
+          </ol>
+        @endif
 
         <a href="{{ route($mode === 'login' ? 'login' : 'register') }}" class="tg-verify-back">
           <i class="fa-solid fa-arrow-left"></i> Orqaga qaytish

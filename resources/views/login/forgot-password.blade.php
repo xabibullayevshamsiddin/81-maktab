@@ -1,80 +1,70 @@
 <x-layouts.main :title="__('auth_pages.forgot.page_title')">
   @push('page_styles')
     <style>
-      .phone-input-wrap {
+      .smart-id-wrap {
         display: flex;
         align-items: stretch;
         border: 1.5px solid var(--border, #e2e8f0);
-        border-radius: 12px;
+        border-radius: 14px;
         overflow: hidden;
         background: var(--surface, #fff);
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
         min-height: 52px;
-        height: auto;
         width: 100%;
         box-sizing: border-box;
       }
-      .phone-input-wrap:focus-within {
+      .smart-id-wrap:focus-within {
         border-color: var(--primary, #3b82f6);
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
       }
-      .phone-prefix {
+      .smart-id-prefix {
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 0 10px 0 12px;
-        margin: 0;
+        gap: 6px;
+        padding: 0 12px;
         font-size: 14px;
         font-weight: 800;
-        color: var(--primary, #3b82f6);
+        color: var(--primary, #2563eb);
         background: rgba(59, 130, 246, 0.08);
+        border-right: 1px solid var(--border, #e2e8f0);
         user-select: none;
         white-space: nowrap;
-        letter-spacing: 0.3px;
         min-height: 52px;
         box-sizing: border-box;
       }
-      :root[data-theme='dark'] .phone-prefix {
-        background: rgba(99, 102, 241, 0.15);
-        color: #a5b4fc;
+      .smart-id-wrap.is-email .smart-id-code {
+        display: none;
       }
-      .phone-input-wrap .phone-input {
+      .smart-id-wrap .smart-id-input {
         flex: 1;
         border: none !important;
         outline: none !important;
         background: transparent !important;
         border-radius: 0 !important;
-        padding: 14px !important;
+        padding: 14px 16px !important;
         box-shadow: none !important;
         color: var(--text, #1e293b);
         min-width: 0;
-        height: 100%;
         font-size: 15px;
         min-height: 52px;
         box-sizing: border-box;
       }
-      .phone-input-wrap .phone-input::placeholder {
-        color: var(--muted, #94a3b8);
-        opacity: 0.6;
+      :root[data-theme='dark'] .smart-id-wrap {
+        background: rgba(15, 23, 42, 0.65);
+        border-color: rgba(148, 163, 184, 0.22);
       }
-      .phone-input-wrap .phone-prefix {
-        border-radius: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
+      :root[data-theme='dark'] .smart-id-prefix {
+        background: rgba(56, 189, 248, 0.1);
+        border-right-color: rgba(148, 163, 184, 0.18);
+        color: #e2e8f0;
       }
-      :root[data-theme='dark'] .phone-input-wrap {
-        background: rgba(30, 41, 59, 0.6);
-        border-color: rgba(99, 102, 241, 0.25);
-      }
-      :root[data-theme='dark'] .phone-input-wrap:focus-within {
-        border-color: #6366f1;
-        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
-      }
-      :root[data-theme='dark'] .phone-input-wrap .phone-input {
-        color: #f1f5f9;
+      :root[data-theme='dark'] .smart-id-wrap .smart-id-input {
+        color: #f8fafc;
       }
     </style>
   @endpush
+
   <section class="signin-hero">
     <div class="container">
       <h1>{{ __('auth_pages.forgot.hero_title') }}</h1>
@@ -98,39 +88,28 @@
 
         <form action="{{ route('password.forgot.send') }}" method="POST" class="signin-form">
           @csrf
-          <label for="forgot-phone">{{ __('auth_pages.forgot.phone') }}</label>
-          <div class="phone-input-wrap">
-            <span class="phone-prefix">+998</span>
+          <label for="forgot-identifier">{{ __('auth_pages.login.identifier') }}</label>
+          <div class="smart-id-wrap" id="forgot-id-wrap">
+            <span class="smart-id-prefix" aria-hidden="true">
+              <i class="fa-solid fa-phone" id="forgot-id-icon"></i>
+              <span class="smart-id-code">+998</span>
+            </span>
             <input
-              type="tel"
-              id="forgot-phone"
-              name="phone"
-              value="{{ old('phone', $phone ?? '') }}"
-              placeholder="90 123 45 67"
+              type="text"
+              id="forgot-identifier"
+              name="identifier"
+              value="{{ old('identifier', old('phone', $identifier ?? ($phone ?? ''))) }}"
+              placeholder="{{ __('auth_pages.login.identifier_placeholder') }}"
               required
-              autocomplete="tel"
-              inputmode="tel"
-              class="phone-input"
-              oninput="this.value=this.value.replace(/^\+?998/,'').replace(/[^\d\s\-]/g,'').trim()"
+              autocomplete="username"
+              class="smart-id-input"
             />
           </div>
-          <script>
-            (function() {
-              var phoneInput = document.getElementById('forgot-phone');
-              if (!phoneInput) return;
-              var form = phoneInput.closest('form');
-              if (form) {
-                form.addEventListener('submit', function() {
-                  var v = phoneInput.value.replace(/[^\d]/g, '');
-                  if (v.length === 9 && !v.startsWith('998')) {
-                    phoneInput.value = '+998' + v;
-                  }
-                });
-              }
-            })();
-          </script>
+          @error('identifier')
+            <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
+          @enderror
           @error('phone')
-            <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
+            <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
           @enderror
 
           <button class="btn" type="submit">{{ __('auth_pages.forgot.submit') }}</button>
@@ -146,4 +125,43 @@
       </div>
     </div>
   </main>
-</x-loyouts.main>
+
+  <script>
+    (function() {
+      var input = document.getElementById('forgot-identifier');
+      var wrap = document.getElementById('forgot-id-wrap');
+      var icon = document.getElementById('forgot-id-icon');
+      if (!input || !wrap) return;
+
+      function syncMode() {
+        var val = input.value.trim();
+        var isEmailLike = /[a-zA-Z@]/.test(val);
+        if (isEmailLike) {
+          wrap.classList.add('is-email');
+          if (icon) icon.className = 'fa-regular fa-envelope';
+        } else {
+          wrap.classList.remove('is-email');
+          if (icon) icon.className = 'fa-solid fa-phone';
+          if (/^\+?998/.test(val)) {
+            input.value = val.replace(/^\+?998\s*/, '');
+          }
+        }
+      }
+
+      input.addEventListener('input', syncMode);
+      syncMode();
+
+      if (input.form) {
+        input.form.addEventListener('submit', function() {
+          var val = input.value.trim();
+          if (!/[a-zA-Z@]/.test(val)) {
+            var digits = val.replace(/[^\d]/g, '');
+            if (digits.length === 9 && !digits.startsWith('998')) {
+              input.value = '+998' + digits;
+            }
+          }
+        });
+      }
+    })();
+  </script>
+</x-layouts.main>
