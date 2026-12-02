@@ -29,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
         StorageHelper::ensureDirectories();
         $this->registerMediaDatabaseDisk();
         $this->forceLocalPublicRootUrl();
+        $this->forceProductionHttpsScheme();
         $this->applyRuntimeMailConfiguration();
 
         Paginator::useBootstrapFive();
@@ -66,6 +67,18 @@ class AppServiceProvider extends ServiceProvider
 
         if ($appUrl !== '') {
             URL::forceRootUrl(rtrim($appUrl, '/'));
+        }
+    }
+
+    private function forceProductionHttpsScheme(): void
+    {
+        if (app()->environment(['local', 'testing'])) {
+            return;
+        }
+
+        $appUrl = trim((string) config('app.url', ''));
+        if (Str::startsWith(strtolower($appUrl), 'https://')) {
+            URL::forceScheme('https');
         }
     }
 

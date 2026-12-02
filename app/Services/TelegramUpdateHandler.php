@@ -45,9 +45,9 @@ class TelegramUpdateHandler
                 $verification->update(['status' => TelegramVerification::STATUS_EXPIRED]);
             }
 
-            $baseUrl = rtrim((string) config('app.url', 'https://81-school.elitemc.uz'), '/');
+            $baseUrl = rtrim((string) config('app.url', 'https://81-school.uz'), '/');
             if ($baseUrl === '' || str_contains($baseUrl, 'localhost')) {
-                $baseUrl = 'https://81-school.elitemc.uz';
+                $baseUrl = 'https://81-school.uz';
             }
 
             $this->telegram->sendMessage(
@@ -83,9 +83,9 @@ class TelegramUpdateHandler
      */
     public function handleStartGeneric(int $chatId): void
     {
-        $baseUrl = rtrim((string) config('app.url', 'https://81-school.elitemc.uz'), '/');
+        $baseUrl = rtrim((string) config('app.url', 'https://81-school.uz'), '/');
         if ($baseUrl === '' || str_contains($baseUrl, 'localhost')) {
-            $baseUrl = 'https://81-school.elitemc.uz';
+            $baseUrl = 'https://81-school.uz';
         }
 
         $text = "👋 <b>Assalomu alaykum!</b>\n\n"

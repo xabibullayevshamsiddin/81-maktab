@@ -9,7 +9,7 @@ return [
             'description' => '81-sonli maktab - zamonaviy ta\'lim, kuchli qadriyatlar va o\'quvchi muvaffaqiyati uchun xizmat qiladi.',
             'separator' => ' | ',
             'keywords' => ['maktab', 'ta\'lim', '81-maktab', 'o\'quvchilar', 'o\'zbekiston'],
-            'canonical' => true,
+            'canonical' => 'current',
             'robots' => 'index, follow',
         ],
         'webmaster_tags' => [
@@ -23,7 +23,7 @@ return [
         'defaults' => [
             'title' => '81-IDUM - 81-sonli Maktab',
             'description' => '81-sonli maktab - zamonaviy ta\'lim, kuchli qadriyatlar va o\'quvchi muvaffaqiyati uchun xizmat qiladi.',
-            'url' => true,
+            'url' => 'current',
             'type' => 'website',
             'site_name' => '81-IDUM',
             'images' => [],
@@ -38,7 +38,7 @@ return [
         'defaults' => [
             'title' => '81-IDUM - 81-sonli Maktab',
             'description' => '81-sonli maktab - zamonaviy ta\'lim, kuchli qadriyatlar va o\'quvchi muvaffaqiyati uchun xizmat qiladi.',
-            'url' => true,
+            'url' => 'current',
             'type' => 'EducationalOrganization',
             'images' => [],
         ],
