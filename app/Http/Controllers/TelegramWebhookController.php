@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\TelegramVerification;
+use App\Services\TelegramAdminToolkit;
 use App\Services\TelegramService;
 use App\Services\TelegramUpdateHandler;
 use Illuminate\Http\JsonResponse;
@@ -94,6 +95,22 @@ class TelegramWebhookController extends Controller
 
                 if (str_starts_with($text, '/help')) {
                     $this->handler->handleHelpCommand($chatId);
+
+                    return response()->json(['ok' => true]);
+                }
+
+                $baseCommand = strtolower((string) preg_replace('/@\S+$/', '', strtok($text, ' ') ?: ''));
+                if (in_array($baseCommand, ['/admin', '/backup', '/server', '/holat', '/stats', '/clearcache', '/errors', '/expiredonors'], true)) {
+                    $toolkit = app(TelegramAdminToolkit::class);
+                    match ($baseCommand) {
+                        '/admin' => $toolkit->sendAdminMenu($chatId),
+                        '/backup' => $toolkit->handleBackupCommand($chatId),
+                        '/server', '/holat' => $toolkit->handleServerStatusCommand($chatId),
+                        '/stats' => $toolkit->handleStatsCommand($chatId),
+                        '/clearcache' => $toolkit->handleClearCacheCommand($chatId),
+                        '/errors' => $toolkit->handleErrorsCommand($chatId),
+                        '/expiredonors' => $toolkit->handleExpireDonorsCommand($chatId),
+                    };
 
                     return response()->json(['ok' => true]);
                 }

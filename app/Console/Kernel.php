@@ -26,11 +26,21 @@ class Kernel extends ConsoleKernel
         // Donor muddati tugashidan oldin ogohlantirish — kuniga 1 marta (ertalab 9:00)
         $schedule->command('donors:warn-expiring')->dailyAt('09:00');
 
+        // Kunlik baza zaxirasini soat 04:00 da (Toshkent vaqti) admin Telegramiga yuborish
+        $backupTime = (string) config('telegram.backup_time', '04:00');
+        if (! preg_match('/^\d{2}:\d{2}$/', $backupTime)) {
+            $backupTime = '04:00';
+        }
+        $schedule->command('db:backup-telegram --trigger=scheduled')
+            ->dailyAt($backupTime)
+            ->timezone('Asia/Tashkent')
+            ->withoutOverlapping();
+
         // Kunlik statistika hisoboti — har kuni ertalab 8:00
-        $schedule->command('stats:send-report --period=daily')->dailyAt('08:00');
+        $schedule->command('stats:send-report --period=daily')->dailyAt('08:00')->timezone('Asia/Tashkent');
 
         // Haftalik statistika hisoboti — har dushanba ertalab 8:00
-        $schedule->command('stats:send-report --period=weekly')->weeklyOn(1, '08:00');
+        $schedule->command('stats:send-report --period=weekly')->weeklyOn(1, '08:00')->timezone('Asia/Tashkent');
 
         // Telegram getUpdates polling — webhook faol bo'lsa ishlamaydi
         // Agar webhook o'chirilgan bo'lsa, quyidagini yoqing:

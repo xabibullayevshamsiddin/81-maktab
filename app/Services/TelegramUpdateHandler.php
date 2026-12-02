@@ -417,6 +417,17 @@ class TelegramUpdateHandler
                 ."━━━━━━━━━━━━━━━━━━━━\n\n"
                 ."💡 Buyruqni guruh chatida yuborishingiz mumkin.";
 
+            if ($this->telegram->isAdminChat($chatId)) {
+                $text .= "\n\n🛡 <b>Admin buyruqlari:</b>\n"
+                    ."/admin — Admin boshqaruv menyusi\n"
+                    ."/backup — Hozir baza zaxirasini olish\n"
+                    ."/server — Server va baza holati\n"
+                    ."/stats — Jonli statistika\n"
+                    ."/errors — Oxirgi server xatolari\n"
+                    ."/clearcache — Keshni tozalash\n"
+                    ."/expiredonors — Muddati tugagan donorlarni tozalash";
+            }
+
             $this->telegram->sendMessage($chatId, $text);
         } catch (\Throwable $e) {
             Log::error('Telegram handleHelpCommand failed', [
@@ -493,6 +504,9 @@ class TelegramUpdateHandler
         } elseif (str_starts_with($data, 'reject_enrollment:')) {
             $enrollmentId = (int) substr($data, strlen('reject_enrollment:'));
             $this->handleEnrollmentDecision($chatId, $enrollmentId, false, $callbackId, $callbackQuery);
+        } elseif (str_starts_with($data, 'admin_cmd:')) {
+            $action = substr($data, strlen('admin_cmd:'));
+            app(TelegramAdminToolkit::class)->handleAdminCallback($action, $chatId, $callbackId);
         } else {
             return false;
         }

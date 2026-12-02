@@ -16,6 +16,11 @@ return [
     'bot_token' => env('TELEGRAM_BOT_TOKEN', ''),
     'bot_username' => ltrim((string) env('TELEGRAM_BOT_USERNAME', ''), '@'),
     'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET', ''),
+    'admin_chat_id' => (string) env('TELEGRAM_ADMIN_CHAT_ID', ''),
+    'backup_enabled' => filter_var(env('TELEGRAM_BACKUP_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+    'backup_time' => (string) env('TELEGRAM_BACKUP_TIME', '04:00'),
+    'error_alerts_enabled' => filter_var(env('TELEGRAM_ERROR_ALERTS_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+    'cron_secret' => (string) env('TELEGRAM_CRON_SECRET', env('TELEGRAM_WEBHOOK_SECRET', '')),
 
     /*
     |--------------------------------------------------------------------------

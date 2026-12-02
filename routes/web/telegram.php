@@ -1,10 +1,17 @@
 <?php
 
+use App\Http\Controllers\CronController;
 use App\Http\Controllers\TelegramWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('telegram/webhook/{secret}', [TelegramWebhookController::class, 'handle'])
     ->name('telegram.webhook');
+
+Route::match(['get', 'post'], 'cron/backup/{secret}', [CronController::class, 'backup'])
+    ->name('cron.backup');
+
+Route::match(['get', 'post'], 'cron/tick/{secret}', [CronController::class, 'tick'])
+    ->name('cron.tick');
 
 Route::get('telegram/status/{token}', [TelegramWebhookController::class, 'status'])
     ->name('telegram.status')

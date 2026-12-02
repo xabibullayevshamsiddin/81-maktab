@@ -2,9 +2,16 @@
 
 namespace App\Exceptions;
 
+use App\Services\TelegramAdminToolkit;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Exceptions\PostTooLargeException;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -26,7 +33,25 @@ class Handler extends ExceptionHandler
     public function register(): void
     {
         $this->reportable(function (Throwable $e) {
-            //
+            if (
+                $e instanceof ValidationException
+                || $e instanceof AuthenticationException
+                || $e instanceof AuthorizationException
+                || $e instanceof ModelNotFoundException
+                || $e instanceof TokenMismatchException
+                || $e instanceof ExamAccessDeniedException
+                || $e instanceof ExamResourceMismatchException
+                || $e instanceof ExamStateException
+                || ($e instanceof HttpExceptionInterface && $e->getStatusCode() < 500)
+            ) {
+                return;
+            }
+
+            try {
+                app(TelegramAdminToolkit::class)->notifyCriticalException($e);
+            } catch (Throwable) {
+                // Never cascade errors from Telegram alerting
+            }
         });
 
         $this->reportable(function (ExamAccessDeniedException $exception): void {

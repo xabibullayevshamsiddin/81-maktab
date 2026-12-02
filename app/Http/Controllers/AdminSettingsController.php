@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Jobs\SendTelegramBroadcast;
 use App\Models\SiteSetting;
 use App\Models\User;
+use App\Services\DatabaseBackupService;
+use App\Services\TelegramAdminToolkit;
+use App\Services\TelegramService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -26,6 +29,10 @@ class AdminSettingsController extends Controller
         'groq_api_key',
         'groq_model',
         'gemini_api_key',
+        'telegram_admin_chat_id',
+        'telegram_backup_enabled',
+        'telegram_backup_time',
+        'telegram_error_alerts_enabled',
     ];
 
     private const LOCKABLE_PAGES = [
@@ -46,13 +53,27 @@ class AdminSettingsController extends Controller
         $defaults = [
             'global_chat_enabled' => '1',
             'ai_chat_enabled' => '1',
+            'telegram_admin_chat_id' => (string) config('telegram.admin_chat_id', ''),
+            'telegram_backup_enabled' => config('telegram.backup_enabled', true) ? '1' : '0',
+            'telegram_backup_time' => (string) config('telegram.backup_time', '04:00'),
+            'telegram_error_alerts_enabled' => config('telegram.error_alerts_enabled', true) ? '1' : '0',
         ];
         $settings = [];
         foreach (self::KEYS as $key) {
-            $settings[$key] = SiteSetting::get($key, $defaults[$key] ?? '');
+            $value = SiteSetting::get($key, null);
+            $settings[$key] = ($value !== null && $value !== '') ? $value : ($defaults[$key] ?? '');
         }
 
-        return view('admin.settings.index', compact('settings'));
+        $backupStatus = [
+            'last_at' => SiteSetting::get('last_telegram_backup_at'),
+            'last_status' => SiteSetting::get('last_telegram_backup_status'),
+            'last_file' => SiteSetting::get('last_telegram_backup_file'),
+            'last_size' => SiteSetting::get('last_telegram_backup_size'),
+            'last_error' => SiteSetting::get('last_telegram_backup_error'),
+            'resolved_chat_id' => app(TelegramService::class)->resolveAdminChatId(),
+        ];
+
+        return view('admin.settings.index', compact('settings', 'backupStatus'));
     }
 
     public function pageLocks()
@@ -125,9 +146,18 @@ class AdminSettingsController extends Controller
             'groq_api_key' => ['nullable', 'string', 'max:255'],
             'groq_model' => ['nullable', 'string', 'max:120'],
             'gemini_api_key' => ['nullable', 'string', 'max:255'],
+            'telegram_admin_chat_id' => ['nullable', 'regex:/^-?\d{5,20}$/'],
+            'telegram_backup_enabled' => ['nullable', 'string', 'in:1,0'],
+            'telegram_backup_time' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
+            'telegram_error_alerts_enabled' => ['nullable', 'string', 'in:1,0'],
         ]);
 
-        $toggleKeys = ['global_chat_enabled', 'ai_chat_enabled'];
+        $toggleKeys = [
+            'global_chat_enabled',
+            'ai_chat_enabled',
+            'telegram_backup_enabled',
+            'telegram_error_alerts_enabled',
+        ];
 
         foreach (self::KEYS as $key) {
             if (in_array($key, $toggleKeys, true)) {
@@ -257,5 +287,47 @@ class AdminSettingsController extends Controller
     {
         \App\Models\SiteAnnouncement::deactivateAll();
         return back()->with('success', 'Sayt e\'loni o\'chirildi.');
+    }
+
+    /**
+     * Hozirning o'zida ma'lumotlar bazasi zaxirasini Telegram admin chatiga yuborish.
+     */
+    public function telegramBackupNow(DatabaseBackupService $backupService)
+    {
+        $result = $backupService->sendBackupToTelegram(null, 'admin_panel');
+
+        return redirect()
+            ->route('admin.settings.index')
+            ->with($result['ok'] ? 'success' : 'error', $result['message']);
+    }
+
+    /**
+     * Admin Telegram chatiga boshqaruv menyusi bilan test xabar yuborish.
+     */
+    public function telegramTestAdmin(TelegramService $telegram, TelegramAdminToolkit $toolkit)
+    {
+        $chatId = $telegram->resolveAdminChatId();
+        if ($chatId === null) {
+            return redirect()
+                ->route('admin.settings.index')
+                ->with('error', 'TELEGRAM_ADMIN_CHAT_ID kiritilmagan.');
+        }
+
+        $sent = $telegram->sendMessage(
+            $chatId,
+            "✅ <b>Admin Telegram ulanishi muvaffaqiyatli!</b>\n"
+            ."━━━━━━━━━━━━━━━━━━━━\n"
+            .'🕒 Vaqt: <b>'.now('Asia/Tashkent')->format('d.m.Y H:i:s')."</b> (Toshkent)\n"
+            ."🆔 Chat ID: <code>{$chatId}</code>\n\n"
+            ."Har kuni soat <b>".htmlspecialchars((string) (SiteSetting::get('telegram_backup_time', '') ?: config('telegram.backup_time', '04:00')))."</b> da baza zaxirasi shu chatga avtomatik yuboriladi.\n"
+            ."Boshqaruv uchun /admin buyrug'ini bosing.",
+            $toolkit->adminMenuMarkup()
+        );
+
+        return redirect()
+            ->route('admin.settings.index')
+            ->with($sent !== null ? 'success' : 'error', $sent !== null
+                ? "Test xabar admin Telegramiga ({$chatId}) yuborildi."
+                : 'Telegramga yuborib bo\'lmadi. Botga avval /start bosilganini tekshiring.');
     }
 }
