@@ -2001,7 +2001,9 @@ body {
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
-    margin-left: auto !important;
+    order: 4 !important;
+    margin-left: 0 !important;
+    flex: 0 0 auto !important;
     flex-shrink: 0 !important;
   }
 
@@ -2012,10 +2014,33 @@ body {
   .login.desktop-header-tools {
     display: inline-flex !important;
     align-items: center !important;
+    flex-wrap: nowrap !important;
     flex-shrink: 0 !important;
-    gap: 6px !important;
+    gap: 8px !important;
     order: 3 !important;
     margin-left: auto !important;
+  }
+
+  .login.desktop-header-tools .nav-dropdown--bomba-locale {
+    width: auto !important;
+    margin: 0 !important;
+    flex: 0 0 auto !important;
+  }
+
+  .login.desktop-header-tools .nav-dropdown--bomba-locale .nav-dropdown-toggle {
+    width: auto !important;
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+  }
+
+  .login.desktop-header-tools .nav-dropdown--bomba-locale .nav-dropdown-menu {
+    position: absolute !important;
+    top: calc(100% + 10px) !important;
+    right: 0 !important;
+    left: auto !important;
+    width: 210px !important;
   }
 
   .desktop-only {
@@ -2023,16 +2048,21 @@ body {
   }
 
   .desktop-header-tools .theme-toggle {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    flex: 0 0 36px !important;
   }
 
   .desktop-header-tools .btn,
   .desktop-header-tools .btn-outline {
-    min-height: 34px !important;
-    padding: 7px 10px !important;
-    font-size: 12px !important;
+    width: auto !important;
+    min-width: max-content !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    min-height: 36px !important;
+    padding: 7px 14px !important;
+    font-size: 13px !important;
   }
 
 
@@ -2174,12 +2204,45 @@ body {
   .footer-desc {
     max-width: none !important;
   }
+
+  .footer-bottom {
+    padding: 26px 20px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  html,
+  body,
+  .site-shell {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    overflow-x: clip !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 960px) {
+  .teacher {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 28px !important;
+  }
+
+  .teacher-content,
+  .home-teacher-stats-grid,
+  .about-modern {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .teacher-img {
+    width: min(100%, 460px) !important;
+    max-width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
 }
 
 @media (min-width: 768px) and (max-width: 860px) {
   .header-main {
     gap: 8px !important;
-    padding-inline: 10px !important;
+    padding-inline: 12px !important;
   }
 
   #site-nav .nav-link {
@@ -2189,7 +2252,8 @@ body {
 
   .desktop-header-tools .btn,
   .desktop-header-tools .btn-outline {
-    padding-inline: 8px !important;
+    padding-inline: 12px !important;
+    font-size: 12.5px !important;
   }
 
   .card-home,
@@ -2986,11 +3050,13 @@ button.is-loading::after {
 
 /* ===== About Hero V2 — Two-column with 3D School Building ===== */
 .about-hero-v2 {
-  padding-top: 140px;
+  padding-top: 184px;
   padding-bottom: 80px;
   min-height: 70vh;
   display: flex;
   align-items: center;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .about-hero-grid {
@@ -3372,6 +3438,7 @@ button.is-loading::after {
 
   .about-hero-visual {
     order: -1;
+    padding-top: 18px;
   }
 
   .about-hero-3d-scene {
@@ -3402,7 +3469,7 @@ button.is-loading::after {
 
 /* ===== News Hero V2 — Reusable two-column with 3D SVG ===== */
 .news-hero-v2 {
-  padding-top: 140px;
+  padding-top: 184px;
   padding-bottom: 80px;
   min-height: 70vh;
   display: flex;
@@ -3987,7 +4054,8 @@ button.is-loading::after {
 
 :root[data-theme='light'] .toast-error .toast-icon,
 :root[data-theme='light'] .toast-danger .toast-icon {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05))
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05));
+}
 
 /* ====================================================================
    MOBILE OPTIMIZATIONS — 3D Icons & Cursor
@@ -4678,4 +4746,52 @@ body.shield-active .exam-anti-copy {
   height: 100vh !important;
   position: fixed !important;
   inset: 0 !important;
+}
+
+/* Keyboard navigation */
+.site-skip-link {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  z-index: 2147483647;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #fff;
+  font-weight: 700;
+  transform: translateY(-160%);
+}
+
+.site-skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+body :is(a, button, summary, input, select, textarea):focus-visible {
+  outline: 3px solid #0d9488;
+  outline-offset: 3px;
+}
+
+#site-content {
+  scroll-margin-top: var(--fixed-header-clearance, 108px);
+}
+
+@media (max-width: 576px) {
+  .page-home:has(.top-banner) .hero {
+    min-height: calc(100dvh - 174px) !important;
+  }
+
+  .page-home .hero-title.hero-title-3d .hero-title-top {
+    font-size: clamp(2.1rem, 9vw, 2.6rem) !important;
+    line-height: 1.08;
+  }
+
+  .page-home .hero-title.hero-title-3d .hero-title-main {
+    font-size: clamp(2.25rem, 10vw, 3rem) !important;
+    line-height: 1.06;
+  }
+
+  .page-home .hero-title.hero-title-3d .word-3d,
+  .page-home .hero-title.hero-title-3d .char-3d {
+    font-size: inherit !important;
+  }
 }
