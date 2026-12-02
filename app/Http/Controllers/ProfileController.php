@@ -1160,9 +1160,9 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->isDonor()) {
+        if (! $user->canCustomizeAppearance()) {
             return redirect()->route("profile.show", ["panel" => "appearance"])
-                ->with("error", "Ko'rinishni sozlash faqat donorlar uchun.")
+                ->with("error", "Ko'rinishni sozlash faqat donorlar va adminlar uchun.")
                 ->with("toast_type", "error");
         }
 
@@ -1184,13 +1184,13 @@ class ProfileController extends Controller
         ]);
 
         // Tema tanlash — server-side ruxsat tekshiruvi.
-        $theme = $user->effectiveTheme() ?: $user->donation_rank;
+        $theme = $user->effectiveTheme() ?: ($user->isDonor() ? $user->donation_rank : null);
         if (!empty($data["donor_theme"]) && \App\Models\Donation::themeAllowedForUser($data["donor_theme"], $user)) {
-            $theme = $data["donor_theme"];
+            $theme = $data["donor_theme"] === 'plain' ? null : $data["donor_theme"];
         }
 
         // Tema rangini username_color uchun olamiz
-        $themeConfig = \App\Models\Donation::themeConfig($theme);
+        $themeConfig = $theme ? \App\Models\Donation::themeConfig($theme) : null;
         $themeColor = $themeConfig["badge_color"] ?? null;
 
         // status_emoji — faqat 1 ta visual emoji ruxsat
@@ -1208,8 +1208,8 @@ class ProfileController extends Controller
             "badge_style"            => $data["badge_style"] ?? $user->badge_style,
             "comment_style"          => $data["comment_style"] ?? $user->comment_style,
             "chat_style"             => $data["chat_style"] ?? $user->chat_style,
-            "show_expiry_badge"      => $data["show_expiry_badge"] ?? $user->show_expiry_badge,
-            "name_font_weight"       => $data["name_font_weight"] ?? $user->name_font_weight,
+            "show_expiry_badge"      => $data["show_expiry_badge"] ?? $user->show_expiry_badge ?? '1',
+            "name_font_weight"       => $data["name_font_weight"] ?? $user->name_font_weight ?? '700',
             "name_font_family"       => array_key_exists('name_font_family', $data) ? $data['name_font_family'] : $user->name_font_family,
             "donor_cursor_animation" => $data["donor_cursor_animation"] ?? false,
             "donor_cursor_type"      => $data["donor_cursor_type"] ?? null,
@@ -1220,7 +1220,7 @@ class ProfileController extends Controller
             "donor_text_selection"   => (function() use ($request, $user) {
                 $val = $request->input('donor_text_selection', 'off');
                 $allowed = ['off', 'blue', 'purple', 'cyan', 'gold', 'rose', 'emerald'];
-                return ($user->isDonor() && in_array($val, $allowed)) ? $val : 'off';
+                return ($user->canCustomizeAppearance() && in_array($val, $allowed)) ? $val : 'off';
             })(),
         ]);
 

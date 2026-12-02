@@ -109,8 +109,74 @@ class DonorExpirationPerksTest extends TestCase
         $this->assertNull($admin->donorCommentStyle());
         $this->assertNull($admin->donorChatStyle());
         $this->assertFalse($admin->donorCanEmoji());
-        $this->assertFalse(Donation::themeAllowedForUser('admin-gold', $admin));
+        // Admin temalari (Gold/Royal/Phoenix) adminlar uchun donatsiz ham ochiq qoladi,
+        // lekin pullik donor temalari (VIP/Premium/Supporter) qulflanadi.
+        $this->assertTrue(Donation::themeAllowedForUser('admin-gold', $admin));
+        $this->assertTrue(Donation::themeAllowedForUser('admin-royal', $admin));
+        $this->assertTrue(Donation::themeAllowedForUser('admin-phoenix', $admin));
         $this->assertFalse(Donation::themeAllowedForUser(Donation::RANK_VIP, $admin));
+        $this->assertFalse(Donation::themeAllowedForUser(Donation::RANK_PREMIUM, $admin));
+        $this->assertFalse(Donation::themeAllowedForUser(Donation::RANK_SUPPORTER, $admin));
+    }
+
+    public function test_non_donor_admin_and_super_admin_can_use_admin_themes_and_survive_expire_sweep(): void
+    {
+        Role::query()->firstOrCreate(
+            ['name' => Role::NAME_ADMIN],
+            ['label' => 'Admin', 'level' => User::ROLE_HIERARCHY[User::ROLE_ADMIN], 'is_system' => true]
+        );
+
+        $superAdmin = User::factory()->create([
+            'role_id' => Role::where('name', Role::NAME_SUPER_ADMIN)->firstOrFail()->id,
+            'is_active' => true,
+            'donation_rank' => null,
+        ]);
+        $admin = User::factory()->create([
+            'role_id' => Role::where('name', Role::NAME_ADMIN)->firstOrFail()->id,
+            'is_active' => true,
+            'donation_rank' => null,
+        ]);
+        $normalUser = User::factory()->create([
+            'role_id' => Role::where('name', Role::NAME_USER)->firstOrFail()->id,
+            'is_active' => true,
+            'donation_rank' => null,
+        ]);
+
+        // Admin & Super Admin get admin themes without donation; paid donor themes remain locked
+        foreach ([$superAdmin, $admin] as $staff) {
+            $this->assertTrue(Donation::themeAllowedForUser('admin-gold', $staff));
+            $this->assertTrue(Donation::themeAllowedForUser('admin-royal', $staff));
+            $this->assertTrue(Donation::themeAllowedForUser('admin-phoenix', $staff));
+            $this->assertFalse(Donation::themeAllowedForUser(Donation::RANK_SUPPORTER, $staff));
+            $this->assertFalse(Donation::themeAllowedForUser(Donation::RANK_VIP, $staff));
+        }
+
+        // Normal user cannot access admin themes
+        $this->assertFalse(Donation::themeAllowedForUser('admin-gold', $normalUser));
+
+        // Super admin selects admin-gold + aurora background and saves via profile appearance endpoint
+        $this->actingAs($superAdmin)
+            ->put(route('profile.update-appearance'), [
+                'donor_theme' => 'admin-gold',
+                'profile_bg_style' => 'aurora',
+                'badge_style' => 'pill',
+                'name_font_weight' => '800',
+            ])
+            ->assertRedirect(route('profile.show', ['panel' => 'appearance']))
+            ->assertSessionHas('success');
+
+        $superAdmin->refresh();
+        $this->assertSame('admin-gold', $superAdmin->effectiveTheme());
+        $this->assertSame('profile-theme-admin-gold', $superAdmin->donorThemeClass());
+        $this->assertSame('aurora', $superAdmin->donorProfileBgStyle());
+        $this->assertStringContainsString('donor-badge--admin-gold', $superAdmin->donorBadgeHtml());
+
+        // Daily donations:expire sweep MUST NOT wipe the admin's chosen admin-gold theme
+        $this->artisan('donations:expire')->assertExitCode(0);
+
+        $superAdmin->refresh();
+        $this->assertSame('admin-gold', $superAdmin->profile_theme);
+        $this->assertSame('aurora', $superAdmin->profile_bg_style);
     }
 
     public function test_active_donor_retains_all_donor_visual_perks(): void
@@ -203,11 +269,12 @@ class DonorExpirationPerksTest extends TestCase
         $this->assertSame('💎', $activeDonor->status_emoji);
     }
 
-    public function test_expired_super_admin_cannot_update_donor_appearance(): void
+    public function test_expired_regular_user_cannot_update_donor_appearance_and_expired_admin_cannot_keep_paid_vip_theme(): void
     {
-        $expiredAdmin = $this->createUserWithAllDonorPerks(Role::NAME_SUPER_ADMIN, true);
+        $expiredUser = $this->createUserWithAllDonorPerks(Role::NAME_USER, true);
 
-        $response = $this->actingAs($expiredAdmin)->put(route('profile.update-appearance'), [
+        $response = $this->actingAs($expiredUser)->put(route('profile.update-appearance'), [
+            'donor_theme' => Donation::RANK_VIP,
             'name_font_family' => 'bungee',
             'status_emoji' => '🔥',
             'profile_bg_style' => 'aurora',
@@ -216,10 +283,19 @@ class DonorExpirationPerksTest extends TestCase
         $response->assertRedirect(route('profile.show', ['panel' => 'appearance']));
         $response->assertSessionHas('error');
 
+        $expiredUser->refresh();
+        $this->assertNull($expiredUser->name_font_family);
+        $this->assertNull($expiredUser->status_emoji);
+        $this->assertSame('plain', $expiredUser->profile_bg_style);
+
+        // Expired super admin trying to submit paid 'vip' theme is ignored (stays null/plain)
+        $expiredAdmin = $this->createUserWithAllDonorPerks(Role::NAME_SUPER_ADMIN, true);
+        $this->actingAs($expiredAdmin)->put(route('profile.update-appearance'), [
+            'donor_theme' => Donation::RANK_VIP,
+        ])->assertRedirect(route('profile.show', ['panel' => 'appearance']));
+
         $expiredAdmin->refresh();
-        $this->assertNull($expiredAdmin->name_font_family);
-        $this->assertNull($expiredAdmin->status_emoji);
-        $this->assertSame('plain', $expiredAdmin->profile_bg_style);
+        $this->assertNull($expiredAdmin->effectiveTheme());
     }
 
     public function test_active_donors_scope_excludes_expired_donors(): void

@@ -31,6 +31,13 @@ trait HasDonationRank
     /** @var array<string,mixed> instance-level memoize cache */
     private array $_donorCache = [];
 
+    public static function bootHasDonationRank(): void
+    {
+        static::saved(function ($model): void {
+            $model->_donorCache = [];
+        });
+    }
+
     public static function donorCustomizationDefaults(): array
     {
         return [
@@ -82,6 +89,24 @@ trait HasDonationRank
             $this->_donorCache['isDonor'] = $this->donation_rank !== null && !$this->isDonationExpired();
         }
         return $this->_donorCache['isDonor'];
+    }
+
+    /**
+     * Profil ko'rinishi (tema, fon, badge, shrift, kursor) ni sozlash huquqi:
+     * faol donorlar hamda admin/super adminlar.
+     */
+    public function canCustomizeAppearance(): bool
+    {
+        return $this->isDonor() || (method_exists($this, 'isAdmin') && $this->isAdmin());
+    }
+
+    /**
+     * Vizual ko'rinish effektlari (fon, kursor, shrift, badge, chat/izoh uslubi) faolmi?
+     * Faol donorlar yoki o'ziga ruxsat etilgan Admin temasini (Gold/Royal/Phoenix) tanlagan adminlar uchun.
+     */
+    public function hasVisualAppearance(): bool
+    {
+        return $this->isDonor() || (method_exists($this, 'isAdmin') && $this->isAdmin() && $this->effectiveTheme() !== null);
     }
 
     public function isDonationExpired(): bool
@@ -189,28 +214,32 @@ trait HasDonationRank
     public function effectiveTheme(): ?string
     {
         if (!array_key_exists('effectiveTheme', $this->_donorCache)) {
-            if (!$this->isDonor()) {
+            $selected = $this->profile_theme;
+            if ($selected === 'plain') {
                 $this->_donorCache['effectiveTheme'] = null;
                 return $this->_donorCache['effectiveTheme'];
             }
 
-            $theme = $this->profile_theme ?: $this->donation_rank;
-            if ($theme && Donation::themeAllowedForUser($theme, $this)) {
-                $this->_donorCache['effectiveTheme'] = $theme;
-            } else {
+            if ($selected && Donation::themeAllowedForUser($selected, $this)) {
+                $this->_donorCache['effectiveTheme'] = $selected;
+                return $this->_donorCache['effectiveTheme'];
+            }
+
+            if ($this->isDonor()) {
                 $rank = $this->donation_rank;
                 if ($rank && Donation::themeAllowedForUser($rank, $this)) {
                     $this->_donorCache['effectiveTheme'] = $rank;
-                } else {
-                    $this->_donorCache['effectiveTheme'] = null;
+                    return $this->_donorCache['effectiveTheme'];
                 }
             }
+
+            $this->_donorCache['effectiveTheme'] = null;
         }
         return $this->_donorCache['effectiveTheme'];
     }
 
     /**
-     * Donor badge HTML
+     * Donor / Admin tema badge HTML
      */
     public function donorBadgeHtml(bool $locked = false): string
     {
@@ -219,11 +248,11 @@ trait HasDonationRank
             return $this->_donorCache[$cacheKey];
         }
 
-        if (!$locked && !$this->isDonor()) {
+        $theme = $this->effectiveTheme() ?? ($this->isDonor() ? $this->donation_rank : null);
+        if (!$locked && !$this->isDonor() && !$theme) {
             return $this->_donorCache[$cacheKey] = "";
         }
 
-        $theme = $this->effectiveTheme() ?? $this->donation_rank;
         $config = Donation::themeConfig($theme) ?? Donation::configForRank($this->donation_rank);
         if (!$config) {
             return $this->_donorCache[$cacheKey] = "";
@@ -264,18 +293,14 @@ trait HasDonationRank
     public function donorCommentColor(): ?string
     {
         if (!array_key_exists('donorCommentColor', $this->_donorCache)) {
-            if (!$this->isDonor()) {
+            $theme = $this->effectiveTheme();
+            if (!$theme) {
                 $this->_donorCache['donorCommentColor'] = null;
             } else {
-                $theme = $this->effectiveTheme();
-                if (!$theme) {
-                    $this->_donorCache['donorCommentColor'] = null;
-                } else {
-                    $cfg = Donation::themeConfig($theme);
-                    $this->_donorCache['donorCommentColor'] = $cfg
-                        ? ($cfg["badge_color"] ?? null)
-                        : (Donation::configForRank($this->donation_rank)["comment_color"] ?? null);
-                }
+                $cfg = Donation::themeConfig($theme);
+                $this->_donorCache['donorCommentColor'] = $cfg
+                    ? ($cfg["badge_color"] ?? null)
+                    : (Donation::configForRank($this->donation_rank)["comment_color"] ?? null);
             }
         }
         return $this->_donorCache['donorCommentColor'];
@@ -424,7 +449,7 @@ trait HasDonationRank
 
     public function donorCursorAnimation(): bool
     {
-        if (! $this->isDonor()) {
+        if (! $this->hasVisualAppearance()) {
             return false;
         }
 
@@ -433,7 +458,7 @@ trait HasDonationRank
 
     public function donorCursorType(): ?string
     {
-        if (! $this->isDonor()) {
+        if (! $this->hasVisualAppearance()) {
             return null;
         }
 
@@ -442,7 +467,7 @@ trait HasDonationRank
 
     public function donorStatusEmoji(): ?string
     {
-        if (! $this->isDonor()) {
+        if (! $this->hasVisualAppearance()) {
             return null;
         }
 
@@ -451,7 +476,7 @@ trait HasDonationRank
 
     public function donorBadgePosition(): string
     {
-        if (! $this->isDonor()) {
+        if (! $this->hasVisualAppearance()) {
             return 'after';
         }
 
@@ -460,7 +485,7 @@ trait HasDonationRank
 
     public function donorNameFontWeight(): string
     {
-        if (! $this->isDonor()) {
+        if (! $this->hasVisualAppearance()) {
             return '700';
         }
 
@@ -469,7 +494,7 @@ trait HasDonationRank
 
     public function donorNameFontFamily(): ?string
     {
-        if (! $this->isDonor()) {
+        if (! $this->hasVisualAppearance()) {
             return null;
         }
 
@@ -478,7 +503,7 @@ trait HasDonationRank
 
     public function donorProfileBgStyle(): string
     {
-        if (! $this->isDonor()) {
+        if (! $this->hasVisualAppearance()) {
             return 'plain';
         }
 
@@ -487,7 +512,7 @@ trait HasDonationRank
 
     public function donorBannerAnimation(): string
     {
-        if (! $this->isDonor()) {
+        if (! $this->hasVisualAppearance()) {
             return 'none';
         }
 
@@ -496,7 +521,7 @@ trait HasDonationRank
 
     public function donorTextSelection(): string
     {
-        if (! $this->isDonor()) {
+        if (! $this->hasVisualAppearance()) {
             return 'off';
         }
 
@@ -505,7 +530,7 @@ trait HasDonationRank
 
     public function donorCommentStyle(): ?string
     {
-        if (! $this->isDonor()) {
+        if (! $this->hasVisualAppearance()) {
             return null;
         }
 
@@ -514,7 +539,7 @@ trait HasDonationRank
 
     public function donorChatStyle(): ?string
     {
-        if (! $this->isDonor()) {
+        if (! $this->hasVisualAppearance()) {
             return null;
         }
 

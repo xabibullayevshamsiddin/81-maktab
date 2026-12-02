@@ -73,8 +73,10 @@ class ExpireDonations extends Command
         }
 
         // Donor emas, lekin eski donor sozlamalari qolib ketgan foydalanuvchilarni ham tozalash
+        // (Admin va Super Adminlarning o'z Admin temalari — Gold/Royal/Phoenix — saqlab qolinadi)
         $staleUsers = User::query()
             ->whereNull('donation_rank')
+            ->whereDoesntHave('roleRelation', fn ($q) => $q->whereIn('name', [User::ROLE_ADMIN, User::ROLE_SUPER_ADMIN]))
             ->where(function ($q) {
                 $q->whereNotNull('profile_theme')
                     ->orWhereNotNull('username_color')
