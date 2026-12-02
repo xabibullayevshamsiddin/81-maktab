@@ -14,7 +14,7 @@
           style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
           <div>
             <h6 class="mb-5">Xabar #{{ $message->id }}</h6>
-            <p class="text-sm mb-0" style="color:#64748b;">{{ $message->created_at->format('d.m.Y H:i') }}</p>
+            <p class="text-sm mb-0" style="color:var(--gray-500);">{{ $message->created_at->format('d.m.Y H:i') }}</p>
           </div>
           <a href="{{ route('admin.contact-messages.index') }}" class="btn btn-sm btn-outline-secondary">← Ro‘yxatga</a>
         </div>

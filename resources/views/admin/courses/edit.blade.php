@@ -40,7 +40,7 @@
                 @endforeach
               </select>
             @else
-              <p class="form-control mb-0" style="background:#f8fafc;">{{ $course->teacher?->full_name ?? '—' }}</p>
+              <p class="form-control mb-0" style="background:var(--gray-50);">{{ $course->teacher?->full_name ?? '—' }}</p>
               <p class="text-muted small mt-1 mb-0">Ustozni faqat admin o‘zgartira oladi.</p>
             @endif
             @error('teacher_id')

@@ -25,7 +25,7 @@
   border-radius: 12px;
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--text-color, #1e293b);
+  color: var(--text-color, var(--gray-800));
   background: var(--card-bg, rgba(255, 255, 255, 0.8));
   border: 1px solid var(--border-color, rgba(148, 163, 184, 0.2));
   backdrop-filter: blur(12px);
@@ -36,8 +36,8 @@
 
 .exams-back-btn:hover {
   transform: translateX(-3px);
-  color: var(--primary-color, #4f46e5);
-  border-color: var(--primary-color, #4f46e5);
+  color: var(--primary-color, var(--brand-600));
+  border-color: var(--primary-color, var(--brand-600));
 }
 
 .exams-action-buttons {
@@ -55,7 +55,7 @@
   border-radius: 12px;
   font-weight: 700;
   font-size: 0.9rem;
-  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
   color: #fff !important;
   box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
   text-decoration: none;
@@ -77,7 +77,7 @@
   font-weight: 600;
   font-size: 0.9rem;
   background: var(--card-bg, rgba(255, 255, 255, 0.8));
-  color: var(--text-color, #334155);
+  color: var(--text-color, var(--gray-700));
   border: 1px solid var(--border-color, rgba(148, 163, 184, 0.25));
   text-decoration: none;
   transition: all 0.25s ease;
@@ -85,8 +85,8 @@
 
 .btn-results-link:hover {
   background: rgba(99, 102, 241, 0.08);
-  color: #4f46e5;
-  border-color: #818cf8;
+  color: var(--brand-600);
+  border-color: var(--brand-400);
 }
 
 /* Glass Card */
@@ -130,7 +130,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: var(--muted-text, #64748b);
+  color: var(--muted-text, var(--gray-500));
   white-space: nowrap;
 }
 
@@ -146,7 +146,7 @@
 .exams-modern-table td {
   padding: 12px 10px;
   vertical-align: middle;
-  color: var(--text-color, #1e293b);
+  color: var(--text-color, var(--gray-800));
 }
 
 /* Title & Pill Styles */
@@ -160,7 +160,7 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  background: linear-gradient(135deg, var(--sky-500), var(--sky-600));
   color: #fff;
   font-size: 0.95rem;
   display: flex;
@@ -173,14 +173,14 @@
 .exam-meta-title {
   font-weight: 700;
   font-size: 0.9rem;
-  color: var(--text-color, #0f172a);
+  color: var(--text-color, var(--gray-900));
   margin-bottom: 1px;
   line-height: 1.3;
 }
 
 .exam-meta-subtitle {
   font-size: 0.75rem;
-  color: var(--muted-text, #64748b);
+  color: var(--muted-text, var(--gray-500));
 }
 
 /* Status & Parameter Badges */
@@ -192,9 +192,9 @@
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 700;
-  background: #dcfce7;
-  color: #166534;
-  border: 1px solid #bbf7d0;
+  background: var(--green-100);
+  color: var(--green-800);
+  border: 1px solid var(--green-200);
 }
 
 .badge-status-incomplete {
@@ -205,9 +205,9 @@
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 700;
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
+  background: var(--amber-100);
+  color: var(--amber-800);
+  border: 1px solid var(--amber-200);
 }
 
 .badge-pill-points {
@@ -219,7 +219,7 @@
   font-size: 0.78rem;
   font-weight: 700;
   background: rgba(99, 102, 241, 0.08);
-  color: #4f46e5;
+  color: var(--brand-600);
   border: 1px solid rgba(99, 102, 241, 0.2);
 }
 
@@ -230,7 +230,7 @@
   font-size: 0.74rem;
   font-weight: 600;
   background: rgba(148, 163, 184, 0.12);
-  color: var(--text-color, #334155);
+  color: var(--text-color, var(--gray-700));
 }
 
 /* Table Action Buttons */
@@ -257,41 +257,41 @@
 
 .btn-action-icon--results {
   background: rgba(14, 165, 233, 0.1);
-  color: #0284c7;
+  color: var(--sky-600);
   border-color: rgba(14, 165, 233, 0.25);
 }
 .btn-action-icon--results:hover {
-  background: #0284c7;
+  background: var(--sky-600);
   color: #fff;
 }
 
 .btn-action-icon--questions {
   background: rgba(99, 102, 241, 0.1);
-  color: #4f46e5;
+  color: var(--brand-600);
   border-color: rgba(99, 102, 241, 0.25);
 }
 .btn-action-icon--questions:hover {
-  background: #4f46e5;
+  background: var(--brand-600);
   color: #fff;
 }
 
 .btn-action-icon--edit {
   background: rgba(245, 158, 11, 0.1);
-  color: #d97706;
+  color: var(--amber-600);
   border-color: rgba(245, 158, 11, 0.25);
 }
 .btn-action-icon--edit:hover {
-  background: #d97706;
+  background: var(--amber-600);
   color: #fff;
 }
 
 .btn-action-icon--delete {
   background: rgba(239, 68, 68, 0.1);
-  color: #dc2626;
+  color: var(--red-600);
   border-color: rgba(239, 68, 68, 0.25);
 }
 .btn-action-icon--delete:hover {
-  background: #dc2626;
+  background: var(--red-600);
   color: #fff;
 }
 
@@ -350,14 +350,14 @@
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--muted-text, #64748b);
+  color: var(--muted-text, var(--gray-500));
   letter-spacing: 0.03em;
 }
 
 .exam-card-mobile__val {
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--text-color, #0f172a);
+  color: var(--text-color, var(--gray-900));
 }
 
 .exam-card-mobile__actions {
@@ -391,13 +391,13 @@
 :root[data-theme='dark'] .btn-results-link {
   background: rgba(255, 255, 255, 0.05) !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
-  color: #f1f5f9 !important;
+  color: var(--gray-100) !important;
 }
 
 :root[data-theme='dark'] .exams-back-btn:hover,
 :root[data-theme='dark'] .btn-results-link:hover {
-  border-color: #818cf8 !important;
-  color: #818cf8 !important;
+  border-color: var(--brand-400) !important;
+  color: var(--brand-400) !important;
 }
 
 :root[data-theme='dark'] .exams-modern-table thead tr {
@@ -406,7 +406,7 @@
 }
 
 :root[data-theme='dark'] .exams-modern-table th {
-  color: #94a3b8 !important;
+  color: var(--gray-400) !important;
 }
 
 :root[data-theme='dark'] .exams-modern-table tbody tr {
@@ -420,34 +420,34 @@
 :root[data-theme='dark'] .exam-meta-title,
 :root[data-theme='dark'] .exam-card-mobile__val,
 :root[data-theme='dark'] .exams-modern-table td {
-  color: #f1f5f9 !important;
+  color: var(--gray-100) !important;
 }
 
 :root[data-theme='dark'] .exam-meta-subtitle,
 :root[data-theme='dark'] .exam-card-mobile__label {
-  color: #94a3b8 !important;
+  color: var(--gray-400) !important;
 }
 
 :root[data-theme='dark'] .badge-pill-points {
   background: rgba(99, 102, 241, 0.15) !important;
-  color: #a5b4fc !important;
+  color: var(--brand-300) !important;
   border-color: rgba(99, 102, 241, 0.3) !important;
 }
 
 :root[data-theme='dark'] .badge-pill-grade {
   background: rgba(255, 255, 255, 0.08) !important;
-  color: #cbd5e1 !important;
+  color: var(--gray-300) !important;
 }
 
 :root[data-theme='dark'] .badge-status-active {
   background: rgba(16, 185, 129, 0.16) !important;
-  color: #34d399 !important;
+  color: var(--green-400) !important;
   border-color: rgba(16, 185, 129, 0.3) !important;
 }
 
 :root[data-theme='dark'] .badge-status-incomplete {
   background: rgba(245, 158, 11, 0.16) !important;
-  color: #fbbf24 !important;
+  color: var(--amber-400) !important;
   border-color: rgba(245, 158, 11, 0.3) !important;
 }
 
@@ -523,7 +523,7 @@
                 @endphp
                 <tr>
                   <td>
-                    <span style="font-weight: 700; color: var(--muted-text, #64748b);">{{ $exam->id }}</span>
+                    <span style="font-weight: 700; color: var(--muted-text, var(--gray-500));">{{ $exam->id }}</span>
                   </td>
 
                   {{-- Imtihon nomi --}}
@@ -547,15 +547,15 @@
 
                   {{-- Savollar --}}
                   <td>
-                    <span class="badge-pill-points" style="{{ $isQuestionsComplete ? 'color:#10b981; border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.08);' : '' }}">
+                    <span class="badge-pill-points" style="{{ $isQuestionsComplete ? 'color:var(--green-500); border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.08);' : '' }}">
                       {{ $exam->questions_count }} / {{ $exam->required_questions }}
                     </span>
                   </td>
 
                   {{-- Jami ball & O'tish bali --}}
                   <td>
-                    <strong style="color: #4f46e5; font-size: 0.9rem;">{{ $exam->total_points }} ball</strong>
-                    <div style="font-size: 0.76rem; color: var(--muted-text, #64748b);">
+                    <strong style="color: var(--brand-600); font-size: 0.9rem;">{{ $exam->total_points }} ball</strong>
+                    <div style="font-size: 0.76rem; color: var(--muted-text, var(--gray-500));">
                       O'tish: {{ $exam->passing_points ?? '—' }}
                     </div>
                   </td>
@@ -574,7 +574,7 @@
 
                   {{-- Ishtirokchilar --}}
                   <td>
-                    <span style="{{ $exam->hasParticipantLimit() && $exam->isParticipantLimitReached() ? 'color:#dc2626;font-weight:700;' : 'font-weight:600;' }}; font-size: 0.84rem;">
+                    <span style="{{ $exam->hasParticipantLimit() && $exam->isParticipantLimitReached() ? 'color:var(--red-600);font-weight:700;' : 'font-weight:600;' }}; font-size: 0.84rem;">
                       {{ $exam->participantLimitLabel() }}
                     </span>
                   </td>
@@ -603,7 +603,7 @@
                 </tr>
               @empty
                 <tr>
-                  <td colspan="7" style="padding: 40px 20px; text-align: center; color: var(--muted-text, #64748b);">
+                  <td colspan="7" style="padding: 40px 20px; text-align: center; color: var(--muted-text, var(--gray-500));">
                     <i class="fa-solid fa-folder-open mb-2" style="font-size: 2.5rem; opacity: 0.4; display: block;"></i>
                     <span style="font-weight: 600; font-size: 1rem;">{{ __('public.profile_exams.empty') }}</span>
                   </td>
@@ -645,14 +645,14 @@
               <div class="exam-card-mobile__grid">
                 <div class="exam-card-mobile__item">
                   <span class="exam-card-mobile__label">Savollar:</span>
-                  <span class="exam-card-mobile__val" style="{{ $isQuestionsComplete ? 'color:#10b981;' : '' }}">
+                  <span class="exam-card-mobile__val" style="{{ $isQuestionsComplete ? 'color:var(--green-500);' : '' }}">
                     {{ $exam->questions_count }} / {{ $exam->required_questions }} ta
                   </span>
                 </div>
 
                 <div class="exam-card-mobile__item">
                   <span class="exam-card-mobile__label">Jami ball:</span>
-                  <span class="exam-card-mobile__val" style="color:#4f46e5;">
+                  <span class="exam-card-mobile__val" style="color:var(--brand-600);">
                     {{ $exam->total_points }} ball
                   </span>
                 </div>
@@ -699,7 +699,7 @@
               </div>
             </div>
           @empty
-            <div style="padding: 30px 16px; text-align: center; color: var(--muted-text, #64748b);">
+            <div style="padding: 30px 16px; text-align: center; color: var(--muted-text, var(--gray-500));">
               <i class="fa-solid fa-folder-open mb-2" style="font-size: 2.2rem; opacity: 0.4; display: block;"></i>
               <span style="font-weight: 600;">{{ __('public.profile_exams.empty') }}</span>
             </div>

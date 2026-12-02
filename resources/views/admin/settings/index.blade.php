@@ -29,7 +29,7 @@
         @csrf
         @method('PUT')
 
-        <hr style="margin:28px 0;border-color:#e2e8f0;">
+        <hr style="margin:28px 0;border-color:var(--gray-200);">
 
         <h6 class="mb-10" style="font-size:14px;margin-top:20px;">Global chat va AI (sayt vidjetlari)</h6>
         <p class="text-sm" style="color: var(--muted); margin-bottom:16px;">O‘chirilganida foydalanuvchilar xabar yozolmaydi; ochilganda faqat siz yozgan matn ko‘rinadi.</p>
@@ -90,7 +90,7 @@
           @error('gemini_api_key') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
         </div>
 
-        <hr style="margin:28px 0;border-color:#e2e8f0;">
+        <hr style="margin:28px 0;border-color:var(--gray-200);">
 
         <h6 class="mb-10" style="font-size:14px;margin-top:20px;">Telegram Admin Zaxirasi va Bildirishnomalar</h6>
         <p class="text-sm" style="color: var(--muted); margin-bottom:16px;">Ma'lumotlar bazasi har kuni belgilangan vaqtda (Toshkent vaqti) siqilgan <code>.sql.gz</code> fayl sifatida admin Telegramiga yuboriladi.</p>
@@ -135,7 +135,7 @@
           </div>
         </div>
 
-        <hr style="margin:28px 0;border-color:#e2e8f0;">
+        <hr style="margin:28px 0;border-color:var(--gray-200);">
 
         <h6 class="mb-10" style="font-size:14px;margin-top:20px;">Maktab ma'lumotlari</h6>
 
@@ -198,7 +198,7 @@
   <div class="col-lg-4">
     <div class="card-style mb-30">
       <h6 class="mb-10" style="display:flex;align-items:center;gap:8px;">
-        <i class="mdi mdi-database-export-outline" style="font-size:18px;color:#10b981;"></i>
+        <i class="mdi mdi-database-export-outline" style="font-size:18px;color:var(--green-500);"></i>
         Baza zaxirasi (Telegram)
       </h6>
       <p class="text-sm" style="color: var(--muted); margin-bottom:14px;">
@@ -221,9 +221,9 @@
           <div>
             <strong>Holat:</strong>
             @if($backupStatus['last_status'] === 'ok')
-              <span style="color:#10b981;font-weight:600;">Muvaffaqiyatli</span>
+              <span style="color:var(--green-500);font-weight:600;">Muvaffaqiyatli</span>
             @else
-              <span style="color:#ef4444;font-weight:600;">{{ $backupStatus['last_status'] }}</span>
+              <span style="color:var(--red-500);font-weight:600;">{{ $backupStatus['last_status'] }}</span>
             @endif
           </div>
         @endif
@@ -232,7 +232,7 @@
       <div style="display:flex;flex-direction:column;gap:10px;">
         <form action="{{ route('admin.settings.telegram-backup-now') }}" method="POST">
           @csrf
-          <button type="submit" class="main-btn primary-btn btn-hover" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#10b981;border-color:#10b981;">
+          <button type="submit" class="main-btn primary-btn btn-hover" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--green-500);border-color:var(--green-500);">
             <i class="mdi mdi-cloud-upload-outline" style="font-size:17px;"></i>
             Hozir Telegramga zaxira yuborish
           </button>
@@ -323,7 +323,7 @@
           @error('message') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
         </div>
 n        <div id="site-style-options" style="display:none;margin-bottom:20px;">
-          <hr style="margin:0 0 16px 0;border-color:#e2e8f0;">
+          <hr style="margin:0 0 16px 0;border-color:var(--gray-200);">
           <label style="font-size:13px;font-weight:600;margin-bottom:10px;display:block;">🎨 Banner uslubi (sayt uchun):</label>
           <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px;">
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">

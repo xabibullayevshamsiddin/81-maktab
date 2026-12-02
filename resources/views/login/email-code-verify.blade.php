@@ -4,7 +4,7 @@
             .verify-hero {
                 text-align: center;
                 padding: 130px 1rem 48px;
-                background: linear-gradient(135deg, #0a2f5e 0%, #14559b 50%, #1a6bb5 100%);
+                background: linear-gradient(135deg, var(--brand-950) 0%, #14559b 50%, #1a6bb5 100%);
                 color: #fff;
             }
             .verify-hero h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 700; color: #fff; margin-bottom: 8px; }
@@ -22,7 +22,7 @@
                 width: 68px;
                 height: 68px;
                 border-radius: 50%;
-                background: linear-gradient(135deg, #0ea5e9, #2563eb);
+                background: linear-gradient(135deg, var(--sky-500), var(--brand-600));
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -66,7 +66,7 @@
                 padding: 0 !important;
             }
             .code-input:focus {
-                border-color: #0ea5e9;
+                border-color: var(--sky-500);
                 box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
             }
             .verify-btn {
@@ -77,7 +77,7 @@
                 width: 100%;
                 padding: 14px 20px;
                 border-radius: 12px;
-                background: linear-gradient(135deg, #0ea5e9, #2563eb);
+                background: linear-gradient(135deg, var(--sky-500), var(--brand-600));
                 color: #fff;
                 font-size: 1rem;
                 font-weight: 700;
@@ -93,14 +93,14 @@
                 padding: 10px 16px;
                 border-radius: 999px;
                 background: rgba(14, 165, 233, 0.1);
-                color: #0284c7;
+                color: var(--sky-600);
                 font-size: 0.9rem;
                 font-weight: 600;
                 border: 1px solid rgba(14, 165, 233, 0.25);
                 cursor: pointer;
             }
             :root[data-theme='dark'] .resend-btn {
-                color: #38bdf8;
+                color: var(--sky-400);
             }
             .verify-back {
                 display: inline-flex;
@@ -121,12 +121,12 @@
                 border-radius: 12px;
                 border: 1px solid rgba(22, 163, 74, 0.25);
                 background: rgba(22, 163, 74, 0.1);
-                color: #15803d;
+                color: var(--green-700);
                 font-size: 13.5px;
                 text-align: left;
             }
             :root[data-theme='dark'] .verify-alert-success {
-                color: #4ade80;
+                color: var(--green-400);
             }
             @media (max-width: 400px) {
                 .code-input { width: 42px; height: 52px; font-size: 1.25rem; }
@@ -157,7 +157,7 @@
                 </p>
 
                 <div class="verify-email-pill">
-                    <i class="fa-regular fa-envelope" style="color:#0ea5e9;"></i>
+                    <i class="fa-regular fa-envelope" style="color:var(--sky-500);"></i>
                     <span>{{ $email }}</span>
                 </div>
 
@@ -181,7 +181,7 @@
                     </div>
 
                     @error('code')
-                        <p class="form-message" style="color:#dc2626;margin-bottom:1rem;">{{ $message }}</p>
+                        <p class="form-message" style="color:var(--red-600);margin-bottom:1rem;">{{ $message }}</p>
                     @enderror
 
                     <button class="verify-btn" type="submit">

@@ -20,7 +20,7 @@
     placeholder="{{ $placeholder }}"
     autocomplete="off"
     class="form-control"
-    style="max-width:360px;min-width:200px;flex:1;padding:10px 14px;border-radius:8px;border:1px solid #e2e8f0;font-size:14px;"
+    style="max-width:360px;min-width:200px;flex:1;padding:10px 14px;border-radius:8px;border:1px solid var(--gray-200);font-size:14px;"
   >
   <button type="submit" class="main-btn primary-btn btn-hover btn-sm">Qidirish</button>
   @if(request()->filled('q'))

@@ -4,7 +4,7 @@
             .smart-id-wrap {
                 display: flex;
                 align-items: stretch;
-                border: 1.5px solid var(--border, #e2e8f0);
+                border: 1.5px solid var(--border, var(--gray-200));
                 border-radius: 14px;
                 overflow: hidden;
                 background: var(--surface, #fff);
@@ -14,7 +14,7 @@
                 box-sizing: border-box;
             }
             .smart-id-wrap:focus-within {
-                border-color: var(--primary, #3b82f6);
+                border-color: var(--primary, var(--brand-500));
                 box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
             }
             .smart-id-prefix {
@@ -26,9 +26,9 @@
                 margin: 0;
                 font-size: 14px;
                 font-weight: 800;
-                color: var(--primary, #2563eb);
+                color: var(--primary, var(--brand-600));
                 background: rgba(59, 130, 246, 0.08);
-                border-right: 1px solid var(--border, #e2e8f0);
+                border-right: 1px solid var(--border, var(--gray-200));
                 user-select: none;
                 white-space: nowrap;
                 min-height: 52px;
@@ -40,7 +40,7 @@
                 opacity: 0.9;
             }
             .smart-id-wrap.is-email .smart-id-prefix {
-                color: #0284c7;
+                color: var(--sky-600);
                 background: rgba(14, 165, 233, 0.1);
                 padding: 0 14px;
             }
@@ -55,14 +55,14 @@
                 border-radius: 0 !important;
                 padding: 14px 16px !important;
                 box-shadow: none !important;
-                color: var(--text, #1e293b);
+                color: var(--text, var(--gray-800));
                 min-width: 0;
                 font-size: 15px;
                 min-height: 52px;
                 box-sizing: border-box;
             }
             .smart-id-wrap .smart-id-input::placeholder {
-                color: var(--muted, #94a3b8);
+                color: var(--muted, var(--gray-400));
                 opacity: 0.72;
             }
             :root[data-theme='dark'] .smart-id-wrap {
@@ -70,19 +70,19 @@
                 border-color: rgba(148, 163, 184, 0.22);
             }
             :root[data-theme='dark'] .smart-id-wrap:focus-within {
-                border-color: #38bdf8;
+                border-color: var(--sky-400);
                 box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
             }
             :root[data-theme='dark'] .smart-id-prefix {
                 background: rgba(56, 189, 248, 0.1);
                 border-right-color: rgba(148, 163, 184, 0.18);
-                color: #e2e8f0;
+                color: var(--gray-200);
             }
             :root[data-theme='dark'] .smart-id-wrap.is-email .smart-id-prefix {
-                color: #38bdf8;
+                color: var(--sky-400);
             }
             :root[data-theme='dark'] .smart-id-wrap .smart-id-input {
-                color: #f8fafc;
+                color: var(--gray-50);
             }
 
             .signin-label-row {
@@ -95,7 +95,7 @@
             .signin-forgot-inline {
                 font-size: 13px;
                 font-weight: 700;
-                color: #2563eb;
+                color: var(--brand-600);
                 text-decoration: none;
                 transition: opacity 0.2s ease;
             }
@@ -103,7 +103,7 @@
                 text-decoration: underline;
             }
             :root[data-theme='dark'] .signin-forgot-inline {
-                color: #38bdf8;
+                color: var(--sky-400);
             }
 
             .signin-remember-row {
@@ -115,7 +115,7 @@
                 user-select: none;
                 font-size: 14px;
                 font-weight: 500;
-                color: var(--muted, #64748b);
+                color: var(--muted, var(--gray-500));
             }
             .signin-remember-row input[type='checkbox'] {
                 width: 18px !important;
@@ -124,7 +124,7 @@
                 padding: 0 !important;
                 margin: 0;
                 border-radius: 5px !important;
-                accent-color: #0ea5e9;
+                accent-color: var(--sky-500);
                 cursor: pointer;
                 flex-shrink: 0;
             }
@@ -145,14 +145,14 @@
                 border-radius: 12px;
                 border: 1px solid rgba(220, 38, 38, 0.18);
                 background: rgba(254, 242, 242, 0.95);
-                color: #991b1b;
+                color: var(--red-800);
                 font-size: 14px;
                 line-height: 1.5;
             }
             :root[data-theme='dark'] .signin-alert {
                 border-color: rgba(248, 113, 113, 0.35);
                 background: rgba(127, 29, 29, 0.28);
-                color: #fecaca;
+                color: var(--red-200);
             }
 
             .signin-divider {
@@ -160,7 +160,7 @@
                 align-items: center;
                 gap: 14px;
                 margin: 22px 0 18px;
-                color: var(--muted, #94a3b8);
+                color: var(--muted, var(--gray-400));
                 font-size: 13px;
                 font-weight: 600;
             }
@@ -192,7 +192,7 @@
                 border-radius: 12px;
                 border: 1px solid rgba(148, 163, 184, 0.32);
                 background: var(--surface, #ffffff);
-                color: var(--text, #0f172a);
+                color: var(--text, var(--gray-900));
                 font-size: 14.5px;
                 font-weight: 600;
                 text-decoration: none;
@@ -219,7 +219,7 @@
                 font-size: 17px;
             }
             .auth-provider-icon--email {
-                color: #0284c7;
+                color: var(--sky-600);
             }
             .auth-provider-icon--telegram {
                 color: #229ED9;
@@ -228,7 +228,7 @@
             :root[data-theme='dark'] .auth-provider-btn {
                 background: rgba(15, 23, 42, 0.55);
                 border-color: rgba(148, 163, 184, 0.22);
-                color: #f1f5f9;
+                color: var(--gray-100);
             }
             :root[data-theme='dark'] .auth-provider-btn:hover {
                 background: rgba(30, 41, 59, 0.85);
@@ -236,10 +236,10 @@
                 box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
             }
             :root[data-theme='dark'] .auth-provider-icon--email {
-                color: #38bdf8;
+                color: var(--sky-400);
             }
             :root[data-theme='dark'] .auth-provider-icon--telegram {
-                color: #38bdf8;
+                color: var(--sky-400);
             }
             @media (max-width: 420px) {
                 .smart-id-prefix {
@@ -323,10 +323,10 @@
                     </div>
 
                     @error('login')
-                        <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
+                        <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
                     @enderror
                     @error('phone')
-                        <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
+                        <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
                     @enderror
 
                     <label class="signin-remember-row" for="signin-remember">

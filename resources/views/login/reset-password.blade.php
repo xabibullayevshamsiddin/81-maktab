@@ -59,13 +59,13 @@
             autocomplete="one-time-code"
           />
           @error('code')
-            <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
+            <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
           @enderror
           @error('email')
-            <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
+            <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
           @enderror
           @error('phone')
-            <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
+            <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
           @enderror
 
           <label for="reset-password">{{ __('auth_pages.reset.password') }}</label>
@@ -100,7 +100,7 @@
             </button>
           </div>
           @error('password')
-            <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
+            <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
           @enderror
 
           <button class="btn" type="submit">{{ __('auth_pages.reset.submit') }}</button>

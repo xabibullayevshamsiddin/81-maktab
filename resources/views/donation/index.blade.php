@@ -3,7 +3,7 @@
 @push("page_styles")
 <style>
 .donation-hero {
-    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+    background: linear-gradient(135deg, #1e1b4b 0%, var(--brand-900) 50%, var(--brand-700) 100%);
     padding: 130px 2rem 4rem;
     text-align: center;
     color: #fff;
@@ -32,7 +32,7 @@
     position: absolute;
     top: 0; left: 0; right: 0;
     height: 4px;
-    background: var(--card-color, #6366f1);
+    background: var(--card-color, var(--brand-500));
 }
 .rank-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12); }
 
@@ -91,7 +91,7 @@
 .price-display .discount-tag {
     display: inline-block;
     background: #22c55e20;
-    color: #22c55e;
+    color: var(--green-500);
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
     font-size: 0.7rem;
@@ -133,7 +133,7 @@
 /* Top donors */
 .top-donors { margin-top: 3rem; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; }
 .top-donors h3 { margin-bottom: 1rem; color: var(--text); display: flex; align-items: center; gap: 0.5rem; }
-.top-donors h3 i { color: #f59e0b; }
+.top-donors h3 i { color: var(--amber-500); }
 .donor-item { 
     display: flex; 
     align-items: center; 
@@ -148,13 +148,13 @@
     transition: transform 0.2s, box-shadow 0.2s;
 }
 .donor-item:hover { transform: translateX(4px); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-.donor-item.top-1 { border-color: #f59e0b; background: linear-gradient(135deg, #fef3c7 0%, var(--surface) 100%); }
-.donor-item.top-1 .donor-meta { color: #92400e; }
-.donor-item.top-1 .donor-amount small { color: #92400e; }
-.donor-item.top-2 { border-color: #94a3b8; background: linear-gradient(135deg, #f1f5f9 0%, var(--surface) 100%); }
+.donor-item.top-1 { border-color: var(--amber-500); background: linear-gradient(135deg, var(--amber-100) 0%, var(--surface) 100%); }
+.donor-item.top-1 .donor-meta { color: var(--amber-800); }
+.donor-item.top-1 .donor-amount small { color: var(--amber-800); }
+.donor-item.top-2 { border-color: var(--gray-400); background: linear-gradient(135deg, var(--gray-100) 0%, var(--surface) 100%); }
 .donor-item.top-3 { border-color: #cd7f32; background: linear-gradient(135deg, #fef2e2 0%, var(--surface) 100%); }
-:root[data-theme='dark'] .donor-item.top-1 .donor-meta { color: #fbbf24; }
-:root[data-theme='dark'] .donor-item.top-1 .donor-amount small { color: #fbbf24; }
+:root[data-theme='dark'] .donor-item.top-1 .donor-meta { color: var(--amber-400); }
+:root[data-theme='dark'] .donor-item.top-1 .donor-amount small { color: var(--amber-400); }
 :root[data-theme='dark'] .donor-item.top-1 { background: linear-gradient(135deg, rgba(245,158,11,0.15) 0%, rgba(245,158,11,0.05) 100%); }
 :root[data-theme='dark'] .donor-item.top-2 { background: linear-gradient(135deg, rgba(148,163,184,0.15) 0%, rgba(148,163,184,0.05) 100%); }
 :root[data-theme='dark'] .donor-item.top-3 { background: linear-gradient(135deg, rgba(205,127,50,0.15) 0%, rgba(205,127,50,0.05) 100%); }
@@ -164,8 +164,8 @@
     min-width: 2rem;
     text-align: center;
 }
-.donor-position.gold { color: #f59e0b; }
-.donor-position.silver { color: #94a3b8; }
+.donor-position.gold { color: var(--amber-500); }
+.donor-position.silver { color: var(--gray-400); }
 .donor-position.bronze { color: #cd7f32; }
 .donor-avatar {
     width: 2.75rem;
@@ -290,15 +290,15 @@
     
     {{-- Ota-ona bog'lash limiti haqida info --}}
     <div style="background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 12px;">
-        <i class="fa-solid fa-circle-info" style="color: #818cf8; font-size: 18px; margin-top: 2px;"></i>
+        <i class="fa-solid fa-circle-info" style="color: var(--brand-400); font-size: 18px; margin-top: 2px;"></i>
         <div>
-            <div style="font-weight: 700; font-size: 14px; color: #e2e8f0; margin-bottom: 4px;">👨‍👩‍👧 Ota-ona: farzand bog'lash limiti</div>
-            <div style="font-size: 13px; color: #94a3b8; line-height: 1.6;">
-                Oddiy foydalanuvchilar <b style="color:#e2e8f0;">2 ta</b> farzand bog'lay oladi.
+            <div style="font-weight: 700; font-size: 14px; color: var(--gray-200); margin-bottom: 4px;">👨‍👩‍👧 Ota-ona: farzand bog'lash limiti</div>
+            <div style="font-size: 13px; color: var(--gray-400); line-height: 1.6;">
+                Oddiy foydalanuvchilar <b style="color:var(--gray-200);">2 ta</b> farzand bog'lay oladi.
                 Donor darajasi qancha yuqori bo'lsa — shuncha ko'p farzand bog'lash mumkin:
-                <span style="color:#60a5fa;">Supporter → 3 ta</span>,
-                <span style="color:#a78bfa;">Premium → 4 ta</span>,
-                <span style="color:#fbbf24;">VIP → 5 ta</span>.
+                <span style="color:var(--brand-400);">Supporter → 3 ta</span>,
+                <span style="color:var(--violet-400);">Premium → 4 ta</span>,
+                <span style="color:var(--amber-400);">VIP → 5 ta</span>.
             </div>
         </div>
     </div>
@@ -358,7 +358,7 @@
                     @endphp
 
                     @if($alreadyHas)
-                        <div style="padding:0.6rem; border-radius:12px; background:#22c55e15; border:1px solid #22c55e30; color:#16a34a; font-weight:600; font-size:0.85rem; text-align:center;">
+                        <div style="padding:0.6rem; border-radius:12px; background:#22c55e15; border:1px solid #22c55e30; color:var(--green-600); font-weight:600; font-size:0.85rem; text-align:center;">
                             <i class="fa-solid fa-check-circle"></i> {{ __('public.donation.index_already_has', ['label' => $label]) }}
                         </div>
                     
@@ -369,7 +369,7 @@
                     @endif
                 @endauth
                 @guest
-                    <a href="{{ route('login') }}" class="btn-select" style="background: #0d3f78;">{{ __('public.common.login') }}</a>
+                    <a href="{{ route('login') }}" class="btn-select" style="background: var(--brand-900);">{{ __('public.common.login') }}</a>
                 @endguest
             </div>
         @endforeach
@@ -435,7 +435,7 @@
             @php
                 $tgGeneralUrl = "https://t.me/NgLord_404?text=" . urlencode("Salom! Donor tariflari haqida savolim bor.");
             @endphp
-            {{ __('public.donation.index_tg_contact') }} <a href="{{ $tgGeneralUrl }}" target="_blank" style="color:#0d3f78;">@NgLord_404</a>
+            {{ __('public.donation.index_tg_contact') }} <a href="{{ $tgGeneralUrl }}" target="_blank" style="color:var(--brand-900);">@NgLord_404</a>
         </p>
     </div>
 </div>

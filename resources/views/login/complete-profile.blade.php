@@ -9,7 +9,7 @@
                 border-radius: 999px;
                 background: rgba(22, 163, 74, 0.1);
                 border: 1px solid rgba(22, 163, 74, 0.28);
-                color: #15803d;
+                color: var(--green-700);
                 font-size: 13px;
                 font-weight: 700;
                 margin-bottom: 18px;
@@ -17,12 +17,12 @@
             }
             :root[data-theme='dark'] .onboarding-badge {
                 background: rgba(22, 163, 74, 0.18);
-                color: #4ade80;
+                color: var(--green-400);
             }
             .phone-input-wrap {
                 display: flex;
                 align-items: stretch;
-                border: 1.5px solid var(--border, #e2e8f0);
+                border: 1.5px solid var(--border, var(--gray-200));
                 border-radius: 12px;
                 overflow: hidden;
                 background: var(--surface, #fff);
@@ -37,7 +37,7 @@
                 padding: 0 12px;
                 font-size: 14px;
                 font-weight: 800;
-                color: var(--primary, #3b82f6);
+                color: var(--primary, var(--brand-500));
                 background: rgba(59, 130, 246, 0.08);
                 user-select: none;
             }
@@ -48,7 +48,7 @@
                 background: transparent !important;
                 padding: 14px !important;
                 box-shadow: none !important;
-                color: var(--text, #1e293b);
+                color: var(--text, var(--gray-800));
                 min-width: 0;
                 font-size: 15px;
             }
@@ -58,10 +58,10 @@
             }
             :root[data-theme='dark'] .phone-prefix {
                 background: rgba(99, 102, 241, 0.15);
-                color: #a5b4fc;
+                color: var(--brand-300);
             }
             :root[data-theme='dark'] .phone-input-wrap .phone-input {
-                color: #f1f5f9;
+                color: var(--gray-100);
             }
         </style>
     @endpush
@@ -124,7 +124,7 @@
                                 autocomplete="given-name"
                             />
                             @error('first_name')
-                                <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
+                                <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="register-field">
@@ -139,7 +139,7 @@
                                 autocomplete="family-name"
                             />
                             @error('last_name')
-                                <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
+                                <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
                             @enderror
                         </div>
                     </div>
@@ -182,7 +182,7 @@
                             </div>
                         </div>
                         @error('grade')
-                            <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
+                            <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -210,7 +210,7 @@
                                 autocomplete="email"
                             />
                             @error('email')
-                                <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
+                                <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
                             @enderror
                         </div>
                     @else
@@ -232,7 +232,7 @@
                                 />
                             </div>
                             @error('phone')
-                                <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
+                                <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
                             @enderror
                         </div>
                     @endif

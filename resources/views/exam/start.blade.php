@@ -17,7 +17,7 @@
           {{ __('public.exam.allowed_grades', ['grades' => $exam->allowedGradesLabel()]) }}
         </p>
         @if($exam->hasParticipantLimit())
-          <p class="exam-hero-lead exam-hero-hint" style="font-size:0.9rem;margin-top:6px;{{ $exam->isParticipantLimitReached() ? 'color:#dc2626;' : '' }}">
+          <p class="exam-hero-lead exam-hero-hint" style="font-size:0.9rem;margin-top:6px;{{ $exam->isParticipantLimitReached() ? 'color:var(--red-600);' : '' }}">
             <i class="fa-solid fa-user-group"></i>
             Ishtirokchilar: {{ $exam->participantLimitLabel() }}
             @if($exam->remainingSlots() !== null && $exam->remainingSlots() > 0 && ! $exam->isParticipantLimitReached())

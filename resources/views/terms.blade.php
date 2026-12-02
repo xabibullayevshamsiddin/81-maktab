@@ -69,46 +69,46 @@
         
         <div class="document-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 2rem; margin-bottom: 2.5rem; text-align: center;">
           <h2 style="font-size: 2rem; color: var(--text-color); font-weight: 700; margin-bottom: 0.5rem;">{{ __('public.legal.terms.sections_title') }}</h2>
-          <p style="color: var(--text-secondary, #9ca3af); font-size: 1rem;">{{ __('public.legal.terms.updated') }}</p>
+          <p style="color: var(--text-secondary, var(--gray-400)); font-size: 1rem;">{{ __('public.legal.terms.updated') }}</p>
         </div>
 
         <div class="bento-grid prime-stagger" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px;">
-            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(99, 102, 241, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: #818cf8; font-size: 1.2rem;">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(99, 102, 241, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: var(--brand-400); font-size: 1.2rem;">
               <i class="fas fa-check-circle"></i>
             </div>
             <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.8rem;">{{ __('public.legal.terms.general_title') }}</h3>
-            <p style="color: var(--text-secondary, #9ca3af); line-height: 1.6; font-size: 0.95rem;">
+            <p style="color: var(--text-secondary, var(--gray-400)); line-height: 1.6; font-size: 0.95rem;">
               {{ __('public.legal.terms.general_text') }}
             </p>
           </article>
 
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px;">
-             <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(239, 68, 68, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: #f87171; font-size: 1.2rem;">
+             <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(239, 68, 68, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: var(--red-400); font-size: 1.2rem;">
               <i class="fas fa-shield-alt"></i>
             </div>
             <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.8rem;">{{ __('public.legal.terms.duties_title') }}</h3>
-            <p style="color: var(--text-secondary, #9ca3af); line-height: 1.6; font-size: 0.95rem;">
+            <p style="color: var(--text-secondary, var(--gray-400)); line-height: 1.6; font-size: 0.95rem;">
               {{ __('public.legal.terms.duties_text') }}
             </p>
           </article>
 
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px;">
-             <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: #34d399; font-size: 1.2rem;">
+             <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: var(--green-400); font-size: 1.2rem;">
               <i class="fas fa-lock"></i>
             </div>
             <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.8rem;">{{ __('public.legal.terms.security_title') }}</h3>
-            <p style="color: var(--text-secondary, #9ca3af); line-height: 1.6; font-size: 0.95rem;">
+            <p style="color: var(--text-secondary, var(--gray-400)); line-height: 1.6; font-size: 0.95rem;">
               {{ __('public.legal.terms.security_text') }}
             </p>
           </article>
 
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; border-radius: 16px;">
-             <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(245, 158, 11, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: #fbbf24; font-size: 1.2rem;">
+             <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(245, 158, 11, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: var(--amber-400); font-size: 1.2rem;">
               <i class="fas fa-hand-holding-heart"></i>
             </div>
             <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.8rem;">{{ __('public.legal.terms.donation_title') }}</h3>
-            <p style="color: var(--text-secondary, #9ca3af); line-height: 1.6; font-size: 0.95rem;">
+            <p style="color: var(--text-secondary, var(--gray-400)); line-height: 1.6; font-size: 0.95rem;">
               {{ __('public.legal.terms.donation_text') }}
             </p>
           </article>
@@ -117,12 +117,12 @@
         <div class="document-content" style="display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2rem;">
           
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; display: flex; align-items: flex-start; gap: 1.5rem;">
-            <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(99, 102, 241, 0.1); display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 1.2rem; flex-shrink: 0;">
+            <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(99, 102, 241, 0.1); display: flex; align-items: center; justify-content: center; color: var(--brand-400); font-size: 1.2rem; flex-shrink: 0;">
               <i class="fas fa-info-circle"></i>
             </div>
             <div>
               <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.5rem;">{{ __('public.legal.terms.extra_title') }}</h3>
-              <p style="color: var(--text-secondary, #9ca3af); line-height: 1.6; font-size: 0.95rem; margin: 0;">
+              <p style="color: var(--text-secondary, var(--gray-400)); line-height: 1.6; font-size: 0.95rem; margin: 0;">
                 {{ __('public.legal.terms.extra_text') }}
               </p>
             </div>
@@ -131,12 +131,12 @@
           {{-- ═══ SAYT INTIZOMIY JAZOLARI VA BLOKLASH CHORALARI ═══ --}}
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px;">
             <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
-              <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(239, 68, 68, 0.1); display: flex; align-items: center; justify-content: center; color: #f87171; font-size: 1.2rem; flex-shrink: 0;">
+              <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(239, 68, 68, 0.1); display: flex; align-items: center; justify-content: center; color: var(--red-400); font-size: 1.2rem; flex-shrink: 0;">
                 <i class="fas fa-gavel"></i>
               </div>
               <div>
                 <h3 style="font-size: 1.2rem; color: var(--text-color); margin: 0;">Sayt intizomiy choralari va bloklash muddatlari</h3>
-                <p style="color: var(--text-secondary, #9ca3af); font-size: 0.85rem; margin: 0.2rem 0 0 0;">Sayt qoidalariga muvofiq tizimli jazo choralari</p>
+                <p style="color: var(--text-secondary, var(--gray-400)); font-size: 0.85rem; margin: 0.2rem 0 0 0;">Sayt qoidalariga muvofiq tizimli jazo choralari</p>
               </div>
             </div>
 
@@ -215,12 +215,12 @@
           </article>
 
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; display: flex; align-items: flex-start; gap: 1.5rem;">
-            <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(245, 158, 11, 0.1); display: flex; align-items: center; justify-content: center; color: #fbbf24; font-size: 1.2rem; flex-shrink: 0;">
+            <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(245, 158, 11, 0.1); display: flex; align-items: center; justify-content: center; color: var(--amber-400); font-size: 1.2rem; flex-shrink: 0;">
               <i class="fas fa-edit"></i>
             </div>
             <div>
               <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.5rem;">{{ __('public.legal.terms.changes_title') }}</h3>
-              <p style="color: var(--text-secondary, #9ca3af); line-height: 1.6; font-size: 0.95rem; margin: 0;">
+              <p style="color: var(--text-secondary, var(--gray-400)); line-height: 1.6; font-size: 0.95rem; margin: 0;">
                 {{ __('public.legal.terms.changes_text') }}
               </p>
             </div>
@@ -228,17 +228,17 @@
 
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
             <div style="display: flex; align-items: center; gap: 1.5rem;">
-              <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; color: #34d399; font-size: 1.2rem; flex-shrink: 0;">
+              <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; color: var(--green-400); font-size: 1.2rem; flex-shrink: 0;">
                 <i class="fas fa-envelope"></i>
               </div>
               <div>
                 <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.3rem;">{{ __('public.legal.terms.contact_title') }}</h3>
-                <p style="color: var(--text-secondary, #9ca3af); font-size: 0.95rem; margin: 0;">
+                <p style="color: var(--text-secondary, var(--gray-400)); font-size: 0.95rem; margin: 0;">
                   {{ __('public.legal.terms.contact_text') }}
                 </p>
               </div>
             </div>
-            <a href="{{ route('contact') }}" class="btn btn-primary" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; padding: 0.8rem 1.5rem; border-radius: 12px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; border: none; white-space: nowrap;">
+            <a href="{{ route('contact') }}" class="btn btn-primary" style="background: linear-gradient(135deg, var(--green-500), var(--green-600)); color: #fff; padding: 0.8rem 1.5rem; border-radius: 12px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; border: none; white-space: nowrap;">
               <span>{{ __('public.legal.terms.contact_button') }}</span>
               <i class="fas fa-arrow-right"></i>
             </a>

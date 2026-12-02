@@ -30,11 +30,11 @@
 <div class="input-style-1">
   <label>Maksimal ishtirokchilar soni</label>
   <input type="number" min="0" max="100000" name="max_participants" value="{{ old('max_participants', $exam->max_participants ?? '') }}" placeholder="0 yoki bo'sh = cheksiz">
-  <p class="text-sm mt-6" style="color:#64748b;">
+  <p class="text-sm mt-6" style="color:var(--gray-500);">
     Belgilangan son topshirilgandan keyin imtihon boshqa ishtirokchilar uchun yopiladi. 0 yoki bo'sh qoldirsangiz — cheksiz.
   </p>
   @if ($errors->has('max_participants'))
-    <p class="text-sm mt-6" style="color:#dc2626;">{{ $errors->first('max_participants') }}</p>
+    <p class="text-sm mt-6" style="color:var(--red-600);">{{ $errors->first('max_participants') }}</p>
   @endif
 </div>
 
@@ -52,7 +52,7 @@
   </p>
   @include('partials.school-grade-matrix', ['selected' => $selectedAllowedGrades])
   @if ($errors->has('allowed_grades') || $errors->has('allowed_grades.*'))
-    <p class="text-sm mt-10" style="color:#dc2626;">{{ $errors->first('allowed_grades') ?: $errors->first('allowed_grades.*') }}</p>
+    <p class="text-sm mt-10" style="color:var(--red-600);">{{ $errors->first('allowed_grades') ?: $errors->first('allowed_grades.*') }}</p>
   @endif
 </div>
 
@@ -61,7 +61,7 @@
     <i class="fa-solid fa-chalkboard-user" style="color: var(--primary);"></i>
     O'qituvchilar uchun ruxsat
   </h6>
-  <p class="text-sm mb-12" style="color:#64748b;">
+  <p class="text-sm mb-12" style="color:var(--gray-500);">
     Agar belgilansa, maktab o'qituvchilari (shu jumladan siz ham) bu imtihonni topshirish imkoniyatiga ega bo'ladilar.
   </p>
   <label class="cursor-pointer" style="display:flex;align-items:flex-start;gap:12px;user-select:none;padding:1rem;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);width:100%;box-sizing:border-box;">
@@ -86,7 +86,7 @@
     <i class="fa-solid fa-shield-halved" style="color: var(--primary);"></i>
     Xavfsizlik rejimi
   </h6>
-  <p class="text-sm mb-12" style="color:#64748b;">
+  <p class="text-sm mb-12" style="color:var(--gray-500);">
     Yoqilsa — o'quvchi imtihon boshlagan zahoti to'liq ekran (fullscreen) rejimi yonadi, sahifadan chiqsa yoki skrinshot olsa ogohlantirish keladi va qoidabuzarlik hisoblanadi. O'chirilsa — hech qanday cheklov bo'lmaydi, imtihon oddiy rejimda o'tadi.
   </p>
   <label class="cursor-pointer" style="display:flex;align-items:flex-start;gap:12px;user-select:none;padding:1rem;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);width:100%;box-sizing:border-box;">
@@ -108,12 +108,12 @@
 </div>
 
 @if(isset($exam))
-  <p class="text-sm mb-20" style="color:#64748b;">
+  <p class="text-sm mb-20" style="color:var(--gray-500);">
     Savollar: <strong>{{ $exam->questions_count }}</strong> / {{ $exam->required_questions }} -
     @if($exam->is_active)
-      <span style="color:#16a34a;font-weight:600;">Faol (foydalanuvchilar ko'ra oladi)</span>
+      <span style="color:var(--green-600);font-weight:600;">Faol (foydalanuvchilar ko'ra oladi)</span>
     @else
-      <span style="color:#ca8a04;font-weight:600;">Tayyorlanmoqda (savollar to'liq emas)</span>
+      <span style="color:var(--amber-600);font-weight:600;">Tayyorlanmoqda (savollar to'liq emas)</span>
     @endif
     <br>
     Ruxsat etilgan sinflar: <strong>{{ $exam->allowedGradesLabel() }}</strong>
@@ -121,7 +121,7 @@
     Boshlash (reja): <strong>{{ $exam->availableFromLabel() ?? 'cheklov yo‘q' }}</strong>
   </p>
 @else
-  <p class="text-sm mb-20" style="color:#64748b;">
+  <p class="text-sm mb-20" style="color:var(--gray-500);">
     1-bosqich: reja saqlangach avtomatik savollar sahifasiga o'tadi. Barcha savollar qo'shilguncha imtihon <strong>faol bo'lmaydi</strong>.
   </p>
 @endif

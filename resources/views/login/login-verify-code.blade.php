@@ -4,7 +4,7 @@
             .verify-hero {
                 text-align: center;
                 padding: 130px 1rem 48px;
-                background: linear-gradient(135deg, #0a2f5e 0%, #14559b 50%, #1a6bb5 100%);
+                background: linear-gradient(135deg, var(--brand-950) 0%, #14559b 50%, #1a6bb5 100%);
                 color: #fff;
             }
             .verify-hero h1 {
@@ -32,7 +32,7 @@
                 width: 72px;
                 height: 72px;
                 border-radius: 50%;
-                background: linear-gradient(135deg, #6366f1, #4f46e5);
+                background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -73,7 +73,7 @@
                 transition: all 0.2s ease;
             }
             .code-input:focus {
-                border-color: #6366f1;
+                border-color: var(--brand-500);
                 box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
             }
             .verify-btn {
@@ -81,7 +81,7 @@
                 width: 100%;
                 padding: 14px 24px;
                 border-radius: 999px;
-                background: linear-gradient(135deg, #6366f1, #4f46e5);
+                background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
                 color: #fff;
                 font-size: 1rem;
                 font-weight: 700;
@@ -106,7 +106,7 @@
                 padding: 10px 16px;
                 border-radius: 999px;
                 background: rgba(99, 102, 241, 0.1);
-                color: #6366f1;
+                color: var(--brand-500);
                 font-size: 0.9rem;
                 font-weight: 600;
                 text-decoration: none;
@@ -156,14 +156,14 @@
                 border-radius: 12px;
                 border: 1px solid rgba(22, 163, 74, 0.25);
                 background: rgba(22, 163, 74, 0.1);
-                color: #15803d;
+                color: var(--green-700);
                 font-size: 14px;
                 line-height: 1.5;
                 text-align: left;
             }
             .verify-alert-success i {
                 margin-top: 2px;
-                color: #16a34a;
+                color: var(--green-600);
                 flex-shrink: 0;
             }
             :root[data-theme='dark'] .verify-info {
@@ -173,10 +173,10 @@
             :root[data-theme='dark'] .verify-alert-success {
                 background: rgba(22, 163, 74, 0.18);
                 border-color: rgba(22, 163, 74, 0.35);
-                color: #4ade80;
+                color: var(--green-400);
             }
             :root[data-theme='dark'] .verify-alert-success i {
-                color: #4ade80;
+                color: var(--green-400);
             }
         </style>
     @endpush
@@ -223,7 +223,7 @@
                         <input type="text" class="code-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                     </div>
                     @error('code')
-                        <p class="form-message" style="color:#b91c1c;margin-bottom:1rem;">{{ $message }}</p>
+                        <p class="form-message" style="color:var(--red-700);margin-bottom:1rem;">{{ $message }}</p>
                     @enderror
                     <button class="verify-btn" type="submit">
                         <i class="fa-solid fa-check"></i> Tasdiqlash

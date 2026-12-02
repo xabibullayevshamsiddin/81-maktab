@@ -3,9 +3,9 @@
  */
 
 .calendar-page {
-  --cal-accent: #2563eb;
+  --cal-accent: var(--brand-600);
   --cal-accent-soft: rgba(37, 99, 235, 0.12);
-  --cal-today: #f59e0b;
+  --cal-today: var(--amber-500);
   --cal-today-soft: rgba(245, 158, 11, 0.18);
   --cal-border: rgba(148, 163, 184, 0.35);
   --cal-card-bg: linear-gradient(165deg, #ffffff 0%, #f4f7fc 100%);
@@ -16,12 +16,12 @@
 }
 
 :root[data-theme='dark'] .calendar-page {
-  --cal-accent: #60a5fa;
+  --cal-accent: var(--brand-400);
   --cal-accent-soft: rgba(96, 165, 250, 0.14);
-  --cal-today: #fbbf24;
+  --cal-today: var(--amber-400);
   --cal-today-soft: rgba(251, 191, 36, 0.16);
   --cal-border: rgba(148, 163, 184, 0.22);
-  --cal-card-bg: linear-gradient(165deg, #1e293b 0%, #0f172a 100%);
+  --cal-card-bg: linear-gradient(165deg, var(--gray-800) 0%, var(--gray-900) 100%);
 }
 
 /* --- Toolbar --- */
@@ -51,7 +51,7 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--muted, #64748b);
+  color: var(--muted, var(--gray-500));
 }
 
 .calendar-year-form select {
@@ -61,13 +61,13 @@
   font-weight: 600;
   border: 1px solid var(--cal-border);
   background: var(--surface, #fff);
-  color: var(--text, #0f172a);
+  color: var(--text, var(--gray-900));
   cursor: pointer;
 }
 
 :root[data-theme='dark'] .calendar-year-form select {
   background: rgba(30, 41, 59, 0.85);
-  color: #f1f5f9;
+  color: var(--gray-100);
 }
 
 .calendar-legend {
@@ -82,7 +82,7 @@
   align-items: center;
   gap: 8px;
   font-size: 0.9rem;
-  color: var(--muted, #64748b);
+  color: var(--muted, var(--gray-500));
   font-weight: 500;
 }
 
@@ -116,7 +116,7 @@
   margin: 0 0 12px;
   font-size: 0.95rem;
   line-height: 1.55;
-  color: var(--muted, #64748b);
+  color: var(--muted, var(--gray-500));
   max-width: 52rem;
 }
 
@@ -145,11 +145,11 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   text-align: center;
-  color: var(--text, #0f172a);
+  color: var(--text, var(--gray-900));
 }
 
 :root[data-theme='dark'] .calendar-month-title {
-  color: #f1f5f9;
+  color: var(--gray-100);
 }
 
 .calendar-month-weekdays {
@@ -162,7 +162,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, var(--gray-400));
 }
 
 .calendar-month-row {
@@ -181,7 +181,7 @@
   font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
-  color: var(--text, #334155);
+  color: var(--text, var(--gray-700));
   border: 1px solid transparent;
   transition:
     background 0.15s ease,
@@ -202,17 +202,17 @@
 }
 
 .calendar-cell--muted {
-  color: var(--muted, #94a3b8);
+  color: var(--muted, var(--gray-400));
 }
 
 .calendar-cell--today {
   border-color: rgba(245, 158, 11, 0.55);
   background: var(--cal-today-soft);
-  color: #b45309;
+  color: var(--amber-700);
 }
 
 :root[data-theme='dark'] .calendar-cell--today {
-  color: #fcd34d;
+  color: var(--amber-300);
 }
 
 .calendar-cell--events {
@@ -247,7 +247,7 @@
 }
 
 .calendar-cell--today .calendar-cell-badge {
-  background: #d97706;
+  background: var(--amber-600);
 }
 
 /* --- Ro‘yxat bo‘limi --- */
@@ -260,17 +260,17 @@
   font-size: 1.35rem;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: var(--text, #0f172a);
+  color: var(--text, var(--gray-900));
 }
 
 :root[data-theme='dark'] .calendar-list-heading {
-  color: #f1f5f9;
+  color: var(--gray-100);
 }
 
 .calendar-list-lead {
   margin: 0 0 22px;
   font-size: 0.95rem;
-  color: var(--muted, #64748b);
+  color: var(--muted, var(--gray-500));
 }
 
 /* --- Kun bloklari (scroll anchor) --- */
@@ -405,7 +405,7 @@ details.calendar-day-dtls[open] .calendar-day-chevron {
   border-radius: 999px;
   background: rgba(13, 63, 120, 0.08);
   border: 1px solid var(--cal-border);
-  color: var(--muted, #64748b);
+  color: var(--muted, var(--gray-500));
 }
 
 :root[data-theme='dark'] .calendar-day-count {
@@ -513,8 +513,8 @@ details.calendar-day-dtls[open] .calendar-day-activity-list > li:nth-child(n + 9
 
 /* Admin panel: jadval kartasi ichida */
 .admin-content .card-style.calendar-page {
-  --text: #1e293b;
-  --muted: #64748b;
+  --text: var(--gray-800);
+  --muted: var(--gray-500);
   --surface: #fff;
   --primary: #0f3f78;
 }

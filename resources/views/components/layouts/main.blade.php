@@ -45,6 +45,7 @@
       <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Caveat:wght@700&family=Press+Start+2P&family=Pacifico&family=Righteous&family=Bungee&family=Permanent+Marker&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     @endif
     <script src="{{ app_public_asset('temp/js/theme-init.js') }}?v={{ app_asset_version('temp/js/theme-init.js') }}"></script>
+    <link rel="stylesheet" href="{{ app_public_asset('temp/css/tokens.css') }}?v={{ app_asset_version('temp/css/tokens.css') }}" />
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/style.css') }}?v={{ app_asset_version('temp/css/style.css') }}&cb=12" />
     @unless(request()->routeIs('exam.session'))
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/site-boot-loader.css') }}?v={{ app_asset_version('temp/css/site-boot-loader.css') }}" />
@@ -68,7 +69,7 @@
     <meta name="theme-color" content="#4f46e5">
     <style>
     :root {
-      --user-color: {{ auth()->check() && auth()->user()->donorUsernameColor() ? auth()->user()->donorUsernameColor() : '#6366f1' }};
+      --user-color: {{ auth()->check() && auth()->user()->donorUsernameColor() ? auth()->user()->donorUsernameColor() : 'var(--brand-500)' }};
     }
   </style>
   @stack("page_styles")
@@ -361,7 +362,7 @@
                     aria-label="{{ __('public.layout.ai_assistant') }}"
                     title="{{ __('public.layout.ai_assistant') }}"
                   >
-                    <i class="fa-solid fa-brain" style="background: linear-gradient(135deg, #38bdf8, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-right:6px; vertical-align:middle;"></i>
+                    <i class="fa-solid fa-brain" style="background: linear-gradient(135deg, var(--sky-400), var(--purple-500)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-right:6px; vertical-align:middle;"></i>
                     <span>{{ __('public.layout.ai_assistant') }}</span>
                   </button>
                 </li>
@@ -432,7 +433,7 @@
                         {{ __('public.layout.nav.contact') }}
                       </a>
                       <a class="nav-dropdown-item {{ request()->routeIs('donation*') ? 'active' : '' }}" href="{{ route('donation.index') }}">
-                        <i class="fa-solid fa-hand-holding-heart" style="color: #f59e0b;"></i>
+                        <i class="fa-solid fa-hand-holding-heart" style="color: var(--amber-500);"></i>
                         Donation
                       </a>
                       <form class="nav-dropdown-form" action="{{ route('logout') }}" method="POST">
@@ -592,16 +593,16 @@
           gap: 10px;
           flex-wrap: wrap;
           width: 100%;
-          color: var(--text, #1e293b);
+          color: var(--text, var(--gray-800));
         }
-        :root[data-theme='dark'] .top-banner-inner { color: #f1f5f9; }
-        .top-banner--info i:first-child { color: #38bdf8; }
-        .top-banner--warning i:first-child { color: #f59e0b; }
-        .top-banner--urgent i:first-child { color: #f87171; }
+        :root[data-theme='dark'] .top-banner-inner { color: var(--gray-100); }
+        .top-banner--info i:first-child { color: var(--sky-400); }
+        .top-banner--warning i:first-child { color: var(--amber-500); }
+        .top-banner--urgent i:first-child { color: var(--red-400); }
         .top-banner-btn {
           padding: 6px 16px;
           border-radius: 999px;
-          background: var(--accent, #14b8a6);
+          background: var(--accent, var(--teal-500));
           color: #fff;
           font-size: 13px;
           font-weight: 700;

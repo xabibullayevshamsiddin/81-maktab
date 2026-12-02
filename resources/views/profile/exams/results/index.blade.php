@@ -25,7 +25,7 @@
   border-radius: 12px;
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--text-color, #1e293b);
+  color: var(--text-color, var(--gray-800));
   background: var(--card-bg, rgba(255, 255, 255, 0.8));
   border: 1px solid var(--border-color, rgba(148, 163, 184, 0.2));
   backdrop-filter: blur(12px);
@@ -36,8 +36,8 @@
 
 .results-back-btn:hover {
   transform: translateX(-3px);
-  color: var(--primary-color, #4f46e5);
-  border-color: var(--primary-color, #4f46e5);
+  color: var(--primary-color, var(--brand-600));
+  border-color: var(--primary-color, var(--brand-600));
 }
 
 .results-action-buttons {
@@ -55,7 +55,7 @@
   border-radius: 12px;
   font-weight: 700;
   font-size: 0.85rem;
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, var(--green-500), var(--green-600));
   color: #fff !important;
   border: none;
   text-decoration: none;
@@ -77,7 +77,7 @@
   font-weight: 600;
   font-size: 0.85rem;
   background: var(--card-bg, rgba(255, 255, 255, 0.8));
-  color: var(--text-color, #334155);
+  color: var(--text-color, var(--gray-700));
   border: 1px solid var(--border-color, rgba(148, 163, 184, 0.25));
   cursor: pointer;
   transition: all 0.2s ease;
@@ -85,7 +85,7 @@
 
 .btn-print-action:hover {
   background: rgba(99, 102, 241, 0.08);
-  color: #4f46e5;
+  color: var(--brand-600);
 }
 
 /* Glass Main Card */
@@ -134,7 +134,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--muted-text, #64748b);
+  color: var(--muted-text, var(--gray-500));
   white-space: nowrap;
 }
 
@@ -150,7 +150,7 @@
 .results-modern-table td {
   padding: 16px 18px;
   vertical-align: middle;
-  color: var(--text-color, #1e293b);
+  color: var(--text-color, var(--gray-800));
 }
 
 /* User Info Pill */
@@ -165,7 +165,7 @@
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, var(--brand-500), var(--violet-500));
   color: #fff;
   font-weight: 700;
   font-size: 0.9rem;
@@ -184,13 +184,13 @@
 
 .student-name {
   font-weight: 700;
-  color: var(--text-color, #0f172a);
+  color: var(--text-color, var(--gray-900));
   font-size: 0.95rem;
 }
 
 .student-email {
   font-size: 0.8rem;
-  color: var(--muted-text, #64748b);
+  color: var(--muted-text, var(--gray-500));
 }
 
 /* Score Pill */
@@ -203,7 +203,7 @@
   font-weight: 700;
   font-size: 0.88rem;
   background: rgba(99, 102, 241, 0.08);
-  color: #4f46e5;
+  color: var(--brand-600);
   border: 1px solid rgba(99, 102, 241, 0.2);
 }
 
@@ -218,13 +218,13 @@
   font-weight: 700;
 }
 
-.result-tag-pass { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-.result-tag-fail { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-.result-tag-pending { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.result-tag-pass { background: var(--green-100); color: var(--green-800); border: 1px solid var(--green-200); }
+.result-tag-fail { background: var(--red-100); color: var(--red-800); border: 1px solid var(--red-200); }
+.result-tag-pending { background: var(--amber-100); color: var(--amber-800); border: 1px solid var(--amber-200); }
 
-.status-tag-submitted { background: rgba(16, 185, 129, 0.12); color: #059669; }
-.status-tag-started { background: rgba(245, 158, 11, 0.12); color: #d97706; }
-.status-tag-expired { background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+.status-tag-submitted { background: rgba(16, 185, 129, 0.12); color: var(--green-600); }
+.status-tag-started { background: rgba(245, 158, 11, 0.12); color: var(--amber-600); }
+.status-tag-expired { background: rgba(239, 68, 68, 0.12); color: var(--red-600); }
 
 .btn-view-result {
   display: inline-flex;
@@ -234,7 +234,7 @@
   border-radius: 10px;
   font-size: 0.82rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
   color: #fff !important;
   text-decoration: none;
   transition: all 0.2s ease;
@@ -300,14 +300,14 @@
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--muted-text, #64748b);
+  color: var(--muted-text, var(--gray-500));
   letter-spacing: 0.03em;
 }
 
 .result-card-mobile__val {
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--text-color, #0f172a);
+  color: var(--text-color, var(--gray-900));
 }
 
 .result-card-mobile__actions {
@@ -341,13 +341,13 @@
 :root[data-theme='dark'] .btn-print-action {
   background: rgba(255, 255, 255, 0.05) !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
-  color: #f1f5f9 !important;
+  color: var(--gray-100) !important;
 }
 
 :root[data-theme='dark'] .results-back-btn:hover,
 :root[data-theme='dark'] .btn-print-action:hover {
-  border-color: #818cf8 !important;
-  color: #818cf8 !important;
+  border-color: var(--brand-400) !important;
+  color: var(--brand-400) !important;
 }
 
 :root[data-theme='dark'] .results-modern-table thead tr {
@@ -356,7 +356,7 @@
 }
 
 :root[data-theme='dark'] .results-modern-table th {
-  color: #94a3b8 !important;
+  color: var(--gray-400) !important;
 }
 
 :root[data-theme='dark'] .results-modern-table tbody tr {
@@ -370,35 +370,35 @@
 :root[data-theme='dark'] .student-name,
 :root[data-theme='dark'] .result-card-mobile__val,
 :root[data-theme='dark'] .results-modern-table td {
-  color: #f1f5f9 !important;
+  color: var(--gray-100) !important;
 }
 
 :root[data-theme='dark'] .student-email,
 :root[data-theme='dark'] .result-card-mobile__label {
-  color: #94a3b8 !important;
+  color: var(--gray-400) !important;
 }
 
 :root[data-theme='dark'] .score-pill-modern {
   background: rgba(99, 102, 241, 0.15) !important;
-  color: #a5b4fc !important;
+  color: var(--brand-300) !important;
   border-color: rgba(99, 102, 241, 0.3) !important;
 }
 
 :root[data-theme='dark'] .result-tag-pass {
   background: rgba(16, 185, 129, 0.16) !important;
-  color: #34d399 !important;
+  color: var(--green-400) !important;
   border-color: rgba(16, 185, 129, 0.3) !important;
 }
 
 :root[data-theme='dark'] .result-tag-fail {
   background: rgba(239, 68, 68, 0.16) !important;
-  color: #f87171 !important;
+  color: var(--red-400) !important;
   border-color: rgba(239, 68, 68, 0.3) !important;
 }
 
 :root[data-theme='dark'] .result-tag-pending {
   background: rgba(245, 158, 11, 0.16) !important;
-  color: #fbbf24 !important;
+  color: var(--amber-400) !important;
   border-color: rgba(245, 158, 11, 0.3) !important;
 }
 
@@ -533,7 +533,7 @@
                   {{-- Imtihon (agar tanlanmagan bo'lsa) --}}
                   @if(!$selectedExamId)
                     <td>
-                      <span style="font-weight: 700; color: #4f46e5;">
+                      <span style="font-weight: 700; color: var(--brand-600);">
                         {{ $result->exam->title ?? '—' }}
                         @if($result->exam?->trashed())
                           <small class="text-danger">(O'chirilgan)</small>
@@ -573,7 +573,7 @@
 
                   {{-- Sinf --}}
                   <td>
-                    <span class="badge" style="background:rgba(99,102,241,0.08); color:#4f46e5; font-weight:700; border:1px solid rgba(99,102,241,0.2);">
+                    <span class="badge" style="background:rgba(99,102,241,0.08); color:var(--brand-600); font-weight:700; border:1px solid rgba(99,102,241,0.2);">
                       {{ $result->user_grade ?? $result->user->grade ?? '—' }}
                     </span>
                   </td>
@@ -582,7 +582,7 @@
                   <td>
                     <div class="d-flex flex-column" style="font-size: 0.85rem;">
                       <span style="font-weight: 700;">{{ $result->submitted_at?->format('d.m.Y') ?? '-' }}</span>
-                      <span style="color: var(--muted-text, #64748b); font-size: 0.78rem;">{{ $result->submitted_at?->format('H:i') ?? '' }}</span>
+                      <span style="color: var(--muted-text, var(--gray-500)); font-size: 0.78rem;">{{ $result->submitted_at?->format('H:i') ?? '' }}</span>
                     </div>
                   </td>
 
@@ -595,7 +595,7 @@
                 </tr>
               @empty
                 <tr>
-                  <td colspan="{{ $selectedExamId ? 7 : 8 }}" style="padding: 40px 20px; text-align: center; color: var(--muted-text, #64748b);">
+                  <td colspan="{{ $selectedExamId ? 7 : 8 }}" style="padding: 40px 20px; text-align: center; color: var(--muted-text, var(--gray-500));">
                     <i class="fa-solid fa-folder-open mb-2" style="font-size: 2.5rem; opacity: 0.4; display: block;"></i>
                     <span style="font-weight: 600; font-size: 1rem;">Hali birorta ham natija mavjud emas.</span>
                   </td>
@@ -662,13 +662,13 @@
                 @if(!$selectedExamId)
                   <div class="result-card-mobile__item" style="grid-column: span 2;">
                     <span class="result-card-mobile__label">Imtihon:</span>
-                    <span class="result-card-mobile__val" style="color:#4f46e5;">{{ $result->exam->title ?? '—' }}</span>
+                    <span class="result-card-mobile__val" style="color:var(--brand-600);">{{ $result->exam->title ?? '—' }}</span>
                   </div>
                 @endif
 
                 <div class="result-card-mobile__item">
                   <span class="result-card-mobile__label">To'plangan ball:</span>
-                  <span class="result-card-mobile__val" style="color:#4f46e5;">
+                  <span class="result-card-mobile__val" style="color:var(--brand-600);">
                     ⭐ {{ $result->points_earned ?? 0 }} / {{ $result->points_max ?? 0 }}
                   </span>
                 </div>
@@ -695,7 +695,7 @@
               </div>
             </div>
           @empty
-            <div style="padding: 30px 16px; text-align: center; color: var(--muted-text, #64748b);">
+            <div style="padding: 30px 16px; text-align: center; color: var(--muted-text, var(--gray-500));">
               <i class="fa-solid fa-folder-open mb-2" style="font-size: 2.2rem; opacity: 0.4; display: block;"></i>
               <span style="font-weight: 600;">Hali birorta ham natija mavjud emas.</span>
             </div>

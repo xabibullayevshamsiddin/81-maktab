@@ -138,7 +138,7 @@
             'required' => true,
           ])
           @error('start_date')
-            <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
+            <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
           @enderror
           <textarea name="description" rows="5" class="comment-input" placeholder="Kurs tavsifi" required>{{ old('description', $course->description) }}</textarea>
           <textarea name="description_en" rows="5" class="comment-input" placeholder="Course description (EN, optional)">{{ old('description_en', $course->description_en) }}</textarea>
@@ -148,9 +148,9 @@
             <p class="comment-hint" style="margin-top:0;">Joriy rasm: <a href="{{ $course->coverImageUrl() }}" target="_blank" rel="noopener">ko'rish</a></p>
           @endif
           <input type="file" id="course-image-edit" name="image" class="comment-input" accept="image/jpeg,image/png,image/webp">
-          <p class="comment-hint" style="margin:-6px 0 14px;font-size:13px;color:var(--muted, #6b7280);">Istalgan o'lchamdagi rasm yuklashingiz mumkin — sayt uni buzmasdan avtomatik 4:3 (1200×900) standart o'lchamga keltirib saqlaydi.</p>
+          <p class="comment-hint" style="margin:-6px 0 14px;font-size:13px;color:var(--muted, var(--gray-500));">Istalgan o'lchamdagi rasm yuklashingiz mumkin — sayt uni buzmasdan avtomatik 4:3 (1200×900) standart o'lchamga keltirib saqlaydi.</p>
           @error('image')
-            <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
+            <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
           @enderror
 
           <button class="btn" type="submit">

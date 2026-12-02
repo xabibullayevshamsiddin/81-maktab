@@ -80,7 +80,7 @@
                 <p style="margin:0 0 10px;">{{ $contactAddress }}</p>
               @else
                 <p style="margin:0 0 6px;">{{ __('public.contact.address_line1') }}</p>
-                <p style="margin:0 0 10px;color:#64748b;">{{ __('public.contact.address_line2') }}</p>
+                <p style="margin:0 0 10px;color:var(--gray-500);">{{ __('public.contact.address_line2') }}</p>
               @endif
               <a
                 href="https://maps.app.goo.gl/erCMfrDY42DCogHL6"

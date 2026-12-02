@@ -49,7 +49,7 @@
       data-post-stats-url="{{ route('post.stats', $post) }}"
     >
       @if (session('success'))
-        <p style="margin: 0 0 12px; color: #0f766e; font-weight: 700;">
+        <p style="margin: 0 0 12px; color: var(--teal-700); font-weight: 700;">
           {{ session('success') }}
         </p>
       @endif
