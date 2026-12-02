@@ -17,6 +17,14 @@
         </div>
       @endif
 
+      @if(session('error'))
+        <div class="alert-box danger-alert mb-20">
+          <div class="alert">
+            <p>{{ session('error') }}</p>
+          </div>
+        </div>
+      @endif
+
       <form action="{{ route('admin.settings.update') }}" method="POST">
         @csrf
         @method('PUT')
@@ -84,6 +92,51 @@
 
         <hr style="margin:28px 0;border-color:#e2e8f0;">
 
+        <h6 class="mb-10" style="font-size:14px;margin-top:20px;">Telegram Admin Zaxirasi va Bildirishnomalar</h6>
+        <p class="text-sm" style="color: var(--muted); margin-bottom:16px;">Ma'lumotlar bazasi har kuni belgilangan vaqtda (Toshkent vaqti) siqilgan <code>.sql.gz</code> fayl sifatida admin Telegramiga yuboriladi.</p>
+
+        <div class="input-style-1 mb-20">
+          <label>Admin Telegram Chat ID (<code>TELEGRAM_ADMIN_CHAT_ID</code>)</label>
+          <input type="text" name="telegram_admin_chat_id" value="{{ old('telegram_admin_chat_id', $settings['telegram_admin_chat_id'] ?? '') }}" placeholder="8374049357" />
+          @error('telegram_admin_chat_id') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
+        </div>
+
+        <div class="input-style-1 mb-20">
+          <label>Kunlik avtomatik baza zaxirasi</label>
+          <div style="display:flex;gap:16px;align-items:center;margin-top:6px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="radio" name="telegram_backup_enabled" value="1" {{ old('telegram_backup_enabled', $settings['telegram_backup_enabled'] ?? '1') === '1' ? 'checked' : '' }} />
+              <span style="font-size:14px;">Yoqilgan</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="radio" name="telegram_backup_enabled" value="0" {{ old('telegram_backup_enabled', $settings['telegram_backup_enabled'] ?? '1') !== '1' ? 'checked' : '' }} />
+              <span style="font-size:14px;">O‘chirilgan</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="input-style-1 mb-20">
+          <label>Avtomatik zaxira vaqti (Toshkent, HH:MM)</label>
+          <input type="text" name="telegram_backup_time" value="{{ old('telegram_backup_time', $settings['telegram_backup_time'] ?? '04:00') }}" placeholder="04:00" />
+          @error('telegram_backup_time') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
+        </div>
+
+        <div class="input-style-1 mb-20">
+          <label>Kritik server xatoliklari (500) haqida Telegram ogohlantirish</label>
+          <div style="display:flex;gap:16px;align-items:center;margin-top:6px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="radio" name="telegram_error_alerts_enabled" value="1" {{ old('telegram_error_alerts_enabled', $settings['telegram_error_alerts_enabled'] ?? '1') === '1' ? 'checked' : '' }} />
+              <span style="font-size:14px;">Yoqilgan</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="radio" name="telegram_error_alerts_enabled" value="0" {{ old('telegram_error_alerts_enabled', $settings['telegram_error_alerts_enabled'] ?? '1') !== '1' ? 'checked' : '' }} />
+              <span style="font-size:14px;">O‘chirilgan</span>
+            </label>
+          </div>
+        </div>
+
+        <hr style="margin:28px 0;border-color:#e2e8f0;">
+
         <h6 class="mb-10" style="font-size:14px;margin-top:20px;">Maktab ma'lumotlari</h6>
 
         <div class="input-style-1 mb-20">
@@ -141,8 +194,64 @@
     </div>
   </div>
 
-  {{-- Telegram broadcast section --}}
+  {{-- Telegram backup & admin tools + broadcast section --}}
   <div class="col-lg-4">
+    <div class="card-style mb-30">
+      <h6 class="mb-10" style="display:flex;align-items:center;gap:8px;">
+        <i class="mdi mdi-database-export-outline" style="font-size:18px;color:#10b981;"></i>
+        Baza zaxirasi (Telegram)
+      </h6>
+      <p class="text-sm" style="color: var(--muted); margin-bottom:14px;">
+        Har kuni soat <strong>{{ $settings['telegram_backup_time'] ?? '04:00' }}</strong> da (Toshkent) bazaning <code>.sql.gz</code> zaxirasi adminga yuboriladi.
+      </p>
+
+      <div style="background: var(--badge-bg); border:1px solid var(--border); border-radius:8px; padding:12px 14px; margin-bottom:16px; font-size:13px;">
+        <div style="margin-bottom:6px;">
+          <strong>Admin Chat ID:</strong>
+          <code>{{ $backupStatus['resolved_chat_id'] ?? 'Kiritilmagan' }}</code>
+        </div>
+        <div style="margin-bottom:6px;">
+          <strong>Oxirgi zaxira:</strong>
+          {{ $backupStatus['last_at'] ?: 'Hali olinmagan' }}
+          @if(!empty($backupStatus['last_size']))
+            ({{ $backupStatus['last_size'] }})
+          @endif
+        </div>
+        @if(!empty($backupStatus['last_status']))
+          <div>
+            <strong>Holat:</strong>
+            @if($backupStatus['last_status'] === 'ok')
+              <span style="color:#10b981;font-weight:600;">Muvaffaqiyatli</span>
+            @else
+              <span style="color:#ef4444;font-weight:600;">{{ $backupStatus['last_status'] }}</span>
+            @endif
+          </div>
+        @endif
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <form action="{{ route('admin.settings.telegram-backup-now') }}" method="POST">
+          @csrf
+          <button type="submit" class="main-btn primary-btn btn-hover" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#10b981;border-color:#10b981;">
+            <i class="mdi mdi-cloud-upload-outline" style="font-size:17px;"></i>
+            Hozir Telegramga zaxira yuborish
+          </button>
+        </form>
+
+        <form action="{{ route('admin.settings.telegram-test-admin') }}" method="POST">
+          @csrf
+          <button type="submit" class="main-btn light-btn btn-hover" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <i class="mdi mdi-bell-check-outline" style="font-size:17px;"></i>
+            Test xabar &amp; /admin menyu yuborish
+          </button>
+        </form>
+      </div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);">
+        Telegram bot buyruqlari: <code>/admin</code>, <code>/backup</code>, <code>/server</code>, <code>/stats</code>, <code>/errors</code>, <code>/clearcache</code>, <code>/expiredonors</code>
+      </div>
+    </div>
+
     <div class="card-style mb-30">
       <h6 class="mb-10" style="display:flex;align-items:center;gap:8px;">
         <i class="mdi mdi-send-outline" style="font-size:18px;color:#0088cc;"></i>

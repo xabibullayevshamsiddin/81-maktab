@@ -132,6 +132,8 @@ Route::prefix('admin')->middleware(['auth', 'active', 'role:super_admin,admin,ed
     Route::middleware('role:super_admin')->group(function () {
         Route::get('settings', [AdminSettingsController::class, 'index'])->name('admin.settings.index');
         Route::put('settings', [AdminSettingsController::class, 'update'])->name('admin.settings.update');
+        Route::post('settings/telegram-backup-now', [AdminSettingsController::class, 'telegramBackupNow'])->name('admin.settings.telegram-backup-now');
+        Route::post('settings/telegram-test-admin', [AdminSettingsController::class, 'telegramTestAdmin'])->name('admin.settings.telegram-test-admin');
         Route::post('settings/broadcast-telegram', [AdminSettingsController::class, 'broadcastTelegram'])->name('admin.settings.broadcast-telegram');
         Route::get('settings/broadcast-history', [AdminSettingsController::class, 'broadcastHistory'])->name('admin.settings.broadcast-history');
         Route::post('settings/announcement/deactivate', [AdminSettingsController::class, 'deactivateAnnouncement'])->name('admin.settings.announcement.deactivate');

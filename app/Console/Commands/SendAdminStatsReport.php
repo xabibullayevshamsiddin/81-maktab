@@ -64,16 +64,30 @@ class SendAdminStatsReport extends Command
             ->whereNotNull('telegram_chat_id')
             ->get();
 
+        $telegram = app(TelegramService::class);
+        $targetChatIds = [];
+        foreach ($admins as $admin) {
+            $cid = (int) $admin->telegram_chat_id;
+            if ($cid !== 0) {
+                $targetChatIds[$cid] = $cid;
+            }
+        }
+
+        $configuredAdminChatId = $telegram->resolveAdminChatId();
+        if ($configuredAdminChatId !== null) {
+            $targetChatIds[$configuredAdminChatId] = $configuredAdminChatId;
+        }
+
         $sentCount = 0;
 
-        foreach ($admins as $admin) {
+        foreach ($targetChatIds as $chatId) {
             try {
-                $telegram = app(TelegramService::class);
-                $telegram->sendMessage((int) $admin->telegram_chat_id, $text);
-                $sentCount++;
+                if ($telegram->sendMessage($chatId, $text) !== null) {
+                    $sentCount++;
+                }
             } catch (\Throwable $e) {
                 Log::error('Telegram admin stats report failed', [
-                    'admin_id' => $admin->id,
+                    'chat_id' => $chatId,
                     'period' => $period,
                     'error' => $e->getMessage(),
                 ]);

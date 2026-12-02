@@ -86,6 +86,14 @@ class SiteSetting extends Model
         }
     }
 
+    public static function clearRuntimeCache(): void
+    {
+        self::$runtimeCache = [];
+        self::$uncachedLoaded = false;
+        Cache::forget(self::CACHE_KEY);
+        Cache::forget(self::UNCACHED_CACHE_KEY);
+    }
+
     public static function allCached(): array
     {
         return Cache::remember(self::CACHE_KEY, self::CACHE_TTL_SECONDS, function () {

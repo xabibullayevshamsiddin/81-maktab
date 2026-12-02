@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\SiteSetting;
+use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -25,6 +27,145 @@ class TelegramService
             ['command' => 'profil', 'description' => 'Profil ma\'lumotlarim'],
             ['command' => 'bolam', 'description' => "Farzandim haqida ma'lumot"],
         ];
+    }
+
+    /**
+     | Asosiy admin Telegram Chat ID sini olish (SiteSetting yoki .env TELEGRAM_ADMIN_CHAT_ID).
+     */
+    public function resolveAdminChatId(): ?int
+    {
+        $raw = '';
+        try {
+            $raw = trim((string) (SiteSetting::get('telegram_admin_chat_id', '') ?? ''));
+        } catch (\Throwable) {
+            $raw = '';
+        }
+
+        if ($raw === '') {
+            $raw = trim((string) config('telegram.admin_chat_id', ''));
+        }
+
+        if ($raw === '' || ! preg_match('/^-?\d+$/', $raw)) {
+            return null;
+        }
+
+        $chatId = (int) $raw;
+
+        return $chatId !== 0 ? $chatId : null;
+    }
+
+    /**
+     | Berilgan Telegram chat admin ekanligini tekshirish.
+     */
+    public function isAdminChat(int $chatId): bool
+    {
+        if ($chatId === 0) {
+            return false;
+        }
+
+        $configuredAdminId = $this->resolveAdminChatId();
+        if ($configuredAdminId !== null && $chatId === $configuredAdminId) {
+            return true;
+        }
+
+        try {
+            $user = User::query()
+                ->where('telegram_chat_id', $chatId)
+                ->with('roleRelation')
+                ->first();
+
+            return $user !== null && $user->isAdmin();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     | Asosiy admin chatiga xabar yuborish.
+     */
+    public function sendAdminMessage(string $text, ?array $replyMarkup = null): ?array
+    {
+        $chatId = $this->resolveAdminChatId();
+        if ($chatId === null) {
+            return null;
+        }
+
+        return $this->sendMessage($chatId, $text, $replyMarkup);
+    }
+
+    /**
+     | Fayl (hujjat) yuborish — baza zaxirasi (.sql.gz) va hisobotlar uchun.
+     */
+    public function sendDocument(int $chatId, string $filePath, string $caption = '', ?string $fileName = null): ?array
+    {
+        if ($this->token === '') {
+            Log::error('Telegram Bot Token is not configured.');
+
+            return null;
+        }
+
+        if (! is_file($filePath) || ! is_readable($filePath)) {
+            Log::error('Telegram sendDocument: file is missing or unreadable.', ['path' => $filePath]);
+
+            return null;
+        }
+
+        $url = rtrim($this->baseUrl, '/').'/bot'.$this->token.'/sendDocument';
+        $uploadName = $fileName ?: basename($filePath);
+        $contents = @file_get_contents($filePath);
+
+        if ($contents === false) {
+            Log::error('Telegram sendDocument: failed to read file contents.', ['path' => $filePath]);
+
+            return null;
+        }
+
+        try {
+            $multipart = [
+                'chat_id' => (string) $chatId,
+                'parse_mode' => 'HTML',
+            ];
+
+            if ($caption !== '') {
+                $multipart['caption'] = mb_substr($caption, 0, 1024);
+            }
+
+            $response = Http::timeout(90)
+                ->attach('document', $contents, $uploadName)
+                ->post($url, $multipart);
+
+            if ($response->successful()) {
+                $body = $response->json();
+
+                if (! ($body['ok'] ?? false)) {
+                    Log::warning('Telegram sendDocument returned ok=false', [
+                        'description' => $body['description'] ?? 'Unknown error',
+                        'file' => $uploadName,
+                    ]);
+
+                    return null;
+                }
+
+                $result = $body['result'] ?? null;
+
+                return is_array($result) ? $result : [];
+            }
+
+            Log::error('Telegram sendDocument HTTP error', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+                'file' => $uploadName,
+            ]);
+
+            return null;
+        } catch (\Throwable $e) {
+            Log::error('Telegram sendDocument exception', [
+                'error' => $e->getMessage(),
+                'file' => $uploadName,
+            ]);
+
+            return null;
+        }
     }
 
     /**
