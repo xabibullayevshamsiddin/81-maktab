@@ -55,7 +55,7 @@ class HelpersTest extends TestCase
         app()->detectEnvironment(fn() => "production");
         config(["app.asset_version" => "v1"]);
 
-        $this->assertSame("v1", app_asset_version("temp/css/style.css"));
+        $this->assertSame("v1-".filemtime(public_path("temp/css/style.css")), app_asset_version("temp/css/style.css"));
     }
 
     public function test_app_asset_version_in_local(): void

@@ -58,6 +58,8 @@ class HomeController extends Controller
                     'lavozim_en',
                     'toifa',
                     'toifa_en',
+                    'bio',
+                    'bio_en',
                     'image',
                     'experience_years',
                     'is_active',

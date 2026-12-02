@@ -46,13 +46,19 @@ class AssetHelperTest extends TestCase
         $this->assertSame('/temp/css/style.css', app_public_asset('/temp/css/style.css'));
     }
 
-    public function test_app_asset_version_uses_configured_version_outside_local(): void
+    public function test_app_asset_version_includes_file_mtime_with_configured_version_outside_local(): void
     {
         app()->detectEnvironment(fn () => 'production');
         config(['app.asset_version' => '20260620']);
 
-        $this->assertSame('20260620', app_asset_version('temp/css/style.css'));
-        $this->assertSame('20260620', app_asset_version('temp/js/public-layout.js'));
+        $this->assertSame(
+            '20260620-'.filemtime(public_path('temp/css/style.css')),
+            app_asset_version('temp/css/style.css')
+        );
+        $this->assertSame(
+            '20260620-'.filemtime(public_path('temp/js/public-layout.js')),
+            app_asset_version('temp/js/public-layout.js')
+        );
     }
 
     public function test_app_asset_version_falls_back_to_file_mtime_in_local(): void

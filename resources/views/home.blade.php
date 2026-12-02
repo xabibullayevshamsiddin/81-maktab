@@ -49,15 +49,15 @@
 
             <div class="hero-panel-stats">
               <div class="hero-mini-stat">
-                <span class="stat-val js-counter" data-counter="2097" data-suffix="+">0</span>
+                <span class="stat-val js-counter" data-counter="2157" data-suffix="+">2 157+</span>
                 <span class="stat-lbl">O'quvchi</span>
               </div>
               <div class="hero-mini-stat">
-                <span class="stat-val js-counter" data-counter="90" data-suffix="+">0</span>
+                <span class="stat-val js-counter" data-counter="101" data-suffix="+">101+</span>
                 <span class="stat-lbl">Pedagog</span>
               </div>
               <div class="hero-mini-stat">
-                <span class="stat-val js-counter" data-counter="1963">0</span>
+                <span class="stat-val js-counter" data-counter="1963">1963</span>
                 <span class="stat-lbl">Yildan buyon</span>
               </div>
             </div>
@@ -65,10 +65,10 @@
             <div class="hero-social-strip">
               <span class="hero-social-lbl">Ijtimoiy tarmoqlar:</span>
               <div class="hero-social-links">
-                <a href="https://www.instagram.com/81_idum/" target="_blank" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                <a href="https://www.facebook.com/groups/751099325082714" target="_blank" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
-                <a href="https://t.me/tashabbus81IDUM" target="_blank" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
-                <a href="https://www.youtube.com/@81-idum" target="_blank" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                <a href="{{ \App\Models\SiteSetting::get('social_instagram') ?: 'https://www.instagram.com/81_idum/' }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="{{ \App\Models\SiteSetting::get('social_facebook') ?: 'https://www.facebook.com/groups/751099325082714' }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+                <a href="{{ \App\Models\SiteSetting::get('social_telegram') ?: 'https://t.me/tashabbus81IDUM' }}" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+                <a href="{{ \App\Models\SiteSetting::get('social_youtube') ?: 'https://www.youtube.com/@81-idum' }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
               </div>
             </div>
           </div>
@@ -86,7 +86,12 @@
           function animateCounter(el, delay) {
             var target = parseInt(el.getAttribute('data-counter'), 10) || 0;
             var suffix = el.getAttribute('data-suffix') || '';
-            var duration = 2200;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              el.textContent = target.toLocaleString() + suffix;
+              return;
+            }
+
+            var duration = 1400;
             var startTime = null;
 
             el.style.opacity = '0';
@@ -99,27 +104,14 @@
               el.style.opacity = '1';
               el.style.transform = 'translateY(0) scale(1)';
               el.style.filter = 'blur(0)';
+              el.textContent = '0' + suffix;
 
               function animateCount(timestamp) {
                 if (!startTime) startTime = timestamp;
                 var elapsed = timestamp - startTime;
                 var progress = Math.min(elapsed / duration, 1);
 
-                // Slot machine: fast random digits at start, settling to target
-                var value;
-                if (progress < 0.6) {
-                  // Rapid random flicker phase
-                  var flickerSpeed = 30 + Math.floor(progress * 60);
-                  value = Math.floor(Math.random() * target * 1.2);
-                } else if (progress < 0.85) {
-                  // Decelerating approach
-                  var ease = 1 - Math.pow(1 - (progress - 0.6) / 0.25, 3);
-                  value = Math.floor(ease * target + (1 - ease) * target * 0.85 * Math.random());
-                } else {
-                  // Final snap to target
-                  var snapEase = 1 - Math.pow(1 - (progress - 0.85) / 0.15, 4);
-                  value = Math.floor(target * 0.95 + snapEase * target * 0.05);
-                }
+                var value = Math.round(target * (1 - Math.pow(1 - progress, 3)));
 
                 el.textContent = value.toLocaleString() + suffix;
 
@@ -171,9 +163,10 @@
           var sideCard = heroSection.querySelector('.hero-side-card');
           var bgVideo = heroSection.querySelector('.bg-video');
 
-
-
-
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            if (bgVideo) bgVideo.pause();
+            return;
+          }
           // Scroll Parallax Depth (desktop only — mobile'da ishlamaydi)
           if (window.matchMedia('(max-width: 768px)').matches) return;
           window.addEventListener('scroll', function() {
@@ -566,7 +559,10 @@
             setTimeout(function() { modal.remove(); }, 250);
           }
           // Session'dan o'chirish uchun fetch — qayta yuklanganda ko'rinmasin
-          fetch('/profile/dismiss-parent-welcome', { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content } });
+          fetch(@json(route('profile.dismiss-parent-welcome')), {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content }
+          });
         };
         // Modal fonni bosganda ham yopilsin
         var overlay = document.getElementById('parent-welcome-modal');

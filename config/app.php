@@ -64,7 +64,8 @@ return [
     | Static Asset Version (cache busting)
     |--------------------------------------------------------------------------
     |
-    | Production'da deploy vaqtida APP_ASSET_VERSION ni yangilang.
+    | Production'da APP_ASSET_VERSION va mavjud faylning mtime qiymati ishlatiladi.
+    | Deploy vaqtida APP_ASSET_VERSION ni yangilash tavsiya etiladi.
     | Local muhitda bo'sh qoldirilsa, fayl o'zgarish vaqti (filemtime) ishlatiladi.
     |
     */

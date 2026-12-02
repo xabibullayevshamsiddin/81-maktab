@@ -2,7 +2,7 @@
 // 81-IDUM — SERVICE WORKER (Optimized PWA & Offline Strategy)
 // ═══════════════════════════════════════════════════════════════════
 
-const CACHE_NAME = '81-idum-v2.1.0';
+const CACHE_NAME = '81-idum-v2.1.2';
 const OFFLINE_URL = '/offline.html';
 
 // Critical static shell assets to pre-cache on install
@@ -50,6 +50,15 @@ function isNeverCache(url) {
   return NEVER_CACHE_PATTERNS.some((pattern) => pattern.test(url));
 }
 
+function isCacheable(response) {
+  if (!response.ok) return false;
+
+  // Laravel marks personalized pages private/no-store. Respect those headers
+  // even when a page appears in the offline reading list.
+  const cacheControl = (response.headers.get('Cache-Control') || '').toLowerCase();
+  return !/(?:^|,)\s*(?:private|no-store|no-cache)\b/.test(cacheControl);
+}
+
 // ═══════════════════════════════════════════════════════════════════
 // INSTALL — Safely cache static shell
 // ═══════════════════════════════════════════════════════════════════
@@ -62,7 +71,7 @@ self.addEventListener('install', (event) => {
         urls.map((url) =>
           fetch(url, { cache: 'no-cache' })
             .then((res) => {
-              if (res.ok) return cache.put(url, res);
+              if (isCacheable(res)) return cache.put(url, res);
             })
             .catch(() => null)
         )
@@ -106,7 +115,7 @@ self.addEventListener('fetch', (event) => {
       (async () => {
         try {
           const networkResponse = await fetch(event.request);
-          if (networkResponse.ok) {
+          if (isCacheable(networkResponse)) {
             const cache = await caches.open(CACHE_NAME);
             cache.put(event.request, networkResponse.clone());
           }
@@ -132,7 +141,7 @@ self.addEventListener('fetch', (event) => {
     (async () => {
       const cachedResponse = await caches.match(event.request);
       const fetchPromise = fetch(event.request).then((networkResponse) => {
-        if (networkResponse.ok) {
+        if (isCacheable(networkResponse)) {
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, networkResponse.clone());
           });
