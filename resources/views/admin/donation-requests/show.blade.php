@@ -19,10 +19,10 @@
                 </dl>
             </section>
             <section class="dr-panel">
-                <div class="dr-section-heading"><span class="dr-step-number"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></span><h2>Asl chek</h2></div>
+                <div class="dr-section-heading"><span class="dr-step-number"><i class="mdi mdi-file-document-outline" aria-hidden="true"></i></span><h2>Asl chek</h2></div>
                 <p class="dr-muted dr-small">Chek maxfiy. Keraksiz nusxalarini tarqatmang.</p>
                 @if($submission->receipt_mime === 'application/pdf')
-                    <div class="dr-empty"><i class="fa-regular fa-file-pdf" aria-hidden="true"></i><p>PDF · {{ number_format($submission->receipt_size / 1024, 0) }} KB</p></div>
+                    <div class="dr-empty"><i class="mdi mdi-file-pdf-box" aria-hidden="true"></i><p>PDF · {{ number_format($submission->receipt_size / 1024, 0) }} KB</p></div>
                 @else
                     <a href="{{ route('donation.requests.receipt', $submission) }}" target="_blank" rel="noopener"><img class="dr-receipt-image" src="{{ route('donation.requests.receipt', $submission) }}" alt="Ariza #{{ $submission->id }} uchun to‘lov cheki"></a>
                 @endif

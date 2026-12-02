@@ -138,6 +138,25 @@ class DonationReceiptTest extends TestCase
         $this->assertDatabaseCount('donation_requests', 0);
     }
 
+    public function test_checkout_retry_displays_the_original_payee_and_price_but_replaces_invalid_quotes(): void
+    {
+        $user = $this->user();
+        $token = $this->quote($user);
+        SiteSetting::set('donation_supporter_price', '19000');
+        SiteSetting::set('donation_payment_card', '8600000000005678');
+        $this->actingAs($user)->withSession(['_old_input' => ['quote' => $token]])
+            ->get(route('donation.checkout', 'supporter'))->assertOk()
+            ->assertViewHas('quote', $token)->assertViewHas('totalPrice', 15000)
+            ->assertViewHas('destination', fn ($value) => $value['last4'] === '1234');
+
+        $this->travel(25)->hours();
+        $this->withSession(['_old_input' => ['quote' => $token]])
+            ->get(route('donation.checkout', 'supporter'))->assertOk()
+            ->assertViewHas('quote', fn ($value) => is_string($value) && $value !== $token)
+            ->assertViewHas('totalPrice', 19000)
+            ->assertViewHas('destination', fn ($value) => $value['last4'] === '5678');
+    }
+
     public function test_only_supported_mime_types_and_bounded_files_are_accepted(): void
     {
         $user = $this->user();
@@ -287,6 +306,48 @@ class DonationReceiptTest extends TestCase
         $this->assertNull($submission->fresh()->risk_score);
         $this->post(route('admin.donation-requests.review', $submission), $this->approval())->assertSessionHasNoErrors();
         $this->assertSame('approved', $submission->fresh()->status);
+    }
+
+    public function test_matching_ai_result_is_encrypted_and_never_approves_the_request(): void
+    {
+        $submission = $this->submission(null, ['ai_consent' => true]);
+        $this->fakeAnalysis($this->extraction());
+        $this->actingAs($this->user('admin'))->post(route('admin.donation-requests.analyze', $submission))
+            ->assertSessionHasNoErrors();
+        $submission->refresh();
+        $this->assertSame('completed', $submission->ai_status);
+        $this->assertSame(0, $submission->risk_score);
+        $this->assertSame('TEST RECIPIENT', $submission->ai_result['recipient_name']);
+        $this->assertStringNotContainsString('TEST RECIPIENT', DB::table('donation_requests')->where('id', $submission->id)->value('ai_result'));
+        $this->assertSame('pending', $submission->status);
+        $this->assertNull($submission->user->fresh()->donation_rank);
+        $this->assertDatabaseCount('donations', 0);
+
+        $submission->update(['ai_status' => 'analyzing', 'ai_started_at' => now()]);
+        $this->post(route('admin.donation-requests.analyze', $submission))->assertSessionHasErrors('ai');
+        Http::assertSentCount(1);
+    }
+
+    public function test_ai_service_outage_and_invalid_time_zone_allow_a_later_retry(): void
+    {
+        $submission = $this->submission(null, ['ai_consent' => true]);
+        SiteSetting::set('donation_receipt_ai_enabled', '1');
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::sequence()
+            ->push(['error' => ['status' => 'UNAVAILABLE']], 503)
+            ->push(['candidates' => [['content' => ['parts' => [['text' => json_encode($this->extraction(['paid_at' => '2026-12-02 12:00']))]]]]]])
+            ->push(['candidates' => [['content' => ['parts' => [['text' => json_encode($this->extraction())]]]]]])]);
+        $this->actingAs($this->user('admin'));
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            $this->post(route('admin.donation-requests.analyze', $submission))->assertSessionHas('error');
+            $this->assertSame('failed', $submission->fresh()->ai_status);
+            $this->assertNull($submission->fresh()->risk_score);
+            $this->assertSame('pending', $submission->fresh()->status);
+        }
+        $this->post(route('admin.donation-requests.analyze', $submission))->assertSessionHasNoErrors();
+        $this->assertSame('completed', $submission->fresh()->ai_status);
+        $this->assertSame(0, $submission->fresh()->risk_score);
+        $this->assertDatabaseCount('donations', 0);
+        Http::assertSentCount(3);
     }
 
     public function test_ai_flags_duplicate_transaction_references_and_escapes_untrusted_text(): void

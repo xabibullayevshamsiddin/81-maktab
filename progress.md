@@ -3,6 +3,13 @@
 ## Donat qayta ishlanishi
 - Toza ishchi daraxtdan boshlandi. Mavjud donor huquqlari, narxlar va kalit yo‘llari o‘rganildi.
 - Gemini rasm/PDF va JSON schema rasmiy hujjatlari tekshirildi.
+- Yangi donation_requests migratsiyasi, shifrlangan chek saqlash, narx/oluvchi nusxasi, admin ko‘rib chiqishi va bir martalik donor huquqi tayyorlandi.
+- Aktivatsiya yaratish/ishlatish controllerlari va ko‘rinishlari olib tashlandi; eski GET havolalar yangi oqimga yo‘naltirildi. Uch tildagi eskirgan Telegram/kod matnlari tozalandi.
+- AI foydalanuvchining ixtiyoriy roziligidan keyin admin so‘rovi bilan ishlaydi. Chek maydonlari va izohli 0–100 xavf ko‘rsatkichi bor; AI hech qachon o‘zi to‘lovni tasdiqlamaydi.
+- Brauzerda sun’iy chek yuborildi, admin tasdiqladi, foydalanuvchi donor muddati ochilganini ko‘rdi. Muddat tanlash narxni o‘zgartirishi, light/dark va 390px mobil ko‘rinish tekshirildi. Faqat izolyatsiyalangan sinov bazasi ishlatildi.
+- Jonli Gemini ikki marta HTTP 503 qaytardi. Maxfiy ma’lumotsiz diagnostika qo‘shildi; qo‘lda tasdiqlash muvaffaqiyatli ishladi. Tashqi xizmat muvaffaqiyatli javobini bu muhitda ko‘rsatib bo‘lmadi.
+- Donat testlari: 17 passed / 175 assertions. Yakuniy donat + auth route tekshiruvi: 19 passed / 213 assertions. Dastlabki umumiy 431 testdagi yagona eski auth assertioni tuzatilib qayta tekshirildi; to‘liq to‘plam qayta ishga tushirilmadi.
+- Blade view cache, CSS parser, JS va PHP sintaksisi, git diff --check o‘tdi. Ishga tushirish tartibi docs/donation-receipts.md da. Push/deploy bajarilmadi.
 
 ## 2026-12-02
 - Loyiha ro‘yxati, texnologiyalar, marshrut tuzilmasi va ishchi daraxt holati ko‘rildi.

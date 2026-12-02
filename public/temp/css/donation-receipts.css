@@ -21,6 +21,8 @@
 }
 .dr-page *, .dr-admin * { box-sizing: border-box; }
 .dr-page { max-width: 1160px; margin: 0 auto; padding: 130px 24px 80px; }
+body:has(.top-banner) .dr-page { padding-top: 210px; }
+.dr-page > section { padding-block: 0; }
 .dr-page h1, .dr-page h2, .dr-page h3,
 .dr-admin h1, .dr-admin h2, .dr-admin h3 { color: var(--dr-ink); margin: 0; line-height: 1.25; }
 .dr-page p, .dr-admin p { margin: 0 0 16px; }
@@ -122,7 +124,7 @@ textarea.dr-input { min-height: 100px; resize: vertical; }
 .dr-spaced { margin-top: 24px !important; }
 .dr-preserve { white-space: pre-wrap; overflow-wrap: anywhere; }
 .dr-receipt-image { display: block; max-width: 100%; max-height: 720px; object-fit: contain; margin: 20px auto; border: 1px solid var(--dr-line); border-radius: 8px; }
-.dr-admin { padding: 24px 0 64px; max-width: 1240px; margin: 0 auto; }
+.dr-admin { padding: 24px 28px 64px; max-width: 1240px; margin: 0 auto; }
 .dr-admin .dr-heading { max-width: none; }
 .dr-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
 .dr-tabs a { padding: 9px 16px; color: var(--dr-muted); border: 1px solid var(--dr-line); border-radius: 8px; text-decoration: none; }
@@ -149,6 +151,7 @@ textarea.dr-input { min-height: 100px; resize: vertical; }
   .dr-admin-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
+  .dr-admin { padding-inline: 16px; }
   .dr-page { padding: 104px 16px 48px; }
   .dr-topline { margin-bottom: 28px; font-size: 13px; }
   .dr-hero > p { font-size: 16px; }
