@@ -110,7 +110,7 @@ class CronController extends Controller
         ]);
     }
 
-    public function migrate(string $secret): JsonResponse
+    public function migrate(Request $request, string $secret): JsonResponse
     {
         if (! $this->isValidSecret($secret)) {
             return response()->json(['ok' => false, 'error' => 'Forbidden'], 403);
@@ -119,12 +119,19 @@ class CronController extends Controller
         Artisan::call('migrate', ['--force' => true]);
         $migrateOutput = trim(Artisan::output());
 
+        $syncOutput = null;
+        if ($request->boolean('sync_games')) {
+            Artisan::call('davra:sync-games');
+            $syncOutput = trim(Artisan::output());
+        }
+
         Artisan::call('optimize:clear');
         $clearOutput = trim(Artisan::output());
 
         return response()->json([
             'ok' => true,
             'migrate' => $migrateOutput,
+            'sync_games' => $syncOutput,
             'optimize_clear' => $clearOutput,
         ]);
     }
