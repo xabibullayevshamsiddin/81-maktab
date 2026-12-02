@@ -1102,6 +1102,18 @@ return array_replace_recursive($fallback, [
         'prev_page' => 'Назад',
         'next_page' => 'Вперёд',
         'page_of' => 'Страница :current из :last',
+        'live_badge' => 'Командная онлайн-игра',
+        'pin_title' => 'Войти по коду комнаты',
+        'pin_hint' => 'Введите 6-значный PIN от ведущего и играйте вместе с классом.',
+        'pin_submit' => 'Войти',
+        'pin_host_prompt' => 'Вы ведущий?',
+        'team_filter_label' => 'Командные игры',
+        'team_badge' => 'Командная',
+        'team_play_button' => 'Играть командой',
+        'team_section_badge' => 'Живой турнир для класса',
+        'team_section_title' => 'Играть в команде',
+        'team_section_desc' => 'Откройте живую комнату и покажите 6-значный код на экране — ученики подключатся с телефонов и будут соревноваться в реальном времени.',
+        'team_open_room' => 'Открыть живую комнату',
     ],
 
 ]);

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\DavraGame;
 use App\Models\User;
+use App\Support\DavraGameVisuals;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -53,6 +54,32 @@ class DavraGamesService
         ]);
 
         return $this->baseUrl() . '/oyinlar/tashqi-yaratish' . ($query !== [] ? '?' . http_build_query($query) : '');
+    }
+
+    public function teamJoinUrl(?string $pin = null): string
+    {
+        $cleanPin = preg_replace('/\D+/', '', (string) $pin) ?? '';
+        $url = $this->baseUrl() . '/oyinlar/jonli';
+
+        return strlen($cleanPin) === 6 ? $url . '?pin=' . $cleanPin : $url;
+    }
+
+    public function teamHostUrl(string $slug): string
+    {
+        return $this->baseUrl() . '/oyinlar/' . rawurlencode($slug) . '#team-room';
+    }
+
+    public function teamGamesCount(): int
+    {
+        if (! DavraGame::schemaReady()) {
+            return 0;
+        }
+
+        return (int) Cache::remember($this->cacheKey('team_count'), now()->addSeconds($this->cacheTtl()), function (): int {
+            return DavraGame::approved()
+                ->whereIn('template', DavraGameVisuals::TEAM_TEMPLATES)
+                ->count();
+        });
     }
 
     public function staticEmbedUrl(string $slug, string $lang = 'uz', ?string $theme = null, ?User $user = null): string
@@ -125,7 +152,7 @@ class DavraGamesService
     }
 
     /**
-     * @param  array{q?: string, category?: string, sort?: string, page?: int, per_page?: int}  $filters
+     * @param  array{q?: string, category?: string, sort?: string, page?: int, per_page?: int, team?: bool}  $filters
      * @return array{items: list<array<string, mixed>>, meta: array{current_page: int, per_page: int, total: int, last_page: int}, source: string, error: ?string}
      */
     public function listGames(array $filters = [], string $lang = 'uz'): array
@@ -133,15 +160,21 @@ class DavraGamesService
         $lang = $this->normalizeLang($lang);
         $q = trim((string) ($filters['q'] ?? ''));
         $category = trim((string) ($filters['category'] ?? ''));
+        $teamOnly = ! empty($filters['team']);
         $sort = in_array($filters['sort'] ?? 'popular', ['popular', 'new'], true)
             ? (string) $filters['sort']
             : 'popular';
         $page = max(1, (int) ($filters['page'] ?? 1));
         $perPage = max(1, min(36, (int) ($filters['per_page'] ?? 12)));
 
-        $cacheKey = $this->cacheKey('list:' . md5(json_encode([$lang, $q, $category, $sort, $page, $perPage])));
+        $cacheKey = $this->cacheKey('list:' . md5(json_encode([$lang, $q, $category, $teamOnly, $sort, $page, $perPage])));
 
-        return Cache::remember($cacheKey, now()->addSeconds($this->cacheTtl()), function () use ($lang, $q, $category, $sort, $page, $perPage): array {
+        return Cache::remember($cacheKey, now()->addSeconds($this->cacheTtl()), function () use ($lang, $q, $category, $teamOnly, $sort, $page, $perPage): array {
+            // Jamoaviy filtr tanlanganda sinxronlangan mahalliy jadvaldan aniq filtrlaymiz
+            if ($teamOnly && DavraGame::schemaReady() && DavraGame::approved()->exists()) {
+                return $this->queryLocalGames($q, $category, true, $sort, $page, $perPage);
+            }
+
             if ($this->hasApiKey()) {
                 $params = array_filter([
                     'lang' => $lang,
@@ -149,7 +182,7 @@ class DavraGamesService
                     'category' => $category !== '' ? $category : null,
                     'sort' => $sort,
                     'page' => $page,
-                    'per_page' => $perPage,
+                    'per_page' => $teamOnly ? 36 : $perPage,
                 ], fn ($v) => $v !== null);
 
                 try {
@@ -168,6 +201,25 @@ class DavraGamesService
                             foreach ($items as $item) {
                                 $this->upsertFromPayload($item);
                             }
+                        }
+
+                        if ($teamOnly) {
+                            $items = array_values(array_filter(
+                                $items,
+                                static fn (array $item): bool => DavraGameVisuals::supportsTeam($item['template'] ?? null)
+                            ));
+
+                            return [
+                                'items' => array_slice($items, 0, $perPage),
+                                'meta' => [
+                                    'current_page' => 1,
+                                    'per_page' => $perPage,
+                                    'total' => count($items),
+                                    'last_page' => 1,
+                                ],
+                                'source' => 'api',
+                                'error' => null,
+                            ];
                         }
 
                         return [
@@ -189,36 +241,9 @@ class DavraGamesService
 
             // Lokal jadvaldan zaxira o'qish (webhook yoki sync orqali saqlangan o'yinlar)
             if (DavraGame::schemaReady()) {
-                $query = DavraGame::approved()
-                    ->when($category !== '', fn ($qb) => $qb->where('category_slug', $category))
-                    ->when($q !== '', function ($qb) use ($q) {
-                        $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $q) . '%';
-                        $qb->where(function ($sub) use ($like) {
-                            $sub->where('title', 'like', $like)
-                                ->orWhere('description', 'like', $like)
-                                ->orWhere('category_name', 'like', $like);
-                        });
-                    });
-
-                if ($sort === 'new') {
-                    $query->orderByDesc('published_at')->orderByDesc('id');
-                } else {
-                    $query->orderByDesc('plays_count')->orderByDesc('published_at');
-                }
-
-                $paginator = $query->paginate($perPage, ['*'], 'page', $page);
-                if ($paginator->total() > 0 || !$this->hasApiKey()) {
-                    return [
-                        'items' => collect($paginator->items())->map(fn (DavraGame $g) => $g->toCatalogItem())->values()->all(),
-                        'meta' => [
-                            'current_page' => $paginator->currentPage(),
-                            'per_page' => $paginator->perPage(),
-                            'total' => $paginator->total(),
-                            'last_page' => max(1, $paginator->lastPage()),
-                        ],
-                        'source' => 'local',
-                        'error' => null,
-                    ];
+                $localResult = $this->queryLocalGames($q, $category, $teamOnly, $sort, $page, $perPage);
+                if ($localResult['meta']['total'] > 0 || ! $this->hasApiKey()) {
+                    return $localResult;
                 }
             }
 
@@ -234,6 +259,44 @@ class DavraGamesService
                 'error' => __('public.games.unavailable'),
             ];
         });
+    }
+
+    /**
+     * @return array{items: list<array<string, mixed>>, meta: array{current_page: int, per_page: int, total: int, last_page: int}, source: string, error: ?string}
+     */
+    private function queryLocalGames(string $q, string $category, bool $teamOnly, string $sort, int $page, int $perPage): array
+    {
+        $query = DavraGame::approved()
+            ->when($teamOnly, fn ($qb) => $qb->whereIn('template', DavraGameVisuals::TEAM_TEMPLATES))
+            ->when($category !== '', fn ($qb) => $qb->where('category_slug', $category))
+            ->when($q !== '', function ($qb) use ($q) {
+                $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $q) . '%';
+                $qb->where(function ($sub) use ($like) {
+                    $sub->where('title', 'like', $like)
+                        ->orWhere('description', 'like', $like)
+                        ->orWhere('category_name', 'like', $like);
+                });
+            });
+
+        if ($sort === 'new') {
+            $query->orderByDesc('published_at')->orderByDesc('id');
+        } else {
+            $query->orderByDesc('plays_count')->orderByDesc('published_at');
+        }
+
+        $paginator = $query->paginate($perPage, ['*'], 'page', $page);
+
+        return [
+            'items' => collect($paginator->items())->map(fn (DavraGame $g) => $g->toCatalogItem())->values()->all(),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'last_page' => max(1, $paginator->lastPage()),
+            ],
+            'source' => 'local',
+            'error' => null,
+        ];
     }
 
     /**

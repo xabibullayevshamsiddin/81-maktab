@@ -11,7 +11,8 @@
   $gPlays = (int) ($game['plays_count'] ?? 0);
   $gCover = $game['cover_url'] ?? null;
   $gAuthor = $game['author']['name'] ?? null;
-  $visual = \App\Support\DavraGameVisuals::forTemplate($gTplKey);
+  $gSupportsTeam = \App\Support\DavraGameVisuals::supportsTeam($gTplKey);
+  $visual = \App\Support\DavraGameVisuals::forTemplate($gTplKey, $game['theme'] ?? null);
   $cardIndex = isset($index) ? (int) $index : 0;
 @endphp
 
@@ -58,6 +59,12 @@
         <span class="gm-tag gm-tone-{{ $gCatColor }}">
           <i class="{{ $gCatIconClass }}" aria-hidden="true"></i>
           <span>{{ $gCat }}</span>
+        </span>
+      @endif
+      @if($gSupportsTeam)
+        <span class="gm-tag gm-tag--team" title="{{ __('public.games.team_filter_label') }}">
+          <i class="fa-solid fa-users" aria-hidden="true"></i>
+          <span>{{ __('public.games.team_badge') }}</span>
         </span>
       @endif
       @if($gItems > 0)

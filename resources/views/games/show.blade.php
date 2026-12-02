@@ -20,6 +20,12 @@
         </div>
 
         <div class="game-play-actions">
+          @if(!empty($supportsTeam))
+            <a href="#team-room" class="game-play-btn game-play-btn--team">
+              <i class="fa-solid fa-users"></i>
+              <span>{{ __('public.games.team_play_button') }}</span>
+            </a>
+          @endif
           <button type="button" class="game-play-btn" id="js-game-fullscreen">
             <i class="fa-solid fa-expand"></i>
             <span>{{ __('public.games.fullscreen') }}</span>
@@ -66,6 +72,48 @@
           allowfullscreen
         ></iframe>
       </div>
+
+      {{-- Jamoaviy (sinflararo / guruhli) jonli xona bloki --}}
+      @if(!empty($supportsTeam))
+        <section id="team-room" class="game-team-card">
+          <div class="game-team-info">
+            <span class="gm-live-badge"><i aria-hidden="true"></i>{{ __('public.games.team_section_badge') }}</span>
+            <h2>{{ __('public.games.team_section_title') }}</h2>
+            <p>{{ __('public.games.team_section_desc') }}</p>
+            <div class="game-team-actions">
+              <a href="{{ $teamHostUrl }}" target="_blank" rel="noopener noreferrer" class="games-create-btn game-team-host-btn">
+                <i class="fa-solid fa-users-line"></i>
+                <span>{{ __('public.games.team_open_room') }}</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.78rem;"></i>
+              </a>
+            </div>
+          </div>
+
+          <form method="GET" action="{{ $teamJoinUrl }}" target="_blank" rel="noopener noreferrer" class="game-team-join-box">
+            <label for="game-show-pin" class="gm-entry-label">{{ __('public.games.pin_title') }}</label>
+            <p class="gm-entry-hint">{{ __('public.games.pin_hint') }}</p>
+            <div class="gm-entry-action">
+              <input
+                id="game-show-pin"
+                name="pin"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                minlength="6"
+                required
+                autocomplete="off"
+                placeholder="••••••"
+                oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"
+              />
+              <button type="submit">
+                <span>{{ __('public.games.pin_submit') }}</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </form>
+        </section>
+      @endif
 
       {{-- O'yin haqida qisqacha ma'lumot --}}
       <section class="game-info-card">

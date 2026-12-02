@@ -5,22 +5,70 @@ namespace App\Support;
 class DavraGameVisuals
 {
     /**
+     * Davra Books platformasida jamoaviy jonli xona (PIN kod) rejimini qo'llab-quvvatlaydigan 30 ta format.
+     *
+     * @var list<string>
+     */
+    public const TEAM_TEMPLATES = [
+        'quiz',
+        'true_false',
+        'match_pairs',
+        'group_sort',
+        'memory',
+        'flashcards',
+        'boss_battle',
+        'space_duel',
+        'castle_siege',
+        'knowledge_race',
+        'tug_of_war',
+        'gameshow',
+        'balloon_pop',
+        'whack',
+        'meteor',
+        'spin_wheel',
+        'open_box',
+        'type_answer',
+        'pair_or_not',
+        'maze_run',
+        'cipher_keys',
+        'word_path',
+        'pair_wires',
+        'math_sprint',
+        'poll',
+        'word_cloud',
+        'odd_one_out',
+        'bridge_span',
+        'word_domino',
+        'signal_echo',
+    ];
+
+    public static function supportsTeam(?string $template): bool
+    {
+        $key = strtolower(trim((string) $template));
+
+        return $key !== '' && in_array($key, self::TEAM_TEMPLATES, true);
+    }
+
+    /**
      * Davra Books o'yin shablonlari uchun rang mavzusi, animatsiya turi va SVG ikonkalar.
      *
      * @return array{theme: string, anim: string, svg: string, badge_svg: string}
      */
-    public static function forTemplate(?string $template): array
+    public static function forTemplate(?string $template, ?string $explicitTheme = null): array
     {
         $key = strtolower(trim((string) $template));
+        $customTheme = strtolower(trim((string) $explicitTheme));
 
-        $theme = match ($key) {
-            'boss_battle', 'math_sprint', 'open_box', 'castle_siege', 'tug_of_war', 'whack', 'knowledge_race' => 'sunset',
-            'true_false', 'bridge_span', 'pair_or_not', 'odd_one_out', 'balloon_pop' => 'forest',
-            'meteor', 'word_search', 'space', 'space_duel', 'signal_echo', 'memory', 'cipher_keys', 'gameshow' => 'galaxy',
-            'globe', 'group_sort', 'spin_wheel', 'pin_image', 'label_image', 'maze_run', 'pair_wires', 'word_cloud' => 'ocean',
-            'atlas', 'flashcards', 'crossword', 'poll' => 'paper',
-            default => 'aurora',
-        };
+        $theme = in_array($customTheme, ['aurora', 'sunset', 'ocean', 'galaxy', 'forest', 'paper'], true)
+            ? $customTheme
+            : match ($key) {
+                'boss_battle', 'math_sprint', 'open_box', 'castle_siege', 'tug_of_war', 'whack', 'knowledge_race' => 'sunset',
+                'true_false', 'bridge_span', 'pair_or_not', 'odd_one_out', 'balloon_pop' => 'forest',
+                'meteor', 'word_search', 'space', 'space_duel', 'signal_echo', 'memory', 'cipher_keys', 'gameshow' => 'galaxy',
+                'globe', 'group_sort', 'spin_wheel', 'pin_image', 'label_image', 'maze_run', 'pair_wires', 'word_cloud' => 'ocean',
+                'atlas', 'flashcards', 'crossword', 'poll' => 'paper',
+                default => 'aurora',
+            };
 
         $anim = match ($key) {
             'boss_battle', 'castle_siege', 'tug_of_war', 'space_duel' => 'clash',
