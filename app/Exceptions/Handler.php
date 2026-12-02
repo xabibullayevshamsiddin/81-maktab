@@ -90,6 +90,20 @@ class Handler extends ExceptionHandler
 
     public function render($request, Throwable $e)
     {
+        if ($e instanceof \Illuminate\Http\Exceptions\ThrottleRequestsException && $request->is('ai-chat', 'ai-chat/*')) {
+            if ($request->is('ai-chat/feedback')) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Fikringizni hozir qabul qila olmadim — birozdan so'ng qayta yuboring.",
+                ], 429);
+            }
+
+            return response()->json([
+                'success' => false,
+                'error' => "Bir zumda juda ko'p savol keldi. Iltimos, bir daqiqadan so'ng yana yozing.",
+            ], 429);
+        }
+
         if ($e instanceof \Illuminate\Session\TokenMismatchException) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Sessiya vaqti tugadi (419). Qayta urinib ko‘ring.'], 419);

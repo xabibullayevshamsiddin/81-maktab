@@ -108,9 +108,15 @@ class SiteAiController extends Controller
         $result = $this->aiService->generateResponse($userMessage, $user, $conversationContext);
 
         if (! ($result['success'] ?? false)) {
+            $errorText = $result['error'] ?? 'Kechirasiz, hozir javob bera olmadim.';
+            $adminError = trim((string) ($result['admin_error'] ?? ''));
+            if ($adminError !== '' && $user && $user->isAdmin()) {
+                $errorText .= ' [Admin uchun: '.$adminError.']';
+            }
+
             return response()->json([
                 'success' => false,
-                'error' => $result['error'] ?? 'Kechirasiz, hozir javob bera olmadim.',
+                'error' => $errorText,
             ], 400);
         }
 
@@ -191,9 +197,7 @@ class SiteAiController extends Controller
             'success' => true,
             'message' => $helpful
                 ? 'Fikringiz saqlandi. Rahmat!'
-                : ($reason !== ''
-                    ? 'Qabul qilindi. Sabab ham analyticsga saqlandi.'
-                    : 'Qabul qilindi. Bu savolni yaxshilash uchun analyticsga qo\'shdim.'),
+                : 'Fikringiz qabul qilindi — bu javoblarni yaxshilashga yordam beradi. Rahmat!',
         ]))->response();
     }
 
@@ -248,7 +252,7 @@ class SiteAiController extends Controller
 
             $payload = [
                 'success' => true,
-                'text' => "Rasmiy murojaat wizard'i bekor qilindi. Xohlasangiz qayta boshlash uchun yana **Muammo bor** deb yozing.",
+                'text' => "Mayli, murojaat yaratishni bekor qildim. Qayta boshlash uchun yana **Muammo bor** deb yozing.",
                 'source' => 'support_wizard_cancelled',
                 'response_type' => 'wizard_cancelled',
                 'actions' => [
@@ -340,8 +344,8 @@ class SiteAiController extends Controller
             'text' => "Rasmiy murojaat tayyorlandi va yuborildi.\n\n"
                 .'- Muammo turi: **'.($draft['issue_type'] ?? '-')."**\n"
                 .'- Sahifa: **'.($draft['page'] ?? '-')."**\n"
-                ."- Murojaat ID: **#{$contactMessage->id}**\n\n"
-                ."Admin ichki tartibda ko'rib chiqadi. Zarur bo'lsa siz bilan bog'laniladi.",
+                ."- Murojaat raqami: **#{$contactMessage->id}**\n\n"
+                ."Mutaxassislarimiz ko'rib chiqadi. Zarur bo'lsa siz bilan bog'lanamiz.",
             'source' => 'support_wizard_completed',
             'response_type' => 'wizard_completed',
             'actions' => [
@@ -529,11 +533,8 @@ class SiteAiController extends Controller
             ->count();
 
         if ($usedToday >= $limit) {
-            $rankLabel = method_exists($user, 'donorRankLabel') ? $user->donorRankLabel() : null;
-            $resetTime = now()->endOfDay()->diffForHumans();
-            $message = $rankLabel
-                ? "Sizning {$rankLabel} kunlik limitingiz ({$limit} ta so'rov/kun) tugadi. {$resetTime} yangilanadi."
-                : "Kunlik AI so'rovlar limitingiz ({$limit} ta) tugadi. {$resetTime} yangilanadi yoki donor bo'lib ko'proq oling!";
+            $message = "Bugun uchun savol yuborish imkoniyati tugadi — ertaga yana davom ettirishingiz mumkin. "
+                ."Agar ko'proq imkoniyat kerak bo'lsa, donorlik sahifasida tanishib chiqing.";
 
             return response()->json([
                 'success' => false,
@@ -565,7 +566,7 @@ class SiteAiController extends Controller
         $clean = preg_replace("/\n{3,}/u", "\n\n", $clean) ?? $clean;
 
         if ($clean === '') {
-            return "Kechirasiz, hozir javob bo'sh chiqdi. Iltimos, savolni qayta yuboring.";
+            return "Kechirasiz, savolingizga javob tayyorlay olmadim. Iltimos, boshqacha qilib qayta yozing.";
         }
 
         // Convert bare URLs to Markdown links without corrupting existing [label](url) links
