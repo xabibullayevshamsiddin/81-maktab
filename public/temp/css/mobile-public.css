@@ -1298,12 +1298,6 @@
    18. SAHIFA YUQORIGA QAYTISH TUGMASI
    ==================================================================== */
 @media (max-width: 580px) {
-  .scroll-top {
-    right: var(--dock-edge, 8px);
-    bottom: calc(var(--dock-bottom, 6px) + var(--dock-audio-lift) + 8px);
-    width: 40px;
-    height: 40px;
-  }
 }
 
 /* ====================================================================

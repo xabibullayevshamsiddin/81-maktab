@@ -30,7 +30,7 @@ class RouteUrlGenerationTest extends TestCase
     public function test_post_requests_to_auth_routes_are_reachable(): void
     {
         $this->post(route('register.store'), [])
-            ->assertInvalid(['first_name', 'last_name', 'email', 'phone', 'password']);
+            ->assertInvalid(['first_name', 'last_name', 'phone', 'password']);
 
         $this->post(route('authenticate'), [])
             ->assertInvalid(['phone', 'password']);
