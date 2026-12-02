@@ -1388,6 +1388,9 @@ body {
     text-align: center !important;
     justify-content: center !important;
   }
+  .footer-bottom {
+    padding: 24px 16px calc(116px + env(safe-area-inset-bottom, 0px)) !important;
+  }
 }
 
 /* ==========================================================================

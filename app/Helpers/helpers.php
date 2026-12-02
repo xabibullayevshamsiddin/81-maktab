@@ -69,14 +69,14 @@ if (! function_exists('app_asset_version')) {
             return $versions[$cacheKey];
         }
 
-        if (! app()->environment('local') && $configuredVersion !== '') {
-            return $versions[$cacheKey] = $configuredVersion;
-        }
-
         $fullPath = public_path($normalizedPath);
 
         if (is_file($fullPath)) {
-            return $versions[$cacheKey] = (string) filemtime($fullPath);
+            $mtime = (string) filemtime($fullPath);
+
+            return $versions[$cacheKey] = ($configuredVersion !== '' && ! app()->environment('local'))
+                ? $configuredVersion.'-'.$mtime
+                : $mtime;
         }
 
         return $versions[$cacheKey] = $configuredVersion !== '' ? $configuredVersion : '1';
