@@ -630,15 +630,15 @@
         }
         @media (max-width: 576px) {
           .top-banner {
-            top: 90px !important;
+            top: 84px !important;
             left: 8px !important;
             right: 8px !important;
             transform: none !important;
             width: auto !important;
             max-width: none !important;
-            padding: 12px 14px !important;
+            padding: 10px 12px !important;
             border-radius: 14px !important;
-            font-size: 13px !important;
+            font-size: 12.5px !important;
             z-index: 999998 !important;
             box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35) !important;
           }
@@ -652,16 +652,24 @@
             opacity: 0 !important;
           }
           .top-banner-inner {
+            position: relative !important;
+            padding: 0 32px 0 0 !important;
             gap: 8px !important;
-            flex-wrap: nowrap !important;
-            justify-content: space-between !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+          }
+          .top-banner-inner > i:first-child {
+            flex-shrink: 0 !important;
           }
           .top-banner-inner span {
-            font-size: 13px !important;
-            flex: 1 !important;
-            white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
+            font-size: 12.5px !important;
+            line-height: 1.35 !important;
+            flex: 1 1 calc(100% - 28px) !important;
+            min-width: 0 !important;
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
           }
           .top-banner-btn {
             padding: 6px 14px !important;
@@ -669,8 +677,12 @@
             flex-shrink: 0 !important;
           }
           .top-banner-close {
-            width: 28px !important;
-            height: 28px !important;
+            position: absolute !important;
+            top: 0 !important;
+            right: 0 !important;
+            margin-left: 0 !important;
+            width: 26px !important;
+            height: 26px !important;
             flex-shrink: 0 !important;
           }
         }
