@@ -436,7 +436,6 @@
 
 :root[data-theme='dark'] .results-table td {
     color: var(--gray-200);
-    border-bottom-color: rgba(255, 255, 255, 0.05);
 }
 
 /* Dark Mode Overrides for Status and Result Tags */

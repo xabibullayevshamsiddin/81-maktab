@@ -400,9 +400,6 @@
 
 /* Statistikalar */
 .profile-stats-grid {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important;
-  gap: 24px !important;
   margin-top: 22px !important;
 }
 
@@ -466,15 +463,10 @@
 
 /* Activity Panel Specific Balance */
 .profile-main[data-active-panel='activity'] .profile-layout {
-  display: grid !important;
   grid-template-columns: 1fr !important;
-  max-width: 900px !important;
-  margin: 0 auto !important;
 }
 
 .profile-main[data-active-panel='activity'] .profile-column-settings {
-  width: 100% !important;
-  flex: none !important;
   margin-bottom: 20px !important;
 }
 
@@ -529,9 +521,7 @@
 
 /* Facts (Bento ko'rinishida) */
 .profile-facts {
-  display: flex !important;
   flex-direction: column !important;
-  gap: 16px !important;
   margin: 30px 0 !important;
 }
 
@@ -612,9 +602,6 @@
 .profile-fact-card {
   padding: 24px !important;
   border-radius: 24px !important;
-  background: rgba(15, 23, 42, 0.03) !important;
-  border: 1px solid transparent !important;
-  transition: all 0.3s ease !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
@@ -627,9 +614,6 @@
 }
 
 .profile-fact-card:hover {
-  background: #fff !important;
-  border-color: var(--profile-prime) !important;
-  transform: translateX(5px) !important;
   box-shadow: 0 10px 20px rgba(0,0,0,0.02) !important;
 }
 
@@ -707,9 +691,6 @@
 }
 
 .profile-field input:focus {
-  background: #fff !important;
-  border-color: var(--profile-prime) !important;
-  box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.1) !important;
   outline: none !important;
 }
 
@@ -992,9 +973,7 @@
 
 /* 2. Activity Mode - Centered Balanced Layout */
 .profile-main[data-active-panel='activity'] .profile-layout {
-  display: flex !important;
   flex-direction: column !important;
-  max-width: 860px !important;
   margin: 0 auto !important;
   gap: 30px !important;
 }
@@ -1006,7 +985,6 @@
 }
 
 .profile-main[data-active-panel='activity'] .profile-column-activity {
-  width: 100% !important;
   flex: none !important;
 }
 
