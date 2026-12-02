@@ -54,24 +54,10 @@
     return result.replace(`:${key}`, String(value));
   }, String(template || ''));
 
-  function bindPwToggles(rootEl = document) {
-    rootEl.querySelectorAll('.pw-toggle').forEach((btn) => {
-      if (btn.dataset.pwToggleBound === 'true') return;
-      btn.dataset.pwToggleBound = 'true';
-
-      btn.addEventListener('click', () => {
-        const targetId = btn.getAttribute('data-target');
-        const input = document.getElementById(targetId);
-        const icon = btn.querySelector('i');
-        if (!input) return;
-
-        const isHidden = input.type === 'password';
-        input.type = isHidden ? 'text' : 'password';
-        icon?.classList.toggle('fa-eye', !isHidden);
-        icon?.classList.toggle('fa-eye-slash', isHidden);
-        btn.setAttribute('aria-label', isHidden ? profileI18n.hidePassword : profileI18n.showPassword);
-      });
-    });
+  function bindPwToggles() {
+    // Password eye toggles (.pw-toggle[data-target]) are handled globally via
+    // event delegation in public-layout.js (initPasswordToggles). Binding a
+    // second listener here caused double-toggling (password -> text -> password).
   }
 
   function bindAvatarInput(rootEl = document) {
