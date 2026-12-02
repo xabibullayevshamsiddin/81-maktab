@@ -92,17 +92,17 @@
 
         <hr style="margin:28px 0;border-color:#e2e8f0;">
 
-        <h6 class="mb-10" style="font-size:14px;margin-top:20px;">Telegram Admin Zaxirasi va Bildirishnomalar</h6>
-        <p class="text-sm" style="color: var(--muted); margin-bottom:16px;">Ma'lumotlar bazasi har kuni belgilangan vaqtda (Toshkent vaqti) siqilgan <code>.sql.gz</code> fayl sifatida admin Telegramiga yuboriladi.</p>
+        <h6 class="mb-10" style="font-size:14px;margin-top:20px;">Telegram Super Admin Zaxirasi va Bildirishnomalar</h6>
+        <p class="text-sm" style="color: var(--muted); margin-bottom:16px;">Ma'lumotlar bazasi faqat har kuni ertalab soat <strong>04:00</strong> da (Toshkent vaqti) avtomatik <code>.sql.gz</code> fayl sifatida <strong>faqat Super Admin</strong> Telegramiga yuboriladi. Kritik xatoliklar ham faqat Super Adminga boradi (oddiy adminlarga yuborilmaydi).</p>
 
         <div class="input-style-1 mb-20">
-          <label>Admin Telegram Chat ID (<code>TELEGRAM_ADMIN_CHAT_ID</code>)</label>
+          <label>Super Admin Telegram Chat ID (<code>TELEGRAM_ADMIN_CHAT_ID</code>)</label>
           <input type="text" name="telegram_admin_chat_id" value="{{ old('telegram_admin_chat_id', $settings['telegram_admin_chat_id'] ?? '') }}" placeholder="123456789" />
           @error('telegram_admin_chat_id') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
         </div>
 
         <div class="input-style-1 mb-20">
-          <label>Kunlik avtomatik baza zaxirasi</label>
+          <label>Kunlik avtomatik baza zaxirasi (04:00)</label>
           <div style="display:flex;gap:16px;align-items:center;margin-top:6px;">
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
               <input type="radio" name="telegram_backup_enabled" value="1" {{ old('telegram_backup_enabled', $settings['telegram_backup_enabled'] ?? '1') === '1' ? 'checked' : '' }} />
@@ -116,13 +116,12 @@
         </div>
 
         <div class="input-style-1 mb-20">
-          <label>Avtomatik zaxira vaqti (Toshkent, HH:MM)</label>
-          <input type="text" name="telegram_backup_time" value="{{ old('telegram_backup_time', $settings['telegram_backup_time'] ?? '04:00') }}" placeholder="04:00" />
-          @error('telegram_backup_time') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
+          <label>Avtomatik zaxira vaqti (Toshkent — qat'iy)</label>
+          <input type="text" name="telegram_backup_time" value="04:00" readonly style="opacity:.75;cursor:not-allowed;" />
         </div>
 
         <div class="input-style-1 mb-20">
-          <label>Kritik server xatoliklari (500) haqida Telegram ogohlantirish</label>
+          <label>Kritik server xatoliklari (500) haqida faqat Super Adminga ogohlantirish</label>
           <div style="display:flex;gap:16px;align-items:center;margin-top:6px;">
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
               <input type="radio" name="telegram_error_alerts_enabled" value="1" {{ old('telegram_error_alerts_enabled', $settings['telegram_error_alerts_enabled'] ?? '1') === '1' ? 'checked' : '' }} />
@@ -201,15 +200,15 @@
     <div class="card-style mb-30">
       <h6 class="mb-10" style="display:flex;align-items:center;gap:8px;">
         <i class="mdi mdi-database-export-outline" style="font-size:18px;color:#10b981;"></i>
-        Baza zaxirasi (Telegram)
+        Baza zaxirasi (Super Admin)
       </h6>
       <p class="text-sm" style="color: var(--muted); margin-bottom:14px;">
-        Har kuni soat <strong>{{ $settings['telegram_backup_time'] ?? '04:00' }}</strong> da (Toshkent) bazaning <code>.sql.gz</code> zaxirasi adminga yuboriladi.
+        Faqat har kuni ertalab soat <strong>04:00</strong> da (Toshkent) bazaning <code>.sql.gz</code> zaxirasi avtomatik <strong>faqat Super Adminga</strong> yuboriladi. Qo‘shimcha zaxira olinmaydi.
       </p>
 
       <div style="background: var(--badge-bg); border:1px solid var(--border); border-radius:8px; padding:12px 14px; margin-bottom:16px; font-size:13px;">
         <div style="margin-bottom:6px;">
-          <strong>Admin Chat ID:</strong>
+          <strong>Super Admin Chat ID:</strong>
           <code>{{ $backupStatus['resolved_chat_id'] ?? 'Kiritilmagan' }}</code>
         </div>
         <div style="margin-bottom:6px;">
@@ -232,14 +231,6 @@
       </div>
 
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <form action="{{ route('admin.settings.telegram-backup-now') }}" method="POST">
-          @csrf
-          <button type="submit" class="main-btn primary-btn btn-hover" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#10b981;border-color:#10b981;">
-            <i class="mdi mdi-cloud-upload-outline" style="font-size:17px;"></i>
-            Hozir Telegramga zaxira yuborish
-          </button>
-        </form>
-
         <form action="{{ route('admin.settings.telegram-test-admin') }}" method="POST">
           @csrf
           <button type="submit" class="main-btn light-btn btn-hover" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;">

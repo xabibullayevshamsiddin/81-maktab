@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace App\Services;
 
@@ -305,10 +305,6 @@ class TelegramAdminToolkit
      */
     public function notifyCriticalException(Throwable $e): void
     {
-        if (app()->runningUnitTests() || app()->environment('testing')) {
-            return;
-        }
-
         // Faqat production serverdagi xatolar yuboriladi (lokal/test muhit "shovqin" qilmasin)
         if (! $this->telegram->adminNotificationsEnabled()) {
             return;

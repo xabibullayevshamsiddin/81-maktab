@@ -19,8 +19,11 @@ use PDO;
  */
 class DatabaseBackupService
 {
-    /** Avtomatik zaxira vaqti (Asia/Tashkent). Boshqa vaqtda va qo'lda zaxira olinmaydi. */
+    /** Avtomatik zaxira vaqti (Asia/Tashkent). Faqat 04:00–04:59 oralig'ida, kuniga 1 marta. */
     public const BACKUP_TIME = '04:00';
+
+    /** Avtomatik zaxira oynasi tugash vaqti (Asia/Tashkent). */
+    public const BACKUP_WINDOW_END = '05:00';
 
     /** Telegramga zaxira yuborishga ruxsat etilgan yagona triggerlar (kunlik 04:00 jadval). */
     private const ALLOWED_TRIGGERS = ['scheduled', 'cron'];
@@ -195,11 +198,13 @@ class DatabaseBackupService
         }
 
         $now = now('Asia/Tashkent');
+        $currentTime = $now->format('H:i');
 
-        if ($now->format('H:i') < self::BACKUP_TIME) {
+        if ($currentTime < self::BACKUP_TIME || $currentTime >= self::BACKUP_WINDOW_END) {
             return [
                 'ok' => false,
-                'message' => 'Baza zaxirasi faqat soat '.self::BACKUP_TIME.' (Toshkent) dan keyin olinadi.',
+                'outside_window' => true,
+                'message' => 'Baza zaxirasi faqat har kuni soat '.self::BACKUP_TIME.' da (Toshkent) olinadi.',
             ];
         }
 
@@ -437,11 +442,8 @@ class DatabaseBackupService
     private function buildBackupCaption(array $meta, string $trigger): string
     {
         $triggerLabel = match ($trigger) {
-            'scheduled' => '⏰ Kunlik avtomatik (04:00)',
-            'telegram' => '🤖 Telegram /backup buyrug\'i',
-            'admin_panel' => '🖥 Admin paneldan qo\'lda',
-            'cron' => '🌐 Cron API orqali',
-            default => '💾 Avtomatik zaxira',
+            'scheduled', 'cron' => '⏰ Kunlik avtomatik ('.self::BACKUP_TIME.')',
+            default => '💾 Avtomatik zaxira ('.self::BACKUP_TIME.')',
         };
 
         $summaryLine = '';
