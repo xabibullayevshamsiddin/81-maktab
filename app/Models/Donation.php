@@ -271,9 +271,8 @@ class Donation extends Model
      * Berilgan foydalanuvchi tema tanlay oladimi?
      * Ruxsat qoidalari:
      *  - "Oddiy" (plain): barchaga ochiq, effektsiz.
-     *  - Admin temalari: faqat super admin uchun.
-     *  - Donor temalari: FAQAT foydalanuvchining o'z ranki (VIP=VIP, Premium=Premium).
-     *    Super admin donor bo'lmasa — donor temalari QULFLANGAN (faqat admin temalari).
+     *  - Admin temalari (Gold, Royal, Phoenix): admin va super admin uchun doim ochiq (donat shart emas).
+     *  - Donor temalari: foydalanuvchining joriy faol donor ranki va undan pastroq ranklar.
      */
     /** @param User|null $user */
     public static function themeAllowedForUser(string $theme, $user): bool
@@ -290,10 +289,9 @@ class Donation extends Model
             return true;
         }
 
-        // Admin temalari — faqat faol donor bo'lgan super admin
+        // Admin temalari — admin va super adminlar uchun (faol donat bo'lishi shart emas)
         if ($type === "admin") {
-            return method_exists($user, "isDonor") && $user->isDonor()
-                && method_exists($user, "isSuperAdmin") && $user->isSuperAdmin();
+            return method_exists($user, "isAdmin") && $user->isAdmin();
         }
 
         // Donor temalari — foydalanuvchining joriy ranki va undan pastroq ranklar

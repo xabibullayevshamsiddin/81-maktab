@@ -7,6 +7,7 @@
   $themeLabel = $themeCfg["label"] ?? "Foydalanuvchi";
   $userColor = $user->donorUsernameColor() ?? "#3b82f6";
   $donorIsActive = $user->isDonor();
+  $canCustomize = $user->canCustomizeAppearance();
 
   // Barcha temalar ro'yxati
   $allThemes = \App\Models\Donation::THEMES();
@@ -665,7 +666,7 @@
         <div class="ap-preview-box">
           <div class="apb-label">{{ __('profile.appearance.preview_profile') }}</div>
           <div class="apb-name"><i class="{{ $themeIcon }}" style="font-size:0.75rem;"></i> {{ $user->name ?? $user->buildNameFromParts() }}</div>
-          @if($donorIsActive)
+          @if($donorIsActive || $user->effectiveTheme())
             {!! $user->donorBadgeHtml() !!}
           @endif
         </div>
@@ -688,15 +689,15 @@
   {{-- ====== SOZLAMALAR BO'LIMI ====== --}}
   <div class="ap-section-title"><i class="fa-solid fa-sliders"></i> {{ __('profile.appearance.settings_title') }}</div>
   <div class="ap-settings-grid">
-    <div class="ap-setting-row {{ !$donorIsActive ? 'ap-setting-row--locked' : '' }}">
+    <div class="ap-setting-row {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
           {{ __('profile.appearance.badge_style_label') }}
-          @if(!$donorIsActive) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
+          @if(!$canCustomize) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>
         <div class="asr-desc">{{ __('profile.appearance.badge_style_desc') }}</div>
       </div>
-      @if($donorIsActive)
+      @if($canCustomize)
         <select name="badge_style">
           <option value="default" {{ ($user->badge_style??"default")=="default"?"selected":"" }}>{{ __('profile.appearance.badge_style_default') }}</option>
           <option value="pill" {{ ($user->badge_style??"")=="pill"?"selected":"" }}>{{ __('profile.appearance.badge_style_pill') }}</option>
@@ -709,15 +710,15 @@
       @endif
     </div>
 
-    <div class="ap-setting-row {{ !$donorIsActive ? 'ap-setting-row--locked' : '' }}">
+    <div class="ap-setting-row {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
           {{ __('profile.appearance.comment_style_label') }}
-          @if(!$donorIsActive) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
+          @if(!$canCustomize) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>
         <div class="asr-desc">{{ __('profile.appearance.comment_style_desc') }}</div>
       </div>
-      @if($donorIsActive)
+      @if($canCustomize)
         <select name="comment_style">
           <option value="border" {{ ($user->comment_style??"border")=="border"?"selected":"" }}>{{ __('profile.appearance.comment_style_border') }}</option>
           <option value="filled" {{ ($user->comment_style??"")=="filled"?"selected":"" }}>{{ __('profile.appearance.comment_style_filled') }}</option>
@@ -729,15 +730,15 @@
       @endif
     </div>
 
-    <div class="ap-setting-row {{ !$donorIsActive ? 'ap-setting-row--locked' : '' }}">
+    <div class="ap-setting-row {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
           {{ __('profile.appearance.chat_badge_label') }}
-          @if(!$donorIsActive) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
+          @if(!$canCustomize) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>
         <div class="asr-desc">{{ __('profile.appearance.chat_badge_desc') }}</div>
       </div>
-      @if($donorIsActive)
+      @if($canCustomize)
         <select name="chat_style">
           <option value="show" {{ ($user->chat_style??"show")=="show"?"selected":"" }}>{{ __('profile.appearance.chat_badge_show') }}</option>
           <option value="hide" {{ ($user->chat_style??"")=="hide"?"selected":"" }}>{{ __('profile.appearance.chat_badge_hide') }}</option>
@@ -769,15 +770,15 @@
       @endif
     </div>
 
-    <div class="ap-setting-row {{ !$donorIsActive ? 'ap-setting-row--locked' : '' }}">
+    <div class="ap-setting-row {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
           {{ __('profile.appearance.font_weight_label') }}
-          @if(!$donorIsActive) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
+          @if(!$canCustomize) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>
         <div class="asr-desc">{{ __('profile.appearance.font_weight_label') }}</div>
       </div>
-      @if($donorIsActive)
+      @if($canCustomize)
         <select name="name_font_weight">
           <option value="600" {{ ($user->name_font_weight??"700")=="600"?"selected":"" }}>{{ __('profile.appearance.font_weight_normal') }}</option>
           <option value="700" {{ ($user->name_font_weight??"700")=="700"?"selected":"" }}>{{ __('profile.appearance.font_weight_bold') }}</option>
@@ -790,15 +791,15 @@
       @endif
     </div>
 
-    <div class="ap-setting-row {{ !$donorIsActive ? 'ap-setting-row--locked' : '' }}">
+    <div class="ap-setting-row {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
           Shirft tanlash
-          @if(!$donorIsActive) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
+          @if(!$canCustomize) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>
         <div class="asr-desc">Chatda ismingiz qanday shirftda ko'rinishini tanlang</div>
       </div>
-      @if($donorIsActive)
+      @if($canCustomize)
         <select name="name_font_family">
           <option value="" {{ empty($user->name_font_family)?"selected":"" }}>Standart</option>
           <option value="orbitron" {{ ($user->name_font_family??"")=="orbitron"?"selected":"" }}> futuristic — Orbitron</option>
@@ -816,15 +817,15 @@
       @endif
     </div>
 
-    <div class="ap-setting-row ap-setting-row--cursor {{ !$donorIsActive ? 'ap-setting-row--locked' : '' }}">
+    <div class="ap-setting-row ap-setting-row--cursor {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
           {{ __('profile.appearance.cursor_label') }}
-          @if(!$donorIsActive) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
+          @if(!$canCustomize) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>
         <div class="asr-desc">{{ __('profile.appearance.cursor_desc') }}</div>
       </div>
-      @if($donorIsActive)
+      @if($canCustomize)
         @php $currentCursor = $user->donor_cursor_type ?? 'off'; @endphp
         <input type="hidden" name="donor_cursor_animation" id="cursor-animation-hidden" value="{{ ($currentCursor !== 'off') ? '1' : '0' }}">
         <select name="donor_cursor_type" id="cursor-type-select">
@@ -843,15 +844,15 @@
       @endif
     </div>
 
-    <div class="ap-setting-row {{ !$donorIsActive ? 'ap-setting-row--locked' : '' }}">
+    <div class="ap-setting-row {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
           {{ __('profile.appearance.bg_label') }}
-          @if(!$donorIsActive) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
+          @if(!$canCustomize) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>
         <div class="asr-desc">{{ __('profile.appearance.bg_desc') }}</div>
       </div>
-      @if($donorIsActive)
+      @if($canCustomize)
         <select name="profile_bg_style">
           <option value="plain"    {{ ($user->profile_bg_style??'plain')=='plain'   ?'selected':'' }}>{{ __('profile.appearance.bg_plain') }}</option>
           <option value="gradient" {{ ($user->profile_bg_style??'')=='gradient'     ?'selected':'' }}>{{ __('profile.appearance.bg_gradient') }}</option>
@@ -865,15 +866,15 @@
       @endif
     </div>
 
-    <div class="ap-setting-row {{ !$donorIsActive ? 'ap-setting-row--locked' : '' }}">
+    <div class="ap-setting-row {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
           {{ __('profile.appearance.badge_pos_label') }}
-          @if(!$donorIsActive) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
+          @if(!$canCustomize) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>
         <div class="asr-desc">{{ __('profile.appearance.badge_pos_desc') }}</div>
       </div>
-      @if($donorIsActive)
+      @if($canCustomize)
         <select name="badge_position">
           <option value="after"  {{ ($user->badge_position??'after')=='after' ?'selected':'' }}>{{ __('profile.appearance.badge_pos_after') }}</option>
           <option value="before" {{ ($user->badge_position??'')=='before'     ?'selected':'' }}>{{ __('profile.appearance.badge_pos_before') }}</option>
@@ -885,15 +886,15 @@
       @endif
     </div>
 
-    <div class="ap-setting-row {{ !$donorIsActive ? 'ap-setting-row--locked' : '' }}">
+    <div class="ap-setting-row {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
           {{ __('profile.appearance.banner_anim_label') }}
-          @if(!$donorIsActive) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
+          @if(!$canCustomize) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>
         <div class="asr-desc">{{ __('profile.appearance.banner_anim_desc') }}</div>
       </div>
-      @if($donorIsActive)
+      @if($canCustomize)
         <select name="banner_animation">
           <option value="none"  {{ ($user->banner_animation??'none')=='none'  ?'selected':'' }}>{{ __('profile.appearance.banner_anim_none') }}</option>
           <option value="pulse" {{ ($user->banner_animation??'')=='pulse'     ?'selected':'' }}>{{ __('profile.appearance.banner_anim_pulse') }}</option>
@@ -907,15 +908,15 @@
       @endif
     </div>
 
-    <div class="ap-setting-row {{ !$donorIsActive ? 'ap-setting-row--locked' : '' }}">
+    <div class="ap-setting-row {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
           {{ __('profile.appearance.status_emoji_label') }}
-          @if(!$donorIsActive) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
+          @if(!$canCustomize) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>
         <div class="asr-desc">{{ __('profile.appearance.status_emoji_desc') }}</div>
       </div>
-      @if($donorIsActive)
+      @if($canCustomize)
         <input type="text" name="status_emoji"
           value="{{ $user->status_emoji }}"
           maxlength="2"
@@ -927,16 +928,16 @@
       @endif
     </div>
 
-    <div class="ap-setting-row {{ !$donorIsActive ? 'ap-setting-row--locked' : '' }}">
+    <div class="ap-setting-row {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
           <i class="fa-solid fa-i-cursor" style="font-size:0.75rem; opacity:0.7;"></i>
           Matn tanlash effekti
-          @if(!$donorIsActive) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
+          @if(!$canCustomize) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>
         <div class="asr-desc">Saytdagi matnni belgilaganda rang effektini tanlang</div>
       </div>
-      @if($donorIsActive)
+      @if($canCustomize)
         <select name="donor_text_selection">
           <option value="off"     {{ ($user->donor_text_selection ?? 'off') === 'off'     ? 'selected' : '' }}>O'chirilgan</option>
           <option value="blue"    {{ ($user->donor_text_selection ?? '') === 'blue'    ? 'selected' : '' }}>Ko'k (Blue)</option>
@@ -955,7 +956,7 @@
 
   </div>
 
-  @if($donorIsActive)
+  @if($canCustomize)
   <button type="submit" class="ap-btn-save"><i class="fa-solid fa-check"></i> {{ __('profile.appearance.save') }}</button>
   @endif
 </form>

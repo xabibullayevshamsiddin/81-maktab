@@ -97,7 +97,8 @@ class ChatController extends Controller
             }
 
             $isDonor = (bool) $user?->isDonor();
-            $showChatDonor = $isDonor && ($user->donorChatStyle() ?? 'show') !== 'hide';
+            $hasAppearance = (bool) $user?->hasVisualAppearance();
+            $showChatDonor = $hasAppearance && ($user->donorChatStyle() ?? 'show') !== 'hide';
 
             return [
                 'id' => $m->id,
@@ -121,7 +122,7 @@ class ChatController extends Controller
                 'donor_color' => $showChatDonor ? ($user->donorUsernameColor() ?? '') : '',
                 'name_font_weight' => $showChatDonor ? $user->donorNameFontWeight() : '700',
                 'name_font_family' => $showChatDonor ? ($user->donorNameFontFamily() ?? '') : '',
-                'status_emoji' => $isDonor ? ($user->donorStatusEmoji() ?? '') : '',
+                'status_emoji' => $hasAppearance ? ($user->donorStatusEmoji() ?? '') : '',
                 'sticker_id' => $m->chat_sticker_id,
                 'sticker_url' => $m->sticker?->imageUrl(),
                 'sticker_code' => $m->sticker?->code,
