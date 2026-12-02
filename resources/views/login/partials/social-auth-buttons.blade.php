@@ -15,12 +15,14 @@
         <span>{{ __('auth_pages.providers.google') }}</span>
     </a>
 
-    <a href="{{ route('login.email-code.form') }}" class="auth-provider-btn auth-provider-btn--email">
-        <span class="auth-provider-icon auth-provider-icon--email" aria-hidden="true">
-            <i class="fa-regular fa-envelope"></i>
-        </span>
-        <span>{{ __('auth_pages.providers.email_code') }}</span>
-    </a>
+    @if (!empty($emailOtpConfigured))
+        <a href="{{ route('login.email-code.form') }}" class="auth-provider-btn auth-provider-btn--email">
+            <span class="auth-provider-icon auth-provider-icon--email" aria-hidden="true">
+                <i class="fa-regular fa-envelope"></i>
+            </span>
+            <span>{{ __('auth_pages.providers.email_code') }}</span>
+        </a>
+    @endif
 
     <form action="{{ route('login.telegram.start') }}" method="POST" class="auth-provider-form">
         @csrf

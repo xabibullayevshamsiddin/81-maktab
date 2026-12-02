@@ -413,9 +413,15 @@ class AuthController extends Controller
 
     public function showEmailCodeForm(Request $request)
     {
+        if (! $this->mailDeliveryEnabled()) {
+            return redirect()->route('login')
+                ->with('error', $this->mailDeliveryDisabledMessage())
+                ->with('toast_type', 'warning');
+        }
+
         return view('login.email-code', [
             'email' => (string) $request->query('email', ''),
-            'mailReady' => $this->mailDeliveryEnabled(),
+            'mailReady' => true,
         ]);
     }
 

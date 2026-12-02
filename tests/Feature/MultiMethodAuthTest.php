@@ -51,6 +51,28 @@ class MultiMethodAuthTest extends TestCase
         $response->assertSee(route('login.telegram.start'), false);
     }
 
+    public function test_email_code_option_is_hidden_when_mail_delivery_is_disabled(): void
+    {
+        config([
+            'mail.enabled' => false,
+            'mail.code_delivery_enabled' => false,
+        ]);
+
+        $loginResp = $this->get(route('login'));
+        $loginResp->assertOk();
+        $loginResp->assertSee(route('auth.google.redirect'), false);
+        $loginResp->assertSee(route('login.telegram.start'), false);
+        $loginResp->assertDontSee(route('login.email-code.form'), false);
+
+        $registerResp = $this->get(route('register'));
+        $registerResp->assertOk();
+        $registerResp->assertDontSee('data-reg-method="email"', false);
+
+        $this->get(route('login.email-code.form'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error');
+    }
+
     public function test_user_can_login_with_email_and_password(): void
     {
         $user = $this->createUser([
