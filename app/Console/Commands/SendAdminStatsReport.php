@@ -15,10 +15,23 @@ class SendAdminStatsReport extends Command
 {
     protected $signature = 'stats:send-report {--period=daily : daily yoki weekly}';
 
-    protected $description = 'Kunlik yoki haftalik statistika hisobotini adminlarga Telegram orqali yuborish';
+    protected $description = 'Kunlik yoki haftalik statistika hisobotini faqat super adminga Telegram orqali yuborish';
 
-    public function handle(): int
+    public function handle(TelegramService $telegram): int
     {
+        if (! $telegram->adminNotificationsEnabled()) {
+            $this->info('Telegram admin bildirishnomalari lokal/test muhitda o\'chirilgan.');
+
+            return self::SUCCESS;
+        }
+
+        $targetChatId = $telegram->resolveAdminChatId();
+        if ($targetChatId === null) {
+            $this->warn('TELEGRAM_ADMIN_CHAT_ID sozlanmagan — hisobot yuborilmadi.');
+
+            return self::SUCCESS;
+        }
+
         $period = $this->option('period');
         $since = $period === 'weekly' ? now()->subWeek() : now()->subDay();
 
@@ -58,43 +71,22 @@ class SendAdminStatsReport extends Command
             . "📬 Yangi aloqa xabarlari: <b>{$newContactMessages}</b>\n\n"
             . "━━━━━━━━━━━━━━━━━━━━";
 
-        // ── Adminlarni topish va xabar yuborish ──
-
-        $admins = User::whereHas('roleRelation', fn ($q) => $q->whereIn('name', ['admin', 'super_admin']))
-            ->whereNotNull('telegram_chat_id')
-            ->get();
-
-        $telegram = app(TelegramService::class);
-        $targetChatIds = [];
-        foreach ($admins as $admin) {
-            $cid = (int) $admin->telegram_chat_id;
-            if ($cid !== 0) {
-                $targetChatIds[$cid] = $cid;
-            }
-        }
-
-        $configuredAdminChatId = $telegram->resolveAdminChatId();
-        if ($configuredAdminChatId !== null) {
-            $targetChatIds[$configuredAdminChatId] = $configuredAdminChatId;
-        }
-
+        // ── Faqat super admin (TELEGRAM_ADMIN_CHAT_ID) ga yuborish ──
         $sentCount = 0;
 
-        foreach ($targetChatIds as $chatId) {
-            try {
-                if ($telegram->sendMessage($chatId, $text) !== null) {
-                    $sentCount++;
-                }
-            } catch (\Throwable $e) {
-                Log::error('Telegram admin stats report failed', [
-                    'chat_id' => $chatId,
-                    'period' => $period,
-                    'error' => $e->getMessage(),
-                ]);
+        try {
+            if ($telegram->sendMessage($targetChatId, $text) !== null) {
+                $sentCount++;
             }
+        } catch (\Throwable $e) {
+            Log::error('Telegram super admin stats report failed', [
+                'chat_id' => $targetChatId,
+                'period' => $period,
+                'error' => $e->getMessage(),
+            ]);
         }
 
-        $this->info("{$periodLabel} hisobot {$sentCount} ta adminga yuborildi.");
+        $this->info("{$periodLabel} hisobot super adminga yuborildi ({$sentCount}).");
 
         return self::SUCCESS;
     }

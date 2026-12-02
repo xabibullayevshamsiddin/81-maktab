@@ -32,6 +32,8 @@ class CronController extends Controller
             ]);
         }
 
+        $status = $result['ok'] ? 200 : (! empty($result['outside_window']) ? 422 : 500);
+
         return response()->json([
             'ok' => $result['ok'],
             'message' => $result['message'],
@@ -39,7 +41,7 @@ class CronController extends Controller
             'size' => isset($result['meta']['compressed_bytes'])
                 ? DatabaseBackupService::formatBytes((int) $result['meta']['compressed_bytes'])
                 : null,
-        ], $result['ok'] ? 200 : 500);
+        ], $status);
     }
 
     public function tick(Request $request, string $secret): JsonResponse

@@ -55,7 +55,7 @@ class AdminSettingsController extends Controller
             'ai_chat_enabled' => '1',
             'telegram_admin_chat_id' => (string) config('telegram.admin_chat_id', ''),
             'telegram_backup_enabled' => config('telegram.backup_enabled', true) ? '1' : '0',
-            'telegram_backup_time' => (string) config('telegram.backup_time', '04:00'),
+            'telegram_backup_time' => DatabaseBackupService::BACKUP_TIME,
             'telegram_error_alerts_enabled' => config('telegram.error_alerts_enabled', true) ? '1' : '0',
         ];
         $settings = [];
@@ -63,6 +63,7 @@ class AdminSettingsController extends Controller
             $value = SiteSetting::get($key, null);
             $settings[$key] = ($value !== null && $value !== '') ? $value : ($defaults[$key] ?? '');
         }
+        $settings['telegram_backup_time'] = DatabaseBackupService::BACKUP_TIME;
 
         $backupStatus = [
             'last_at' => SiteSetting::get('last_telegram_backup_at'),
@@ -162,6 +163,12 @@ class AdminSettingsController extends Controller
         ];
 
         foreach (self::KEYS as $key) {
+            if ($key === 'telegram_backup_time') {
+                SiteSetting::set($key, DatabaseBackupService::BACKUP_TIME);
+
+                continue;
+            }
+
             if (in_array($key, $toggleKeys, true)) {
                 $v = $request->input($key);
                 SiteSetting::set($key, ((string) $v) === '1' ? '1' : '0');
@@ -317,11 +324,11 @@ class AdminSettingsController extends Controller
 
         $sent = $telegram->sendMessage(
             $chatId,
-            "✅ <b>Admin Telegram ulanishi muvaffaqiyatli!</b>\n"
+            "✅ <b>Super Admin Telegram ulanishi muvaffaqiyatli!</b>\n"
             ."━━━━━━━━━━━━━━━━━━━━\n"
             .'🕒 Vaqt: <b>'.now('Asia/Tashkent')->format('d.m.Y H:i:s')."</b> (Toshkent)\n"
             ."🆔 Chat ID: <code>{$chatId}</code>\n\n"
-            ."Har kuni soat <b>".htmlspecialchars((string) (SiteSetting::get('telegram_backup_time', '') ?: config('telegram.backup_time', '04:00')))."</b> da baza zaxirasi shu chatga avtomatik yuboriladi.\n"
+            .'Har kuni soat <b>'.DatabaseBackupService::BACKUP_TIME."</b> da baza zaxirasi faqat shu super admin chatiga avtomatik yuboriladi.\n"
             ."Boshqaruv uchun /admin buyrug'ini bosing.",
             $toolkit->adminMenuMarkup()
         );
@@ -329,7 +336,7 @@ class AdminSettingsController extends Controller
         return redirect()
             ->route('admin.settings.index')
             ->with($sent !== null ? 'success' : 'error', $sent !== null
-                ? "Test xabar admin Telegramiga ({$chatId}) yuborildi."
+                ? "Test xabar super admin Telegramiga ({$chatId}) yuborildi."
                 : 'Telegramga yuborib bo\'lmadi. Botga avval /start bosilganini tekshiring.');
     }
 }
