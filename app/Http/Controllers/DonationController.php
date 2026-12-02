@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Donation;
+use App\Models\DonationRequest;
+use App\Services\Donations\DonationCheckout;
+use App\Services\Donations\ReceiptAnalyzer;
 use Illuminate\Http\Request;
 
 class DonationController extends Controller
@@ -103,7 +106,7 @@ class DonationController extends Controller
         ]);
     }
 
-    public function showCheckout(string $rank, Request $request)
+    public function showCheckout(string $rank, Request $request, DonationCheckout $checkout, ReceiptAnalyzer $analyzer)
     {
         if (!in_array($rank, Donation::ALL_RANKS, true)) {
             return redirect()->route("donation.index")
@@ -112,6 +115,15 @@ class DonationController extends Controller
         }
 
         $config = Donation::configForRank($rank);
+        $pending = DonationRequest::where('pending_user_id', $request->user()->id)->first(['id']);
+        if ($pending) {
+            return redirect()->route('donation.requests.show', $pending)->with('success', __('donations.pending_exists'));
+        }
+        try {
+            $checkout->ensureRankAllowed($request->user(), $rank);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()->route('donation.index')->withErrors($e->errors());
+        }
         $duration = $request->query('duration', '1month');
         if (! array_key_exists($duration, Donation::DURATIONS())) {
             $duration = '1month';
@@ -119,6 +131,20 @@ class DonationController extends Controller
 
         $durationConfig = Donation::DURATIONS()[$duration];
         $totalPrice = Donation::priceForDuration($rank, $duration);
+        $destination = $checkout->destination();
+        $quote = $destination ? $checkout->quote($request->user(), $rank, $duration, $destination) : null;
+        if (is_string($request->old('quote'))) {
+            try {
+                $previous = $checkout->readQuote($request->user(), $request->old('quote'));
+                if ($previous['rank'] === $rank && $previous['duration'] === $duration) {
+                    $quote = $request->old('quote');
+                    $destination = $previous['destination'];
+                    $totalPrice = $previous['amount'];
+                }
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                // An expired/tampered form is replaced, never flashed back into the new form.
+            }
+        }
 
         return view("donation.checkout", [
             "rank" => $rank,
@@ -126,6 +152,9 @@ class DonationController extends Controller
             "duration" => $duration,
             "durationLabel" => $durationConfig['label'],
             "totalPrice" => $totalPrice,
+            "destination" => $destination,
+            "quote" => $quote,
+            "aiEnabled" => $analyzer->enabled(),
         ]);
     }
 }

@@ -18,6 +18,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
+use App\Services\Exams\ExamAttemptPlanner;
 use App\Services\TelegramService;
 
 class ExamController extends Controller
@@ -147,7 +148,8 @@ class ExamController extends Controller
                 ->with('toast_type', 'error');
         }
 
-        $questionIds = $exam->questions()->pluck('id')->shuffle()->values()->all();
+        $plan = app(ExamAttemptPlanner::class)->plan($exam);
+        $questionIds = $plan['question_ids'];
         if ($questionIds === []) {
             throw new ExamStateException("Bu imtihonda savollar yo'q.");
         }
@@ -160,7 +162,9 @@ class ExamController extends Controller
                 'exam_id' => $exam->id,
                 'user_id' => $request->user()->id,
                 'user_grade' => $request->user()->grade,
+                'variant' => $plan['variant'],
                 'question_order_json' => $questionIds,
+                'option_order_json' => $plan['option_order'] === [] ? null : $plan['option_order'],
                 'total_questions' => count($questionIds),
                 'points_max' => (int) $exam->total_points,
                 'started_at' => $startedAt,
@@ -173,6 +177,7 @@ class ExamController extends Controller
                 'result_id' => (int) $result->id,
                 'user_id' => (int) $request->user()->id,
                 'question_count' => count($questionIds),
+                'variant' => $plan['variant'],
             ]);
         } catch (QueryException $e) {
             $concurrentResult = Result::query()
@@ -235,6 +240,15 @@ class ExamController extends Controller
             ->with(['options' => fn ($q) => $q->orderBy('label')])
             ->get()
             ->keyBy('id');
+
+        // Har bir o'quvchiga javoblar o'z (aralashtirilgan) tartibida ko'rsatiladi.
+        $optionOrder = (array) ($result->option_order_json ?? []);
+        foreach ($questions as $question) {
+            $question->setRelation('options', ExamAttemptPlanner::orderOptions(
+                $question->options,
+                $optionOrder[(string) $question->id] ?? null
+            ));
+        }
 
         $orderedQuestions = collect($questionIds)
             ->map(fn ($id) => $questions->get($id))

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Exams;
 
 use App\Models\Exam;
+use App\Services\ExamImport\ExamImportService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -40,7 +41,9 @@ class SaveExamRequest extends FormRequest
             'allowed_grades.*' => ['string', Rule::in(school_grade_options())],
             'available_from' => ['nullable', 'date_format:Y-m-d H:i'],
             'max_participants' => ['nullable', 'integer', 'min:0', 'max:100000'],
-        ];
+            'shuffle_questions' => ['nullable', 'boolean'],
+            'shuffle_options' => ['nullable', 'boolean'],
+        ] + ExamImportService::rules('import_files', false);
     }
 
     /**
@@ -51,7 +54,7 @@ class SaveExamRequest extends FormRequest
         return [
             'allowed_grades.required' => 'Kamida bitta sinfni tanlashingiz shart.',
             'allowed_grades.min' => 'Kamida bitta sinfni tanlashingiz shart.',
-        ];
+        ] + ExamImportService::messages('import_files');
     }
 
     public function ensureQuestionPointsBudget(Exam $exam): void

@@ -628,9 +628,25 @@ if (! function_exists('full_school_grade_names')) {
 }
 
 if (! function_exists('school_grade_sections')) {
+    /**
+     * Sinflar jadvali ustunlari: asosiy harflar + bazadagi qo'shimcha guruhlar
+     * (masalan "V UT/ДО"). Aks holda bunday guruhlar uchun katak chiqmay,
+     * ularni imtihonga biriktirib bo'lmaydi.
+     */
     function school_grade_sections(): array
     {
-        return ['A', 'B', 'D', 'E', 'G', 'K', 'V', 'Z'];
+        $sections = ['A', 'B', 'D', 'E', 'G', 'K', 'V', 'Z'];
+
+        foreach (school_grade_map() as $gradeSections) {
+            foreach ($gradeSections as $section) {
+                $section = (string) $section;
+                if ($section !== '' && ! in_array($section, $sections, true)) {
+                    $sections[] = $section;
+                }
+            }
+        }
+
+        return $sections;
     }
 }
 

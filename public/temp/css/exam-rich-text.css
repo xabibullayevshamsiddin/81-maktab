@@ -1,0 +1,42 @@
+/*
+ * Imtihon savol/javob matnidagi jadvallar (fayldan import qilingan savollar).
+ * Ranglar faqat semantik tokenlardan olinadi (style.css / tokens.css).
+ */
+.exam-rich-table {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 10px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.exam-rich-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.exam-rich-table th,
+.exam-rich-table td {
+  border: 1px solid var(--border-strong, var(--border));
+  padding: 6px 10px;
+  vertical-align: top;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.exam-rich-table th {
+  background: var(--table-stripe, transparent);
+  font-weight: 700;
+}
+
+.exam-rich-table td p,
+.exam-rich-table th p {
+  margin: 0;
+}
+
+.exam-rich-table td p + p,
+.exam-rich-table th p + p {
+  margin-top: 4px;
+}

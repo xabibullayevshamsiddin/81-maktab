@@ -1,9 +1,10 @@
 <?php
 
-use App\Http\Controllers\ActivationKeyController;
-use App\Http\Controllers\AdminActivationKeyController;
+use App\Http\Controllers\AdminDonationRequestController;
 use App\Http\Controllers\AdminDonationSettingsController;
 use App\Http\Controllers\DonationController;
+use App\Http\Controllers\DonationRequestController;
+use App\Http\Middleware\PrivateDonationResponse;
 use Illuminate\Support\Facades\Route;
 
 // Donation sahifalari
@@ -15,21 +16,25 @@ Route::get("donation/temalar", [DonationController::class, "themesShowcase"])
     ->name("donation.themes");
 
 Route::get("donation/{rank}/checkout", [DonationController::class, "showCheckout"])
-    ->middleware(["auth", "active"])
+    ->middleware(["auth", "active", PrivateDonationResponse::class])
     ->name("donation.checkout");
 
 Route::get("donation/checkout/{rank}", [DonationController::class, "showCheckout"])
-    ->middleware(["auth", "active"])
+    ->middleware(["auth", "active", PrivateDonationResponse::class])
     ->name("donation.checkout.alt");
 
-// Telegram orqali olingan kodni aktivlashtirish
-Route::get("donation/activate", [ActivationKeyController::class, "showForm"])
-    ->middleware(["auth", "active"])
-    ->name("donation.activate.form");
+Route::middleware(['auth', 'active', PrivateDonationResponse::class])->group(function () {
+    Route::get('donation/requests', [DonationRequestController::class, 'index'])->name('donation.requests.index');
+    Route::post('donation/requests', [DonationRequestController::class, 'store'])
+        ->middleware('throttle:5,10')->name('donation.requests.store');
+    Route::get('donation/requests/{submission}', [DonationRequestController::class, 'show'])
+        ->whereNumber('submission')->name('donation.requests.show');
+    Route::get('donation/requests/{submission}/receipt', [DonationRequestController::class, 'receipt'])
+        ->whereNumber('submission')->name('donation.requests.receipt');
+});
 
-Route::post("donation/activate", [ActivationKeyController::class, "activate"])
-    ->middleware(["auth", "active", "throttle:4,10"])
-    ->name("donation.activate");
+// Old bookmarks lead to the receipt flow. There is no key redemption endpoint.
+Route::get('donation/activate', fn () => redirect('/donation', 301));
 
 // Admin: donation sozlamalari (narx va chegirmalar)
 Route::middleware(["auth", "active", "role:super_admin"])->group(function () {
@@ -44,12 +49,14 @@ Route::middleware(["auth", "active", "role:super_admin"])->group(function () {
         ->name("admin.donors.revoke");
 });
 
-// Admin: aktivatsiya kalitlarini boshqarish
-Route::middleware(["auth", "active", "role:super_admin,admin"])->group(function () {
-    Route::get("admin/activation-keys", [AdminActivationKeyController::class, "index"])
-        ->name("admin.activation-keys.index");
-    Route::post("admin/activation-keys", [AdminActivationKeyController::class, "store"])
-        ->name("admin.activation-keys.store");
-    Route::delete("admin/activation-keys/{activationKey}", [AdminActivationKeyController::class, "destroy"])
-        ->name("admin.activation-keys.destroy");
+// Admin: private receipt review
+Route::middleware(["auth", "active", "role:super_admin,admin", PrivateDonationResponse::class])->group(function () {
+    Route::get('admin/donation-requests', [AdminDonationRequestController::class, 'index'])->name('admin.donation-requests.index');
+    Route::get('admin/donation-requests/{submission}', [AdminDonationRequestController::class, 'show'])
+        ->whereNumber('submission')->name('admin.donation-requests.show');
+    Route::post('admin/donation-requests/{submission}/analyze', [AdminDonationRequestController::class, 'analyze'])
+        ->whereNumber('submission')->middleware('throttle:10,10')->name('admin.donation-requests.analyze');
+    Route::post('admin/donation-requests/{submission}/review', [AdminDonationRequestController::class, 'review'])
+        ->whereNumber('submission')->middleware('throttle:30,1')->name('admin.donation-requests.review');
+    Route::get('admin/activation-keys', fn () => redirect('/admin/donation-requests', 301));
 });

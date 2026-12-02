@@ -16,6 +16,9 @@
 @endphp
 
 <x-layouts.main :title="$examTitle . __('public.exam.session.title_suffix')">
+  @push('page_styles')
+    <link rel="stylesheet" href="{{ app_public_asset('temp/css/exam-rich-text.css') }}?v={{ app_asset_version('temp/css/exam-rich-text.css') }}">
+  @endpush
   <main class="news exam-page exam-session-wrap">
     <div class="exam-page-inner exam-anti-copy" id="exam-anti-root">
       <div class="exam-watermark-layer" id="exam-watermark-layer" aria-hidden="true" data-watermark="{{ $watermarkLabel }}"></div>
@@ -114,7 +117,7 @@
           >
             <div class="exam-q-head">
               <span class="exam-q-num">{{ $index + 1 }}</span>
-              <div class="exam-q-text">{!! render_exam_rich_text($question->body) !!}</div>
+              <div class="exam-q-text">{!! \App\Support\ExamRichText::render($question->body) !!}</div>
             </div>
 
             @if($question->image_url)
@@ -142,7 +145,7 @@
               </div>
             @else
               <div class="exam-options">
-                @foreach($question->options as $option)
+                @foreach($question->options as $optionIndex => $option)
                   <label class="exam-option">
                     <input
                       type="radio"
@@ -152,8 +155,9 @@
                       onchange="saveAnswer({{ $question->id }}, {{ $option->id }})"
                     >
                     <span class="exam-option-body">
-                      <span class="exam-option-label">{{ $option->label }}.</span>
-                      {!! render_exam_rich_text($option->body) !!}
+                      {{-- Javoblar aralashtirilgan: harf asl label emas, ko'rsatilgan o'rin bo'yicha. --}}
+                      <span class="exam-option-label">{{ \App\Services\Exams\ExamAttemptPlanner::displayLabel($optionIndex) }}.</span>
+                      {!! \App\Support\ExamRichText::render($option->body) !!}
                     </span>
                   </label>
                 @endforeach

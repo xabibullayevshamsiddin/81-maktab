@@ -236,10 +236,10 @@
           @endif
 
           @if($canManageSystem)
-          <li class="nav-item {{ request()->routeIs('admin.activation-keys.*') ? 'active' : '' }}">
-            <a href="{{ route('admin.activation-keys.index') }}">
-              <span class="icon"><i class="mdi mdi-key-variant"></i></span>
-              <span class="text">Aktivatsiya kalitlari</span>
+          <li class="nav-item {{ request()->routeIs('admin.donation-requests.*') ? 'active' : '' }}">
+            <a href="{{ route('admin.donation-requests.index') }}">
+              <span class="icon"><i class="mdi mdi-receipt"></i></span>
+              <span class="text">Donat cheklari</span>
             </a>
           </li>
           @endif
@@ -248,7 +248,7 @@
           <li class="nav-item {{ request()->routeIs('admin.donation-settings*') ? 'active' : '' }}">
             <a href="{{ route('admin.donation-settings') }}">
               <span class="icon"><i class="mdi mdi-currency-usd"></i></span>
-              <span class="text">Narx va chegirmalar</span>
+              <span class="text">Donat sozlamalari</span>
             </a>
           </li>
           <li class="nav-item {{ request()->routeIs('admin.donors*') ? 'active' : '' }}">

@@ -19,6 +19,8 @@ class ExamData
         public ?string $availableFrom,
         public bool $securityEnabled = true,
         public ?int $maxParticipants = null,
+        public bool $shuffleQuestions = true,
+        public bool $shuffleOptions = true,
     ) {}
 
     public static function fromRequest(SaveExamRequest $request): self
@@ -36,6 +38,8 @@ class ExamData
             availableFrom: $request->validated('available_from'),
             securityEnabled: (bool) $request->input('security_enabled', false),
             maxParticipants: $maxParticipants,
+            shuffleQuestions: (bool) $request->input('shuffle_questions', true),
+            shuffleOptions: (bool) $request->input('shuffle_options', true),
         );
     }
 
@@ -54,6 +58,8 @@ class ExamData
             'available_from' => $this->availableFrom,
             'security_enabled' => $this->securityEnabled,
             'max_participants' => $this->maxParticipants,
+            'shuffle_questions' => $this->shuffleQuestions,
+            'shuffle_options' => $this->shuffleOptions,
         ];
 
         if ($createdBy !== null) {

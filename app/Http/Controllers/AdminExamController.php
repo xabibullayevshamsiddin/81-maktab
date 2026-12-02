@@ -12,10 +12,12 @@ use App\Http\Requests\Exams\SaveExamRequest;
 use App\Models\Answer;
 use App\Models\Exam;
 use App\Models\Result;
+use App\Services\ExamImport\ExamImportService;
 use App\Services\ImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class AdminExamController extends Controller
 {
@@ -54,6 +56,19 @@ class AdminExamController extends Controller
     public function store(SaveExamRequest $request): RedirectResponse
     {
         $exam = $this->storeExamAction->handle(ExamData::fromRequest($request));
+
+        // Formada fayl tanlangan bo'lsa: savollarni ajratib, tekshirish (preview) sahifasiga o'tamiz.
+        if ($request->hasFile('import_files')) {
+            try {
+                $import = app(ExamImportService::class)->import($exam, $request->user(), array_values((array) $request->file('import_files')));
+            } catch (ValidationException $exception) {
+                return redirect()->route('admin.exams.import.create', $exam)
+                    ->withErrors(['files' => $exception->validator->errors()->first() ?: 'Fayl qabul qilinmadi.']);
+            }
+
+            return redirect()->route('admin.exams.import.show', [$exam, $import])
+                ->with('success', "Imtihon yaratildi. Fayldan {$import->questionCount()} ta savol ajratildi — tekshirib saqlang.");
+        }
 
         return redirect()
             ->route('admin.exams.questions.index', $exam)

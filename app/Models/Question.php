@@ -14,12 +14,17 @@ class Question extends Model
 
     protected $fillable = [
         'exam_id',
+        'variant',
         'body',
         'image_path',
         'sort_order',
         'points',
         'question_type',
         'model_answer',
+    ];
+
+    protected $casts = [
+        'variant' => 'integer',
     ];
 
     protected $appends = [

@@ -75,6 +75,19 @@
   @endif
 </div>
 
+@if($examVariants !== [] || $currentVariant)
+<div class="">
+  <label>Variant</label>
+  <input type="number" name="variant" min="1" max="99" value="{{ $currentVariant }}" placeholder="Bo'sh — barcha variantlar uchun umumiy">
+  <p class="exam-builder-note">
+    Imtihonda variantlar bor: {{ implode(', ', array_map(fn ($v) => $v.'-variant', $examVariants)) }}.
+    Bo'sh qoldirsangiz, savol barcha variantlarga qo'shiladi.
+  </p>
+  @error('variant')
+    <p class="text-danger">{{ $message }}</p>
+  @enderror
+</div>
+@endif
 <div class="">
   <label>Bu savol uchun ball</label>
   <input type="number" name="points" min="1" max="1000" value="{{ old('points', $question->points ?? 1) }}" required>
@@ -102,10 +115,10 @@
   </div>
 
 <div id="option-box">
-  @foreach(['A','B','C','D'] as $label)
+  @foreach($optionLabels as $label)
     <div class=" option-row" data-label="{{ $label }}">
       <label>Variant {{ $label }}</label>
-      <textarea name="options[{{ $label }}]" rows="2" class="js-exam-rich-input">{{ old('options.'.$label, $currentOptions[$label]->body ?? '') }}</textarea>
+      <textarea name="options[{{ $label }}]" rows="2" class="js-exam-rich-input" @if(in_array($label, ['E', 'F'], true)) placeholder="Bo'sh qoldirsangiz, bu javob o'chiriladi" @endif>{{ old('options.'.$label, $currentOptions[$label]->body ?? '') }}</textarea>
       @error('options.'.$label)
         <p class="text-danger" style="color:#b91c1c;font-size:13px;margin-top:6px;">{{ $message }}</p>
       @enderror
@@ -117,7 +130,7 @@
   <label>To'g'ri javob</label>
   <div class="select-position">
     <select name="correct_label">
-      @foreach(['A','B','C','D'] as $label)
+      @foreach($optionLabels as $label)
         <option value="{{ $label }}" {{ old('correct_label', $currentCorrect) === $label ? 'selected' : '' }}>{{ $label }}</option>
       @endforeach
     </select>

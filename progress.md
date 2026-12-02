@@ -1,5 +1,9 @@
 # Jarayon
 
+## Donat qayta ishlanishi
+- Toza ishchi daraxtdan boshlandi. Mavjud donor huquqlari, narxlar va kalit yo‘llari o‘rganildi.
+- Gemini rasm/PDF va JSON schema rasmiy hujjatlari tekshirildi.
+
 ## 2026-12-02
 - Loyiha ro‘yxati, texnologiyalar, marshrut tuzilmasi va ishchi daraxt holati ko‘rildi.
 - `redesign-existing-projects` va `planning-with-files` ko‘rsatmalari o‘qildi.

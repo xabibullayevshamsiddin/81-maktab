@@ -272,7 +272,7 @@
                           <span class="profile-tag profile-tag--approved">{{ __('profile.exams.status_active') }}</span>
                         @else
                           <span class="profile-tag profile-tag--rejected">{{ __('profile.exams.status_inactive') }}
-                            ({{ $exm->questions_count }}/{{ $exm->required_questions }} {{ __('profile.exams.questions_count') }})</span>
+                            ({{ $exm->questionsProgressLabel() }} {{ __('profile.exams.questions_count') }})</span>
                         @endif
 
                         <span class="profile-activity-date">{{ $exm->created_at?->diffForHumans() }}</span>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookmarkController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ExamController;
+use App\Http\Controllers\ExamImportController;
 use App\Http\Controllers\FamilyLinkController;
 use App\Http\Controllers\FeatureRequestController;
 use App\Http\Controllers\GradeSelectionController;
@@ -104,6 +105,14 @@ Route::middleware('auth')->group(function () {
         Route::get('profile/exams/{exam}/questions/{question}/edit', [TeacherExamController::class, 'questionEdit'])->name('profile.exams.questions.edit');
         Route::put('profile/exams/{exam}/questions/{question}', [TeacherExamController::class, 'questionUpdate'])->name('profile.exams.questions.update');
         Route::delete('profile/exams/{exam}/questions/{question}', [TeacherExamController::class, 'questionDestroy'])->name('profile.exams.questions.destroy');
+
+        // Fayldan savol importi (PDF/DOCX/TXT/rasm) -> preview -> saqlash
+        Route::get('profile/exams/{exam}/import', [ExamImportController::class, 'create'])->name('profile.exams.import.create');
+        Route::post('profile/exams/{exam}/import', [ExamImportController::class, 'store'])->middleware('throttle:20,10')->name('profile.exams.import.store');
+        Route::get('profile/exams/{exam}/import/{import}', [ExamImportController::class, 'show'])->whereNumber('import')->name('profile.exams.import.show');
+        Route::put('profile/exams/{exam}/import/{import}', [ExamImportController::class, 'update'])->whereNumber('import')->name('profile.exams.import.update');
+        Route::delete('profile/exams/{exam}/import/{import}', [ExamImportController::class, 'destroy'])->whereNumber('import')->name('profile.exams.import.destroy');
+        Route::get('profile/exams/{exam}/import/{import}/images/{key}', [ExamImportController::class, 'image'])->whereNumber('import')->where('key', 'q[0-9]+')->name('profile.exams.import.image');
 
         Route::get('profile/exams/results', [TeacherExamController::class, 'results'])->name('profile.exams.results');
         Route::post('profile/exams/results/{result}/grade/{answer}', [TeacherExamController::class, 'gradeTextAnswer'])
