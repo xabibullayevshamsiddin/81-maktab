@@ -340,6 +340,7 @@
               <li><a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" @if(request()->routeIs('home')) aria-current="page" @endif href="{{ route('home') }}">{{ __('public.layout.nav.home') }}</a></li>
               <li><a class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}" @if(request()->routeIs('about')) aria-current="page" @endif href="{{ route('about') }}">{{ __('public.layout.nav.about') }}</a></li>
               <li><a class="nav-link {{ request()->routeIs('courses*') ? 'active' : '' }}" @if(request()->routeIs('courses*')) aria-current="page" @endif href="{{ route('courses') }}">{{ __('public.layout.nav.courses') }}</a></li>
+              <li><a class="nav-link {{ request()->routeIs('games.*') ? 'active' : '' }}" @if(request()->routeIs('games.*')) aria-current="page" @endif href="{{ route('games.index') }}">{{ __('public.layout.nav.games') }}</a></li>
               <li><a class="nav-link {{ request()->routeIs('post*') ? 'active' : '' }}" @if(request()->routeIs('post*')) aria-current="page" @endif href="{{ route('post') }}">{{ __('public.layout.nav.posts') }}</a></li>
               <li><a class="nav-link {{ request()->routeIs('calendar') ? 'active' : '' }}" @if(request()->routeIs('calendar')) aria-current="page" @endif href="{{ route('calendar') }}">{{ __('public.layout.nav.calendar') }}</a></li>
               <li><a class="nav-link {{ request()->routeIs('teacher') || request()->routeIs('teacher.show') ? 'active' : '' }}" @if(request()->routeIs('teacher') || request()->routeIs('teacher.show')) aria-current="page" @endif href="{{ route('teacher') }}">{{ __('public.layout.nav.teachers') }}</a></li>
@@ -779,6 +780,7 @@
             <li><a href="{{ route('home') }}">{{ __('public.layout.nav.home') }}</a></li>
             <li><a href="{{ route('about') }}">{{ __('public.layout.nav.about') }}</a></li>
             <li><a href="{{ route('courses') }}">{{ __('public.layout.nav.courses') }}</a></li>
+            <li><a href="{{ route('games.index') }}">{{ __('public.layout.nav.games') }}</a></li>
             <li><a href="{{ route('post') }}">{{ __('public.layout.nav.posts') }}</a></li>
           </ul>
         </div>

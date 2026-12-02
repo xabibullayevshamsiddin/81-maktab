@@ -55,6 +55,11 @@ class Kernel extends ConsoleKernel
             $schedule->command('backup:clean')->daily()->at('01:00');
             $schedule->command('backup:run')->daily()->at('01:30');
         }
+
+        // Davra Books ta'limiy o'yinlar zaxira sinxronizatsiyasi (webhook bilan birga har soatda)
+        if (filled(config('davra_games.api_key'))) {
+            $schedule->command('davra:sync-games')->hourly()->withoutOverlapping();
+        }
     }
 
     /**
