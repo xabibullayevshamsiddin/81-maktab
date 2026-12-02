@@ -21,7 +21,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
           <a href="{{ route('post') }}" class="btn btn-sm btn-outline">{{ __('public.posts.page_title') }}</a>
           <a href="{{ route('teacher') }}" class="btn btn-sm btn-outline">{{ __('public.teachers.page_title') }}</a>
-          <a href="{{ route('courses') }}" class="btn btn-sm btn-prime">{{ __('public.courses.page_title') }}</a>
+          <a href="{{ route('courses') }}" class="btn btn-sm">{{ __('public.courses.page_title') }}</a>
         </div>
       </div>
 

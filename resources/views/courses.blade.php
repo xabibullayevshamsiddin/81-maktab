@@ -188,7 +188,7 @@
                       $destroyCourseUrl = $useAdminCourseRoutes ? route('admin.courses.destroy', $course) : route('teacher.courses.destroy', $course);
                     @endphp
                     <div class="course-card-manage-row">
-                      <a href="{{ $editCourseUrl }}" class="btn btn-sm btn-prime">{{ __('public.courses.edit_course') }}</a>
+                      <a href="{{ $editCourseUrl }}" class="btn btn-sm">{{ __('public.courses.edit_course') }}</a>
                       <form action="{{ $destroyCourseUrl }}" method="POST" data-confirm="{{ __('public.courses.confirm_delete') }}" data-confirm-title="{{ __('public.courses.delete_title') }}" data-confirm-variant="danger" data-confirm-ok="{{ __('public.courses.delete_action') }}">
                         @csrf
                         @method('DELETE')
@@ -245,7 +245,7 @@
                               <span class="form-message course-form-message">{{ $message }}</span>
                             @enderror
                           @endforeach
-                          <button type="submit" class="btn btn-prime course-enroll-submit">
+                          <button type="submit" class="btn course-enroll-submit">
                             <i class="fa-solid fa-paper-plane"></i> {{ __('public.courses.resubmit') }}
                           </button>
                         </form>
@@ -261,7 +261,7 @@
                               <span class="form-message course-form-message">{{ $message }}</span>
                             @enderror
                           @endforeach
-                          <button type="submit" class="btn btn-prime course-enroll-submit">
+                          <button type="submit" class="btn course-enroll-submit">
                             <i class="fa-solid fa-pen-to-square"></i> {{ __('public.courses.submit') }}
                           </button>
                         </form>
@@ -271,7 +271,7 @@
                 @else
                   <p class="course-enroll-guest">
                     <a href="{{ route('login') }}" class="btn btn-outline">{{ __('public.common.login') }}</a>
-                    <a href="{{ route('register') }}" class="btn btn-prime">{{ __('public.common.register') }}</a>
+                    <a href="{{ route('register') }}" class="btn">{{ __('public.common.register') }}</a>
                     <span class="course-enroll-hint">{{ __('public.courses.login_needed') }}</span>
                   </p>
                 @endauth

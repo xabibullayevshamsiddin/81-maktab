@@ -302,7 +302,7 @@
                 >
                   <i class="fa-solid fa-share-nodes"></i> {{ __('public.common.share') }}
                 </button>
-                <a href="{{ route('teacher.show', $teacher) }}" class="btn btn-sm btn-prime">{{ __('public.common.details') }}</a>
+                <a href="{{ route('teacher.show', $teacher) }}" class="btn btn-sm">{{ __('public.common.details') }}</a>
               </div>
             </article>
           @empty

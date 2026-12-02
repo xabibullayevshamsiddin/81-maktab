@@ -35,7 +35,7 @@
       ])
     </div>
     <div class="icon-link-actions">
-      <a href="{{ route('courses.show', $c) }}" class="btn btn-sm btn-prime">{{ __('public.common.details') }}</a>
+      <a href="{{ route('courses.show', $c) }}" class="btn btn-sm">{{ __('public.common.details') }}</a>
     </div>
   </div>
 </article>

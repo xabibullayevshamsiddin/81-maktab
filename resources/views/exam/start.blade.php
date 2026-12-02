@@ -30,13 +30,13 @@
       <article class="exam-card" style="text-align:center;">
         @if($existing && ($existing->status === 'submitted' || $existing->status === 'expired'))
           <p style="margin:0 0 16px;color:var(--muted);">{{ __('public.exam.already_submitted') }}</p>
-          <a href="{{ route('exam.result.show', $existing) }}" class="exam-btn-primary">
+          <a href="{{ route('exam.result.show', $existing) }}" class="btn">
             {{ __('public.exam.view_result') }}
             <i class="fa-solid fa-chart-simple"></i>
           </a>
         @elseif($existing)
           <p style="margin:0 0 16px;color:var(--muted);">{{ __('public.exam.in_progress') }}</p>
-          <a href="{{ route('exam.session', $existing) }}" class="exam-btn-primary">
+          <a href="{{ route('exam.session', $existing) }}" class="btn">
             {{ __('public.exam.continue') }}
             <i class="fa-solid fa-arrow-right"></i>
           </a>
@@ -49,7 +49,7 @@
         @else
           <form action="{{ route('exam.start', $exam) }}" method="POST">
             @csrf
-            <button type="submit" class="exam-btn-primary" style="width:100%;justify-content:center;">
+            <button type="submit" class="btn" style="width:100%;justify-content:center;">
               {{ __('public.exam.start_button') }}
               <i class="fa-solid fa-bolt"></i>
             </button>
@@ -60,7 +60,7 @@
         @endif
 
         <div style="margin-top:22px;">
-          <a href="{{ route('exam.index') }}" class="exam-btn-secondary">&larr; {{ __('public.exam.back_to_list') }}</a>
+          <a href="{{ route('exam.index') }}" class="btn btn-outline">&larr; {{ __('public.exam.back_to_list') }}</a>
         </div>
       </article>
     </div>

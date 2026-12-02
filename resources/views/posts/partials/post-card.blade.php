@@ -5,7 +5,7 @@
   $postShort = localized_model_value($post, 'short_content');
   $postCategory = localized_model_value($post->category, 'name');
   $kindLabel = localized_post_kind_label($post->post_kind ?? 'general');
-  $detailsBtnClass = $detailsBtnClass ?? 'btn btn-sm btn-prime';
+  $detailsBtnClass = $detailsBtnClass ?? 'btn btn-sm news-card-cta';
   $detailsBtnStyle = $detailsBtnStyle ?? 'margin: 0 16px 16px;';
   $shareTextFinal = $shareText ?? __('public.posts.share_text');
   $shareSuccessFinal = $shareSuccess ?? __('public.posts.share_success');

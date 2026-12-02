@@ -4264,7 +4264,7 @@ function refreshChatAvailability() {
         const rect = hero.getBoundingClientRect();
         if (rect.bottom > 0 && rect.top < window.innerHeight) {
           const heroContent = hero.querySelector('.news-hero-content, .news-hero-text');
-          const heroButtons = hero.querySelectorAll('.btn-prime, .btn, .news-hero-cta');
+          const heroButtons = hero.querySelectorAll('.btn, .news-hero-cta');
           const donorBanner = hero.querySelector('.donor-banner');
           const heroHeight = hero.offsetHeight || 400;
 
