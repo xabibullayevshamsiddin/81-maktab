@@ -22,15 +22,15 @@
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
             <div style="flex:1;">
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                <span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(59,130,246,0.15);color:#3b82f6;">
+                <span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(59,130,246,0.15);color:var(--brand-500);">
                   🌐 Sayt banneri FAOL
                 </span>
                 @if($activeAnnouncement->style === 'warning')
-                  <span style="font-size:12px;color:#f59e0b;font-weight:500;">🟡 Ogohlantirish</span>
+                  <span style="font-size:12px;color:var(--amber-500);font-weight:500;">🟡 Ogohlantirish</span>
                 @elseif($activeAnnouncement->style === 'urgent')
-                  <span style="font-size:12px;color:#ef4444;font-weight:500;">🔴 Shoshilinch</span>
+                  <span style="font-size:12px;color:var(--red-500);font-weight:500;">🔴 Shoshilinch</span>
                 @else
-                  <span style="font-size:12px;color:#3b82f6;font-weight:500;">🔵 Oddiy</span>
+                  <span style="font-size:12px;color:var(--brand-500);font-weight:500;">🔵 Oddiy</span>
                 @endif
               </div>
               <p style="font-size:14px;margin:0 0 6px 0;">{{ \Illuminate\Support\Str::limit($activeAnnouncement->message, 120) }}</p>
@@ -42,7 +42,7 @@
             <form action="{{ route('admin.settings.announcement.deactivate') }}" method="POST"
                   onsubmit="return confirm('Sayt e\'lonini o\'chirishni xohlaysizmi?');">
               @csrf
-              <button type="submit" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;background:#ef4444;color:#fff;border:none;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">
+              <button type="submit" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;background:var(--red-500);color:#fff;border:none;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">
                 <i class="mdi mdi-close-circle" style="font-size:15px;"></i>
                 Saytdan olib tashlash
               </button>
@@ -94,12 +94,12 @@
                     {{ \Illuminate\Support\Str::limit(strip_tags($bc->message), 80) }}
                   </td>
                   <td style="padding:10px 12px;font-size:13px;text-align:center;">
-                    <span style="color:#10b981;font-weight:500;">{{ $bc->sent_count }}</span>
+                    <span style="color:var(--green-500);font-weight:500;">{{ $bc->sent_count }}</span>
                     <span style="color:var(--muted);font-size:11px;">/{{ $bc->total_recipients }}</span>
                   </td>
                   <td style="padding:10px 12px;font-size:13px;text-align:center;">
                     @if($bc->failed_count > 0)
-                      <span style="color:#ef4444;font-weight:500;">{{ $bc->failed_count }}</span>
+                      <span style="color:var(--red-500);font-weight:500;">{{ $bc->failed_count }}</span>
                     @else
                       <span style="color:var(--muted);">0</span>
                     @endif

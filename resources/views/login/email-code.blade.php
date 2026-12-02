@@ -7,7 +7,7 @@
                 border-radius: 12px;
                 background: rgba(14, 165, 233, 0.08);
                 border: 1px solid rgba(14, 165, 233, 0.22);
-                color: var(--muted, #475569);
+                color: var(--muted, var(--gray-600));
                 font-size: 13.5px;
                 line-height: 1.55;
                 text-align: left;
@@ -15,7 +15,7 @@
             :root[data-theme='dark'] .email-otp-info {
                 background: rgba(14, 165, 233, 0.14);
                 border-color: rgba(56, 189, 248, 0.28);
-                color: #cbd5e1;
+                color: var(--gray-300);
             }
             .email-otp-back {
                 display: inline-flex;
@@ -39,14 +39,14 @@
                 border-radius: 12px;
                 border: 1px solid rgba(220, 38, 38, 0.18);
                 background: rgba(254, 242, 242, 0.95);
-                color: #991b1b;
+                color: var(--red-800);
                 font-size: 14px;
                 line-height: 1.5;
             }
             :root[data-theme='dark'] .signin-alert {
                 border-color: rgba(248, 113, 113, 0.35);
                 background: rgba(127, 29, 29, 0.28);
-                color: #fecaca;
+                color: var(--red-200);
             }
         </style>
     @endpush
@@ -75,7 +75,7 @@
                 @endif
 
                 <div class="email-otp-info">
-                    <i class="fa-solid fa-circle-info" style="color:#0284c7;margin-right:6px;"></i>
+                    <i class="fa-solid fa-circle-info" style="color:var(--sky-600);margin-right:6px;"></i>
                     {{ __('auth_pages.email_code.hint') }}
                 </div>
 
@@ -93,7 +93,7 @@
                         autofocus
                     />
                     @error('email')
-                        <p class="form-message" style="color:#dc2626;">{{ $message }}</p>
+                        <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
                     @enderror
 
                     <button class="btn" type="submit" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;">

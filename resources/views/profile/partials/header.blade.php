@@ -231,7 +231,7 @@
         <span>{{ __('profile.bookmarks.nav') }}</span>
       </a>
       <a href="{{ route('profile.show', ['panel' => 'appearance']) }}" class="profile-panel-tab {{ $activePanel === 'appearance' ? 'is-active' : '' }}">
-        <i class="fa-solid fa-palette" style="color: #8b5cf6;"></i>
+        <i class="fa-solid fa-palette" style="color: var(--violet-500);"></i>
         <span>{{ __('profile.appearance_tab') }}</span>
       </a>
     </nav>

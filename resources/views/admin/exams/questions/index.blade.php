@@ -13,22 +13,22 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
         <div>
           <h6 class="mb-5">2-bosqich — savollar: {{ $exam->title }}</h6>
-          <p style="margin:0;font-size:13px;color:#64748b;">
+          <p style="margin:0;font-size:13px;color:var(--gray-500);">
             Qo‘shilgan: <strong>{{ $qCount }}</strong> / {{ $need }} ·
             Ballar yig‘indisi: <strong>{{ $pointsSum }}</strong> / {{ $exam->total_points }}
             @if($qCount >= $need && ! $pointsOk)
-              <span style="color:#b91c1c;font-weight:600;"> — Yig‘indi umumiy ballga teng emas, imtihon faol bo‘lmaydi</span>
+              <span style="color:var(--red-700);font-weight:600;"> — Yig‘indi umumiy ballga teng emas, imtihon faol bo‘lmaydi</span>
             @elseif($ready)
-              <span style="color:#16a34a;font-weight:600;"> — Imtihon faol</span>
+              <span style="color:var(--green-600);font-weight:600;"> — Imtihon faol</span>
             @else
-              <span style="color:#ca8a04;font-weight:600;"> — Yana {{ max(0, $need - $qCount) }} ta savol kerak</span>
+              <span style="color:var(--amber-600);font-weight:600;"> — Yana {{ max(0, $need - $qCount) }} ta savol kerak</span>
             @endif
           </p>
         </div>
         @if($qCount < $need)
           <a href="{{ route('admin.exams.questions.create', $exam) }}" class="main-btn primary-btn btn-hover">Savol qo'shish</a>
         @else
-          <span class="text-sm" style="color:#64748b;">Reja bo‘yicha savollar to‘ldi.</span>
+          <span class="text-sm" style="color:var(--gray-500);">Reja bo‘yicha savollar to‘ldi.</span>
         @endif
       </div>
 
@@ -38,16 +38,16 @@
       ])
 
       @forelse($questions as $question)
-        <div style="border:1px solid #e5e7eb; border-radius:10px; padding:12px; margin-top:12px;">
-          <span style="font-size:12px;font-weight:700;color:#1565c0;">{{ (int) $question->points }} ball</span>
+        <div style="border:1px solid var(--gray-200); border-radius:10px; padding:12px; margin-top:12px;">
+          <span style="font-size:12px;font-weight:700;color:var(--brand-700);">{{ (int) $question->points }} ball</span>
           <div class="exam-admin-preview">{!! render_exam_rich_text($question->body) !!}</div>
           @if($question->image_url)
             <img src="{{ $question->image_url }}" alt="Savol rasmi" class="exam-admin-image" loading="lazy">
           @endif
           @if($question->isTextType())
-            <div style="margin-top:12px; padding:12px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0;">
-              <p style="margin:0 0 6px; font-size:12px; font-weight:800; color:#b45309;">Matnli savol</p>
-              <p style="margin:0; font-size:13px; color:#475569;"><strong>Namunaviy javob:</strong></p>
+            <div style="margin-top:12px; padding:12px; border-radius:10px; background:var(--gray-50); border:1px solid var(--gray-200);">
+              <p style="margin:0 0 6px; font-size:12px; font-weight:800; color:var(--amber-700);">Matnli savol</p>
+              <p style="margin:0; font-size:13px; color:var(--gray-600);"><strong>Namunaviy javob:</strong></p>
               <div style="margin-top:6px; white-space:pre-wrap;">{{ $question->model_answer ?: "Namunaviy javob kiritilmagan." }}</div>
             </div>
           @else

@@ -16,7 +16,7 @@
         <h1 class="exam-title">
           {{ $result->exam->title }}
           @if($result->exam?->trashed())
-            <span style="color:#ef4444; font-size:14px; display:block; margin-top:4px;">{{ __('public.exam.exam_deleted') }}</span>
+            <span style="color:var(--red-500); font-size:14px; display:block; margin-top:4px;">{{ __('public.exam.exam_deleted') }}</span>
           @endif
         </h1>
         <p class="exam-hero-lead">{!! __('public.exam.status_line', [

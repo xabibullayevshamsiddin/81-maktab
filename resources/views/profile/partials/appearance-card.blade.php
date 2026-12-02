@@ -119,7 +119,7 @@
 }
 .ap-theme-card--locked .atc-status {
   background: rgba(148,163,184,0.1);
-  color: #94a3b8;
+  color: var(--gray-400);
 }
 
 /* Ruxsat etilgan lekin faol emas */
@@ -144,8 +144,8 @@
   border-radius: 0 10px 0 8px;
   color: #fff;
 }
-.ap-theme-card .atc-badge--admin { background: linear-gradient(135deg, #dc2626, #b91c1c); }
-.ap-theme-card .atc-badge--free { background: linear-gradient(135deg, #16a34a, #15803d); }
+.ap-theme-card .atc-badge--admin { background: linear-gradient(135deg, var(--red-600), var(--red-700)); }
+.ap-theme-card .atc-badge--free { background: linear-gradient(135deg, var(--green-600), var(--green-700)); }
 
 /* Preview paneli */
 .ap-preview {
@@ -432,7 +432,7 @@
 }
 
 .cursor-preview--color_shifter {
-  background: linear-gradient(135deg, #06b6d4, #8b5cf6, #ec4899, #f59e0b);
+  background: linear-gradient(135deg, var(--sky-500), var(--violet-500), #ec4899, var(--amber-500));
   background-size: 300% 300%;
   animation: cursorColorShift 4s ease infinite;
 }
@@ -497,7 +497,7 @@
 .ap-setting-row--locked {
   position: relative;
   opacity: 0.72;
-  background: color-mix(in srgb, var(--surface) 93%, #f59e0b 7%);
+  background: color-mix(in srgb, var(--surface) 93%, var(--amber-500) 7%);
   border: 1px dashed rgba(245, 158, 11, 0.4);
   transition: all 0.25s ease;
 }
@@ -525,7 +525,7 @@
   padding: 0.1rem 0.4rem;
   border-radius: 999px;
   background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(217, 119, 6, 0.22));
-  color: #f59e0b;
+  color: var(--amber-500);
   border: 1px solid rgba(245, 158, 11, 0.3);
 }
 .ap-lock-unlock-btn {
@@ -536,7 +536,7 @@
   width: 100%;
   font-size: 0.65rem;
   font-weight: 700;
-  color: #f59e0b;
+  color: var(--amber-500);
   text-decoration: none;
   padding: 0.38rem 0.6rem;
   border-radius: 9px;
@@ -548,7 +548,7 @@
 .ap-lock-unlock-btn:hover {
   background: rgba(245, 158, 11, 0.2);
   border-color: rgba(245, 158, 11, 0.7);
-  color: #fbbf24;
+  color: var(--amber-400);
   box-shadow: 0 0 14px rgba(245, 158, 11, 0.2);
 }
 
@@ -573,7 +573,7 @@
 .ap-btn-save {
   width: 100%;
   padding: 0.8rem;
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
   color: #fff;
   border: none;
   border-radius: 12px;

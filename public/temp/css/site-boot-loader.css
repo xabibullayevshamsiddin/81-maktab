@@ -4,9 +4,9 @@
  */
 
 :root {
-    --loader-primary:   #0d3f78;
-    --loader-accent:    #14b8a6;
-    --loader-secondary: #1565c0;
+    --loader-primary:   var(--brand-900);
+    --loader-accent:    var(--teal-500);
+    --loader-secondary: var(--brand-700);
     --loader-glow:      rgba(21, 101, 192, 0.4);
 }
 
@@ -22,7 +22,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f1f5f9;
+    background: var(--gray-100);
     transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 1.2s;
 }
 
@@ -139,7 +139,7 @@
 }
 
 :root[data-theme='dark'] .site-boot-loader__name {
-    color: #94a3b8;
+    color: var(--gray-400);
 }
 
 /* ── ORBITAL 3D RINGS (Pure CSS GPU-accelerated) ────────────────────────── */
@@ -163,7 +163,7 @@
 
 .site-boot-loader__ring--1 { animation: orbitRotate1 2.2s linear infinite; transform: rotateX(35deg) rotateY(-45deg); }
 .site-boot-loader__ring--2 { animation: orbitRotate2 1.8s linear infinite; transform: rotateX(50deg) rotateY(10deg); border-top-color: var(--loader-primary); border-right-color: var(--loader-accent); opacity: 0.85; }
-.site-boot-loader__ring--3 { animation: orbitRotate3 2.5s linear infinite; transform: rotateX(35deg) rotateY(55deg); border-top-color: #ec4899; border-bottom-color: #8b5cf6; opacity: 0.7; }
+.site-boot-loader__ring--3 { animation: orbitRotate3 2.5s linear infinite; transform: rotateX(35deg) rotateY(55deg); border-top-color: #ec4899; border-bottom-color: var(--violet-500); opacity: 0.7; }
 
 @keyframes orbitRotate1 { to { transform: rotateX(35deg) rotateY(-45deg) rotate(360deg); } }
 @keyframes orbitRotate2 { to { transform: rotateX(50deg) rotateY(10deg) rotate(-360deg); } }
@@ -187,7 +187,7 @@
 }
 
 :root[data-theme='dark'] .site-boot-loader__hint {
-    color: #94a3b8;
+    color: var(--gray-400);
 }
 
 @keyframes hintPulse {
@@ -258,7 +258,7 @@
 }
 
 .site-boot-loader__btn--reload {
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    background: linear-gradient(135deg, var(--brand-600), var(--brand-700));
     color: #ffffff !important;
     box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
 }
@@ -271,21 +271,21 @@
 
 .site-boot-loader__btn--home {
     background: rgba(255, 255, 255, 0.85);
-    color: #0f172a !important;
+    color: var(--gray-900) !important;
     border: 1px solid rgba(15, 23, 42, 0.12);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 :root[data-theme='dark'] .site-boot-loader__btn--home {
     background: rgba(30, 41, 59, 0.85);
-    color: #f8fafc !important;
+    color: var(--gray-50) !important;
     border-color: rgba(255, 255, 255, 0.15);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 
 .site-boot-loader__btn--home:hover {
     transform: translateY(-2px);
-    color: var(--loader-accent, #14b8a6) !important;
+    color: var(--loader-accent, var(--teal-500)) !important;
 }
 
 /* ── RESPONSIVE ─────────────────────────────────────────────────────────────── */

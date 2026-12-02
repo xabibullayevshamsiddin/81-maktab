@@ -107,12 +107,12 @@
                 <p class="text-muted mb-3">Sizning umumiy natijangiz va o'zlashtirish ko'rsatkichi.</p>
                 <div class="d-flex flex-column gap-2">
                     <div class="d-flex align-items-center gap-2">
-                        <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#10b981;"></span>
+                        <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--green-500);"></span>
                         <span class="fw-medium text-muted">To'g'ri javoblar:</span>
                         <strong style="color: var(--text);">{{ $result->points_earned }} ball</strong>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#ef4444;"></span>
+                        <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--red-500);"></span>
                         <span class="fw-medium text-muted">Yo'qotilgan ball:</span>
                         <strong style="color: var(--text);">{{ max(0, ($result->points_max ?? 0) - $result->points_earned) }} ball</strong>
                     </div>

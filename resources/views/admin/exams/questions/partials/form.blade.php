@@ -31,7 +31,7 @@
     </select>
   </div>
   @error('question_type')
-    <p class="text-danger" style="color:#b91c1c;font-size:13px;margin-top:6px;">{{ $message }}</p>
+    <p class="text-danger" style="color:var(--red-700);font-size:13px;margin-top:6px;">{{ $message }}</p>
   @enderror
 </div>
 
@@ -45,7 +45,7 @@
   </div>
   <textarea name="body" rows="6" class="js-exam-rich-input" required>{{ old('body', $question->body ?? '') }}</textarea>
   @error('body')
-    <p class="text-danger" style="color:#b91c1c;font-size:13px;margin-top:6px;">{{ $message }}</p>
+    <p class="text-danger" style="color:var(--red-700);font-size:13px;margin-top:6px;">{{ $message }}</p>
   @enderror
   <p class="exam-builder-note">
     HTML yozishingiz shart emas. Kerakli matnni belgilang va yuqoridagi tugmani bosing.
@@ -61,7 +61,7 @@
   <label>Rasm qo'shish</label>
   <input type="file" name="question_image" accept=".jpg,.jpeg,.png,.webp">
   @error('question_image')
-    <p class="text-danger" style="color:#b91c1c;font-size:13px;margin-top:6px;">{{ $message }}</p>
+    <p class="text-danger" style="color:var(--red-700);font-size:13px;margin-top:6px;">{{ $message }}</p>
   @enderror
   <p class="exam-builder-note">
     Chizma, grafik, jadval yoki formulani rasm qilib shu yerga yuklang. Jadvalni alohida yasash shart emas.
@@ -81,7 +81,7 @@
   <label>Bu savol uchun ball (to'g'ri javob uchun)</label>
   <input type="number" name="points" min="1" max="1000" value="{{ old('points', $question->points ?? 1) }}" required>
   @error('points')
-    <p class="text-danger" style="color:#b91c1c;font-size:13px;margin-top:6px;">{{ $message }}</p>
+    <p class="text-danger" style="color:var(--red-700);font-size:13px;margin-top:6px;">{{ $message }}</p>
   @enderror
 </div>
 
@@ -89,7 +89,7 @@
   <label>Namunaviy javob</label>
   <textarea name="model_answer" rows="4" class="form-control">{{ old('model_answer', $question->model_answer ?? '') }}</textarea>
   @error('model_answer')
-    <p class="text-danger" style="color:#b91c1c;font-size:13px;margin-top:6px;">{{ $message }}</p>
+    <p class="text-danger" style="color:var(--red-700);font-size:13px;margin-top:6px;">{{ $message }}</p>
   @enderror
   <p class="exam-builder-note">
     Bu javob o'quvchiga ko'rinmaydi. Faqat tekshiruvchi uchun namunaviy javob sifatida saqlanadi.
@@ -110,7 +110,7 @@
         <label>Variant {{ $label }}</label>
         <textarea name="options[{{ $label }}]" rows="2" class="js-exam-rich-input">{{ old('options.'.$label, $currentOptions[$label]->body ?? '') }}</textarea>
         @error('options.'.$label)
-          <p class="text-danger" style="color:#b91c1c;font-size:13px;margin-top:6px;">{{ $message }}</p>
+          <p class="text-danger" style="color:var(--red-700);font-size:13px;margin-top:6px;">{{ $message }}</p>
         @enderror
       </div>
     @endforeach
@@ -126,7 +126,7 @@
       </select>
     </div>
     @error('correct_label')
-      <p class="text-danger" style="color:#b91c1c;font-size:13px;margin-top:6px;">{{ $message }}</p>
+      <p class="text-danger" style="color:var(--red-700);font-size:13px;margin-top:6px;">{{ $message }}</p>
     @enderror
   </div>
 

@@ -37,7 +37,7 @@
         width: 42px;
         height: 42px;
         border-radius: 12px;
-        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        background: linear-gradient(135deg, var(--brand-500), var(--violet-500));
         color: #fff;
         font-size: 1.2rem;
         display: flex;
@@ -50,13 +50,13 @@
       .feature-submit-title {
         font-size: 1.15rem;
         font-weight: 700;
-        color: var(--text-color, #0f172a);
+        color: var(--text-color, var(--gray-900));
         margin: 0;
       }
 
       .feature-submit-subtitle {
         font-size: 0.85rem;
-        color: var(--muted-text, #64748b);
+        color: var(--muted-text, var(--gray-500));
         margin: 2px 0 0;
       }
 
@@ -68,7 +68,7 @@
         display: block;
         font-size: 0.84rem;
         font-weight: 700;
-        color: var(--text-color, #334155);
+        color: var(--text-color, var(--gray-700));
         margin-bottom: 6px;
       }
 
@@ -79,7 +79,7 @@
         border-radius: 12px;
         border: 1px solid var(--border-color, rgba(148, 163, 184, 0.25));
         background: var(--input-bg, rgba(248, 250, 252, 0.8));
-        color: var(--text-color, #0f172a);
+        color: var(--text-color, var(--gray-900));
         font-size: 0.95rem;
         font-family: inherit;
         transition: all 0.25s ease;
@@ -89,7 +89,7 @@
       .feature-form-input:focus,
       .feature-form-textarea:focus {
         background: var(--input-focus-bg, #ffffff);
-        border-color: #6366f1;
+        border-color: var(--brand-500);
         box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
       }
 
@@ -106,7 +106,7 @@
         border-radius: 12px;
         font-weight: 700;
         font-size: 0.92rem;
-        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
         color: #fff !important;
         border: none;
         box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
@@ -132,7 +132,7 @@
       .features-feed-title {
         font-size: 1.3rem;
         font-weight: 800;
-        color: var(--text-color, #0f172a);
+        color: var(--text-color, var(--gray-900));
         margin: 0;
         display: flex;
         align-items: center;
@@ -145,7 +145,7 @@
         padding: 4px 12px;
         border-radius: 999px;
         background: rgba(99, 102, 241, 0.1);
-        color: #4f46e5;
+        color: var(--brand-600);
         border: 1px solid rgba(99, 102, 241, 0.2);
       }
 
@@ -187,7 +187,7 @@
         border-radius: 16px;
         border: 1.5px solid var(--border-color, rgba(148, 163, 184, 0.3));
         background: var(--vote-bg, rgba(248, 250, 252, 0.8));
-        color: var(--text-color, #1e293b);
+        color: var(--text-color, var(--gray-800));
         cursor: pointer;
         padding: 8px 6px;
         transition: all 0.25s ease;
@@ -195,21 +195,21 @@
       }
 
       .feature-vote-box:hover {
-        border-color: #6366f1;
+        border-color: var(--brand-500);
         background: rgba(99, 102, 241, 0.08);
-        color: #4f46e5;
+        color: var(--brand-600);
         transform: scale(1.04);
       }
 
       .feature-vote-box.is-voted {
-        background: linear-gradient(135deg, #4f46e5, #6366f1);
-        border-color: #4f46e5;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+        border-color: var(--brand-600);
         color: #ffffff !important;
         box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
       }
 
       .feature-vote-box.is-voted:hover {
-        background: linear-gradient(135deg, #4338ca, #4f46e5);
+        background: linear-gradient(135deg, var(--brand-700), var(--brand-600));
       }
 
       .vote-icon {
@@ -257,7 +257,7 @@
       .feature-title-text {
         font-size: 1.12rem;
         font-weight: 800;
-        color: var(--text-color, #0f172a);
+        color: var(--text-color, var(--gray-900));
         margin: 0 0 4px;
         line-height: 1.35;
       }
@@ -267,7 +267,7 @@
         align-items: center;
         gap: 8px;
         font-size: 0.82rem;
-        color: var(--muted-text, #64748b);
+        color: var(--muted-text, var(--gray-500));
         flex-wrap: wrap;
       }
 
@@ -275,7 +275,7 @@
         width: 22px;
         height: 22px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #0ea5e9, #0284c7);
+        background: linear-gradient(135deg, var(--sky-500), var(--sky-600));
         color: #fff;
         font-size: 0.68rem;
         font-weight: 800;
@@ -299,7 +299,7 @@
       .feature-body-text {
         font-size: 0.94rem;
         line-height: 1.55;
-        color: var(--text-color, #334155);
+        color: var(--text-color, var(--gray-700));
         margin: 2px 0 0;
         white-space: pre-line;
       }
@@ -308,15 +308,15 @@
       .feature-admin-callout {
         margin-top: 10px;
         background: rgba(99, 102, 241, 0.06);
-        border-left: 3px solid #6366f1;
+        border-left: 3px solid var(--brand-500);
         border-radius: 4px 12px 12px 4px;
         padding: 10px 14px;
         font-size: 0.88rem;
-        color: var(--text-color, #1e293b);
+        color: var(--text-color, var(--gray-800));
       }
 
       .feature-admin-callout strong {
-        color: #4f46e5;
+        color: var(--brand-600);
         display: flex;
         align-items: center;
         gap: 6px;
@@ -351,14 +351,14 @@
         border-radius: 10px;
         border: 1px solid var(--border-color, rgba(148, 163, 184, 0.25));
         background: var(--input-bg, rgba(248, 250, 252, 0.8));
-        color: var(--text-color, #0f172a);
+        color: var(--text-color, var(--gray-900));
         font-size: 0.88rem;
         outline: none;
         transition: all 0.2s ease;
       }
 
       .feature-reply-input:focus {
-        border-color: #6366f1;
+        border-color: var(--brand-500);
         background: var(--input-focus-bg, #ffffff);
       }
 
@@ -371,7 +371,7 @@
         font-weight: 700;
         font-size: 0.82rem;
         background: rgba(99, 102, 241, 0.1);
-        color: #4f46e5;
+        color: var(--brand-600);
         border: 1px solid rgba(99, 102, 241, 0.25);
         cursor: pointer;
         transition: all 0.2s ease;
@@ -379,7 +379,7 @@
       }
 
       .btn-reply-send:hover {
-        background: #4f46e5;
+        background: var(--brand-600);
         color: #fff;
       }
 
@@ -392,14 +392,14 @@
         font-size: 0.8rem;
         font-weight: 600;
         background: transparent;
-        color: #ef4444;
+        color: var(--red-500);
         border: 1px solid rgba(239, 68, 68, 0.25);
         cursor: pointer;
         transition: all 0.2s ease;
       }
 
       .btn-delete-proposal:hover {
-        background: #ef4444;
+        background: var(--red-500);
         color: #fff;
       }
 
@@ -415,7 +415,7 @@
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.04em;
-        color: var(--muted-text, #64748b);
+        color: var(--muted-text, var(--gray-500));
         margin-bottom: 10px;
         display: flex;
         align-items: center;
@@ -452,7 +452,7 @@
         gap: 8px;
         font-weight: 700;
         font-size: 0.88rem;
-        color: var(--text-color, #0f172a);
+        color: var(--text-color, var(--gray-900));
       }
 
       .badge-role-pill {
@@ -461,26 +461,26 @@
         padding: 2px 8px;
         border-radius: 999px;
         background: rgba(148, 163, 184, 0.16);
-        color: var(--muted-text, #64748b);
+        color: var(--muted-text, var(--gray-500));
         border: 1px solid rgba(148, 163, 184, 0.28);
       }
 
       .feature-reply-text {
         font-size: 0.9rem;
         line-height: 1.5;
-        color: var(--text-color, #1e293b);
+        color: var(--text-color, var(--gray-800));
         margin: 0;
       }
 
       .feature-reply-date {
         font-size: 0.75rem;
-        color: var(--muted-text, #64748b);
+        color: var(--muted-text, var(--gray-500));
       }
 
       .btn-reply-delete {
         background: transparent;
         border: none;
-        color: #ef4444;
+        color: var(--red-500);
         font-size: 0.75rem;
         font-weight: 600;
         cursor: pointer;
@@ -533,17 +533,17 @@
       :root[data-theme='dark'] .feature-vote-box {
         background: rgba(15, 23, 42, 0.6) !important;
         border-color: rgba(255, 255, 255, 0.1) !important;
-        color: #f1f5f9 !important;
+        color: var(--gray-100) !important;
       }
 
       :root[data-theme='dark'] .feature-vote-box:hover {
         background: rgba(99, 102, 241, 0.2) !important;
-        border-color: #818cf8 !important;
+        border-color: var(--brand-400) !important;
       }
 
       :root[data-theme='dark'] .feature-vote-box.is-voted {
-        background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
-        border-color: #6366f1 !important;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-500)) !important;
+        border-color: var(--brand-500) !important;
         color: #ffffff !important;
       }
 
@@ -552,30 +552,30 @@
       :root[data-theme='dark'] .feature-reply-input {
         background: rgba(15, 23, 42, 0.6) !important;
         border-color: rgba(255, 255, 255, 0.1) !important;
-        color: #f8fafc !important;
+        color: var(--gray-50) !important;
       }
 
       :root[data-theme='dark'] .feature-form-input:focus,
       :root[data-theme='dark'] .feature-form-textarea:focus,
       :root[data-theme='dark'] .feature-reply-input:focus {
         background: rgba(15, 23, 42, 0.9) !important;
-        border-color: #818cf8 !important;
+        border-color: var(--brand-400) !important;
       }
 
       :root[data-theme='dark'] .feature-submit-title,
       :root[data-theme='dark'] .features-feed-title,
       :root[data-theme='dark'] .feature-title-text,
       :root[data-theme='dark'] .feature-reply-user {
-        color: #f8fafc !important;
+        color: var(--gray-50) !important;
       }
 
       :root[data-theme='dark'] .feature-body-text,
       :root[data-theme='dark'] .feature-reply-text {
-        color: #cbd5e1 !important;
+        color: var(--gray-300) !important;
       }
 
       :root[data-theme='dark'] .feature-form-label {
-        color: #94a3b8 !important;
+        color: var(--gray-400) !important;
       }
 
       :root[data-theme='dark'] .feature-reply-item {
@@ -585,12 +585,12 @@
 
       :root[data-theme='dark'] .feature-admin-callout {
         background: rgba(99, 102, 241, 0.12) !important;
-        border-left-color: #818cf8 !important;
-        color: #e2e8f0 !important;
+        border-left-color: var(--brand-400) !important;
+        color: var(--gray-200) !important;
       }
 
       :root[data-theme='dark'] .feature-admin-callout strong {
-        color: #a5b4fc !important;
+        color: var(--brand-300) !important;
       }
     </style>
   @endpush
@@ -641,7 +641,7 @@
         </div>
       @else
         <div class="feature-submit-card text-center prime-reveal" style="padding: 32px 20px;">
-          <i class="fa-solid fa-lock mb-2" style="font-size: 2.2rem; color: #6366f1; opacity: 0.8;"></i>
+          <i class="fa-solid fa-lock mb-2" style="font-size: 2.2rem; color: var(--brand-500); opacity: 0.8;"></i>
           <h3 class="feature-submit-title">{{ __('public.feature_requests.login_required') }}</h3>
           <p class="feature-submit-subtitle mb-3">Taklif qoldirish va boshqalarning g'oyalariga ovoz berish uchun tizimga kiring.</p>
           <a href="{{ route('login') }}" class="btn-submit-proposal" style="text-decoration: none;">
@@ -663,8 +663,8 @@
       {{-- 3. Proposals List --}}
       @if($featureRequests->count() === 0)
         <div class="feature-submit-card text-center" style="padding: 48px 20px;">
-          <i class="fa-solid fa-comment-dots mb-3" style="font-size: 3rem; opacity: 0.3; color: #64748b;"></i>
-          <h3 class="feature-submit-title" style="color: var(--muted-text, #64748b);">{{ __('public.feature_requests.empty') }}</h3>
+          <i class="fa-solid fa-comment-dots mb-3" style="font-size: 3rem; opacity: 0.3; color: var(--gray-500);"></i>
+          <h3 class="feature-submit-title" style="color: var(--muted-text, var(--gray-500));">{{ __('public.feature_requests.empty') }}</h3>
         </div>
       @else
         <div class="feature-list">
@@ -744,7 +744,7 @@
                     <h3 class="feature-title-text">{{ $requestItem->title }}</h3>
                     <div class="feature-author-meta">
                       <span class="feature-user-avatar">{{ $authorInitial }}</span>
-                      <span style="font-weight: 600; color: var(--text-color, #334155);">{{ $authorName }}</span>
+                      <span style="font-weight: 600; color: var(--text-color, var(--gray-700));">{{ $authorName }}</span>
                       <span>·</span>
                       <span>{{ $requestItem->created_at?->format('d.m.Y H:i') }}</span>
                     </div>
@@ -755,7 +755,7 @@
                       <i class="fa-solid {{ $statusIcon }}"></i> {{ $statusLabel }}
                     </span>
                     @if($requestItem->announced_at)
-                      <span class="feature-status-badge" style="background:rgba(99,102,241,0.08); color:#6366f1; border:1px solid rgba(99,102,241,0.2); margin-left:4px;">
+                      <span class="feature-status-badge" style="background:rgba(99,102,241,0.08); color:var(--brand-500); border:1px solid rgba(99,102,241,0.2); margin-left:4px;">
                         <i class="fa-solid fa-bullhorn"></i> {{ $requestItem->announced_at->format('d.m.Y') }}
                       </span>
                     @endif

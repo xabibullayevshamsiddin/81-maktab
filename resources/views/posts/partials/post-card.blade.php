@@ -34,7 +34,7 @@
         <span class="badge" style="margin-bottom: 0; background: rgba(21, 101, 192, 0.1); color: var(--primary-2);">{{ $kindLabel }}</span>
       @endif
       @if($post->hasVideo())
-        <span class="badge" style="margin-bottom: 0; background: rgba(220, 38, 38, 0.12); color: #b91c1c;">{{ __('public.common.video') }}</span>
+        <span class="badge" style="margin-bottom: 0; background: rgba(220, 38, 38, 0.12); color: var(--red-700);">{{ __('public.common.video') }}</span>
       @endif
     </div>
   @endif

@@ -91,7 +91,7 @@
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #0d3f78 0%, #1c62b4 100%);
+    background: linear-gradient(135deg, var(--brand-900) 0%, #1c62b4 100%);
     color: #fff;
     display: flex;
     align-items: center;
@@ -106,13 +106,13 @@
 
 .user-name {
     font-weight: 700;
-    color: #0d3f78;
+    color: var(--brand-900);
     font-size: 15px;
 }
 
 .user-meta {
     font-size: 13px;
-    color: #64748b;
+    color: var(--gray-500);
 }
 
 /* Score Badge */
@@ -139,9 +139,9 @@
     gap: 4px;
 }
 
-.status-submitted { background: #dcfce7; color: #166534; }
-.status-started { background: #fef9c3; color: #854d0e; }
-.status-expired { background: #fee2e2; color: #991b1b; }
+.status-submitted { background: var(--green-100); color: var(--green-800); }
+.status-started { background: var(--amber-100); color: #854d0e; }
+.status-expired { background: var(--red-100); color: var(--red-800); }
 
 /* Pass/Fail Tags */
 .result-tag {
@@ -151,9 +151,9 @@
     gap: 5px;
 }
 
-.tag-pass { color: #16a34a; }
-.tag-fail { color: #dc2626; }
-.tag-pending { color: #ca8a04; }
+.tag-pass { color: var(--green-600); }
+.tag-fail { color: var(--red-600); }
+.tag-pending { color: var(--amber-600); }
 
 /* Question Items */
 .q-preview-card {
@@ -176,7 +176,7 @@
 .q-body {
     font-size: 16px;
     line-height: 1.6;
-    color: #1e293b;
+    color: var(--gray-800);
     margin-bottom: 20px;
 }
 
@@ -207,8 +207,8 @@
     opacity: 0.8;
 }
 
-.box-student { background: #f1f5f9; border: 1px solid #e2e8f0; }
-.box-correct { background: #e0fcf2; border: 1px solid #cef5e8; color: #065f46; }
+.box-student { background: var(--gray-100); border: 1px solid var(--gray-200); }
+.box-correct { background: #e0fcf2; border: 1px solid #cef5e8; color: var(--green-800); }
 
 /* Bento Layout for Summary */
 .bento-grid {
@@ -231,20 +231,20 @@
 
 .bento-card i {
     font-size: 20px;
-    color: #0d3f78;
+    color: var(--brand-900);
     margin-bottom: 4px;
 }
 
 .bento-label {
     font-size: 13px;
     font-weight: 600;
-    color: #64748b;
+    color: var(--gray-500);
 }
 
 .bento-value {
     font-size: 18px;
     font-weight: 700;
-    color: #4338ca; /* Indigo for better visibility */
+    color: var(--brand-700); /* Indigo for better visibility */
 }
 
 :root[data-theme='dark'] .bento-card {
@@ -253,7 +253,7 @@
 }
 
 :root[data-theme='dark'] .bento-value {
-    color: #818cf8; /* Lighter indigo for dark mode */
+    color: var(--brand-400); /* Lighter indigo for dark mode */
 }
 
 
@@ -277,16 +277,16 @@
 .px-4 { padding-left: 24px !important; padding-right: 24px !important; }
 .px-5 { padding-left: 48px !important; padding-right: 48px !important; }
 .fw-bold { font-weight: 700 !important; }
-.text-muted { color: #64748b !important; }
+.text-muted { color: var(--gray-500) !important; }
 .text-uppercase { text-transform: uppercase !important; }
 .small { font-size: 13px !important; }
 .text-center { text-align: center !important; }
 .w-100 { width: 100% !important; }
 .border-top { border-top: 1px solid rgba(13, 63, 120, 0.1) !important; }
 .border-4 { border-width: 4px !important; }
-.border-success { border-color: #16a34a !important; }
-.border-danger { border-color: #dc2626 !important; }
-.border-warning { border-color: #ca8a04 !important; }
+.border-success { border-color: var(--green-600) !important; }
+.border-danger { border-color: var(--red-600) !important; }
+.border-warning { border-color: var(--amber-600) !important; }
 
 /* Custom Radio Grading Styles */
 .grading-options {
@@ -314,35 +314,35 @@
     gap: 8px;
     padding: 10px 16px;
     border-radius: 12px;
-    background: #f1f5f9;
+    background: var(--gray-100);
     border: 2px solid transparent;
     font-size: 14px;
     font-weight: 700;
-    color: #64748b;
+    color: var(--gray-500);
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .grading-radio-label:hover .grading-radio-card {
-    background: #e2e8f0;
+    background: var(--gray-200);
 }
 
 .grading-radio-label input:checked + .grading-radio-card.card-correct {
-    background: #dcfce7;
-    border-color: #22c55e;
-    color: #166534;
+    background: var(--green-100);
+    border-color: var(--green-500);
+    color: var(--green-800);
     box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);
 }
 
 .grading-radio-label input:checked + .grading-radio-card.card-incorrect {
-    background: #fee2e2;
-    border-color: #ef4444;
-    color: #991b1b;
+    background: var(--red-100);
+    border-color: var(--red-500);
+    color: var(--red-800);
     box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
 }
 
 .radio-lock-info {
     font-size: 12px;
-    color: #94a3b8;
+    color: var(--gray-400);
     display: flex;
     align-items: center;
     gap: 5px;
@@ -363,7 +363,7 @@
 .q-number-badge {
     width: 32px;
     height: 32px;
-    background: #0d3f78; /* Consistent brand color */
+    background: var(--brand-900); /* Consistent brand color */
     color: #ffffff !important;
     border-radius: 50%;
     display: flex;
@@ -376,7 +376,7 @@
 }
 
 :root[data-theme='dark'] .q-number-badge {
-    background: #7db4ff; /* Lighter blue for dark mode visibility */
+    background: var(--brand-400); /* Lighter blue for dark mode visibility */
     color: #07111f !important;
     box-shadow: 0 2px 8px rgba(125, 180, 255, 0.3);
 }
@@ -384,7 +384,7 @@
 /* Dark Mode Overrides for Grading Cards */
 :root[data-theme='dark'] .grading-radio-card {
     background: rgba(255, 255, 255, 0.05);
-    color: #94a3b8;
+    color: var(--gray-400);
 }
 
 :root[data-theme='dark'] .grading-radio-label:hover .grading-radio-card {
@@ -393,27 +393,27 @@
 
 :root[data-theme='dark'] .grading-radio-label input:checked + .grading-radio-card.card-correct {
     background: rgba(34, 197, 94, 0.15);
-    border-color: #22c55e;
-    color: #4ade80;
+    border-color: var(--green-500);
+    color: var(--green-400);
 }
 
 :root[data-theme='dark'] .grading-radio-label input:checked + .grading-radio-card.card-incorrect {
     background: rgba(239, 68, 68, 0.15);
-    border-color: #ef4444;
-    color: #f87171;
+    border-color: var(--red-500);
+    color: var(--red-400);
 }
 
 /* Dark Mode Overrides for Answer Boxes */
 :root[data-theme='dark'] .box-student {
     background: rgba(255, 255, 255, 0.03);
     border-color: rgba(255, 255, 255, 0.1);
-    color: #e2e8f0;
+    color: var(--gray-200);
 }
 
 :root[data-theme='dark'] .box-correct {
     background: rgba(5, 150, 105, 0.1);
     border-color: rgba(16, 185, 129, 0.2);
-    color: #6ee7b7;
+    color: var(--green-300);
 }
 
 :root[data-theme='dark'] .q-preview-card {
@@ -422,7 +422,7 @@
 }
 
 :root[data-theme='dark'] .q-body {
-    color: #cbd5e1;
+    color: var(--gray-300);
 }
 
 :root[data-theme='dark'] .results-table-card {
@@ -431,22 +431,22 @@
 
 :root[data-theme='dark'] .results-table th {
     background: rgba(255, 255, 255, 0.02);
-    color: #94a3b8;
+    color: var(--gray-400);
 }
 
 :root[data-theme='dark'] .results-table td {
-    color: #e2e8f0;
+    color: var(--gray-200);
     border-bottom-color: rgba(255, 255, 255, 0.05);
 }
 
 /* Dark Mode Overrides for Status and Result Tags */
-:root[data-theme='dark'] .status-submitted { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
-:root[data-theme='dark'] .status-started { background: rgba(202, 138, 4, 0.2); color: #fbbf24; }
-:root[data-theme='dark'] .status-expired { background: rgba(220, 38, 38, 0.2); color: #f87171; }
+:root[data-theme='dark'] .status-submitted { background: rgba(22, 163, 74, 0.2); color: var(--green-400); }
+:root[data-theme='dark'] .status-started { background: rgba(202, 138, 4, 0.2); color: var(--amber-400); }
+:root[data-theme='dark'] .status-expired { background: rgba(220, 38, 38, 0.2); color: var(--red-400); }
 
-:root[data-theme='dark'] .tag-pass { color: #4ade80; }
-:root[data-theme='dark'] .tag-fail { color: #f87171; }
-:root[data-theme='dark'] .tag-pending { color: #fbbf24; }
+:root[data-theme='dark'] .tag-pass { color: var(--green-400); }
+:root[data-theme='dark'] .tag-fail { color: var(--red-400); }
+:root[data-theme='dark'] .tag-pending { color: var(--amber-400); }
 
 :root[data-theme='dark'] .results-filter-bar {
     background: rgba(15, 27, 45, 0.8);
@@ -458,11 +458,11 @@
 }
 
 :root[data-theme='dark'] .results-breadcrumb a {
-    color: #818cf8;
+    color: var(--brand-400);
 }
 
 :root[data-theme='dark'] .results-breadcrumb span {
-    color: #94a3b8;
+    color: var(--gray-400);
 }
 
 .results-header-actions {
@@ -485,18 +485,18 @@
 
 .results-empty-state i {
     font-size: 40px;
-    color: #94a3b8;
+    color: var(--gray-400);
     margin-bottom: 14px;
 }
 
 .results-empty-state h3 {
     margin-bottom: 8px;
-    color: #0d3f78;
+    color: var(--brand-900);
 }
 
 .results-empty-state p {
     margin-bottom: 18px;
-    color: #64748b;
+    color: var(--gray-500);
 }
 
 .results-pagination {
@@ -513,7 +513,7 @@
 }
 
 :root[data-theme='dark'] .results-empty-state h3 {
-    color: #e2e8f0;
+    color: var(--gray-200);
 }
 
 /* ============ Mobil: jadval → kartalar ============ */
@@ -561,7 +561,7 @@
 }
 :root[data-theme='dark'] .results-table tr { background: #0f1b2d; border-color: rgba(255,255,255,0.08); }
 :root[data-theme='dark'] .results-table td { border-bottom-color: rgba(255,255,255,0.06); }
-:root[data-theme='dark'] .results-table td::before { color: #94a3b8; }
+:root[data-theme='dark'] .results-table td::before { color: var(--gray-400); }
 
 
 

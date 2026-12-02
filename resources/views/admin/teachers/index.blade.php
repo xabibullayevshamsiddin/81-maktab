@@ -62,7 +62,7 @@
                         <p>
                           @if($teacher->user)
                             {{ $teacher->user->name }}<br>
-                            <small style="color:#64748b;">{{ $teacher->user->email }}</small>
+                            <small style="color:var(--gray-500);">{{ $teacher->user->email }}</small>
                           @else
                             —
                           @endif

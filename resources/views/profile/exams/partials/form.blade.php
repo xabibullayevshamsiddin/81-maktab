@@ -119,9 +119,9 @@
   <p class="exam-form-hint mb-20">
     Savollar: <strong>{{ $exam->questions_count }}</strong> / {{ $exam->required_questions }} -
     @if($exam->is_active)
-      <span style="color:#16a34a;font-weight:600;">Faol (foydalanuvchilar ko'ra oladi)</span>
+      <span style="color:var(--green-600);font-weight:600;">Faol (foydalanuvchilar ko'ra oladi)</span>
     @else
-      <span style="color:#ca8a04;font-weight:600;">Tayyorlanmoqda (savollar to'liq emas)</span>
+      <span style="color:var(--amber-600);font-weight:600;">Tayyorlanmoqda (savollar to'liq emas)</span>
     @endif
     <br>
     Ruxsat etilgan sinflar: <strong>{{ $exam->allowedGradesLabel() }}</strong>
@@ -131,7 +131,7 @@
       <br>
       Ishtirokchilar: <strong>{{ $exam->participantLimitLabel() }}</strong>
       @if($exam->isParticipantLimitReached())
-        <span style="color:#dc2626;font-weight:600;">(limit to'ldi!)</span>
+        <span style="color:var(--red-600);font-weight:600;">(limit to'ldi!)</span>
       @endif
     @endif
   </p>

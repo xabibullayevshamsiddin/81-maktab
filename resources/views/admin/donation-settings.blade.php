@@ -2,10 +2,10 @@
 @section("content")
 <style>
 .page-head { margin-bottom: 2rem; }
-.page-head h2 { font-size: 1.5rem; font-weight: 800; color: #1e293b; margin: 0 0 0.25rem; display: flex; align-items: center; gap: 0.5rem; }
-.page-head p { color: #64748b; font-size: 0.9rem; margin: 0; }
-.dark .page-head h2 { color: #e2e8f0; }
-.dark .page-head p { color: #94a3b8; }
+.page-head h2 { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); margin: 0 0 0.25rem; display: flex; align-items: center; gap: 0.5rem; }
+.page-head p { color: var(--gray-500); font-size: 0.9rem; margin: 0; }
+.dark .page-head h2 { color: var(--gray-200); }
+.dark .page-head p { color: var(--gray-400); }
 
 .rank-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
 
@@ -14,7 +14,7 @@
     border-radius: 28px;
     padding: 1.75rem;
     background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--gray-200);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     overflow: hidden;
 }
@@ -33,24 +33,24 @@
 }
 .rank-info { flex: 1; }
 .rank-info h3 { font-size: 1.15rem; font-weight: 700; margin: 0 0 0.15rem; }
-.rank-info .price-now { font-size: 0.8rem; color: #64748b; }
-.dark .rank-info .price-now { color: #94a3b8; }
-.rank-info .price-now strong { font-size: 1.1rem; font-weight: 800; color: #1e293b; }
-.dark .rank-info .price-now strong { color: #e2e8f0; }
+.rank-info .price-now { font-size: 0.8rem; color: var(--gray-500); }
+.dark .rank-info .price-now { color: var(--gray-400); }
+.rank-info .price-now strong { font-size: 1.1rem; font-weight: 800; color: var(--gray-800); }
+.dark .rank-info .price-now strong { color: var(--gray-200); }
 
 .fields { display: flex; flex-direction: column; gap: 1rem; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .field { }
-.field label { display: block; font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
+.field label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
 .field .inp { position: relative; }
 .field .inp .badge {
     position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-    font-size: 0.75rem; font-weight: 700; color: #64748b; z-index: 2;
+    font-size: 0.75rem; font-weight: 700; color: var(--gray-500); z-index: 2;
 }
 .field input {
     width: 100%; padding: 0.7rem 1rem 0.7rem 2.8rem;
-    border: 2px solid #e2e8f0; border-radius: 12px;
-    background: #f8fafc; color: #1e293b;
+    border: 2px solid var(--gray-200); border-radius: 12px;
+    background: var(--gray-50); color: var(--gray-800);
     font-size: 0.95rem; font-weight: 700;
     transition: all 0.2s; outline: none;
     box-sizing: border-box;
@@ -58,27 +58,27 @@
 .dark .field input {
     background: rgba(15, 23, 42, 0.6);
     border-color: rgba(255, 255, 255, 0.1);
-    color: #e2e8f0;
+    color: var(--gray-200);
 }
-.field input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.12); }
-.field .hint { font-size: 0.7rem; color: #64748b; margin-top: 0.3rem; display: flex; align-items: center; gap: 0.3rem; }
+.field input:focus { border-color: var(--brand-500); box-shadow: 0 0 0 3px rgba(99,102,241,0.12); }
+.field .hint { font-size: 0.7rem; color: var(--gray-500); margin-top: 0.3rem; display: flex; align-items: center; gap: 0.3rem; }
 
 .actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding: 1.5rem 0; }
 .btn-save {
-    padding: 0.8rem 2rem; background: #6366f1; color: #fff;
+    padding: 0.8rem 2rem; background: var(--brand-500); color: #fff;
     border: none; border-radius: 14px; font-weight: 700; font-size: 0.9rem;
     cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;
     transition: all 0.25s; text-decoration: none;
 }
 .btn-save:hover { opacity: 0.92; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(99,102,241,0.3); }
 .btn-link {
-    padding: 0.8rem 2rem; background: transparent; color: #64748b;
-    border: 2px solid #e2e8f0; border-radius: 14px; font-weight: 600; font-size: 0.9rem;
+    padding: 0.8rem 2rem; background: transparent; color: var(--gray-500);
+    border: 2px solid var(--gray-200); border-radius: 14px; font-weight: 600; font-size: 0.9rem;
     display: inline-flex; align-items: center; gap: 0.5rem;
     transition: all 0.25s; text-decoration: none;
 }
-.dark .btn-link { border-color: rgba(255,255,255,0.12); color: #94a3b8; }
-.btn-link:hover { border-color: #6366f1; color: #6366f1; }
+.dark .btn-link { border-color: rgba(255,255,255,0.12); color: var(--gray-400); }
+.btn-link:hover { border-color: var(--brand-500); color: var(--brand-500); }
 
 @media (max-width: 768px) {
     .rank-grid { grid-template-columns: 1fr; }
@@ -88,7 +88,7 @@
 
 <div style="max-width: 1100px; margin: 0 auto; padding: 1.5rem 0;">
     <div class="page-head">
-        <h2><span style="color:#6366f1;">Donation</span> sozlamalari</h2>
+        <h2><span style="color:var(--brand-500);">Donation</span> sozlamalari</h2>
         <p>Narxlar va chegirmalarni ozgartiring</p>
     </div>
 

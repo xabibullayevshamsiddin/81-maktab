@@ -152,7 +152,7 @@
 }
 .profile-card-badge {
     background: rgba(99, 102, 241, 0.1);
-    color: #818cf8;
+    color: var(--brand-400);
     padding: 4px 10px;
     border-radius: 999px;
     font-size: 12px;
@@ -168,26 +168,26 @@
 }
 .family-link-code-label {
     font-size: 13px;
-    color: var(--muted, #64748b);
+    color: var(--muted, var(--gray-500));
     margin-bottom: 8px;
 }
 .family-link-code {
     font-size: 28px;
     font-weight: 800;
     letter-spacing: 4px;
-    color: var(--primary, #3b82f6);
+    color: var(--primary, var(--brand-500));
     font-family: 'Orbitron', monospace;
     margin-bottom: 8px;
     user-select: all;
 }
 .family-link-code-hint {
     font-size: 12px;
-    color: var(--muted, #64748b);
+    color: var(--muted, var(--gray-500));
 }
 .family-link-empty {
     text-align: center;
     padding: 16px;
-    color: var(--muted, #64748b);
+    color: var(--muted, var(--gray-500));
     font-size: 14px;
 }
 .family-link-form {
@@ -212,7 +212,7 @@
 .family-link-list-title {
     font-size: 13px;
     font-weight: 600;
-    color: var(--muted, #64748b);
+    color: var(--muted, var(--gray-500));
     margin-bottom: 10px;
 }
 .family-link-item {
@@ -235,19 +235,19 @@
 }
 .family-link-item-grade {
     font-size: 12px;
-    color: var(--muted, #64748b);
+    color: var(--muted, var(--gray-500));
     background: rgba(148, 163, 184, 0.1);
     padding: 2px 8px;
     border-radius: 999px;
 }
 .family-link-item-date {
     font-size: 12px;
-    color: var(--muted, #64748b);
+    color: var(--muted, var(--gray-500));
 }
 .family-link-unlink-btn {
     background: none;
     border: 1px solid rgba(239, 68, 68, 0.3);
-    color: #ef4444;
+    color: var(--red-500);
     padding: 4px 10px;
     border-radius: 8px;
     font-size: 12px;
@@ -291,22 +291,22 @@
     justify-content: center;
     margin: 0 auto 16px;
     font-size: 24px;
-    color: #ef4444;
+    color: var(--red-500);
     transition: transform 0.3s ease;
 }
 .fl-modal-icon.fl-icon-regen {
     background: rgba(99, 102, 241, 0.15);
-    color: #818cf8;
+    color: var(--brand-400);
 }
 .fl-modal-title {
     font-size: 18px;
     font-weight: 700;
     margin-bottom: 8px;
-    color: #e2e8f0;
+    color: var(--gray-200);
 }
 .fl-modal-text {
     font-size: 14px;
-    color: #94a3b8;
+    color: var(--gray-400);
     margin-bottom: 24px;
     line-height: 1.6;
 }
@@ -329,15 +329,15 @@
 }
 .fl-modal-btn-cancel {
     background: rgba(148, 163, 184, 0.1);
-    color: #94a3b8;
+    color: var(--gray-400);
     border: 1px solid rgba(148, 163, 184, 0.2);
 }
 .fl-modal-btn-cancel:hover {
     background: rgba(148, 163, 184, 0.2);
-    color: #e2e8f0;
+    color: var(--gray-200);
 }
 .fl-modal-btn-danger {
-    background: linear-gradient(135deg, #ef4444, #dc2626);
+    background: linear-gradient(135deg, var(--red-500), var(--red-600));
     color: #fff;
     box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
 }
@@ -349,7 +349,7 @@
     transform: translateY(0);
 }
 .fl-modal-btn-regen {
-    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
     color: #fff;
     box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
 }

@@ -69,10 +69,10 @@
     height: 3px;
     border-radius: 16px 16px 0 0;
   }
-  .stat-card--users::before { background: linear-gradient(90deg, #6366f1, #818cf8); }
-  .stat-card--posts::before { background: linear-gradient(90deg, #10b981, #34d399); }
-  .stat-card--courses::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-  .stat-card--messages::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+  .stat-card--users::before { background: linear-gradient(90deg, var(--brand-500), var(--brand-400)); }
+  .stat-card--posts::before { background: linear-gradient(90deg, var(--green-500), var(--green-400)); }
+  .stat-card--courses::before { background: linear-gradient(90deg, var(--amber-500), var(--amber-400)); }
+  .stat-card--messages::before { background: linear-gradient(90deg, var(--violet-500), var(--violet-400)); }
 
   .stat-card .icon-box {
     width: 52px;
@@ -151,10 +151,10 @@
     font-size: 0.85rem;
     font-weight: 700;
   }
-  .kpi-badge--success { background: rgba(16, 185, 129, 0.12); color: #059669; }
-  .kpi-badge--warning { background: rgba(245, 158, 11, 0.12); color: #d97706; }
-  .kpi-badge--info { background: rgba(99, 102, 241, 0.12); color: #4f46e5; }
-  .kpi-badge--danger { background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+  .kpi-badge--success { background: rgba(16, 185, 129, 0.12); color: var(--green-600); }
+  .kpi-badge--warning { background: rgba(245, 158, 11, 0.12); color: var(--amber-600); }
+  .kpi-badge--info { background: rgba(99, 102, 241, 0.12); color: var(--brand-600); }
+  .kpi-badge--danger { background: rgba(239, 68, 68, 0.12); color: var(--red-600); }
 
   /* Chart Card */
   .chart-card {
@@ -238,7 +238,7 @@
 
   /* System Info Card */
   .system-card {
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    background: linear-gradient(135deg, var(--brand-600), var(--violet-600));
     border-radius: 16px;
     padding: 24px;
     color: white;
@@ -367,7 +367,7 @@
     <div class="bento-grid">
       <!-- Users -->
       <div class="stat-card stat-card--users dashboard-card-item" style="animation-delay: 0.1s">
-        <div class="icon-box" style="color: #6366f1; background: rgba(99, 102, 241, 0.1);">
+        <div class="icon-box" style="color: var(--brand-500); background: rgba(99, 102, 241, 0.1);">
           <i class="mdi mdi-account-group-outline"></i>
         </div>
         <div class="value">{{ number_format($stats['users']) }}</div>
@@ -383,7 +383,7 @@
       <!-- News -->
       @if($canManageContent)
       <div class="stat-card stat-card--posts dashboard-card-item" style="animation-delay: 0.15s">
-        <div class="icon-box" style="color: #10b981; background: rgba(16, 185, 129, 0.1);">
+        <div class="icon-box" style="color: var(--green-500); background: rgba(16, 185, 129, 0.1);">
           <i class="mdi mdi-newspaper-variant-outline"></i>
         </div>
         <div class="value">{{ number_format($stats['posts']) }}</div>
@@ -400,7 +400,7 @@
       <!-- Education: Courses -->
       @if($canManageEducation)
       <div class="stat-card stat-card--courses dashboard-card-item" style="animation-delay: 0.2s">
-        <div class="icon-box" style="color: #f59e0b; background: rgba(245, 158, 11, 0.1);">
+        <div class="icon-box" style="color: var(--amber-500); background: rgba(245, 158, 11, 0.1);">
           <i class="mdi mdi-book-open-page-variant-outline"></i>
         </div>
         <div class="value">{{ number_format($stats['courses']) }}</div>
@@ -415,7 +415,7 @@
       <!-- Inbox: Messages/Comments -->
       @if($canManageInbox)
       <div class="stat-card stat-card--messages dashboard-card-item" style="animation-delay: 0.25s">
-        <div class="icon-box" style="color: #8b5cf6; background: rgba(139, 92, 246, 0.1);">
+        <div class="icon-box" style="color: var(--violet-500); background: rgba(139, 92, 246, 0.1);">
           <i class="mdi mdi-comment-text-multiple-outline"></i>
         </div>
         <div class="value">{{ number_format($stats['comments'] + $stats['contact_messages']) }}</div>
@@ -436,7 +436,7 @@
         <!-- KPI Card -->
         <div class="kpi-card dashboard-card-item" style="animation-delay: 0.3s">
           <h5>
-            <i class="mdi mdi-lightning-bolt" style="color: #f59e0b;"></i>
+            <i class="mdi mdi-lightning-bolt" style="color: var(--amber-500);"></i>
             Tezkor Nazorat
           </h5>
 
@@ -502,33 +502,33 @@
           {{-- Pro Summary Metrics Grid --}}
           <div class="row g-2 mb-3">
             <div class="col-6 col-md-3">
-              <div style="background: var(--admin-bg, rgba(99, 102, 241, 0.04)); border: 1px solid var(--admin-border-subtle, #e2e8f0); border-radius: 12px; padding: 10px 12px;">
+              <div style="background: var(--admin-bg, rgba(99, 102, 241, 0.04)); border: 1px solid var(--admin-border-subtle, var(--gray-200)); border-radius: 12px; padding: 10px 12px;">
                 <div style="font-size: 0.75rem; color: var(--admin-text-muted); font-weight: 600;">Bugungi tashriflar</div>
-                <div style="font-size: 1.15rem; font-weight: 800; color: #6366f1; margin-top: 2px;">
+                <div style="font-size: 1.15rem; font-weight: 800; color: var(--brand-500); margin-top: 2px;">
                   {{ $weeklyStats['today_views'] ?? 0 }} <span style="font-size: 0.75rem; font-weight: 600; color: var(--admin-text-muted);">/ {{ $weeklyStats['today_uniques'] ?? 0 }} noyob</span>
                 </div>
               </div>
             </div>
             <div class="col-6 col-md-3">
-              <div style="background: var(--admin-bg, rgba(16, 185, 129, 0.04)); border: 1px solid var(--admin-border-subtle, #e2e8f0); border-radius: 12px; padding: 10px 12px;">
+              <div style="background: var(--admin-bg, rgba(16, 185, 129, 0.04)); border: 1px solid var(--admin-border-subtle, var(--gray-200)); border-radius: 12px; padding: 10px 12px;">
                 <div style="font-size: 0.75rem; color: var(--admin-text-muted); font-weight: 600;">Haftalik jami</div>
-                <div style="font-size: 1.15rem; font-weight: 800; color: #10b981; margin-top: 2px;">
+                <div style="font-size: 1.15rem; font-weight: 800; color: var(--green-500); margin-top: 2px;">
                   {{ $weeklyStats['total_views'] ?? 0 }} <span style="font-size: 0.75rem; font-weight: 600; color: var(--admin-text-muted);">ko'rish</span>
                 </div>
               </div>
             </div>
             <div class="col-6 col-md-3">
-              <div style="background: var(--admin-bg, rgba(245, 158, 11, 0.04)); border: 1px solid var(--admin-border-subtle, #e2e8f0); border-radius: 12px; padding: 10px 12px;">
+              <div style="background: var(--admin-bg, rgba(245, 158, 11, 0.04)); border: 1px solid var(--admin-border-subtle, var(--gray-200)); border-radius: 12px; padding: 10px 12px;">
                 <div style="font-size: 0.75rem; color: var(--admin-text-muted); font-weight: 600;">O'rtacha kunlik</div>
-                <div style="font-size: 1.15rem; font-weight: 800; color: #f59e0b; margin-top: 2px;">
+                <div style="font-size: 1.15rem; font-weight: 800; color: var(--amber-500); margin-top: 2px;">
                   {{ $weeklyStats['avg_daily'] ?? 0 }} <span style="font-size: 0.75rem; font-weight: 600; color: var(--admin-text-muted);">/kun</span>
                 </div>
               </div>
             </div>
             <div class="col-6 col-md-3">
-              <div style="background: var(--admin-bg, rgba(139, 92, 246, 0.04)); border: 1px solid var(--admin-border-subtle, #e2e8f0); border-radius: 12px; padding: 10px 12px;">
+              <div style="background: var(--admin-bg, rgba(139, 92, 246, 0.04)); border: 1px solid var(--admin-border-subtle, var(--gray-200)); border-radius: 12px; padding: 10px 12px;">
                 <div style="font-size: 0.75rem; color: var(--admin-text-muted); font-weight: 600;">Eng faol kun</div>
-                <div style="font-size: 0.95rem; font-weight: 800; color: #8b5cf6; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                <div style="font-size: 0.95rem; font-weight: 800; color: var(--violet-500); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                   {{ $weeklyStats['peak_day'] ?? '—' }}
                 </div>
               </div>
@@ -549,7 +549,7 @@
           </h5>
           @forelse($recentPosts as $post)
           <div class="list-item">
-            <div class="list-item-icon" style="color: #10b981; background: rgba(16, 185, 129, 0.1);">
+            <div class="list-item-icon" style="color: var(--green-500); background: rgba(16, 185, 129, 0.1);">
               <i class="mdi mdi-text-box-outline"></i>
             </div>
             <div class="list-item-content">
@@ -581,7 +581,7 @@
           </h5>
           @forelse($recentMessages as $msg)
           <div class="list-item">
-            <div class="list-item-icon" style="color: #6366f1; background: rgba(99, 102, 241, 0.1);">
+            <div class="list-item-icon" style="color: var(--brand-500); background: rgba(99, 102, 241, 0.1);">
               <i class="mdi mdi-email-open-outline"></i>
             </div>
             <div class="list-item-content">
@@ -646,7 +646,7 @@
           </h5>
           @forelse($recentUsers as $user)
           <div class="list-item">
-            <div class="list-item-icon" style="color: #8b5cf6; background: rgba(139, 92, 246, 0.1);">
+            <div class="list-item-icon" style="color: var(--violet-500); background: rgba(139, 92, 246, 0.1);">
               <i class="mdi mdi-account-outline"></i>
             </div>
             <div class="list-item-content">

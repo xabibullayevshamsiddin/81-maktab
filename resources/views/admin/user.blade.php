@@ -61,7 +61,7 @@
                 placeholder="Ism, email yoki telefon bo'yicha..."
                 autocomplete="off"
                 class="form-control"
-                style="max-width:320px;min-width:200px;flex:1;padding:10px 14px;border-radius:8px;border:1px solid #e2e8f0;font-size:14px;"
+                style="max-width:320px;min-width:200px;flex:1;padding:10px 14px;border-radius:8px;border:1px solid var(--gray-200);font-size:14px;"
               >
               <select name="grade" class="form-select" style="min-width:150px;max-width:170px;">
                 <option value="">Barcha sinflar</option>
@@ -203,13 +203,13 @@
                         {{-- Jazo soni nishoni (agar avval qoidabuzarlik qilgan bo'lsa) --}}
                         @if((int) $user->block_count === 1)
                           <div>
-                            <span class="badge" style="background:#fef3c7; color:#92400e; font-size:10.5px; padding:2px 6px; border-radius:5px; margin-top:4px; display:inline-block;" title="1 marta bloklangan">
+                            <span class="badge" style="background:var(--amber-100); color:var(--amber-800); font-size:10.5px; padding:2px 6px; border-radius:5px; margin-top:4px; display:inline-block;" title="1 marta bloklangan">
                               1 ta jazo
                             </span>
                           </div>
                         @elseif((int) $user->block_count > 1)
                           <div>
-                            <span class="badge" style="background:#fee2e2; color:#b91c1c; font-size:10.5px; padding:2px 6px; border-radius:5px; font-weight:700; margin-top:4px; display:inline-block;" title="{{ $user->block_count }} marta bloklangan">
+                            <span class="badge" style="background:var(--red-100); color:var(--red-700); font-size:10.5px; padding:2px 6px; border-radius:5px; font-weight:700; margin-top:4px; display:inline-block;" title="{{ $user->block_count }} marta bloklangan">
                               {{ $user->block_count }} ta jazo
                             </span>
                           </div>
@@ -329,54 +329,54 @@
 <div id="rulesGuideModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
     <div class="modal-content" style="border-radius: 16px; overflow: hidden; border: none; box-shadow: 0 20px 40px rgba(0,0,0,0.18);">
-      <div class="modal-header" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; color: #1e293b; padding: 18px 24px;">
+      <div class="modal-header" style="background: var(--gray-50); border-bottom: 1px solid var(--gray-200); color: var(--gray-800); padding: 18px 24px;">
         <div style="display: flex; align-items: center; gap: 12px;">
-          <div style="width: 40px; height: 40px; border-radius: 10px; background: #eff6ff; display: flex; align-items: center; justify-content: center; color: #3b82f6; font-size: 1.2rem;">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--brand-50); display: flex; align-items: center; justify-content: center; color: var(--brand-500); font-size: 1.2rem;">
             <i class="fa-solid fa-scale-balanced"></i>
           </div>
           <div>
-            <h5 class="modal-title" style="color: #1e293b; font-size: 1.15rem; font-weight: 700; margin: 0;">Sayt bloklash mezonlari & intizomiy choralar</h5>
-            <p style="color: #64748b; font-size: 0.82rem; margin: 2px 0 0 0;">Admin va moderatorlar uchun jazo choralari qo'llanmasi</p>
+            <h5 class="modal-title" style="color: var(--gray-800); font-size: 1.15rem; font-weight: 700; margin: 0;">Sayt bloklash mezonlari & intizomiy choralar</h5>
+            <p style="color: var(--gray-500); font-size: 0.82rem; margin: 2px 0 0 0;">Admin va moderatorlar uchun jazo choralari qo'llanmasi</p>
           </div>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Yopish"></button>
       </div>
-      <div class="modal-body" style="padding: 24px; background: #f8fafc;">
+      <div class="modal-body" style="padding: 24px; background: var(--gray-50);">
         
-        <div style="margin-bottom: 20px; padding: 14px 18px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px;">
-          <div style="font-weight: 700; color: #1e40af; font-size: 0.9rem; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+        <div style="margin-bottom: 20px; padding: 14px 18px; background: var(--brand-50); border: 1px solid var(--brand-200); border-radius: 12px;">
+          <div style="font-weight: 700; color: var(--brand-800); font-size: 0.9rem; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
             <i class="fa-solid fa-clock"></i> Saytda mavjud bloklash muddatlari:
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <span class="badge" style="background: #e2e8f0; color: #334155; font-size: 0.82rem; padding: 6px 12px; border-radius: 8px;">1 soat</span>
-            <span class="badge" style="background: #e2e8f0; color: #334155; font-size: 0.82rem; padding: 6px 12px; border-radius: 8px;">1 kun</span>
-            <span class="badge" style="background: #e2e8f0; color: #334155; font-size: 0.82rem; padding: 6px 12px; border-radius: 8px;">1 hafta</span>
-            <span class="badge" style="background: #e2e8f0; color: #334155; font-size: 0.82rem; padding: 6px 12px; border-radius: 8px;">1 oy</span>
-            <span class="badge" style="background: #fee2e2; color: #b91c1c; font-size: 0.82rem; padding: 6px 12px; border-radius: 8px; font-weight: 700;">Butun umr</span>
+            <span class="badge" style="background: var(--gray-200); color: var(--gray-700); font-size: 0.82rem; padding: 6px 12px; border-radius: 8px;">1 soat</span>
+            <span class="badge" style="background: var(--gray-200); color: var(--gray-700); font-size: 0.82rem; padding: 6px 12px; border-radius: 8px;">1 kun</span>
+            <span class="badge" style="background: var(--gray-200); color: var(--gray-700); font-size: 0.82rem; padding: 6px 12px; border-radius: 8px;">1 hafta</span>
+            <span class="badge" style="background: var(--gray-200); color: var(--gray-700); font-size: 0.82rem; padding: 6px 12px; border-radius: 8px;">1 oy</span>
+            <span class="badge" style="background: var(--red-100); color: var(--red-700); font-size: 0.82rem; padding: 6px 12px; border-radius: 8px; font-weight: 700;">Butun umr</span>
           </div>
         </div>
 
-        <div class="table-responsive" style="background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+        <div class="table-responsive" style="background: #fff; border-radius: 12px; border: 1px solid var(--gray-200); box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
           <table class="table" style="margin: 0; font-size: 0.88rem; vertical-align: middle;">
             <thead>
-              <tr style="background: #f1f5f9; border-bottom: 2px solid #e2e8f0;">
-                <th style="padding: 12px 14px; font-weight: 700; color: #1e293b;">Qoidabuzarlik turi</th>
-                <th style="padding: 12px 14px; font-weight: 700; color: #1e293b; min-width: 130px;">1-marta</th>
-                <th style="padding: 12px 14px; font-weight: 700; color: #1e293b; min-width: 130px;">Takrorlanganda</th>
-                <th style="padding: 12px 14px; font-weight: 700; color: #1e293b; min-width: 130px;">Og'ir holatda</th>
+              <tr style="background: var(--gray-100); border-bottom: 2px solid var(--gray-200);">
+                <th style="padding: 12px 14px; font-weight: 700; color: var(--gray-800);">Qoidabuzarlik turi</th>
+                <th style="padding: 12px 14px; font-weight: 700; color: var(--gray-800); min-width: 130px;">1-marta</th>
+                <th style="padding: 12px 14px; font-weight: 700; color: var(--gray-800); min-width: 130px;">Takrorlanganda</th>
+                <th style="padding: 12px 14px; font-weight: 700; color: var(--gray-800); min-width: 130px;">Og'ir holatda</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td style="padding: 12px 14px; font-weight: 600; color: #334155;">
+                <td style="padding: 12px 14px; font-weight: 600; color: var(--gray-700);">
                   💬 So'kinish, haqorat va janjal <br><small class="text-muted">Chat va izohlarda noo'rin so'zlar</small>
                 </td>
                 <td style="padding: 12px 14px;"><span class="badge bg-warning text-dark">1 soat</span></td>
                 <td style="padding: 12px 14px;"><span class="badge" style="background: #fdba74; color: #7c2d12;">1 kun</span></td>
                 <td style="padding: 12px 14px;"><span class="badge bg-danger">1 hafta</span></td>
               </tr>
-              <tr style="background: #f8fafc;">
-                <td style="padding: 12px 14px; font-weight: 600; color: #334155;">
+              <tr style="background: var(--gray-50);">
+                <td style="padding: 12px 14px; font-weight: 600; color: var(--gray-700);">
                   🚫 Spam, reklama va behayo kontent <br><small class="text-muted">Noo'rin linklar yoki reklama tarqatish</small>
                 </td>
                 <td style="padding: 12px 14px;"><span class="badge bg-warning text-dark">1 soat</span> <small class="d-block text-muted">+xabar o'chiriladi</small></td>
@@ -384,15 +384,15 @@
                 <td style="padding: 12px 14px;"><span class="badge bg-danger">1 oy</span></td>
               </tr>
               <tr>
-                <td style="padding: 12px 14px; font-weight: 600; color: #334155;">
+                <td style="padding: 12px 14px; font-weight: 600; color: var(--gray-700);">
                   🗣️ Ustozlar yoki adminlarni kamsitish <br><small class="text-muted">Xodimlarga nisbatan hurmatsizlik</small>
                 </td>
                 <td style="padding: 12px 14px;"><span class="badge" style="background: #fdba74; color: #7c2d12;">1 kun</span></td>
                 <td style="padding: 12px 14px;"><span class="badge bg-danger">1 hafta</span></td>
                 <td style="padding: 12px 14px;"><span class="badge bg-danger">1 oy</span></td>
               </tr>
-              <tr style="background: #f8fafc;">
-                <td style="padding: 12px 14px; font-weight: 600; color: #334155;">
+              <tr style="background: var(--gray-50);">
+                <td style="padding: 12px 14px; font-weight: 600; color: var(--gray-700);">
                   📢 Yolg'on (feyk) ma'lumot yoki tuhmat <br><small class="text-muted">Saytda yolg'on e'lonlar tarqatish</small>
                 </td>
                 <td style="padding: 12px 14px;"><span class="badge bg-warning text-dark">1 soat</span> <small class="d-block text-muted">+post o'chiriladi</small></td>
@@ -400,15 +400,15 @@
                 <td style="padding: 12px 14px;"><span class="badge bg-danger">1 hafta</span></td>
               </tr>
               <tr>
-                <td style="padding: 12px 14px; font-weight: 600; color: #334155;">
+                <td style="padding: 12px 14px; font-weight: 600; color: var(--gray-700);">
                   📝 Imtihonlarda g'irromlik yoki testni buzish <br><small class="text-muted">Javoblarni ko'chirish/tarqatish</small>
                 </td>
                 <td style="padding: 12px 14px;"><span class="badge" style="background: #fdba74; color: #7c2d12;">1 kun</span> <small class="d-block text-muted">+ball bekor</small></td>
                 <td style="padding: 12px 14px;"><span class="badge bg-danger">1 hafta</span></td>
                 <td style="padding: 12px 14px;"><span class="badge bg-danger">1 oy</span></td>
               </tr>
-              <tr style="background: #f8fafc;">
-                <td style="padding: 12px 14px; font-weight: 600; color: #334155;">
+              <tr style="background: var(--gray-50);">
+                <td style="padding: 12px 14px; font-weight: 600; color: var(--gray-700);">
                   🔒 Boshqaning profiliga ruxsatsiz kirish <br><small class="text-muted">Parol o'g'irlash yoki hisobni egallash</small>
                 </td>
                 <td style="padding: 12px 14px;"><span class="badge bg-danger">1 hafta</span></td>
@@ -416,15 +416,15 @@
                 <td style="padding: 12px 14px;"><span class="badge bg-dark text-white font-monospace">Butun umr</span></td>
               </tr>
               <tr>
-                <td style="padding: 12px 14px; font-weight: 600; color: #334155;">
+                <td style="padding: 12px 14px; font-weight: 600; color: var(--gray-700);">
                   🛡️ Xavfsizlikka hujum yoki virus tarqatish <br><small class="text-muted">Tizimni buzishga qasddan urinish</small>
                 </td>
                 <td style="padding: 12px 14px;"><span class="badge bg-danger">1 oy</span></td>
                 <td style="padding: 12px 14px;"><span class="badge bg-dark text-white font-monospace">Butun umr</span></td>
                 <td style="padding: 12px 14px;"><span class="badge bg-dark text-white font-monospace">Butun umr (IP)</span></td>
               </tr>
-              <tr style="background: #f8fafc;">
-                <td style="padding: 12px 14px; font-weight: 600; color: #334155;">
+              <tr style="background: var(--gray-50);">
+                <td style="padding: 12px 14px; font-weight: 600; color: var(--gray-700);">
                   🖼️ Profilga yomon yoki noo'rin rasmlar qo'yish <br><small class="text-muted">Nomaqbul kontentli avatar yoki profil rasmi</small>
                 </td>
                 <td style="padding: 12px 14px;"><span class="badge" style="background: #fdba74; color: #7c2d12;">1 kun</span></td>
@@ -436,14 +436,14 @@
         </div>
 
         <div style="margin-top: 18px; padding: 12px 16px; background: #fefce8; border: 1px solid #fef08a; border-radius: 10px; display: flex; align-items: flex-start; gap: 10px;">
-          <span style="font-size: 1.1rem; color: #ca8a04;">💡</span>
+          <span style="font-size: 1.1rem; color: var(--amber-600);">💡</span>
           <p style="color: #713f12; font-size: 0.84rem; line-height: 1.45; margin: 0;">
             <strong>Eslatma:</strong> Foydalanuvchini bloklashda sababni (reason) aniq yozing. Foydalanuvchi tizimga kirishga harakat qilganda shu sabab va blok muddati uning ekranida ko'rsatiladi.
           </p>
         </div>
 
       </div>
-      <div class="modal-footer" style="padding: 14px 24px; background: #f1f5f9;">
+      <div class="modal-footer" style="padding: 14px 24px; background: var(--gray-100);">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 8px; font-weight: 600;">Yopish</button>
       </div>
     </div>

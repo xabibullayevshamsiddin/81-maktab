@@ -184,7 +184,7 @@
                       <label for="profile-avatar">{{ __('profile.main_card.avatar_label') }}</label>
                       <span class="profile-field-hint">{!! __('profile.main_card.avatar_hint', ['max' => $avatarMaxMb]) !!}</span>
                       @if($donorIsActive)
-                        <span class="profile-field-hint profile-field-hint--donor" style="color: {{ \App\Models\Donation::configForRank($donorRank)['badge_color'] ?? '#6366f1' }};">
+                        <span class="profile-field-hint profile-field-hint--donor" style="color: {{ \App\Models\Donation::configForRank($donorRank)['badge_color'] ?? 'var(--brand-500)' }};">
                           <i class="fa-solid {{ \App\Models\Donation::configForRank($donorRank)['badge_icon'] ?? 'fa-star' }}"></i>
                           {!! __('profile.main_card.avatar_donor_bonus', ['max' => $avatarMaxMb, 'rank' => \App\Models\Donation::configForRank($donorRank)['label'] ?? 'Donor']) !!}
                         </span>
@@ -338,7 +338,7 @@
                     <p>{!! __('profile.course_open.intro') !!}</p>
                     @if($user->isDonor())
                       <p style="font-size:0.85rem; color:var(--muted); margin-top:4px;">
-                        <i class="fa-solid fa-gem" style="color:{{ $user->donorUsernameColor() ?? '#6366f1' }};"></i>
+                        <i class="fa-solid fa-gem" style="color:{{ $user->donorUsernameColor() ?? 'var(--brand-500)' }};"></i>
                         {{ __('profile.donor_course_limit', ['count' => $user->donorCourseLimit(), 'rank' => $user->donorRankLabel()]) }}
                       </p>
                     @endif
@@ -587,7 +587,7 @@
                         <div class="profile-rejection-block mt-10">
                           <span class="profile-tag profile-tag--rejected mb-5"
                             style="display: inline-block;">{{ __('profile.rejection_label') }}</span>
-                          <p class="profile-enroll-note" style="color: #b91c1c; border-left-color: #b91c1c;">
+                          <p class="profile-enroll-note" style="color: var(--red-700); border-left-color: var(--red-700);">
                             <strong>{{ __('profile.rejection_reason_label') }}:</strong> {{ $course->rejection_reason }}
                           </p>
                         </div>

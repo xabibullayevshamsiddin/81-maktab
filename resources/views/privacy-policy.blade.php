@@ -53,36 +53,36 @@
         
         <div class="document-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 2rem; margin-bottom: 2.5rem; text-align: center;">
           <h2 style="font-size: 2rem; color: var(--text-color); font-weight: 700; margin-bottom: 0.5rem;">{{ __('public.legal.privacy.sections_title') }}</h2>
-          <p style="color: var(--text-secondary, #9ca3af); font-size: 1rem;">{{ __('public.legal.privacy.sections_subtitle') }}</p>
+          <p style="color: var(--text-secondary, var(--gray-400)); font-size: 1rem;">{{ __('public.legal.privacy.sections_subtitle') }}</p>
         </div>
 
         <div class="bento-grid prime-stagger" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px;">
-            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: #a78bfa; font-size: 1.2rem;">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: var(--violet-400); font-size: 1.2rem;">
               <i class="fas fa-database"></i>
             </div>
             <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.8rem;">{{ __('public.legal.privacy.collect_title') }}</h3>
-            <p style="color: var(--text-secondary, #9ca3af); line-height: 1.6; font-size: 0.95rem;">
+            <p style="color: var(--text-secondary, var(--gray-400)); line-height: 1.6; font-size: 0.95rem;">
               {{ __('public.legal.privacy.collect_text') }}
             </p>
           </article>
 
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px;">
-             <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: #60a5fa; font-size: 1.2rem;">
+             <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: var(--brand-400); font-size: 1.2rem;">
               <i class="fas fa-cogs"></i>
             </div>
             <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.8rem;">{{ __('public.legal.privacy.use_title') }}</h3>
-            <p style="color: var(--text-secondary, #9ca3af); line-height: 1.6; font-size: 0.95rem;">
+            <p style="color: var(--text-secondary, var(--gray-400)); line-height: 1.6; font-size: 0.95rem;">
               {{ __('public.legal.privacy.use_text') }}
             </p>
           </article>
 
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px;">
-             <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(245, 158, 11, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: #fbbf24; font-size: 1.2rem;">
+             <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(245, 158, 11, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: var(--amber-400); font-size: 1.2rem;">
               <i class="fas fa-user-secret"></i>
             </div>
             <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.8rem;">{{ __('public.legal.privacy.third_party_title') }}</h3>
-            <p style="color: var(--text-secondary, #9ca3af); line-height: 1.6; font-size: 0.95rem;">
+            <p style="color: var(--text-secondary, var(--gray-400)); line-height: 1.6; font-size: 0.95rem;">
               {{ __('public.legal.privacy.third_party_text') }}
             </p>
           </article>
@@ -91,36 +91,36 @@
         <div class="document-content" style="display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2rem;">
           
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; display: flex; align-items: flex-start; gap: 1.5rem;">
-            <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center; color: #a78bfa; font-size: 1.2rem; flex-shrink: 0;">
+            <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center; color: var(--violet-400); font-size: 1.2rem; flex-shrink: 0;">
               <i class="fas fa-info-circle"></i>
             </div>
             <div>
               <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.5rem;">{{ __('public.legal.privacy.overview_title') }}</h3>
-              <p style="color: var(--text-secondary, #9ca3af); line-height: 1.6; font-size: 0.95rem; margin: 0;">
+              <p style="color: var(--text-secondary, var(--gray-400)); line-height: 1.6; font-size: 0.95rem; margin: 0;">
                 {{ __('public.legal.privacy.overview_text') }}
               </p>
             </div>
           </article>
 
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; display: flex; align-items: flex-start; gap: 1.5rem;">
-            <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; color: #60a5fa; font-size: 1.2rem; flex-shrink: 0;">
+            <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; color: var(--brand-400); font-size: 1.2rem; flex-shrink: 0;">
               <i class="fas fa-cookie-bite"></i>
             </div>
             <div>
               <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.5rem;">{{ __('public.legal.privacy.cookies_title') }}</h3>
-              <p style="color: var(--text-secondary, #9ca3af); line-height: 1.6; font-size: 0.95rem; margin: 0;">
+              <p style="color: var(--text-secondary, var(--gray-400)); line-height: 1.6; font-size: 0.95rem; margin: 0;">
                 {{ __('public.legal.privacy.cookies_text') }}
               </p>
             </div>
           </article>
 
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; border-radius: 16px; display: flex; align-items: flex-start; gap: 1.5rem;">
-            <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center; color: #a78bfa; font-size: 1.2rem; flex-shrink: 0;">
+            <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center; color: var(--violet-400); font-size: 1.2rem; flex-shrink: 0;">
               <i class="fas fa-users"></i>
             </div>
             <div>
               <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.5rem;">{{ __('public.legal.privacy.family_title') }}</h3>
-              <p style="color: var(--text-secondary, #9ca3af); line-height: 1.6; font-size: 0.95rem; margin: 0;">
+              <p style="color: var(--text-secondary, var(--gray-400)); line-height: 1.6; font-size: 0.95rem; margin: 0;">
                 {{ __('public.legal.privacy.family_text') }}
               </p>
             </div>
@@ -128,17 +128,17 @@
 
           <article class="bento-item prime-glow-hover" style="padding: 1.5rem; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
             <div style="display: flex; align-items: center; gap: 1.5rem;">
-              <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; color: #34d399; font-size: 1.2rem; flex-shrink: 0;">
+              <div style="width: 45px; height: 45px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; color: var(--green-400); font-size: 1.2rem; flex-shrink: 0;">
                 <i class="fas fa-envelope"></i>
               </div>
               <div>
                 <h3 style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 0.3rem;">{{ __('public.legal.privacy.contact_title') }}</h3>
-                <p style="color: var(--text-secondary, #9ca3af); font-size: 0.95rem; margin: 0;">
+                <p style="color: var(--text-secondary, var(--gray-400)); font-size: 0.95rem; margin: 0;">
                   {{ __('public.legal.privacy.contact_text') }}
                 </p>
               </div>
             </div>
-            <a href="{{ route('contact') }}" class="btn btn-primary" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; padding: 0.8rem 1.5rem; border-radius: 12px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; border: none; white-space: nowrap;">
+            <a href="{{ route('contact') }}" class="btn btn-primary" style="background: linear-gradient(135deg, var(--green-500), var(--green-600)); color: #fff; padding: 0.8rem 1.5rem; border-radius: 12px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; border: none; white-space: nowrap;">
               <span>{{ __('public.legal.privacy.contact_button') }}</span>
               <i class="fas fa-arrow-right"></i>
             </a>

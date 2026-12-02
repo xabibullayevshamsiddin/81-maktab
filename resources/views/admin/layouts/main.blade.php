@@ -15,6 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- ========== All CSS files linkup ========= -->
+    <link rel="stylesheet" href="{{ app_public_asset('temp/css/tokens.css') }}?v={{ app_asset_version('temp/css/tokens.css') }}" />
     <link rel="stylesheet" href="{{ app_public_asset('panel-assets/css/bootstrap.min.css') }}" />
     <link rel="stylesheet" href="{{ app_public_asset('panel-assets/css/lineicons.css') }}" />
 	    <link rel="stylesheet" href="{{ app_public_asset('panel-assets/css/materialdesignicons.min.css') }}" />
@@ -469,17 +470,17 @@
       if (box) {
         box.style.display = 'block';
         if (count === 0) {
-          box.innerHTML = '<div style="padding:10px 14px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; font-size:13px; color:#1e40af;">'
+          box.innerHTML = '<div style="padding:10px 14px; background:var(--brand-50); border:1px solid var(--brand-200); border-radius:10px; font-size:13px; color:var(--brand-800);">'
             + '<i class="lni lni-checkmark-circle me-1"></i> <strong>Birinchi marta:</strong> Ushbu foydalanuvchi avval bloklanmagan (1-marta qoidabuzarlik). Tavsiya: <b>1 soat</b> yoki <b>1 kun</b>.'
             + '</div>';
           if (durationSelect) durationSelect.value = '1h';
         } else if (count === 1) {
-          box.innerHTML = '<div style="padding:10px 14px; background:#fef3c7; border:1px solid #fde68a; border-radius:10px; font-size:13px; color:#92400e;">'
+          box.innerHTML = '<div style="padding:10px 14px; background:var(--amber-100); border:1px solid var(--amber-200); border-radius:10px; font-size:13px; color:var(--amber-800);">'
             + '<i class="lni lni-warning me-1"></i> <strong>Takroriy qoidabuzarlik:</strong> Ushbu foydalanuvchi avval <b>1 marta</b> bloklangan! Tavsiya: <b>1 kun</b> yoki <b>1 hafta</b>.'
             + '</div>';
           if (durationSelect) durationSelect.value = '1d';
         } else {
-          box.innerHTML = '<div style="padding:10px 14px; background:#fee2e2; border:1px solid #fecaca; border-radius:10px; font-size:13px; color:#991b1b;">'
+          box.innerHTML = '<div style="padding:10px 14px; background:var(--red-100); border:1px solid var(--red-200); border-radius:10px; font-size:13px; color:var(--red-800);">'
             + '<i class="lni lni-cross-circle me-1"></i> <strong>Og‘ir / ko‘p martalik:</strong> Ushbu foydalanuvchi avval <b>' + count + ' marta</b> bloklangan! Tavsiya: <b>1 hafta</b>, <b>1 oy</b> yoki <b>Butun umr</b>.'
             + '</div>';
           if (durationSelect) durationSelect.value = '1w';

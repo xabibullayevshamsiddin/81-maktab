@@ -15,7 +15,7 @@
     {{-- Yangi blok qo'shish --}}
     <div class="card-style mb-30">
       <h6 class="mb-10">Sahifani bloklash</h6>
-      <p class="text-sm" style="color:#64748b;margin-bottom:20px;">
+      <p class="text-sm" style="color:var(--gray-500);margin-bottom:20px;">
         Tanlangan sahifa belgilangan vaqt davomida oddiy foydalanuvchilarga yopiladi.
         Admin, editor va moderatorlar sahifaga kira oladi.
       </p>
@@ -40,7 +40,7 @@
             <input type="number" name="duration" min="1" max="10080"
               value="{{ old('duration', 30) }}"
               placeholder="30"
-              style="padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;width:100%;" required />
+              style="padding:10px 12px;border-radius:8px;border:1px solid var(--gray-200);width:100%;" required />
             @error('duration') <p class="text-danger" style="font-size:12px;">{{ $message }}</p> @enderror
           </div>
 
@@ -49,7 +49,7 @@
             <input type="text" name="reason" maxlength="300"
               value="{{ old('reason') }}"
               placeholder="Masalan: Texnik ishlar olib borilmoqda"
-              style="padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;width:100%;" />
+              style="padding:10px 12px;border-radius:8px;border:1px solid var(--gray-200);width:100%;" />
             @error('reason') <p class="text-danger" style="font-size:12px;">{{ $message }}</p> @enderror
           </div>
 
@@ -79,13 +79,13 @@
 
       <table class="table" style="width:100%;border-collapse:collapse;">
         <thead>
-          <tr style="border-bottom:2px solid #e2e8f0;">
-            <th style="padding:10px 12px;text-align:left;font-size:13px;color:#64748b;">Sahifa</th>
-            <th style="padding:10px 12px;text-align:left;font-size:13px;color:#64748b;">Holat</th>
-            <th style="padding:10px 12px;text-align:left;font-size:13px;color:#64748b;">Blok tugaydi</th>
-            <th style="padding:10px 12px;text-align:left;font-size:13px;color:#64748b;">Sabab</th>
-            <th style="padding:10px 12px;text-align:left;font-size:13px;color:#64748b;">Kim blokladi</th>
-            <th style="padding:10px 12px;text-align:left;font-size:13px;color:#64748b;">Amal</th>
+          <tr style="border-bottom:2px solid var(--gray-200);">
+            <th style="padding:10px 12px;text-align:left;font-size:13px;color:var(--gray-500);">Sahifa</th>
+            <th style="padding:10px 12px;text-align:left;font-size:13px;color:var(--gray-500);">Holat</th>
+            <th style="padding:10px 12px;text-align:left;font-size:13px;color:var(--gray-500);">Blok tugaydi</th>
+            <th style="padding:10px 12px;text-align:left;font-size:13px;color:var(--gray-500);">Sabab</th>
+            <th style="padding:10px 12px;text-align:left;font-size:13px;color:var(--gray-500);">Kim blokladi</th>
+            <th style="padding:10px 12px;text-align:left;font-size:13px;color:var(--gray-500);">Amal</th>
           </tr>
         </thead>
         <tbody>
@@ -94,34 +94,34 @@
               $lock = $locks[$key] ?? null;
               $isLocked = $lock && now()->lt($lock['locked_until']);
             @endphp
-            <tr style="border-bottom:1px solid #f1f5f9;">
+            <tr style="border-bottom:1px solid var(--gray-100);">
               <td style="padding:12px;font-weight:500;">{{ $label }}</td>
               <td style="padding:12px;">
                 @if($isLocked)
-                  <span style="display:inline-flex;align-items:center;gap:4px;background:#fef2f2;color:#dc2626;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;">
+                  <span style="display:inline-flex;align-items:center;gap:4px;background:var(--red-50);color:var(--red-600);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;">
                     <i class="mdi mdi-lock"></i> Bloklangan
                   </span>
                 @else
-                  <span style="display:inline-flex;align-items:center;gap:4px;background:#f0fdf4;color:#16a34a;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;">
+                  <span style="display:inline-flex;align-items:center;gap:4px;background:var(--green-50);color:var(--green-600);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;">
                     <i class="mdi mdi-lock-open-variant"></i> Ochiq
                   </span>
                 @endif
               </td>
-              <td style="padding:12px;font-size:13px;color:#64748b;">
+              <td style="padding:12px;font-size:13px;color:var(--gray-500);">
                 @if($isLocked)
                   {{ \Carbon\Carbon::parse($lock['locked_until'])->format('d.m.Y H:i') }}
                   <br>
-                  <span style="font-size:11px;color:#94a3b8;">
+                  <span style="font-size:11px;color:var(--gray-400);">
                     ({{ \Carbon\Carbon::parse($lock['locked_until'])->diffForHumans() }})
                   </span>
                 @else
                   —
                 @endif
               </td>
-              <td style="padding:12px;font-size:13px;color:#64748b;max-width:200px;">
+              <td style="padding:12px;font-size:13px;color:var(--gray-500);max-width:200px;">
                 {{ $isLocked && $lock['reason'] ? $lock['reason'] : '—' }}
               </td>
-              <td style="padding:12px;font-size:13px;color:#64748b;">
+              <td style="padding:12px;font-size:13px;color:var(--gray-500);">
                 {{ $isLocked && isset($lock['locked_by_name']) ? $lock['locked_by_name'] : '—' }}
               </td>
               <td style="padding:12px;">
@@ -134,7 +134,7 @@
                     </button>
                   </form>
                 @else
-                  <span style="color:#cbd5e1;font-size:12px;">—</span>
+                  <span style="color:var(--gray-300);font-size:12px;">—</span>
                 @endif
               </td>
             </tr>

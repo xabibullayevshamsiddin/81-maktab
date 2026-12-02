@@ -1,7 +1,7 @@
 <x-layouts.main :title="__('auth_pages.verify.page_title')">
   @push('page_styles')
     <style>
-      .tg-verify-hero { text-align: center; padding: 130px 1rem 48px; background: linear-gradient(135deg, #0a2f5e 0%, #14559b 50%, #1a6bb5 100%); color: #fff; }
+      .tg-verify-hero { text-align: center; padding: 130px 1rem 48px; background: linear-gradient(135deg, var(--brand-950) 0%, #14559b 50%, #1a6bb5 100%); color: #fff; }
       .tg-verify-hero h1 { font-size: clamp(28px, 4vw, 36px); font-weight: 700; color: #fff; margin-bottom: 8px; }
       .tg-verify-hero p { color: #d8e7ff; font-size: 1rem; max-width: 500px; margin: 0 auto; }
       .tg-verify-card {
@@ -64,12 +64,12 @@
         border-radius: 10px; font-size: 0.9rem; font-weight: 600;
         display: flex; align-items: center; justify-content: center; gap: 0.5rem;
       }
-      .tg-status.waiting { background: rgba(59,130,246,0.08); color: #2563eb; border: 1px solid rgba(59,130,246,0.2); }
-      :root[data-theme='dark'] .tg-status.waiting { background: rgba(59,130,246,0.15); color: #60a5fa; border-color: rgba(59,130,246,0.3); }
-      .tg-status.verified { background: rgba(22,163,74,0.08); color: #16a34a; border: 1px solid rgba(22,163,74,0.2); }
-      :root[data-theme='dark'] .tg-status.verified { background: rgba(22,163,74,0.15); color: #4ade80; border-color: rgba(22,163,74,0.3); }
-      .tg-status.expired { background: rgba(220,38,38,0.08); color: #dc2626; border: 1px solid rgba(220,38,38,0.2); }
-      :root[data-theme='dark'] .tg-status.expired { background: rgba(220,38,38,0.15); color: #f87171; border-color: rgba(220,38,38,0.3); }
+      .tg-status.waiting { background: rgba(59,130,246,0.08); color: var(--brand-600); border: 1px solid rgba(59,130,246,0.2); }
+      :root[data-theme='dark'] .tg-status.waiting { background: rgba(59,130,246,0.15); color: var(--brand-400); border-color: rgba(59,130,246,0.3); }
+      .tg-status.verified { background: rgba(22,163,74,0.08); color: var(--green-600); border: 1px solid rgba(22,163,74,0.2); }
+      :root[data-theme='dark'] .tg-status.verified { background: rgba(22,163,74,0.15); color: var(--green-400); border-color: rgba(22,163,74,0.3); }
+      .tg-status.expired { background: rgba(220,38,38,0.08); color: var(--red-600); border: 1px solid rgba(220,38,38,0.2); }
+      :root[data-theme='dark'] .tg-status.expired { background: rgba(220,38,38,0.15); color: var(--red-400); border-color: rgba(220,38,38,0.3); }
 
       .tg-steps { margin-top: 1.5rem; text-align: left; }
       .tg-steps li {

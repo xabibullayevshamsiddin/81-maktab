@@ -13,11 +13,11 @@
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
         <div>
           <h6 class="mb-5">Aloqa xabarlari</h6>
-          <p class="text-sm mb-0" style="color:#64748b;">Sayt aloqasi orqali yuborilgan xabarlar. Moderator, editor va adminlar ko‘rishi mumkin.</p>
+          <p class="text-sm mb-0" style="color:var(--gray-500);">Sayt aloqasi orqali yuborilgan xabarlar. Moderator, editor va adminlar ko‘rishi mumkin.</p>
         </div>
       </div>
 
-      <div class="alert alert-light border mb-4" style="font-size:13px;line-height:1.55;color:#334155;">
+      <div class="alert alert-light border mb-4" style="font-size:13px;line-height:1.55;color:var(--gray-700);">
         <strong>Nima qilish mumkin:</strong>
         <ul class="mb-0 mt-2 ps-3">
           <li><strong>O‘qilgan:</strong> xabarni ochganingizda (to‘liq ko‘rinish) yoki «O‘qilgan» tugmasi orqali bir marta belgilanadi; keyinroq qayta «yangi» bo‘lib qolmaysiz — holat saqlanadi.</li>

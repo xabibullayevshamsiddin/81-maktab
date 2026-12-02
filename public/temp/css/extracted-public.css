@@ -79,7 +79,7 @@
 
 /* Header (light mode): "Kirish" tugmasi kontrasti aniq ko'rinsin */
 :root:not([data-theme='dark']) .page-header .login--guest .btn-outline {
-  color: #1e293b;
+  color: var(--gray-800);
   border-color: rgba(148, 163, 184, 0.45);
   background: rgba(148, 163, 184, 0.12);
 }
@@ -87,7 +87,7 @@
 :root:not([data-theme='dark']) .page-header .login--guest .btn-outline:hover {
   background: rgba(148, 163, 184, 0.22);
   border-color: rgba(148, 163, 184, 0.65);
-  color: #0f172a;
+  color: var(--gray-900);
 }
 
 .login--guest {
@@ -173,7 +173,7 @@
   top: 4px;
   bottom: 4px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #3b82f6, #ec4899);
+  background: linear-gradient(135deg, var(--brand-500), #ec4899);
   box-shadow: 0 4px 10px rgba(236, 72, 153, 0.4);
   transition: left 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
     width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -193,7 +193,7 @@
 }
 
 [data-theme='dark'] .locale-switcher-slider {
-  background: linear-gradient(135deg, #0ea5e9, #a855f7);
+  background: linear-gradient(135deg, var(--sky-500), var(--purple-500));
   box-shadow: 0 4px 12px rgba(168, 85, 247, 0.4), 0 0 8px rgba(14, 165, 233, 0.5);
 }
 
@@ -358,7 +358,7 @@
   border: none;
   border-radius: 12px;
   background: transparent;
-  color: #1e293b;
+  color: var(--gray-800);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -372,7 +372,7 @@
 .nav-dropdown-item:hover,
 .nav-dropdown-item.active {
   background: rgba(59, 130, 246, 0.08);
-  color: #1d4ed8;
+  color: var(--brand-700);
   transform: translateY(-1px);
 }
 
@@ -395,7 +395,7 @@
 .nav-dropdown-item-note {
   display: block;
   margin-top: 2px;
-  color: #64748b;
+  color: var(--gray-500);
   font-size: 11px;
   line-height: 1.45;
 }
@@ -436,7 +436,7 @@
   border-radius: 16px;
   border: 1px solid rgba(15, 23, 42, 0.08);
   background: rgba(255, 255, 255, 0.88);
-  color: #0f172a;
+  color: var(--gray-900);
   font-weight: 600;
   cursor: pointer;
   list-style: none;
@@ -482,7 +482,7 @@
   border: none;
   border-radius: 14px;
   background: transparent;
-  color: #0f172a;
+  color: var(--gray-900);
   font: inherit;
   font-weight: 600;
   text-align: left;
@@ -557,13 +557,13 @@
 }
 
 :root[data-theme='dark'] .post-filter-dropdown-item {
-  color: #dbeafe;
+  color: var(--brand-100);
 }
 
 :root[data-theme='dark'] .post-filter-dropdown-item:hover,
 :root[data-theme='dark'] .post-filter-dropdown-item.active {
   background: rgba(59, 130, 246, 0.16);
-  color: #93c5fd;
+  color: var(--brand-300);
 }
 
 .mobile-nav-extras {
@@ -739,10 +739,10 @@
   padding: 0.35rem 0.65rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--gray-700);
   text-decoration: none;
   background-color: #fff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--gray-200);
   border-radius: 10px;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -761,9 +761,9 @@
 }
 
 .page-item.disabled .page-link {
-  color: #94a3b8;
+  color: var(--gray-400);
   pointer-events: none;
-  background-color: #f8fafc;
+  background-color: var(--gray-50);
   border-color: #e8edf3;
 }
 
@@ -778,7 +778,7 @@ nav.d-flex.justify-content-between {
 }
 
 nav.d-flex .small.text-muted {
-  color: #64748b;
+  color: var(--gray-500);
   font-size: 0.8125rem;
   margin-bottom: 0;
 }
@@ -861,13 +861,13 @@ nav.d-flex .small.text-muted {
 .site-credits-name--lead {
   font-weight: 800 !important;
   font-size: 1.02rem;
-  background: linear-gradient(135deg, #0284c7 0%, #6366f1 50%, #9333ea 100%);
+  background: linear-gradient(135deg, var(--sky-600) 0%, var(--brand-500) 50%, #9333ea 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 :root[data-theme='dark'] .site-credits-name--lead {
-  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+  background: linear-gradient(135deg, var(--sky-400) 0%, var(--brand-400) 50%, #c084fc 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -881,7 +881,7 @@ nav.d-flex .small.text-muted {
   padding: 2px 7px;
   border-radius: 999px;
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.22));
-  color: #0284c7;
+  color: var(--sky-600);
   border: 1px solid rgba(56, 189, 248, 0.4);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -895,7 +895,7 @@ nav.d-flex .small.text-muted {
 
 :root[data-theme='dark'] .site-credits-exponent {
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.28));
-  color: #38bdf8;
+  color: var(--sky-400);
   border-color: rgba(56, 189, 248, 0.5);
   box-shadow: 0 2px 8px rgba(56, 189, 248, 0.22);
 }

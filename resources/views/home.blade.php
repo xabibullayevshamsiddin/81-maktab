@@ -378,10 +378,10 @@
           box-shadow: 0 25px 60px rgba(0,0,0,0.25);
           animation: pwSlideUp .35s cubic-bezier(0.22,1,0.36,1);
           font-family: inherit;
-          color: var(--text, #1e293b);
+          color: var(--text, var(--gray-800));
         }
         .pw-modal-header {
-          background: linear-gradient(135deg, #6366f1, #8b5cf6);
+          background: linear-gradient(135deg, var(--brand-500), var(--violet-500));
           padding: 28px 24px 20px;
           border-radius: 20px 20px 0 0;
           text-align: center;
@@ -416,8 +416,8 @@
           gap: 8px;
         }
         .pw-section-title:first-child { margin-top: 0; }
-        .pw-section-title.can { color: #059669; }
-        .pw-section-title.cannot { color: #dc2626; }
+        .pw-section-title.can { color: var(--green-600); }
+        .pw-section-title.cannot { color: var(--red-600); }
         .pw-list {
           list-style: none;
           padding: 0;
@@ -430,7 +430,7 @@
           display: flex;
           align-items: flex-start;
           gap: 10px;
-          border-bottom: 1px solid var(--border, #f1f5f9);
+          border-bottom: 1px solid var(--border, var(--gray-100));
         }
         .pw-list li:last-child { border-bottom: none; }
         .pw-list .pw-icon {
@@ -444,8 +444,8 @@
           font-size: 11px;
           margin-top: 1px;
         }
-        .pw-list .pw-icon.ok { background: #d1fae5; color: #059669; }
-        .pw-list .pw-icon.no { background: #fee2e2; color: #dc2626; }
+        .pw-list .pw-icon.ok { background: var(--green-100); color: var(--green-600); }
+        .pw-list .pw-icon.no { background: var(--red-100); color: var(--red-600); }
         .pw-modal-footer {
           padding: 0 24px 24px;
           display: flex;
@@ -462,26 +462,26 @@
           transition: all .2s;
         }
         .pw-btn-primary {
-          background: linear-gradient(135deg, #6366f1, #8b5cf6);
+          background: linear-gradient(135deg, var(--brand-500), var(--violet-500));
           color: #fff;
         }
         .pw-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99,102,241,0.4); }
         .pw-btn-secondary {
-          background: var(--surface-secondary, #f1f5f9);
-          color: var(--text-secondary, #64748b);
+          background: var(--surface-secondary, var(--gray-100));
+          color: var(--text-secondary, var(--gray-500));
         }
-        :root[data-theme='dark'] .pw-btn-secondary { background: rgba(255,255,255,0.08); color: #94a3b8; }
+        :root[data-theme='dark'] .pw-btn-secondary { background: rgba(255,255,255,0.08); color: var(--gray-400); }
         .pw-note {
-          background: #f0f9ff;
-          border: 1px solid #bae6fd;
+          background: var(--sky-50);
+          border: 1px solid var(--sky-200);
           border-radius: 10px;
           padding: 12px 14px;
           font-size: 13px;
-          color: #0369a1;
+          color: var(--sky-700);
           line-height: 1.5;
           margin-top: 8px;
         }
-        :root[data-theme='dark'] .pw-note { background: rgba(14,165,233,0.08); border-color: rgba(14,165,233,0.2); color: #7dd3fc; }
+        :root[data-theme='dark'] .pw-note { background: rgba(14,165,233,0.08); border-color: rgba(14,165,233,0.2); color: var(--sky-300); }
       </style>
 
       <div class="pw-modal" onclick="event.stopPropagation()">

@@ -4,7 +4,7 @@
         .phone-input-wrap {
           display: flex;
           align-items: stretch;
-          border: 1.5px solid var(--border, #e2e8f0);
+          border: 1.5px solid var(--border, var(--gray-200));
           border-radius: 12px;
           overflow: hidden;
           background: var(--surface, #fff);
@@ -15,7 +15,7 @@
           box-sizing: border-box;
         }
         .phone-input-wrap:focus-within {
-          border-color: var(--primary, #3b82f6);
+          border-color: var(--primary, var(--brand-500));
           box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
         }
         .phone-prefix {
@@ -26,7 +26,7 @@
           margin: 0;
           font-size: 14px;
           font-weight: 800;
-          color: var(--primary, #3b82f6);
+          color: var(--primary, var(--brand-500));
           background: rgba(59, 130, 246, 0.08);
           user-select: none;
           white-space: nowrap;
@@ -36,7 +36,7 @@
         }
         :root[data-theme='dark'] .phone-prefix {
           background: rgba(99, 102, 241, 0.15);
-          color: #a5b4fc;
+          color: var(--brand-300);
         }
         .phone-input-wrap .phone-input {
           flex: 1;
@@ -46,7 +46,7 @@
           border-radius: 0 !important;
           padding: 14px !important;
           box-shadow: none !important;
-          color: var(--text, #1e293b);
+          color: var(--text, var(--gray-800));
           min-width: 0;
           height: 100%;
           font-size: 15px;
@@ -54,7 +54,7 @@
           box-sizing: border-box;
         }
         .phone-input-wrap .phone-input::placeholder {
-          color: var(--muted, #94a3b8);
+          color: var(--muted, var(--gray-400));
           opacity: 0.6;
         }
         .phone-input-wrap .phone-prefix {
@@ -67,11 +67,11 @@
           border-color: rgba(99, 102, 241, 0.25);
         }
         :root[data-theme='dark'] .phone-input-wrap:focus-within {
-          border-color: #6366f1;
+          border-color: var(--brand-500);
           box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
         }
         :root[data-theme='dark'] .phone-input {
-          color: #f1f5f9;
+          color: var(--gray-100);
         }
         .reg-method-tabs {
           display: grid;
@@ -92,7 +92,7 @@
           border-radius: 10px;
           border: none;
           background: transparent;
-          color: var(--muted, #64748b);
+          color: var(--muted, var(--gray-500));
           font-size: 13.5px;
           font-weight: 700;
           cursor: pointer;
@@ -100,7 +100,7 @@
         }
         .reg-method-tab.is-active {
           background: var(--surface, #ffffff);
-          color: var(--primary, #2563eb);
+          color: var(--primary, var(--brand-600));
           box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
         }
         :root[data-theme='dark'] .reg-method-tabs {
@@ -109,12 +109,12 @@
         }
         :root[data-theme='dark'] .reg-method-tab.is-active {
           background: rgba(37, 99, 235, 0.24);
-          color: #93c5fd;
+          color: var(--brand-300);
         }
         .reg-optional-tag {
           font-size: 12px;
           font-weight: 500;
-          color: var(--muted, #94a3b8);
+          color: var(--muted, var(--gray-400));
           margin-left: 4px;
         }
         .signin-divider {
@@ -122,7 +122,7 @@
           align-items: center;
           gap: 14px;
           margin: 22px 0 18px;
-          color: var(--muted, #94a3b8);
+          color: var(--muted, var(--gray-400));
           font-size: 13px;
           font-weight: 600;
         }
@@ -153,7 +153,7 @@
           border-radius: 12px;
           border: 1px solid rgba(148, 163, 184, 0.32);
           background: var(--surface, #ffffff);
-          color: var(--text, #0f172a);
+          color: var(--text, var(--gray-900));
           font-size: 14.5px;
           font-weight: 600;
           text-decoration: none;
@@ -176,12 +176,12 @@
           flex-shrink: 0;
           font-size: 17px;
         }
-        .auth-provider-icon--email { color: #0284c7; }
+        .auth-provider-icon--email { color: var(--sky-600); }
         .auth-provider-icon--telegram { color: #229ED9; font-size: 19px; }
         :root[data-theme='dark'] .auth-provider-btn {
           background: rgba(15, 23, 42, 0.55);
           border-color: rgba(148, 163, 184, 0.22);
-          color: #f1f5f9;
+          color: var(--gray-100);
         }
         :root[data-theme='dark'] .auth-provider-btn:hover {
           background: rgba(30, 41, 59, 0.85);
@@ -189,7 +189,7 @@
         }
         :root[data-theme='dark'] .auth-provider-icon--email,
         :root[data-theme='dark'] .auth-provider-icon--telegram {
-          color: #38bdf8;
+          color: var(--sky-400);
         }
       </style>
     @endpush
@@ -266,7 +266,7 @@
                   autocomplete="given-name"
                 />
                 @error('first_name')
-                  <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
+                  <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
                 @enderror
               </div>
               <div class="register-field">
@@ -281,7 +281,7 @@
                   autocomplete="family-name"
                 />
                 @error('last_name')
-                  <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
+                  <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
                 @enderror
               </div>
             </div>
@@ -300,7 +300,7 @@
                 autocomplete="email"
               />
               @error('email')
-                <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
+                <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
               @enderror
             </div>
             <div class="register-field-grid">
@@ -372,7 +372,7 @@
                   })();
                 </script>
                 @error('phone')
-                  <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
+                  <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
                 @enderror
               </div>
               <div class="register-field" id="reg-grade-field">
@@ -421,7 +421,7 @@
                   </div>
                 </div>
                 @error('grade')
-                  <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
+                  <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
                 @enderror
               </div>
             </div>
@@ -545,7 +545,7 @@
                 </button>
               </div>
               @error('password')
-                <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
+                <p class="form-message" style="color:var(--red-700);">{{ $message }}</p>
               @enderror
             </div>
             <div class="register-field">

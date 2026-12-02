@@ -1114,7 +1114,7 @@
   :root:not([data-theme='dark']) .news-card .icon-link-actions .share-btn,
   :root:not([data-theme='dark']) .news-card .icon-link-actions .btn-outline {
     background: rgba(37, 99, 235, 0.08) !important;
-    color: #1d4ed8 !important;
+    color: var(--brand-700) !important;
     border: 1px solid rgba(37, 99, 235, 0.28) !important;
   }
 
@@ -1128,7 +1128,7 @@
   :root[data-theme='dark'] .news-card .icon-link-actions .share-btn,
   :root[data-theme='dark'] .news-card .icon-link-actions .btn-outline {
     background: rgba(255, 255, 255, 0.08) !important;
-    color: #e2e8f0 !important;
+    color: var(--gray-200) !important;
     border: 1px solid rgba(255, 255, 255, 0.2) !important;
   }
 
@@ -1158,7 +1158,7 @@
 
   .teacher-img-actions .btn1 {
     background: #fff !important;
-    color: var(--primary, #1565c0) !important;
+    color: var(--primary, var(--brand-700)) !important;
     border: none !important;
   }
 
@@ -1171,7 +1171,7 @@
   /* Dark mode — ustoz kartasi tugmalari */
   :root[data-theme='dark'] .teacher-img-actions .btn1 {
     background: rgba(125, 180, 255, 0.1) !important;
-    color: #e2e8f0 !important;
+    color: var(--gray-200) !important;
     border: 1px solid rgba(125, 180, 255, 0.3) !important;
   }
 
@@ -1182,7 +1182,7 @@
 
   :root[data-theme='dark'] .teacher-img-actions .share-btn {
     background: rgba(125, 180, 255, 0.08) !important;
-    color: #e2e8f0 !important;
+    color: var(--gray-200) !important;
     border: 1px solid rgba(125, 180, 255, 0.25) !important;
   }
 

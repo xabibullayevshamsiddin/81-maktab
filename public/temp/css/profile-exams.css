@@ -35,7 +35,7 @@
     font-size: 15px;
     font-weight: 800;
     letter-spacing: -0.02em;
-    color: #0d3f78;
+    color: var(--brand-900);
 }
 
 .exam-form-section--schedule {
@@ -59,14 +59,14 @@
     align-items: center;
     justify-content: center;
     border-radius: 12px;
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    background: linear-gradient(135deg, var(--brand-600) 0%, var(--brand-700) 100%);
     color: #fff;
     font-size: 20px;
 }
 
 .exam-form-section-title--schedule {
     margin-bottom: 6px;
-    color: #1e40af;
+    color: var(--brand-800);
 }
 
 .exam-field {
@@ -135,13 +135,13 @@
     border-radius: 12px;
     border: 1px solid rgba(13, 63, 120, 0.22);
     background: rgba(255, 255, 255, 0.98);
-    color: #0d3f78;
+    color: var(--brand-900);
     box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .exam-inline-calendar-wrap input.exam-fp-alt-input::placeholder,
 .exam-inline-calendar-wrap .flatpickr-alt-input.exam-fp-alt-input::placeholder {
-    color: #94a3b8;
+    color: var(--gray-400);
     font-weight: 600;
 }
 
@@ -150,7 +150,7 @@
     padding: 2px 6px;
     border-radius: 6px;
     background: rgba(37, 99, 235, 0.1);
-    color: #1d4ed8;
+    color: var(--brand-700);
 }
 
 /* Vaqt tanlash (soat · daqiqa) */
@@ -163,7 +163,7 @@
 
 .exam-inline-calendar-wrap .flatpickr-time input {
     font-weight: 700;
-    color: #0d3f78;
+    color: var(--brand-900);
 }
 
 .exam-inline-calendar-wrap .flatpickr-time .numInputWrapper {
@@ -204,19 +204,19 @@
 .exam-inline-calendar-wrap .flatpickr-day.selected,
 .exam-inline-calendar-wrap .flatpickr-day.startRange,
 .exam-inline-calendar-wrap .flatpickr-day.endRange {
-    background: #2563eb;
-    border-color: #2563eb;
+    background: var(--brand-600);
+    border-color: var(--brand-600);
 }
 
 .exam-inline-calendar-wrap .flatpickr-day.today {
-    border-color: #2563eb;
+    border-color: var(--brand-600);
 }
 
 .exam-form-hint {
     margin: 0 0 12px;
     font-size: 14px;
     line-height: 1.5;
-    color: #64748b;
+    color: var(--gray-500);
 }
 
 .exam-form-hint--compact {
@@ -228,7 +228,7 @@
 .exam-form-error {
     margin: 10px 0 0;
     font-size: 14px;
-    color: #dc2626;
+    color: var(--red-600);
     font-weight: 600;
 }
 
@@ -314,7 +314,7 @@
 .exam-public-container select:focus,
 .exam-public-container textarea:focus {
     background: #fff;
-    border-color: #0d3f78;
+    border-color: var(--brand-900);
     box-shadow: 0 4px 15px rgba(13, 63, 120, 0.08);
     outline: none;
 }
@@ -335,7 +335,7 @@
 }
 
 .question-point-badge {
-    background: #0d3f78;
+    background: var(--brand-900);
     color: #fff;
     padding: 4px 12px;
     border-radius: 6px;
@@ -349,7 +349,7 @@
     display: block;
     margin-bottom: 8px;
     font-weight: 600;
-    color: #0d3f78;
+    color: var(--brand-900);
     font-size: 14px;
 }
 
@@ -363,22 +363,22 @@
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #0d3f78 0%, #1a62b3 100%);
+    background: linear-gradient(135deg, var(--brand-900) 0%, #1a62b3 100%);
     color: #fff !important;
 }
 
 .btn-warning {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    background: linear-gradient(135deg, var(--amber-500) 0%, var(--amber-600) 100%);
     color: #fff !important;
 }
 
 .btn-danger {
-    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    background: linear-gradient(135deg, var(--red-500) 0%, var(--red-600) 100%);
     color: #fff !important;
 }
 
 .btn-info {
-    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    background: linear-gradient(135deg, var(--sky-500) 0%, var(--sky-600) 100%);
     color: #fff !important;
 }
 
@@ -395,7 +395,7 @@
 
 .exam-builder-toolbar button {
     background: #fff;
-    color: #0d3f78;
+    color: var(--brand-900);
     border: 1px solid rgba(13, 63, 120, 0.1);
     font-size: 12px;
     padding: 8px 14px;
@@ -405,7 +405,7 @@
 }
 
 .exam-builder-toolbar button:hover {
-    background: #0d3f78;
+    background: var(--brand-900);
     color: #fff;
 }
 
@@ -417,13 +417,13 @@
 }
 
 [data-theme='dark'] .question-point-badge {
-    background: #1e3a8a;
-    color: #93c5fd;
+    background: var(--brand-900);
+    color: var(--brand-300);
     box-shadow: 0 0 10px rgba(59, 130, 246, 0.1);
 }
 
 [data-theme='dark'] .exam-admin-preview {
-    color: #e2e8f0;
+    color: var(--gray-200);
 }
 
 [data-theme='dark'] .exam-admin-image {
@@ -438,7 +438,7 @@ h3,
 h4,
 h5,
 h6 {
-    color: #0d3f78;
+    color: var(--brand-900);
     font-weight: 700;
 }
 
@@ -450,13 +450,13 @@ h6 {
 }
 
 [data-theme='dark'] .exam-public-table th {
-    color: #94a3b8;
+    color: var(--gray-400);
     border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
 [data-theme='dark'] .exam-public-table td {
     background: #0f1b2d;
-    color: #cbd5e1;
+    color: var(--gray-300);
     border-color: rgba(255, 255, 255, 0.05);
 }
 
@@ -470,7 +470,7 @@ h6 {
 }
 
 [data-theme='dark'] .exam-public-container label:not([class]) {
-    color: #93c5fd;
+    color: var(--brand-300);
 }
 
 [data-theme='dark'] .exam-public-container input[type="text"],
@@ -488,7 +488,7 @@ h6 {
 [data-theme='dark'] .exam-public-container select:focus,
 [data-theme='dark'] .exam-public-container textarea:focus {
     background: rgba(255, 255, 255, 0.1);
-    border-color: #3b82f6;
+    border-color: var(--brand-500);
 }
 
 [data-theme='dark'] .question-item {
@@ -502,17 +502,17 @@ h6 {
 
 [data-theme='dark'] .exam-builder-toolbar button {
     background: rgba(255, 255, 255, 0.05);
-    color: #93c5fd;
+    color: var(--brand-300);
     border-color: rgba(255, 255, 255, 0.1);
 }
 
 [data-theme='dark'] .exam-builder-toolbar button:hover {
-    background: #3b82f6;
+    background: var(--brand-500);
     color: #ffffff;
 }
 
 [data-theme='dark'] .exam-create-lead {
-    color: #94a3b8;
+    color: var(--gray-400);
 }
 
 [data-theme='dark'] .exam-form-section {
@@ -528,38 +528,38 @@ h6 {
 
 [data-theme='dark'] .exam-form-section-title,
 [data-theme='dark'] .exam-form-section-title--schedule {
-    color: #e2e8f0;
+    color: var(--gray-200);
 }
 
 [data-theme='dark'] .exam-form-section-title--schedule {
-    color: #93c5fd;
+    color: var(--brand-300);
 }
 
 [data-theme='dark'] .exam-form-hint,
 [data-theme='dark'] .exam-form-hint--compact {
-    color: #94a3b8;
+    color: var(--gray-400);
 }
 
 [data-theme='dark'] .exam-inline-calendar-wrap input.exam-fp-alt-input,
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-alt-input.exam-fp-alt-input {
     background: rgba(15, 23, 42, 0.95);
     border-color: rgba(148, 163, 184, 0.35);
-    color: #f1f5f9;
+    color: var(--gray-100);
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 [data-theme='dark'] .exam-inline-calendar-wrap input.exam-fp-alt-input::placeholder,
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-alt-input.exam-fp-alt-input::placeholder {
-    color: #64748b;
+    color: var(--gray-500);
 }
 
 [data-theme='dark'] .exam-tz-code {
     background: rgba(59, 130, 246, 0.2);
-    color: #93c5fd;
+    color: var(--brand-300);
 }
 
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-calendar {
-    background: #0f172a;
+    background: var(--gray-900);
     border-color: rgba(148, 163, 184, 0.2);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
 }
@@ -568,21 +568,21 @@ h6 {
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-current-month .flatpickr-monthDropdown-months,
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-current-month input.cur-year {
     background: transparent;
-    color: #e2e8f0;
-    fill: #e2e8f0;
+    color: var(--gray-200);
+    fill: var(--gray-200);
 }
 
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-months .flatpickr-prev-month,
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-months .flatpickr-next-month {
-    fill: #e2e8f0;
+    fill: var(--gray-200);
 }
 
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-weekday {
-    color: #94a3b8;
+    color: var(--gray-400);
 }
 
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-day {
-    color: #e2e8f0;
+    color: var(--gray-200);
     border-color: transparent;
 }
 
@@ -593,11 +593,11 @@ h6 {
 
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-day.prevMonthDay,
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-day.nextMonthDay {
-    color: #475569;
+    color: var(--gray-600);
 }
 
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-day.today {
-    border-color: #60a5fa;
+    border-color: var(--brand-400);
 }
 
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-time {
@@ -605,7 +605,7 @@ h6 {
 }
 
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-time input {
-    color: #f1f5f9;
+    color: var(--gray-100);
 }
 
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-time .numInputWrapper {
@@ -624,7 +624,7 @@ h6 {
 }
 
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-time .flatpickr-am-pm {
-    color: #e2e8f0;
+    color: var(--gray-200);
     background: rgba(30, 41, 59, 0.9);
     border: 1px solid rgba(148, 163, 184, 0.25);
 }
@@ -632,8 +632,8 @@ h6 {
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-day.selected,
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-day.startRange,
 [data-theme='dark'] .exam-inline-calendar-wrap .flatpickr-day.endRange {
-    background: #2563eb !important;
-    border-color: #2563eb !important;
+    background: var(--brand-600) !important;
+    border-color: var(--brand-600) !important;
     color: #fff !important;
 }
 
@@ -747,5 +747,5 @@ h6 {
   border-bottom-color: rgba(255, 255, 255, 0.06);
 }
 [data-theme='dark'] .exam-public-table td::before {
-  color: #94a3b8;
+  color: var(--gray-400);
 }

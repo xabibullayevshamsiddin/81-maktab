@@ -12,7 +12,7 @@
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
         <div>
           <h6 class="mb-5">AI Review</h6>
-          <p class="text-sm mb-0" style="color:#64748b;">Moderator uchun alohida bo'lim. Bu yerda faqat muammoli AI javoblar chiqadi. Foydali deb belgilanganlar ko'rsatilmaydi.</p>
+          <p class="text-sm mb-0" style="color:var(--gray-500);">Moderator uchun alohida bo'lim. Bu yerda faqat muammoli AI javoblar chiqadi. Foydali deb belgilanganlar ko'rsatilmaydi.</p>
         </div>
         <form
           method="POST"
