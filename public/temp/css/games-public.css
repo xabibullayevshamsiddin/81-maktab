@@ -228,13 +228,6 @@
   gap: 1.35rem;
 }
 
-.gm-theme-aurora { --gm-1: 20 184 166; --gm-2: 99 102 241; --gm-3: 34 211 238; }
-.gm-theme-sunset { --gm-1: 249 115 22; --gm-2: 225 29 72; --gm-3: 245 158 11; }
-.gm-theme-ocean  { --gm-1: 14 165 233; --gm-2: 37 99 235; --gm-3: 45 212 191; }
-.gm-theme-galaxy { --gm-1: 139 92 246; --gm-2: 236 72 153; --gm-3: 99 102 241; }
-.gm-theme-forest { --gm-1: 34 197 94; --gm-2: 13 148 136; --gm-3: 132 204 22; }
-.gm-theme-paper  { --gm-1: 217 119 6; --gm-2: 180 83 9; --gm-3: 245 158 11; }
-
 .game-card {
   --gm-1: 20 184 166;
   --gm-2: 99 102 241;
@@ -250,6 +243,13 @@
   animation: gmCardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: calc(min(var(--card-i, 0), 11) * 42ms);
 }
+
+.game-card.gm-theme-aurora { --gm-1: 20 184 166; --gm-2: 99 102 241; --gm-3: 34 211 238; }
+.game-card.gm-theme-sunset { --gm-1: 249 115 22; --gm-2: 225 29 72; --gm-3: 245 158 11; }
+.game-card.gm-theme-ocean  { --gm-1: 14 165 233; --gm-2: 37 99 235; --gm-3: 45 212 191; }
+.game-card.gm-theme-galaxy { --gm-1: 139 92 246; --gm-2: 236 72 153; --gm-3: 99 102 241; }
+.game-card.gm-theme-forest { --gm-1: 34 197 94; --gm-2: 13 148 136; --gm-3: 132 204 22; }
+.game-card.gm-theme-paper  { --gm-1: 217 119 6; --gm-2: 180 83 9; --gm-3: 245 158 11; }
 
 .game-card:hover {
   transform: translateY(-5px);
