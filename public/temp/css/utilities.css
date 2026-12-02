@@ -1,0 +1,65 @@
+/*
+ * Yordamchi (utility) klasslar — kichik bir martalik bezaklar uchun.
+ * Inline style="" o'rniga shularni ishlating. Inline stil kabi ustun turishi
+ * uchun !important bilan yozilgan (Bootstrap utilitalari kabi).
+ * Ko'p qaytariladigan dizayn bo'lsa — alohida komponent klass yarating.
+ */
+.u-flex-1 { flex: 1 !important; }
+.u-flex-col { flex-direction: column !important; }
+.u-fs-11 { font-size: 11px !important; }
+.u-fs-12 { font-size: 12px !important; }
+.u-fs-13 { font-size: 13px !important; }
+.u-fs-14 { font-size: 14px !important; }
+.u-fs-15 { font-size: 15px !important; }
+.u-fs-16 { font-size: 16px !important; }
+.u-fs-18 { font-size: 18px !important; }
+.u-fw-500 { font-weight: 500 !important; }
+.u-fw-600 { font-weight: 600 !important; }
+.u-fw-700 { font-weight: 700 !important; }
+.u-fw-800 { font-weight: 800 !important; }
+.u-gap-8 { gap: 8px !important; }
+.u-gap-10 { gap: 10px !important; }
+.u-gap-12 { gap: 12px !important; }
+.u-gap-20 { gap: 20px !important; }
+.u-items-center { align-items: center !important; }
+.u-items-start { align-items: flex-start !important; }
+.u-justify-between { justify-content: space-between !important; }
+.u-justify-center { justify-content: center !important; }
+.u-justify-end { justify-content: flex-end !important; }
+.u-lh-normal { line-height: 1.5 !important; }
+.u-lh-relaxed { line-height: 1.6 !important; }
+.u-m-0 { margin: 0 !important; }
+.u-mb-0 { margin-bottom: 0 !important; }
+.u-mb-4 { margin-bottom: 4px !important; }
+.u-mb-8 { margin-bottom: 8px !important; }
+.u-mb-10 { margin-bottom: 10px !important; }
+.u-mb-12 { margin-bottom: 12px !important; }
+.u-mb-16 { margin-bottom: 16px !important; }
+.u-mb-20 { margin-bottom: 20px !important; }
+.u-mb-24 { margin-bottom: 24px !important; }
+.u-ml-6 { margin-left: 6px !important; }
+.u-ml-8 { margin-left: 8px !important; }
+.u-mr-6 { margin-right: 6px !important; }
+.u-mr-8 { margin-right: 8px !important; }
+.u-mt-0 { margin-top: 0 !important; }
+.u-mt-4 { margin-top: 4px !important; }
+.u-mt-6 { margin-top: 6px !important; }
+.u-mt-8 { margin-top: 8px !important; }
+.u-mt-10 { margin-top: 10px !important; }
+.u-mt-12 { margin-top: 12px !important; }
+.u-mt-16 { margin-top: 16px !important; }
+.u-mt-20 { margin-top: 20px !important; }
+.u-mt-24 { margin-top: 24px !important; }
+.u-no-underline { text-decoration: none !important; }
+.u-nowrap { white-space: nowrap !important; }
+.u-p-0 { padding: 0 !important; }
+.u-pointer { cursor: pointer !important; }
+.u-shrink-0 { flex-shrink: 0 !important; }
+.u-text-body { color: var(--text) !important; }
+.u-text-center { text-align: center !important; }
+.u-text-danger { color: var(--red-600) !important; }
+.u-text-muted { color: var(--muted) !important; }
+.u-text-primary { color: var(--primary) !important; }
+.u-text-success { color: var(--green-600) !important; }
+.u-w-full { width: 100% !important; }
+.u-wrap { flex-wrap: wrap !important; }

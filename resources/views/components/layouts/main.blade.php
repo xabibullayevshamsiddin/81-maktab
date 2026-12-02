@@ -47,6 +47,7 @@
     <script src="{{ app_public_asset('temp/js/theme-init.js') }}?v={{ app_asset_version('temp/js/theme-init.js') }}"></script>
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/tokens.css') }}?v={{ app_asset_version('temp/css/tokens.css') }}" />
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/style.css') }}?v={{ app_asset_version('temp/css/style.css') }}&cb=12" />
+    <link rel="stylesheet" href="{{ app_public_asset('temp/css/utilities.css') }}?v={{ app_asset_version('temp/css/utilities.css') }}" />
     @unless(request()->routeIs('exam.session'))
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/site-boot-loader.css') }}?v={{ app_asset_version('temp/css/site-boot-loader.css') }}" />
     @endunless
@@ -362,7 +363,7 @@
                     aria-label="{{ __('public.layout.ai_assistant') }}"
                     title="{{ __('public.layout.ai_assistant') }}"
                   >
-                    <i class="fa-solid fa-brain" style="background: linear-gradient(135deg, var(--sky-400), var(--purple-500)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-right:6px; vertical-align:middle;"></i>
+                    <i class="fa-solid fa-brain u-mr-6" style="background: linear-gradient(135deg, var(--sky-400), var(--purple-500)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; vertical-align:middle;"></i>
                     <span>{{ __('public.layout.ai_assistant') }}</span>
                   </button>
                 </li>
@@ -1139,7 +1140,7 @@
       <div class="global-search-shell" role="dialog" aria-modal="true" aria-labelledby="global-search-label">
         <label id="global-search-label" for="global-search-input" class="global-search-label">{{ __('public.layout.global_search_label') }}</label>
         <div class="global-search-input-wrap">
-          <i class="fa-solid fa-magnifying-glass" style="cursor: pointer" aria-hidden="true"></i>
+          <i class="fa-solid fa-magnifying-glass u-pointer" aria-hidden="true"></i>
           <input
             id="global-search-input"
             type="search"
@@ -1512,15 +1513,15 @@
           </span>
           <span class="chat-compose-status-text">{{ __('public.layout.thinking') }}</span>
         </div>
-        <div class="ai-quick-actions" id="ai-quick-actions" style="display:flex; flex-wrap:wrap; gap:8px; padding:0 12px 10px;" @if($aiUserBlocked) hidden @endif>
+        <div class="ai-quick-actions u-wrap u-gap-8" id="ai-quick-actions" style="display:flex; padding:0 12px 10px;" @if($aiUserBlocked) hidden @endif>
           @if(auth()->check() && auth()->user()->is_parent)
-            <button type="button" class="ai-action-btn" data-msg="Farzandimni qanday ulayman?" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">👨‍👩‍👧 Bog'lash</button>
-            <button type="button" class="ai-action-btn" data-msg="Bog'langandan keyin nima keladi?" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">📊 Natijalar</button>
-            <button type="button" class="ai-action-btn" data-msg="Nechta farzand bog'lasam bo'ladi?" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">💳 Limit</button>
+            <button type="button" class="ai-action-btn u-nowrap u-text-body u-fs-12 u-pointer" data-msg="Farzandimni qanday ulayman?" style="padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg);">👨‍👩‍👧 Bog'lash</button>
+            <button type="button" class="ai-action-btn u-nowrap u-text-body u-fs-12 u-pointer" data-msg="Bog'langandan keyin nima keladi?" style="padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg);">📊 Natijalar</button>
+            <button type="button" class="ai-action-btn u-nowrap u-text-body u-fs-12 u-pointer" data-msg="Nechta farzand bog'lasam bo'ladi?" style="padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg);">💳 Limit</button>
           @else
-            <button type="button" class="ai-action-btn" data-msg="Qaysi kurslar bor?" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">{{ __('public.layout.quick_courses') }}</button>
-            <button type="button" class="ai-action-btn" data-msg="Mening imtihon natijalarimni ko'rsat" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">{{ __('public.layout.quick_results') }}</button>
-            <button type="button" class="ai-action-btn" data-msg="Maktab manzili va telefon raqami qanday?" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">{{ __('public.layout.quick_contact') }}</button>
+            <button type="button" class="ai-action-btn u-nowrap u-text-body u-fs-12 u-pointer" data-msg="Qaysi kurslar bor?" style="padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg);">{{ __('public.layout.quick_courses') }}</button>
+            <button type="button" class="ai-action-btn u-nowrap u-text-body u-fs-12 u-pointer" data-msg="Mening imtihon natijalarimni ko'rsat" style="padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg);">{{ __('public.layout.quick_results') }}</button>
+            <button type="button" class="ai-action-btn u-nowrap u-text-body u-fs-12 u-pointer" data-msg="Maktab manzili va telefon raqami qanday?" style="padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg);">{{ __('public.layout.quick_contact') }}</button>
           @endif
         </div>
         <form class="chat-input-wrap" id="ai-chat-form" @if($aiUserBlocked) hidden @endif>
@@ -1880,14 +1881,14 @@
         }
         function formatAiMessageHtml(text) {
           var safe = escapeAiHtml(text).replace(/\r\n?/g, '\n');
-          safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong style="color:inherit;font-weight:700;">$1</strong>');
+          safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong class="u-fw-700" style="color:inherit;">$1</strong>');
           safe = safe.replace(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" class="ai-response-link" target="_blank" rel="noopener noreferrer">$1</a>');
           var lines = safe.split('\n');
           var html = '';
           var listItems = [];
           function flushList() {
             if (!listItems.length) return;
-            html += '<ul style="margin:8px 0 10px 18px;padding:0;">' + listItems.join('') + '</ul>';
+            html += '<ul class="u-p-0" style="margin:8px 0 10px 18px;">' + listItems.join('') + '</ul>';
             listItems = [];
           }
           lines.forEach(function (rawLine) {
@@ -1902,7 +1903,7 @@
               return;
             }
             flushList();
-            html += '<div style="margin:0 0 6px 0;line-height:1.6;color:inherit;">' + line + '</div>';
+            html += '<div class="u-lh-relaxed" style="margin:0 0 6px 0; color:inherit;">' + line + '</div>';
           });
           flushList();
           return html;

@@ -12,9 +12,9 @@
         <span class="badge">{{ __('public.teachers.badge') }}</span>
         <h1 class="js-split-text">{{ __('public.teachers.detail_title', ['name' => $teacher->full_name]) }}</h1>
         <p>{{ __('public.teachers.detail_text') }}</p>
-        <a href="#teachers-detail" class="btn" style="display: inline-flex; align-items: center;">
+        <a href="#teachers-detail" class="btn u-items-center" style="display: inline-flex;">
           {{ __('public.teachers.detail_jump') }}
-          <i class="fa-solid fa-arrow-down" style="margin-left: 6px"></i>
+          <i class="fa-solid fa-arrow-down u-ml-6"></i>
         </a>
       </div>
     </div>
@@ -31,13 +31,13 @@
             $teacherBioText = localized_model_value($teacher, 'bio');
           @endphp
           @if($teacherRoleLabel !== [])
-            <p class="teacher-detail-lavozim" style="font-size: 1.15rem; font-weight: 600; color: var(--primary); margin-top: 4px; margin-bottom: 16px;">
+            <p class="teacher-detail-lavozim u-fw-600 u-text-primary u-mt-4 u-mb-16" style="font-size: 1.15rem;">
               {{ implode(' · ', $teacherRoleLabel) }}
             </p>
           @endif
 
           @if(filled($teacherBioText))
-            <p class="teacher-detail-summary" style="margin-bottom: 20px; line-height: 1.6; color: var(--muted);">
+            <p class="teacher-detail-summary u-mb-20 u-lh-relaxed u-text-muted">
               {{ $teacherBioText }}
             </p>
           @endif
@@ -67,7 +67,7 @@
               </ul>
             </div>
           @endif
-          <div class="teacher-detail-like-bookmark" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;">
+          <div class="teacher-detail-like-bookmark u-wrap u-gap-10 u-items-center u-mt-12" style="display:flex;">
             @auth
               <form action="{{ route('teacher.like', $teacher) }}" method="POST" class="js-like-form">
                 @csrf
@@ -158,8 +158,8 @@
         </div>
 
         <div class="comment-form-box reveal">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
-            <h3 style="margin:0;"><i class="fa-solid fa-pen-to-square"></i> {{ __('public.posts.leave_comment') }}</h3>
+          <div class="u-wrap u-items-center u-justify-between u-gap-10 u-mb-12" style="display:flex;">
+            <h3 class="u-m-0"><i class="fa-solid fa-pen-to-square"></i> {{ __('public.posts.leave_comment') }}</h3>
             <x-site-rule-items area="comment" />
           </div>
           @auth
@@ -179,10 +179,10 @@
               </button>
             </form>
           @else
-            <p class="comment-hint" style="margin-bottom: 10px;">
+            <p class="comment-hint u-mb-10">
               <i class="fa-solid fa-lock"></i> Izoh yozish uchun avval tizimga kiring.
             </p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div class="u-gap-10 u-wrap" style="display:flex;">
               <a href="{{ route('login') }}" class="btn btn-outline">{{ __('public.common.login') }}</a>
               <a href="{{ route('register') }}" class="btn">{{ __('public.common.register') }}</a>
             </div>

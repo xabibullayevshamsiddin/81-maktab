@@ -42,11 +42,11 @@
 
 /* Tables Redesign */
 .results-table-card {
-    background: #fff;
-    border: 1px solid rgba(13, 63, 120, 0.1);
-    border-radius: 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
     overflow: hidden;
-    box-shadow: 0 4px 24px rgba(13, 63, 120, 0.05);
+    box-shadow: var(--shadow);
 }
 
 .results-table {
@@ -157,12 +157,12 @@
 
 /* Question Items */
 .q-preview-card {
-    background: #fff;
-    border: 1px solid rgba(13, 63, 120, 0.1);
-    border-radius: 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
     padding: 24px;
     margin-bottom: 20px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    box-shadow: var(--shadow);
 }
 
 .q-header {
@@ -219,14 +219,14 @@
 }
 
 .bento-card {
-    background: #fff;
-    border: 1px solid rgba(13, 63, 120, 0.1);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
     padding: 20px;
-    border-radius: 16px;
+    border-radius: var(--card-radius);
     display: flex;
     flex-direction: column;
     gap: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    box-shadow: var(--shadow);
 }
 
 .bento-card i {

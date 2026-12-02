@@ -16,7 +16,7 @@
 @endpush
 
 <div class="activate-card">
-    <div style="font-size: 3rem; margin-bottom: 1rem;">🔑</div>
+    <div class="u-mb-16" style="font-size: 3rem;">🔑</div>
     <h2>{{ __('public.donation.activate_title') }}</h2>
     <p>{{ __('public.donation.activate_subtitle') }}</p>
 
@@ -41,7 +41,7 @@
         @php
             $tgUrl = "https://t.me/NgLord_404?text=" . urlencode("Salom! Donor kodi olishni xohlayman.");
         @endphp
-        <a href="{{ $tgUrl }}" target="_blank" style="display:inline-flex; align-items:center; gap:0.5rem; margin-top:1rem; padding:0.7rem 1.5rem; background:#1e96e1; color:#fff; border-radius:9999px; text-decoration:none; font-weight:600;">
+        <a class="u-items-center u-gap-8 u-mt-16 u-no-underline u-fw-600" href="{{ $tgUrl }}" target="_blank" style="display:inline-flex; padding:0.7rem 1.5rem; background:#1e96e1; color:#fff; border-radius:9999px;">
             <i class="fa-brands fa-telegram"></i> {{ __('public.donation.activate_tg_btn') }}
         </a>
     </div>

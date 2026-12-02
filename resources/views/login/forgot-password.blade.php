@@ -106,10 +106,10 @@
             />
           </div>
           @error('identifier')
-            <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+            <p class="form-message u-text-danger">{{ $message }}</p>
           @enderror
           @error('phone')
-            <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+            <p class="form-message u-text-danger">{{ $message }}</p>
           @enderror
 
           <button class="btn" type="submit">{{ __('auth_pages.forgot.submit') }}</button>

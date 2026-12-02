@@ -405,7 +405,7 @@
 
 .profile-stat-card {
   padding: 28px !important;
-  border-radius: 28px !important;
+  border-radius: var(--card-radius) !important;
   background: rgba(255, 255, 255, 0.4) !important;
   border: 1px solid var(--profile-glass-border) !important;
   box-shadow: 0 4px 15px rgba(0,0,0,0.02) !important;
@@ -476,7 +476,7 @@
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
   border: 1px solid var(--profile-glass-border) !important;
-  border-radius: 32px !important;
+  border-radius: var(--card-radius) !important;
   padding: 40px !important;
   margin-bottom: 30px !important;
   box-shadow: var(--profile-shadow) !important;

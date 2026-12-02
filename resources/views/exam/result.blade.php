@@ -16,7 +16,7 @@
         <h1 class="exam-title">
           {{ $result->exam->title }}
           @if($result->exam?->trashed())
-            <span style="color:var(--red-500); font-size:14px; display:block; margin-top:4px;">{{ __('public.exam.exam_deleted') }}</span>
+            <span class="u-fs-14 u-mt-4" style="color:var(--red-500); display:block;">{{ __('public.exam.exam_deleted') }}</span>
           @endif
         </h1>
         <p class="exam-hero-lead">{!! __('public.exam.status_line', [
@@ -26,7 +26,7 @@
       </header>
 
       @if((int) ($result->rule_violation_count ?? 0) > 5)
-        <p class="exam-result-pass is-fail" style="margin-bottom:16px;">
+        <p class="exam-result-pass is-fail u-mb-16">
           <i class="fa-solid fa-ban"></i> {!! __('public.exam.violation_fail', ['count' => (int) $result->rule_violation_count]) !!}
         </p>
       @endif
@@ -34,7 +34,7 @@
       @if($result->passed === null)
         <p class="exam-result-pass is-pending">
           <i class="fa-solid fa-hourglass-half"></i> {{ __('public.exam.text_pending') }}
-          <span style="display:block;font-size:13px;font-weight:600;opacity:0.9;margin-top:6px;">
+          <span class="u-fs-13 u-fw-600 u-mt-6" style="display:block; opacity:0.9;">
             {{ __('public.exam.final_after_review') }}
           </span>
         </p>
@@ -45,7 +45,7 @@
           @else
             <i class="fa-solid fa-circle-xmark"></i> {{ __('public.exam.failed') }}
           @endif
-          <span style="display:block;font-size:13px;font-weight:600;opacity:0.9;margin-top:6px;">
+          <span class="u-fs-13 u-fw-600 u-mt-6" style="display:block; opacity:0.9;">
             {{ __('public.exam.passing_points', ['points' => $result->exam->passing_points ?? '—']) }}
           </span>
         </p>
@@ -65,10 +65,10 @@
       <div class="exam-result-score">
         @if($result->points_max !== null && $result->points_earned !== null)
           <div class="exam-result-score-num">{{ $result->points_earned }} / {{ $result->points_max }}</div>
-          <p style="margin:8px 0 0;font-size:14px;color:var(--muted);">{{ __('public.exam.score_points') }}</p>
+          <p class="u-fs-14 u-text-muted" style="margin:8px 0 0;">{{ __('public.exam.score_points') }}</p>
         @else
           <div class="exam-result-score-num">{{ $result->score }} / {{ $result->total_questions }}</div>
-          <p style="margin:8px 0 0;font-size:14px;color:var(--muted);">{{ __('public.exam.score_legacy') }}</p>
+          <p class="u-fs-14 u-text-muted" style="margin:8px 0 0;">{{ __('public.exam.score_legacy') }}</p>
         @endif
         <p class="exam-result-meta">
           {{ __('public.exam.score_breakdown', ['score' => $result->score, 'total' => $result->total_questions]) }}<br>
@@ -77,15 +77,15 @@
         </p>
       </div>
 
-      <p class="exam-result-meta" style="text-align:center;margin-bottom:16px;">
+      <p class="exam-result-meta u-text-center u-mb-16">
         {!! __('public.exam.saved_notice') !!}
       </p>
 
-      <p class="exam-result-meta" style="text-align:center;margin-bottom:16px;">
+      <p class="exam-result-meta u-text-center u-mb-16">
         {!! __('public.exam.student_notice') !!}
       </p>
 
-      <div style="text-align:center;">
+      <div class="u-text-center">
         <a href="{{ route('exam.index') }}" class="btn">
           {{ __('public.exam.back_to_exams') }}
           <i class="fa-solid fa-list"></i>

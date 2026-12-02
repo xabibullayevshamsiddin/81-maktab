@@ -16,8 +16,8 @@
         @if($post->category)
           <p>{{ $postCategory }}</p>
         @endif
-        <a href="{{ route('post') }}" class="btn" style="margin-top: 16px; display: inline-flex; align-items: center;">
-          <i class="fa-solid fa-arrow-left" style="margin-right: 8px"></i> {{ __('public.posts.show_back') }}
+        <a href="{{ route('post') }}" class="btn u-mt-16 u-items-center" style="display: inline-flex;">
+          <i class="fa-solid fa-arrow-left u-mr-8"></i> {{ __('public.posts.show_back') }}
         </a>
       </div>
     </div>
@@ -49,7 +49,7 @@
       data-post-stats-url="{{ route('post.stats', $post) }}"
     >
       @if (session('success'))
-        <p style="margin: 0 0 12px; color: var(--teal-700); font-weight: 700;">
+        <p class="u-fw-700" style="margin: 0 0 12px; color: var(--teal-700);">
           {{ session('success') }}
         </p>
       @endif
@@ -187,8 +187,8 @@
         </div>
 
         <div class="comment-form-box reveal">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
-            <h3 style="margin:0;"><i class="fa-solid fa-pen-to-square"></i> {{ __('public.posts.leave_comment') }}</h3>
+          <div class="u-wrap u-items-center u-justify-between u-gap-10 u-mb-12" style="display:flex;">
+            <h3 class="u-m-0"><i class="fa-solid fa-pen-to-square"></i> {{ __('public.posts.leave_comment') }}</h3>
             <x-site-rule-items area="comment" />
           </div>
 
@@ -209,10 +209,10 @@
               </button>
             </form>
           @else
-            <p class="comment-hint" style="margin-bottom: 10px;">
+            <p class="comment-hint u-mb-10">
               <i class="fa-solid fa-lock"></i> Izoh yozish uchun avval tizimga kiring.
             </p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div class="u-gap-10 u-wrap" style="display:flex;">
               <a href="{{ route('login') }}" class="btn btn-outline">{{ __('public.common.login') }}</a>
               <a href="{{ route('register') }}" class="btn">{{ __('public.common.register') }}</a>
             </div>

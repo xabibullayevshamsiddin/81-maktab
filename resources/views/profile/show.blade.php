@@ -135,7 +135,7 @@
                 <div class="profile-guide-copy">
                   <span class="profile-guide-kicker">{{ __('profile.main_card.note_title') }}</span>
                   <strong>{{ __('public.profile_hub.help') }}</strong>
-                  <p style="font-size: 13px; color: var(--profile-text-muted); line-height: 1.5;">{{ __('public.profile_hub.help_text') }}</p>
+                  <p class="u-fs-13 u-lh-normal" style="color: var(--profile-text-muted);">{{ __('public.profile_hub.help_text') }}</p>
                 </div>
               </div>
             </div>
@@ -163,8 +163,8 @@
                 @csrf
                 @method('PUT')
 
-                <div class="profile-avatar-upload" style="display: flex; gap: 20px; align-items: center; margin-bottom: 24px; padding: 18px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px;">
-                  <div class="profile-avatar-upload-preview" style="flex-shrink: 0;">
+                <div class="profile-avatar-upload u-gap-20 u-items-center u-mb-24" style="display: flex; padding: 18px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px;">
+                  <div class="profile-avatar-upload-preview u-shrink-0">
                     <div class="profile-avatar {{ $profileAvatarUrl ? 'profile-avatar--image' : '' }}"
                       data-profile-avatar-box
                       data-profile-avatar-initial="{{ $profileInitial }}"
@@ -175,12 +175,12 @@
                       @endif
                     </div>
                   </div>
-                  <div class="profile-avatar-upload-copy" style="flex: 1; min-width: 0;">
+                  <div class="profile-avatar-upload-copy u-flex-1" style="min-width: 0;">
                     @php
                       $avatarMaxKb = $user->donorMaxAvatarSize();
                       $avatarMaxMb = round($avatarMaxKb / 1024);
                     @endphp
-                    <div class="profile-field" style="margin-bottom: 0;">
+                    <div class="profile-field u-mb-0">
                       <label for="profile-avatar">{{ __('profile.main_card.avatar_label') }}</label>
                       <span class="profile-field-hint">{!! __('profile.main_card.avatar_hint', ['max' => $avatarMaxMb]) !!}</span>
                       @if($donorIsActive)
@@ -337,7 +337,7 @@
                     <h3><i class="fa-solid fa-book-open"></i> {{ __('profile.course_open.title') }}</h3>
                     <p>{!! __('profile.course_open.intro') !!}</p>
                     @if($user->isDonor())
-                      <p style="font-size:0.85rem; color:var(--muted); margin-top:4px;">
+                      <p class="u-text-muted u-mt-4" style="font-size:0.85rem;">
                         <i class="fa-solid fa-gem" style="color:{{ $user->donorUsernameColor() ?? 'var(--brand-500)' }};"></i>
                         {{ __('profile.donor_course_limit', ['count' => $user->donorCourseLimit(), 'rank' => $user->donorRankLabel()]) }}
                       </p>
@@ -345,7 +345,7 @@
                   </div>
                 </div>
                 @if($user->hasReachedCourseOpenLimit())
-                  <p class="profile-empty" style="margin:0;">
+                  <p class="profile-empty u-m-0">
                     @if($user->isDonor())
                       {{ __('profile.donor_course_limit_reached', ['count' => $user->donorCourseLimit()]) }}
                     @else
@@ -357,7 +357,7 @@
                   <a href="{{ route('teacher.courses.create') }}" class="btn btn-sm">{{ __('profile.course_open.goto_create') }}</a>
                 @elseif($user->hasPendingCourseOpenRequest())
                   <div class="course-req-sent">
-                    <p class="profile-empty" style="margin:0;"><i class="fa-solid fa-clock" style="color:var(--primary-2);"></i> {{ __('profile.course_open.pending') }}</p>
+                    <p class="profile-empty u-m-0"><i class="fa-solid fa-clock" style="color:var(--primary-2);"></i> {{ __('profile.course_open.pending') }}</p>
                     @if($user->course_open_request_reason)
                       <p class="profile-request-note">{{ __('profile.course_open.reason_sent', ['reason' => $user->course_open_request_reason]) }}</p>
                     @endif
@@ -587,7 +587,7 @@
                         <div class="profile-rejection-block mt-10">
                           <span class="profile-tag profile-tag--rejected mb-5"
                             style="display: inline-block;">{{ __('profile.rejection_label') }}</span>
-                          <p class="profile-enroll-note" style="color: var(--red-700); border-left-color: var(--red-700);">
+                          <p class="profile-enroll-note u-text-danger" style="border-left-color: var(--red-700);">
                             <strong>{{ __('profile.rejection_reason_label') }}:</strong> {{ $course->rejection_reason }}
                           </p>
                         </div>
@@ -597,7 +597,7 @@
                         <span><i class="fa-solid fa-user-tie"></i> {{ $course->instructorName() }}</span>
                       </div>
 
-                      <div class="profile-actions-row" style="margin-top:10px;">
+                      <div class="profile-actions-row u-mt-10">
                         @if($user->isTeacher() && (int) $course->created_by === (int) $user->id)
                           <a href="{{ route('teacher.courses.edit', $course) }}" class="btn btn-outline btn-sm">
                             <i class="fa-solid fa-pen"></i> {{ __('profile.edit') }}
@@ -703,8 +703,8 @@
         var section = form.closest('section');
         if (section) {
           var body = section.querySelector('.profile-block-head') ? section : null;
-          var pendingHtml = '<div class="course-req-sent" style="margin-top:8px;">'
-            + '<p class="profile-empty" style="margin:0;"><i class="fa-solid fa-clock" style="color:var(--primary-2);"></i> {{ __('profile.course_open.request_sent_pending') }}</p>'
+          var pendingHtml = '<div class="course-req-sent u-mt-8">'
+            + '<p class="profile-empty u-m-0"><i class="fa-solid fa-clock" style="color:var(--primary-2);"></i> {{ __('profile.course_open.request_sent_pending') }}</p>'
             + '</div>';
           form.outerHTML = pendingHtml;
         }

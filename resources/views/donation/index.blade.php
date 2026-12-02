@@ -280,7 +280,7 @@
     <h1>{{ __('public.donation.index_hero_title') }}</h1>
     <p>{{ __('public.donation.index_hero_text') }}</p>
     <div style="margin-top: 1.25rem;">
-        <a href="{{ route('donation.themes') }}" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.6rem 1.2rem; background:rgba(255,255,255,0.15); color:#fff; border-radius:999px; font-weight:700; font-size:0.9rem; text-decoration:none; backdrop-filter:blur(6px); transition:background 0.2s;">
+        <a class="u-items-center u-fw-700 u-no-underline" href="{{ route('donation.themes') }}" style="display:inline-flex; gap:0.4rem; padding:0.6rem 1.2rem; background:rgba(255,255,255,0.15); color:#fff; border-radius:999px; font-size:0.9rem; backdrop-filter:blur(6px); transition:background 0.2s;">
             <i class="fa-solid fa-palette"></i> {{ __('public.donation.showcase_section_title') }}
         </a>
     </div>
@@ -289,11 +289,11 @@
 <div class="container" style="max-width: 1100px; padding: 0 1rem 3rem;">
     
     {{-- Ota-ona bog'lash limiti haqida info --}}
-    <div style="background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 12px;">
-        <i class="fa-solid fa-circle-info" style="color: var(--brand-400); font-size: 18px; margin-top: 2px;"></i>
+    <div class="u-mb-24 u-items-start u-gap-12" style="background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2); border-radius: 12px; padding: 16px 20px; display: flex;">
+        <i class="fa-solid fa-circle-info u-fs-18" style="color: var(--brand-400); margin-top: 2px;"></i>
         <div>
-            <div style="font-weight: 700; font-size: 14px; color: var(--gray-200); margin-bottom: 4px;">👨‍👩‍👧 Ota-ona: farzand bog'lash limiti</div>
-            <div style="font-size: 13px; color: var(--gray-400); line-height: 1.6;">
+            <div class="u-fw-700 u-fs-14 u-mb-4" style="color: var(--gray-200);">👨‍👩‍👧 Ota-ona: farzand bog'lash limiti</div>
+            <div class="u-fs-13 u-lh-relaxed" style="color: var(--gray-400);">
                 Oddiy foydalanuvchilar <b style="color:var(--gray-200);">2 ta</b> farzand bog'lay oladi.
                 Donor darajasi qancha yuqori bo'lsa — shuncha ko'p farzand bog'lash mumkin:
                 <span style="color:var(--brand-400);">Supporter → 3 ta</span>,
@@ -358,7 +358,7 @@
                     @endphp
 
                     @if($alreadyHas)
-                        <div style="padding:0.6rem; border-radius:12px; background:#22c55e15; border:1px solid #22c55e30; color:var(--green-600); font-weight:600; font-size:0.85rem; text-align:center;">
+                        <div class="u-text-success u-fw-600 u-text-center" style="padding:0.6rem; border-radius:12px; background:#22c55e15; border:1px solid #22c55e30; font-size:0.85rem;">
                             <i class="fa-solid fa-check-circle"></i> {{ __('public.donation.index_already_has', ['label' => $label]) }}
                         </div>
                     
@@ -420,12 +420,12 @@
                 </div>
             </div>
         @empty
-            <p style="color:#5e7088; text-align: center; padding: 2rem;">{{ __('public.donation.index_no_donors') }}</p>
+            <p class="u-text-center" style="color:#5e7088; padding: 2rem;">{{ __('public.donation.index_no_donors') }}</p>
         @endforelse
     </div>
 
     <div class="telegram-section">
-        <div style="font-size: 2rem; margin-bottom: 0.5rem;">💬</div>
+        <div class="u-mb-8" style="font-size: 2rem;">💬</div>
         <h3>{{ __('public.donation.index_tg_title') }}</h3>
         <p>{{ __('public.donation.index_tg_text') }}</p>
         <a href="{{ route("donation.activate.form") }}" class="btn-tg">

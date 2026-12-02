@@ -323,10 +323,10 @@
                     </div>
 
                     @error('login')
-                        <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+                        <p class="form-message u-text-danger">{{ $message }}</p>
                     @enderror
                     @error('phone')
-                        <p class="form-message" style="color:var(--red-600);">{{ $message }}</p>
+                        <p class="form-message u-text-danger">{{ $message }}</p>
                     @enderror
 
                     <label class="signin-remember-row" for="signin-remember">
@@ -342,7 +342,7 @@
 
                 @include('login.partials.social-auth-buttons')
 
-                <p class="signin-register" style="margin-top:20px;">
+                <p class="signin-register u-mt-20">
                     {{ __('auth_pages.login.register_text') }} <a href="{{ route('register') }}">{{ __('auth_pages.login.register_link') }}</a>
                 </p>
             </div>

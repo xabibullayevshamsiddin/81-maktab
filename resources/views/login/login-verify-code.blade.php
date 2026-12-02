@@ -223,20 +223,20 @@
                         <input type="text" class="code-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                     </div>
                     @error('code')
-                        <p class="form-message" style="color:var(--red-700);margin-bottom:1rem;">{{ $message }}</p>
+                        <p class="form-message u-text-danger u-mb-16">{{ $message }}</p>
                     @enderror
                     <button class="verify-btn" type="submit">
                         <i class="fa-solid fa-check"></i> Tasdiqlash
                     </button>
                 </form>
 
-                <form action="{{ route('login.verify.resend') }}" method="POST" style="margin-bottom:1rem;">
+                <form class="u-mb-16" action="{{ route('login.verify.resend') }}" method="POST">
                     @csrf
                     <button type="submit" class="resend-btn" id="login-resend-btn" disabled style="opacity:0.5;cursor:not-allowed;">
                         <i class="fa-solid fa-rotate"></i> <span id="login-resend-text">Kodni qayta yuborish</span>
                     </button>
                 </form>
-                <div id="login-resend-countdown" style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem;"></div>
+                <div class="u-text-muted u-mb-16" id="login-resend-countdown" style="font-size:0.8rem;"></div>
 
                 <div class="verify-info">
                     <p>

@@ -17,13 +17,13 @@
     role="button"
     tabindex="0"
   />
-  <div style="padding: 0 16px; margin-top: 10px;">
-    <span class="badge" style="margin-bottom: 0;">{{ __('public.teachers.badge') }}</span>
+  <div class="u-mt-10" style="padding: 0 16px;">
+    <span class="badge u-mb-0">{{ __('public.teachers.badge') }}</span>
   </div>
   <h3>{{ $t->full_name }}</h3>
   <p>{{ $t->shortBio(200) }}</p>
   @if(filled($roleLine))
-    <p style="padding: 0 16px; margin: -8px 0 12px; color: var(--muted); font-size: 14px;">{{ $roleLine }}</p>
+    <p class="u-text-muted u-fs-14" style="padding: 0 16px; margin: -8px 0 12px;">{{ $roleLine }}</p>
   @endif
   <div class="icon-links">
     <div class="icon-link">

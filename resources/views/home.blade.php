@@ -331,7 +331,7 @@
               </p>
             @endif
             @if(filled($featuredTeacherMetaLine) || $featuredTeacher->experience_years)
-              <p class="profile-muted home-featured-teacher-meta" style="margin-top: 6px; font-weight: 600;">
+              <p class="profile-muted home-featured-teacher-meta u-mt-6 u-fw-600">
                 @if(filled($featuredTeacherMetaLine))
                   {{ $featuredTeacherMetaLine }}
                 @endif
@@ -364,7 +364,7 @@
 
   {{-- Ota-ona ro'yxatdan o'tgandan keyin chiqadigan xush kelish modali --}}
   @if(session('show_parent_welcome'))
-    <div id="parent-welcome-modal" style="position:fixed;inset:0;z-index:9999999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);animation:pwFadeIn .3s ease;">
+    <div class="u-items-center u-justify-center" id="parent-welcome-modal" style="position:fixed; inset:0; z-index:9999999; display:flex; padding:16px; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); animation:pwFadeIn .3s ease;">
       <style>
         @keyframes pwFadeIn { from { opacity: 0 } to { opacity: 1 } }
         @keyframes pwSlideUp { from { opacity: 0; transform: translateY(30px) scale(0.96) } to { opacity: 1; transform: translateY(0) scale(1) } }

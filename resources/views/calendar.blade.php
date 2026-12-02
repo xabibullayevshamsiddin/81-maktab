@@ -119,13 +119,13 @@
                           $eventTime = localized_model_value($ev, 'time_note');
                           $eventBody = localized_model_value($ev, 'body');
                         @endphp
-                        <li style="border:none;padding:0;margin:0 0 14px;">
+                        <li class="u-p-0" style="border:none; margin:0 0 14px;">
                           <p class="profile-activity-title">{{ $eventTitle }}</p>
                           @if($eventTime)
-                            <span class="profile-muted" style="font-size:13px;"><i class="fa-regular fa-clock"></i> {{ $eventTime }}</span>
+                            <span class="profile-muted u-fs-13"><i class="fa-regular fa-clock"></i> {{ $eventTime }}</span>
                           @endif
                           @if($eventBody)
-                            <p class="profile-activity-body" style="margin-top:8px;">{{ $eventBody }}</p>
+                            <p class="profile-activity-body u-mt-8">{{ $eventBody }}</p>
                           @endif
                         </li>
                       @endforeach

@@ -9,7 +9,7 @@
           <p>{{ __('public.teachers.hero_text') }}</p>
           <a href="#teachers-list" class="news-hero-cta">
             {{ __('public.teachers.hero_button') }}
-            <i class="fa-solid fa-arrow-down" style="margin-left: 8px"></i>
+            <i class="fa-solid fa-arrow-down u-ml-8"></i>
           </a>
         </div>
         <div class="news-hero-visual">

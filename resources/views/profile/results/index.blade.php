@@ -18,19 +18,19 @@
 <div class="container exam-public-container" style="padding-top: 0;">
     {{-- Ota-ona uchun: farzand tanlash --}}
     @if(!empty($linkedStudents) && $linkedStudents->count() > 0)
-    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 20px; margin-top: 20px;">
-        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-            <i class="fa-solid fa-users" style="color: var(--brand-500); font-size: 18px;"></i>
-            <h3 style="margin: 0; font-size: 16px; font-weight: 700;">Farzandni tanlang</h3>
+    <div class="u-mb-20 u-mt-20" style="background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;">
+        <div class="u-items-center u-gap-10 u-mb-12" style="display: flex;">
+            <i class="fa-solid fa-users u-fs-18" style="color: var(--brand-500);"></i>
+            <h3 class="u-m-0 u-fs-16 u-fw-700">Farzandni tanlang</h3>
         </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <div class="u-wrap u-gap-8" style="display: flex;">
             @foreach($linkedStudents as $student)
             <a href="{{ route('profile.results.index', ['child_id' => $student->id]) }}"
                style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all .2s; {{ (isset($selectedChild) && $selectedChild && $selectedChild->id === $student->id) ? 'background: var(--brand-500); color: #fff;' : 'background: var(--surface-secondary, var(--gray-100)); color: var(--text, var(--gray-700)); border: 1px solid var(--border, var(--gray-200));' }}">
                 <i class="fa-solid fa-user-graduate"></i>
                 {{ $student->buildNameFromParts() ?: $student->name }}
                 @if($student->grade)
-                <span style="font-size: 12px; opacity: 0.7;">{{ $student->grade }}-sinf</span>
+                <span class="u-fs-12" style="opacity: 0.7;">{{ $student->grade }}-sinf</span>
                 @endif
             </a>
             @endforeach
@@ -40,27 +40,27 @@
 
     {{-- Ota-ona uchun: farzandning kurslari --}}
     @if(!empty($childCourses) && $childCourses->count() > 0)
-    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 20px;">
-        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
-            <i class="fa-solid fa-graduation-cap" style="color: var(--green-600); font-size: 18px;"></i>
-            <h3 style="margin: 0; font-size: 16px; font-weight: 700;">Farzandingiz kurslari</h3>
+    <div class="u-mb-20" style="background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;">
+        <div class="u-items-center u-gap-10" style="display: flex; margin-bottom: 14px;">
+            <i class="fa-solid fa-graduation-cap u-text-success u-fs-18"></i>
+            <h3 class="u-m-0 u-fs-16 u-fw-700">Farzandingiz kurslari</h3>
         </div>
         @foreach($childCourses as $enrollment)
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border, var(--gray-100));">
-            <span style="font-weight: 600; font-size: 14px;">{{ $enrollment->course->title ?? 'Noma\'lum kurs' }}</span>
+        <div class="u-justify-between u-items-center" style="display: flex; padding: 10px 0; border-bottom: 1px solid var(--border, var(--gray-100));">
+            <span class="u-fw-600 u-fs-14">{{ $enrollment->course->title ?? 'Noma\'lum kurs' }}</span>
             @if($enrollment->status === 'approved')
-                <span style="background: var(--green-100); color: var(--green-600); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">Yozilgan</span>
+                <span class="u-text-success u-fs-12 u-fw-600" style="background: var(--green-100); padding: 3px 10px; border-radius: 20px;">Yozilgan</span>
             @elseif($enrollment->status === 'pending')
-                <span style="background: var(--amber-100); color: var(--amber-600); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">Kutilmoqda</span>
+                <span class="u-fs-12 u-fw-600" style="background: var(--amber-100); color: var(--amber-600); padding: 3px 10px; border-radius: 20px;">Kutilmoqda</span>
             @else
-                <span style="background: var(--gray-100); color: var(--gray-500); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">Rad etilgan</span>
+                <span class="u-text-muted u-fs-12 u-fw-600" style="background: var(--gray-100); padding: 3px 10px; border-radius: 20px;">Rad etilgan</span>
             @endif
         </div>
         @endforeach
     </div>
     @endif
 
-    <div class="results-header" style="margin-top: 0;">
+    <div class="results-header u-mt-0">
         <div class="results-header-actions">
             <div>
                 <h1 class="results-title">{{ __('public.profile_results.my_page_title') }}</h1>
@@ -164,7 +164,7 @@
                             <span class="profile-exam-result-metric-label">{{ __('public.profile_results.percent_metric') }}</span>
                         </div>
                         <div class="profile-exam-result-metric">
-                            <span class="profile-exam-result-metric-val" style="font-size:12px;">{{ $resultStatusLabel }}</span>
+                            <span class="profile-exam-result-metric-val u-fs-12">{{ $resultStatusLabel }}</span>
                             <span class="profile-exam-result-metric-label">{{ __('public.profile_results.status_metric') }}</span>
                         </div>
                     </div>
@@ -175,7 +175,7 @@
                             <i class="fa-solid fa-file-csv"></i> {{ __('public.profile_results.export_single') }}
                         </a>
                         @endif
-                        <a href="{{ route('profile.exams.results.show', $result) }}" class="btn btn-outline btn-sm w-100" style="justify-content:center;">
+                        <a href="{{ route('profile.exams.results.show', $result) }}" class="btn btn-outline btn-sm w-100 u-justify-center">
                             <i class="fa-solid fa-chart-pie me-1"></i> {{ __('public.profile_results.details_chart') }}
                         </a>
                     </div>

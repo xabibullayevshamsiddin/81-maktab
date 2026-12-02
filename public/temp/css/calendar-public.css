@@ -127,7 +127,7 @@
 }
 
 .calendar-month-card {
-  border-radius: 16px;
+  border-radius: var(--card-radius-sm);
   border: 1px solid var(--cal-border);
   background: var(--cal-card-bg);
   padding: 14px 12px 12px;

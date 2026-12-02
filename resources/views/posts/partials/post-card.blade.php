@@ -26,15 +26,15 @@
   />
 
   @if($post->category || $post->hasVideo() || $kindLabel)
-    <div style="padding: 0 16px; margin-top: 10px; display:flex; flex-wrap:wrap; gap:8px;">
+    <div class="u-mt-10 u-wrap u-gap-8" style="padding: 0 16px; display:flex;">
       @if($post->category)
-        <span class="badge" style="margin-bottom: 0;">{{ $postCategory }}</span>
+        <span class="badge u-mb-0">{{ $postCategory }}</span>
       @endif
       @if($kindLabel)
-        <span class="badge" style="margin-bottom: 0; background: rgba(21, 101, 192, 0.1); color: var(--primary-2);">{{ $kindLabel }}</span>
+        <span class="badge u-mb-0" style="background: rgba(21, 101, 192, 0.1); color: var(--primary-2);">{{ $kindLabel }}</span>
       @endif
       @if($post->hasVideo())
-        <span class="badge" style="margin-bottom: 0; background: rgba(220, 38, 38, 0.12); color: var(--red-700);">{{ __('public.common.video') }}</span>
+        <span class="badge u-mb-0 u-text-danger" style="background: rgba(220, 38, 38, 0.12);">{{ __('public.common.video') }}</span>
       @endif
     </div>
   @endif

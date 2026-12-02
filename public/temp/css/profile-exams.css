@@ -233,14 +233,14 @@
 }
 
 .exam-public-card {
-    background: rgba(255, 255, 255, 0.8);
+    background: var(--card-bg);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(13, 63, 120, 0.1);
-    border-radius: 20px;
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
     padding: 30px;
     margin-bottom: 30px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow);
 }
 
 /* Modern Tables */
