@@ -221,14 +221,24 @@
   text-decoration: underline;
 }
 
-/* ─── Games Grid ─── */
+/* ─── Games Grid & Davra Books Animated Themes ─── */
 .games-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1.35rem;
 }
 
+.gm-theme-aurora { --gm-1: 20 184 166; --gm-2: 99 102 241; --gm-3: 34 211 238; }
+.gm-theme-sunset { --gm-1: 249 115 22; --gm-2: 225 29 72; --gm-3: 245 158 11; }
+.gm-theme-ocean  { --gm-1: 14 165 233; --gm-2: 37 99 235; --gm-3: 45 212 191; }
+.gm-theme-galaxy { --gm-1: 139 92 246; --gm-2: 236 72 153; --gm-3: 99 102 241; }
+.gm-theme-forest { --gm-1: 34 197 94; --gm-2: 13 148 136; --gm-3: 132 204 22; }
+.gm-theme-paper  { --gm-1: 217 119 6; --gm-2: 180 83 9; --gm-3: 245 158 11; }
+
 .game-card {
+  --gm-1: 20 184 166;
+  --gm-2: 99 102 241;
+  --gm-3: 34 211 238;
   display: flex;
   flex-direction: column;
   border-radius: 18px;
@@ -236,50 +246,175 @@
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   box-shadow: var(--shadow);
-  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease;
+  animation: gmCardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(min(var(--card-i, 0), 11) * 42ms);
 }
 
 .game-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--primary);
+  transform: translateY(-5px);
+  border-color: rgb(var(--gm-1) / 0.65);
+  box-shadow: 0 22px 44px -18px rgb(var(--gm-1) / 0.55);
 }
 
 .game-card-cover {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 55%, #0ea5e9 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  isolation: isolate;
+  display: block;
+  text-decoration: none;
+  background:
+    radial-gradient(90% 120% at 15% 10%, rgb(var(--gm-3) / 0.92), transparent 60%),
+    radial-gradient(90% 120% at 90% 90%, rgb(var(--gm-2) / 0.96), transparent 60%),
+    linear-gradient(135deg, rgb(var(--gm-1)), rgb(var(--gm-2)));
+}
+
+/* Davra Books dot-grid texture */
+.game-card-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.24;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.92) 1.25px, transparent 1.35px);
+  background-size: 18px 18px;
+  transition: opacity 0.3s ease;
+}
+
+/* Shimmer sweep on hover */
+.game-card-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.24) 48%, transparent 72%);
+  transform: translateX(-125%);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.game-card:hover .game-card-cover::before {
+  opacity: 0.34;
+}
+
+.game-card:hover .game-card-cover::after {
+  transform: translateX(125%);
 }
 
 .game-card-cover img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.35s ease;
+  z-index: 1;
+  transition: transform 0.4s ease;
 }
 
 .game-card:hover .game-card-cover img {
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 
-.game-card-cover-fallback {
-  display: flex;
-  flex-direction: column;
+/* Ambient floating orbs inside cover */
+.gm-cover-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+.gm-cover-orb--1 {
+  width: 65%;
+  aspect-ratio: 1;
+  right: -18%;
+  top: -32%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.24), transparent 68%);
+  animation: gmOrbDrift 9s ease-in-out infinite;
+}
+
+.gm-cover-orb--2 {
+  width: 52%;
+  aspect-ratio: 1;
+  left: -12%;
+  bottom: -35%;
+  background: radial-gradient(circle, rgb(var(--gm-3) / 0.45), transparent 70%);
+  animation: gmOrbDrift 12s ease-in-out infinite reverse;
+}
+
+/* Subtle twinkling sparkles */
+.gm-cover-spark {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+  z-index: 1;
+  animation: gmSparkTwinkle 3.4s ease-in-out infinite;
+}
+
+.gm-cover-spark--1 { width: 5px; height: 5px; right: 22%; top: 34%; animation-delay: 0s; }
+.gm-cover-spark--2 { width: 4px; height: 4px; right: 34%; bottom: 26%; animation-delay: 1.1s; }
+.gm-cover-spark--3 { width: 6px; height: 6px; right: 12%; bottom: 38%; opacity: 0.65; animation-delay: 2.1s; }
+
+/* Signature large template icon (Davra Books style) */
+.gm-cover-icon {
+  position: absolute;
+  left: 1.15rem;
+  top: 56%;
+  width: 78px;
+  height: 78px;
+  z-index: 2;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  color: rgba(255, 255, 255, 0.92);
-  text-align: center;
-  padding: 1rem;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.96);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.28));
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+  will-change: transform;
 }
 
-.game-card-cover-fallback i {
-  font-size: 2.3rem;
-  opacity: 0.92;
+.gm-cover-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Per-template lively animations */
+.gm-anim-float .gm-cover-icon svg {
+  animation: gmIconFloat 3.6s ease-in-out infinite;
+}
+
+.gm-anim-clash .gm-cover-icon svg {
+  animation: gmIconClash 3.2s ease-in-out infinite;
+}
+
+.gm-anim-meteor .gm-cover-icon svg {
+  animation: gmIconMeteor 3.4s ease-in-out infinite;
+}
+
+.gm-anim-spin .gm-cover-icon svg {
+  animation: gmIconSpin 14s linear infinite;
+}
+
+.gm-anim-pulse .gm-cover-icon svg {
+  animation: gmIconPulse 2.8s ease-in-out infinite;
+}
+
+.gm-anim-tilt .gm-cover-icon svg {
+  animation: gmIconTilt 4.2s ease-in-out infinite;
+}
+
+.game-card:hover .gm-cover-icon {
+  transform: translateY(-54%) rotate(-8deg) scale(1.12);
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.36));
+}
+
+.game-card.gm-anim-spin:hover .gm-cover-icon svg {
+  animation-duration: 3.5s;
 }
 
 .game-card-badges {
@@ -287,6 +422,7 @@
   top: 0.7rem;
   left: 0.7rem;
   right: 0.7rem;
+  z-index: 3;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -298,29 +434,50 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.28rem 0.65rem;
+  padding: 0.26rem 0.62rem;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   backdrop-filter: blur(8px);
-  background: rgba(7, 17, 31, 0.72);
-  color: #f8fafc;
+  -webkit-backdrop-filter: blur(8px);
+  background: rgba(7, 11, 20, 0.56);
+  color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.game-pill-svg {
+  display: inline-flex;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.game-pill-svg svg {
+  width: 100%;
+  height: 100%;
+}
+
+.game-pill--plays i {
+  font-size: 0.64rem;
 }
 
 .game-card-body {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 1.1rem 1.15rem 1.2rem;
+  padding: 1.05rem 1.15rem 1.15rem;
 }
 
 .game-card-title {
   margin: 0 0 0.45rem;
-  font-size: 1.06rem;
+  font-size: 1.04rem;
   font-weight: 700;
   line-height: 1.35;
   color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .game-card-title a {
@@ -329,12 +486,12 @@
 }
 
 .game-card-title a:hover {
-  color: var(--primary);
+  color: rgb(var(--gm-1));
 }
 
 .game-card-desc {
-  margin: 0 0 1rem;
-  font-size: 0.87rem;
+  margin: 0 0 0.85rem;
+  font-size: 0.85rem;
   line-height: 1.5;
   color: var(--muted);
   display: -webkit-box;
@@ -344,40 +501,155 @@
   flex: 1;
 }
 
-.game-card-stats {
+/* Colored subject tags + meta chips */
+.game-card-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.85rem;
-  font-size: 0.8rem;
-  color: var(--muted);
-  margin-bottom: 0.95rem;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: auto;
+  margin-bottom: 0.9rem;
 }
 
-.game-card-stats span {
+.gm-tone-amber   { --tone: 245 158 11; }
+.gm-tone-sky     { --tone: 14 165 233; }
+.gm-tone-blue    { --tone: 59 130 246; }
+.gm-tone-emerald { --tone: 16 185 129; }
+.gm-tone-orange  { --tone: 249 115 22; }
+.gm-tone-violet  { --tone: 139 92 246; }
+.gm-tone-teal    { --tone: 20 184 166; }
+.gm-tone-rose    { --tone: 244 63 94; }
+.gm-tone-cyan    { --tone: 6 182 212; }
+.gm-tone-indigo  { --tone: 99 102 241; }
+.gm-tone-lime    { --tone: 132 204 22; }
+
+.gm-tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.32rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgb(var(--tone, 20 184 166));
+  background: rgb(var(--tone, 20 184 166) / 0.13);
+  border: 1px solid rgb(var(--tone, 20 184 166) / 0.28);
+}
+
+:root:not([data-theme='dark']) .gm-tag {
+  filter: brightness(0.76) saturate(1.25);
+}
+
+.game-card-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.52rem;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.game-card-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .game-card-play {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   width: 100%;
-  padding: 0.65rem 1rem;
+  padding: 0.68rem 1rem;
   border-radius: 12px;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.9rem;
   text-decoration: none;
-  background: linear-gradient(135deg, var(--primary, #3b82f6), var(--primary-2, #60a5fa));
+  background: linear-gradient(135deg, rgb(var(--gm-1)), rgb(var(--gm-2)));
   color: #ffffff !important;
-  transition: filter 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 6px 18px -6px rgb(var(--gm-1) / 0.55);
+  transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.game-card-play-arrow {
+  font-size: 0.78rem;
+  transition: transform 0.22s ease;
 }
 
 .game-card-play:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.08);
   transform: translateY(-1px);
+  box-shadow: 0 10px 24px -6px rgb(var(--gm-1) / 0.7);
+}
+
+.game-card-play:hover .game-card-play-arrow {
+  transform: translateX(4px);
+}
+
+/* ─── Keyframe Animations ─── */
+@keyframes gmCardEnter {
+  0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes gmOrbDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-10px, 10px, 0) scale(1.1); }
+}
+
+@keyframes gmSparkTwinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.75); }
+  50% { opacity: 0.95; transform: scale(1.25); }
+}
+
+@keyframes gmIconFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-3deg); }
+}
+
+@keyframes gmIconClash {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-9deg) scale(1.06); }
+  50% { transform: rotate(6deg) scale(1.03); }
+  75% { transform: rotate(-4deg) scale(1.05); }
+}
+
+@keyframes gmIconMeteor {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(6px, -6px) rotate(-6deg) scale(1.06); }
+}
+
+@keyframes gmIconSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes gmIconPulse {
+  0%, 100% { transform: scale(1); opacity: 0.94; }
+  50% { transform: scale(1.09); opacity: 1; }
+}
+
+@keyframes gmIconTilt {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(5deg) translateY(-5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-card,
+  .gm-cover-orb,
+  .gm-cover-spark,
+  .gm-cover-icon svg {
+    animation: none !important;
+  }
 }
 
 /* ─── Pagination & Empty State ─── */

@@ -92,32 +92,11 @@
           <h2>{{ __('public.games.related_title') }}</h2>
           <div class="games-grid">
             @foreach($relatedGames as $rel)
-              <article class="game-card">
-                <a href="{{ route('games.show', ['slug' => $rel['slug']]) }}" class="game-card-cover">
-                  @if(!empty($rel['cover_url']))
-                    <img src="{{ $rel['cover_url'] }}" alt="{{ $rel['title'] }}" loading="lazy" />
-                  @else
-                    <div class="game-card-cover-fallback">
-                      <i class="fa-solid fa-puzzle-piece"></i>
-                      <span>{{ $rel['category']['name'] ?? $rel['template_name'] ?? '' }}</span>
-                    </div>
-                  @endif
-                </a>
-                <div class="game-card-body">
-                  <h3 class="game-card-title">
-                    <a href="{{ route('games.show', ['slug' => $rel['slug']]) }}">{{ $rel['title'] }}</a>
-                  </h3>
-                  <div class="game-card-stats">
-                    @if((int) ($rel['item_count'] ?? 0) > 0)
-                      <span><i class="fa-solid fa-list-check"></i> {{ __('public.games.items_count', ['count' => (int) $rel['item_count']]) }}</span>
-                    @endif
-                    <span><i class="fa-solid fa-play"></i> {{ __('public.games.plays_count', ['count' => number_format((int) ($rel['plays_count'] ?? 0))]) }}</span>
-                  </div>
-                  <a href="{{ route('games.show', ['slug' => $rel['slug']]) }}" class="game-card-play">
-                    <i class="fa-solid fa-play"></i> {{ __('public.games.play_button') }}
-                  </a>
-                </div>
-              </article>
+              @include('games.partials.game-card', [
+                'game' => $rel,
+                'showDescription' => false,
+                'index' => $loop->index,
+              ])
             @endforeach
           </div>
         </section>
