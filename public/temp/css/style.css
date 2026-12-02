@@ -5520,7 +5520,7 @@ section.teachers.reveal::before {
   position: relative;
   aspect-ratio: 4 / 3;
   min-height: 0;
-  background: linear-gradient(135deg, #0d3f78 0%, #1565c0 100%);
+  background: #0b1220;
   overflow: hidden;
 }
 

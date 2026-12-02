@@ -10,7 +10,11 @@
    1. GLOBAL BAZAVIY TUZATMALAR
    ==================================================================== */
 @media (max-width: 991.98px) {
-  html {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -20,9 +24,18 @@
     padding-bottom: env(safe-area-inset-bottom, 0px) !important;
   }
 
-  .site-shell {
+  .site-shell,
+  .courses-page,
+  .news-hero-v2 {
     min-width: 0;
     max-width: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  .bomba-mesh {
+    animation: none;
+    transform: none;
   }
 
   .site-shell img,
@@ -32,6 +45,15 @@
   .site-shell canvas {
     max-width: 100%;
     height: auto;
+  }
+
+  /* 4:3 karta media konteynerlarida rasm to'liq maydonni qoplashi shart */
+  .site-shell .course-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
   }
 
   .container {
@@ -770,36 +792,70 @@
     padding: 108px 0 50px;
   }
 
+  .courses-page-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
   .courses-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    min-width: 0;
   }
 
   .course-card {
     border-radius: 16px;
+    width: 100%;
+    min-width: 0;
     max-width: 100%;
     overflow: hidden;
+  }
+
+  .course-card:hover {
+    transform: none;
   }
 
   .course-card-media {
     aspect-ratio: 4 / 3;
     height: auto;
     min-height: 0;
+    background: #0b1220;
+  }
+
+  .course-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
   }
 
   .course-body {
     padding: 14px 16px;
+    min-width: 0;
   }
 
   .course-body h3 {
     font-size: 15px;
     margin-bottom: 6px;
+    overflow-wrap: anywhere;
   }
 
   .course-card-summary {
     font-size: 13px;
     line-height: 1.5;
     margin-bottom: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .course-meta {
+    gap: 6px;
+  }
+
+  .course-meta li {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .course-card-toolbar {
@@ -829,13 +885,17 @@
   }
 
   .bookmark-btn {
-    font-size: 11px;
+    font-size: 12px;
     padding: 6px 10px;
     min-height: 34px;
+    min-width: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .bookmark-btn i {
-    display: none;
+    display: inline-block;
   }
 
   .course-card-manage-row {
