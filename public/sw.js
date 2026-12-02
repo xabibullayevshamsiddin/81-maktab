@@ -2,7 +2,7 @@
 // 81-IDUM — SERVICE WORKER (Optimized PWA & Offline Strategy)
 // ═══════════════════════════════════════════════════════════════════
 
-const CACHE_NAME = '81-idum-v2.0.0';
+const CACHE_NAME = '81-idum-v2.1.0';
 const OFFLINE_URL = '/offline.html';
 
 // Critical static shell assets to pre-cache on install
