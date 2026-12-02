@@ -17715,20 +17715,20 @@ body[data-cursor-animation="1"].cursor-clicking #d-cursor-ring {
   border-top: 1px solid rgba(148, 163, 184, 0.18);
 }
 
-.nav-dropdown-form .nav-dropdown-item {
+.nav-dropdown-form--danger .nav-dropdown-item {
   color: #ef4444;
 }
 
-.nav-dropdown-form .nav-dropdown-item i {
+.nav-dropdown-form--danger .nav-dropdown-item i {
   color: #ef4444;
 }
 
-.nav-dropdown-form .nav-dropdown-item:hover {
+.nav-dropdown-form--danger .nav-dropdown-item:hover {
   background: rgba(239, 68, 68, 0.08);
   color: #dc2626;
 }
 
-.nav-dropdown-form .nav-dropdown-item:hover i {
+.nav-dropdown-form--danger .nav-dropdown-item:hover i {
   color: #dc2626;
 }
 
@@ -17786,15 +17786,15 @@ body[data-cursor-animation="1"].cursor-clicking #d-cursor-ring {
   border-top-color: rgba(125, 180, 255, 0.1);
 }
 
-:root[data-theme='dark'] .nav-dropdown-form .nav-dropdown-item {
+:root[data-theme='dark'] .nav-dropdown-form--danger .nav-dropdown-item {
   color: #f87171;
 }
 
-:root[data-theme='dark'] .nav-dropdown-form .nav-dropdown-item i {
+:root[data-theme='dark'] .nav-dropdown-form--danger .nav-dropdown-item i {
   color: #f87171;
 }
 
-:root[data-theme='dark'] .nav-dropdown-form .nav-dropdown-item:hover {
+:root[data-theme='dark'] .nav-dropdown-form--danger .nav-dropdown-item:hover {
   background: rgba(239, 68, 68, 0.12);
   color: #fca5a5;
 }
@@ -17864,7 +17864,7 @@ body[data-cursor-animation="1"].cursor-clicking #d-cursor-ring {
     color: #fff;
   }
 
-  .nav-dropdown-form .nav-dropdown-item {
+  .nav-dropdown-form--danger .nav-dropdown-item {
     color: #fca5a5;
   }
 }
