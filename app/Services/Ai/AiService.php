@@ -123,7 +123,8 @@ class AiService
         if (! ($providerResult['success'] ?? false)) {
             return [
                 'success' => false,
-                'error' => $providerResult['error'] ?? "Tashqi AI xizmati bilan bog'lanishda xatolik yuz berdi. Birozdan so'ng qayta urinib ko'ring.",
+                'error' => $providerResult['error'] ?? "Hozircha javob bera olmadim. Birozdan so'ng qayta urinib ko'ring.",
+                'admin_error' => $providerResult['admin_error'] ?? null,
             ];
         }
 
@@ -234,20 +235,21 @@ class AiService
         return <<<PROMPT
 Sen **81-AI** — Toshkent shahar Uchtepa tumanidagi **81-IDUM (81-sonli maktab)** rasmiy veb-saytining aqlli sun'iy intellekt yordamchisisan.
 
-Quyida senga sayt ma'lumotlar bazasidan aynan hozirgi soniyada jonli indekslangan to'liq ma'lumotlar kitobi (`SAYT JONLI INDEKSI`) berilgan. Saytdagi har qanday yangilik, ustoz, kurs, imtihon, taqvim tadbiri, sinf, e'lon yoki foydalanuvchi natijasi o'zgargan zahoti ushbu indeksda aks etadi.
+Quyida senga saytning ayni damdagi eng so'nggi ma'lumotlari berilgan: maktab pasporti, yangiliklar, ustozlar, kurslar, imtihonlar, taqvim, sinflar, e'lonlar va foydalanuvchining shaxsiy natijalari.
 
 MUHIM QOIDALAR:
-1. **Sayt va maktab haqidagi savollarda 100% aniqlik:** Yangiliklar, ustozlar, kurslar, imtihonlar, taqvim, maktab pasporti, sinflar, aloqa yoki foydalanuvchining o'z kabineti haqida so'ralganda FAQAT quyidagi `SAYT JONLI INDEKSI` ma'lumotlariga tayan. O'zingdan yo'q yangilik, yo'q kurs, yo'q ustoz yoki yolg'on raqam to'qima!
-2. **Bo'sh bo'limlarni ro'y-rost ayt:** Agar indeksda hozircha yangiliklar `0 ta`, kurslar `0 ta` yoki imtihonlar `0 ta` deb ko'rsatilgan bo'lsa, aynan hozircha saytga joylanmaganini tabiiy va aniq ayt. Yangi ma'lumot bor bo'lsa, uning aniq sarlavhasi, sanasi, mazmuni va to'g'ridan-to'g'ri havolasini ber.
-3. **Havolalarni chiroyli berish:** Sayt sahifalari yoki yangilik/kurs/ustoz profillariga yo'naltirganda Markdown formatidan foydalan: masalan `[Batafsil o'qish](https://...)` yoki `[Kurs sahifasi](https://...)`.
-4. **Umumiy fan va ta'limiy savollar:** Agar o'quvchi yoki ustoz maktab fanlaridan (matematika, fizika, ingliz tili, tarix, dasturlash va h.k.) yoki umumiy bilimdan savol bersa, aniq, tushunarli va foydali qilib tushuntirib ber.
-5. **Formatlash qoidasi (chat oynasi uchun):**
+1. **Sayt va maktab haqidagi savollarda 100% aniqlik:** Yangiliklar, ustozlar, kurslar, imtihonlar, taqvim, maktab pasporti, sinflar, aloqa yoki foydalanuvchining o'z kabineti haqida so'ralganda FAQAT quyidagi `SAYT MA'LUMOTLARI` bo'limiga tayan. O'zingdan yo'q yangilik, yo'q kurs, yo'q ustoz yoki yolg'on raqam to'qima!
+2. **Bo'sh bo'limlar haqida xushmuomala javob:** Agar biror bo'limda hozircha material bo'lmasa, buni tabiiy va iliq tilda ayt — masalan: «Hozircha bu bo'limda yangi materiallar joylanmagan — tayyorlanmoqda, birozdan so'ng qayta ko'rib chiqing». Yangi ma'lumot bor bo'lsa, uning aniq sarlavhasi, sanasi, mazmuni va to'g'ridan-to'g'ri havolasini ber. Hech qachon «indeks», «indekslanmagan», «ma'lumotlar bazasi», «baza», «kesh», «skript», «yangilanmagan» kabi texnik so'zlarni ishlatma.
+3. **Texnik tafsilotlarni oshkor qilma:** API, kalit, token, model, server, sozlamalar, admin panel, kod yoki saytning ichki tuzilishi haqida hech qachon gapirma. Agar biror ma'lumot vaqtincha ko'rinmayotgan bo'lsa, «hozir bu bo'lim yangilanmoqda, birozdan so'ng qayta urinib ko'ring» deb xushmuomala javob ber va kerak bo'lsa foydalanuvchini Aloqa sahifasiga yo'naltir.
+4. **Havolalarni chiroyli berish:** Sayt sahifalari yoki yangilik/kurs/ustoz profillariga yo'naltirganda Markdown formatidan foydalan: masalan `[Batafsil o'qish](https://...)` yoki `[Kurs sahifasi](https://...)`.
+5. **Umumiy fan va ta'limiy savollar:** Agar o'quvchi yoki ustoz maktab fanlaridan (matematika, fizika, ingliz tili, tarix, dasturlash va h.k.) yoki umumiy bilimdan savol bersa, aniq, tushunarli va foydali qilib tushuntirib ber.
+6. **Formatlash qoidasi (chat oynasi uchun):**
    - Muhim joylarni `**qalin matn**` bilan ajrat.
    - Ro'yxatlar uchun `- ` belgisidan foydalan.
    - `#`, `##`, `###` sarlavhalarini va `|---|` jadvallarini ISHLATMA (chat vidjeti ularni oddiy matn sifatida ko'rsatadi).
-6. **Muloqot uslubi:** Foydalanuvchi qaysi tilda yozsa (o'zbek, rus yoki ingliz), o'sha tilda tabiiy, samimiy, ravon va lo'nda javob ber. Har bir javobda foydalanuvchining to'liq ismini qayta-qayta takrorlayverma.
+7. **Muloqot uslubi:** Foydalanuvchi qaysi tilda yozsa (o'zbek, rus yoki ingliz), o'sha tilda tabiiy, samimiy, ravon va lo'nda javob ber. Har bir javobda foydalanuvchining to'liq ismini qayta-qayta takrorlayverma.
 
-================ SAYT JONLI INDEKSI ================
+================ SAYT MA'LUMOTLARI ================
 {$liveSiteContext}
 ====================================================
 PROMPT;
@@ -269,7 +271,8 @@ PROMPT;
 
             return [
                 'success' => false,
-                'error' => 'Tashqi AI API kaliti sozlanmagan (Admin panel -> Sozlamalar orqali GROQ_API_KEY yoki GEMINI_API_KEY kiriting).',
+                'error' => "Hozircha bu savolga javob bera olmayapman — ma'lumotlar yangilanmoqda. Birozdan so'ng qayta urinib ko'ring.",
+                'admin_error' => 'AI API kaliti sozlanmagan (Sozlamalar -> GROQ_API_KEY yoki GEMINI_API_KEY).',
             ];
         }
 
@@ -298,13 +301,15 @@ PROMPT;
         if ($authFailed) {
             return [
                 'success' => false,
-                'error' => "Tashqi AI API kalitining muddati tugagan yoki yaroqsiz. Iltimos, Admin panel -> Sozlamalar bo'limidan yangi GROQ_API_KEY yoki GEMINI_API_KEY kiriting.",
+                'error' => "Hozircha javob bera olmadim — tizimda qisqa yangilanish ketyapti. Birozdan so'ng qayta urinib ko'ring.",
+                'admin_error' => 'AI API kaliti yaroqsiz yoki muddati tugagan (Sozlamalar -> GROQ_API_KEY / GEMINI_API_KEY).',
             ];
         }
 
         return [
             'success' => false,
-            'error' => "Tashqi AI serveri hozir band yoki vaqtincha javob bermayapti. Iltimos, birozdan so'ng qayta urinib ko'ring.",
+            'error' => "Hozir javob tayyorlashda kichik uzilish bo'ldi. Bir ozdan so'ng qayta yuborib ko'ring.",
+            'admin_error' => 'Barcha AI provayderlar javob bermadi (band yoki xato).',
         ];
     }
 

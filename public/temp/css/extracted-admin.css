@@ -988,3 +988,15 @@ body::after {
     padding: 4px;
   }
 }
+/* mobil-row-gutter-fix */
+/* Mobil: Bootstrap .row ning tashqi manfiy marginlari gorizontal scroll bermasin */
+@media (max-width: 991.98px) {
+  .row {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .main-wrapper {
+    overflow-x: hidden;
+  }
+}

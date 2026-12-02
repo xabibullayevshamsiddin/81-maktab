@@ -36,12 +36,12 @@
   /* Stat Cards */
   .bento-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
     margin-bottom: 28px;
   }
   @media (max-width: 1200px) {
-    .bento-grid { grid-template-columns: repeat(2, 1fr); }
+    .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 576px) {
     .bento-grid { grid-template-columns: 1fr; }
@@ -164,6 +164,9 @@
     padding: 24px;
     margin-bottom: 24px;
   }
+  .chart-card canvas {
+    max-width: 100%;
+  }
   .chart-card h5 {
     font-weight: 700;
     font-size: 1rem;
@@ -277,11 +280,15 @@
   /* Grid Layout */
   .dashboard-grid {
     display: grid;
-    grid-template-columns: 2fr 1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: 24px;
   }
+  .dashboard-left,
+  .dashboard-right {
+    min-width: 0;
+  }
   @media (max-width: 992px) {
-    .dashboard-grid { grid-template-columns: 1fr; }
+    .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
   }
 
   /* Empty State */

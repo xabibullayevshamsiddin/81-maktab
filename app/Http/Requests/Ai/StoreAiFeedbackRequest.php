@@ -22,4 +22,18 @@ class StoreAiFeedbackRequest extends FormRequest
             'reason' => ['nullable', 'string', 'max:500'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'interaction_id.required' => 'Fikrni saqlab bo‘lmadi. Sahifani yangilab, qayta urinib ko‘ring.',
+            'interaction_id.exists' => 'Fikrni saqlab bo‘lmadi. Sahifani yangilab, qayta urinib ko‘ring.',
+            'helpful.required' => 'Fikringizni tanlang.',
+            'helpful.boolean' => 'Fikringizni tanlang.',
+            'reason.max' => 'Izoh juda uzun — iltimos, qisqaroq yozing.',
+        ];
+    }
 }

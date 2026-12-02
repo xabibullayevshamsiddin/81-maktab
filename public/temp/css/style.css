@@ -6670,6 +6670,19 @@ body.modal-open {
   color: var(--text);
 }
 
+.course-create-request .btn {
+  width: 100%;
+  padding-left: 16px;
+  padding-right: 16px;
+  white-space: normal;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.course-create-shell > * {
+  min-width: 0;
+}
+
 @media (max-width: 900px) {
   .course-create-info-grid {
     grid-template-columns: minmax(0, 1fr);

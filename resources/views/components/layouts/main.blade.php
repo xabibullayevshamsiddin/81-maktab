@@ -1516,7 +1516,7 @@
             </div>
             <div class="chat-blocked-info">
               <div class="chat-blocked-top-row">
-                <span class="chat-blocked-label">AI yordamchi bloklangan</span>
+                <span class="chat-blocked-label">Hozircha yozish imkoniyati cheklangan</span>
                 @if($aiAuthUser && $aiAuthUser->blocked_reason)
                   <span class="chat-blocked-dot">•</span>
                   <span class="chat-blocked-reason" title="{{ $aiAuthUser->blocked_reason }}">{{ \Illuminate\Support\Str::limit($aiAuthUser->blocked_reason, 22) }}</span>
@@ -1532,7 +1532,7 @@
                 </div>
                 <div class="chat-blocked-permanent" id="ai-blocked-permanent" hidden>
                   <i class="fa-solid fa-infinity"></i>
-                  <span>Doimiy blok</span>
+                  <span>Muddat belgilanmagan</span>
                 </div>
               </div>
             </div>
@@ -1925,7 +1925,7 @@
             holder.innerHTML = '<small style="opacity:.8;">' + escapeAiHtml((data && data.message) || 'Rahmat!') + '</small>';
           })
           .catch(function () {
-            holder.innerHTML = '<small style="opacity:.8;">Feedback yuborilmadi.</small>';
+            holder.innerHTML = '<small style="opacity:.8;">Fikr yuborilmadi. Keyinroq qayta urinib ko\'ring.</small>';
           });
         }
         function renderUnhelpfulFeedbackPrompt(interactionId, holder) {
@@ -2235,17 +2235,17 @@
               return;
             }
             if (data && data.disabled) {
-              data.error = data.error || "AI vaqtincha o'chirilgan.";
+              data.error = data.error || "Yordamchimiz hozircha mavjud emas. Birozdan so'ng qayta urinib ko'ring.";
               setAiEnabledState(false, data.error);
               showAiComposeStatus('Yozmoqda...');
-              return addMessage(data.error || "AI vaqtincha o'chirilgan.", true).then(function () {
+              return addMessage(data.error || "Yordamchimiz hozircha mavjud emas. Birozdan so'ng qayta urinib ko'ring.", true).then(function () {
                 resetAiComposeState();
               });
             }
             if (!data || !data.success) {
               var backendError = (data && (data.error || data.message))
                 || (data && data.errors && Object.values(data.errors)[0] && Object.values(data.errors)[0][0])
-                || "Xatolik yuz berdi.";
+                || "Kechirasiz, javob tayyorlay olmadim. Iltimos, qayta yuboring.";
               showAiComposeStatus('Yozmoqda...');
               return addMessage(backendError, true, null).then(function () {
                 resetAiComposeState();
@@ -2262,20 +2262,20 @@
                 if (window.playPrimeResultPass) window.playPrimeResultPass();
               });
             } else if (data && data.disabled) {
-              data.error = data.error || "AI vaqtincha o'chirilgan.";
+              data.error = data.error || "Yordamchimiz hozircha mavjud emas. Birozdan so'ng qayta urinib ko'ring.";
               setAiEnabledState(false, data.error);
-              addMessage(data.error || 'AI vaqtincha o‘chirilgan.', true);
+              addMessage(data.error || 'Yordamchimiz hozircha mavjud emas. Birozdan so‘ng qayta urinib ko‘ring.', true);
             } else {
               var backendError = (data && (data.error || data.message))
                 || (data && data.errors && Object.values(data.errors)[0] && Object.values(data.errors)[0][0])
-                || "Xatolik yuz berdi.";
+                || "Kechirasiz, javob tayyorlay olmadim. Iltimos, qayta yuboring.";
               addMessage(backendError, true, null);
             }
           })
           .catch(function(err) {
             console.error('AI Fetch error:', err);
             resetAiComposeState();
-            addMessage("Tarmoqda xatolik yuz berdi. Iltimos qayta urinib ko'ring.", true, null);
+            addMessage("Aloqa biroz uzildi. Iltimos, xabaringizni qayta yuboring.", true, null);
           });
         });
         input.addEventListener('keydown', function (e) {

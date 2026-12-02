@@ -11,9 +11,7 @@
         'subject' => $teacher->subject ?: __('public.course_create.subject_missing'),
         'experience_label' => __('public.course_create.experience_years', ['years' => (int) $teacher->experience_years]),
         'grades' => $teacher->grades ?: __('profile.all_grades'),
-        'bio' => $teacher->shortBio(220),
         'image' => $teacher->imageUrl(),
-        'achievements' => $teacher->achievementItems(4),
       ])
       ->values()
       ->all();
@@ -50,16 +48,10 @@
           <article class="course-create-guide">
             <span class="course-create-eyebrow">{{ __('public.course_create.guide_eyebrow') }}</span>
             <h2>{{ __('public.course_create.guide_title') }}</h2>
-            <p>{!! __('public.course_create.guide_text') !!}</p>
             <ul class="course-create-guide-list">
               <li><i class="fa-solid fa-check"></i> {{ __('public.course_create.guide_item_1') }}</li>
               <li><i class="fa-solid fa-check"></i> {{ __('public.course_create.guide_item_2') }}</li>
               <li><i class="fa-solid fa-check"></i> {{ __('public.course_create.guide_item_3') }}</li>
-              @if($isAdminEditor)
-                <li><i class="fa-solid fa-check"></i> {{ __('public.course_create.guide_item_admin') }}</li>
-              @else
-                <li><i class="fa-solid fa-check"></i> {{ __('public.course_create.guide_item_teacher') }}</li>
-              @endif
             </ul>
           </article>
 
@@ -75,8 +67,8 @@
                 <img
                   src="{{ $initialTeacher['image'] ?? app_public_asset('temp/img/teacher-default.webp') }}"
                   alt="{{ __('public.course_create.teacher_image_alt') }}"
-                  width="72"
-                  height="72"
+                  width="64"
+                  height="64"
                   data-preview-image
                 >
                 <div>
@@ -96,64 +88,23 @@
                   <span>{{ __('public.course_create.grades') }}</span>
                 </div>
               </div>
-
-              <p class="course-create-teacher-bio" data-preview-bio>
-                {{ $initialTeacher['bio'] ?? __('public.course_create.teacher_bio_placeholder') }}
-              </p>
-
-              <div class="course-create-achievements">
-                <h3><i class="fa-solid fa-trophy"></i> {{ __('public.course_create.teacher_card_info') }}</h3>
-                <ul data-preview-achievements>
-                  @if(!empty($initialTeacher['achievements']))
-                    @foreach($initialTeacher['achievements'] as $achievement)
-                      <li><i class="fa-solid fa-award"></i> {{ $achievement }}</li>
-                    @endforeach
-                  @else
-                    <li class="course-create-placeholder">{{ __('public.course_create.achievements_placeholder') }}</li>
-                  @endif
-                </ul>
-              </div>
             </aside>
           @else
             <aside class="course-create-teacher-card">
               <div class="course-create-teacher-media">
-                <img src="{{ $courseOwnerImage }}" alt="{{ $courseOwnerName }}">
+                <img src="{{ $courseOwnerImage }}" alt="{{ $courseOwnerName }}" width="64" height="64">
                 <div>
                   <span class="course-create-eyebrow">{{ __('public.course_create.course_author') }}</span>
                   <h3>{{ $courseOwnerName }}</h3>
                   <p>{{ $courseOwnerRole }}</p>
                 </div>
               </div>
-
-              <div class="course-create-teacher-stats">
-                <div class="course-create-teacher-stat">
-                  <strong>{{ __('public.course_create.admin_approved') }}</strong>
-                  <span>{{ __('public.course_create.verified') }}</span>
-                </div>
-                <div class="course-create-teacher-stat">
-                  <strong>{{ __('public.course_create.one_course') }}</strong>
-                  <span>{{ __('public.course_create.limit') }}</span>
-                </div>
-              </div>
-
-              <p class="course-create-teacher-bio">
-                {{ __('public.course_create.teacher_bio_note') }}
-              </p>
-
-              <div class="course-create-achievements">
-                <h3><i class="fa-solid fa-shield-check"></i> {{ __('public.course_create.flow') }}</h3>
-                <ul>
-                  <li><i class="fa-solid fa-check"></i> {{ __('public.course_create.flow_item_1') }}</li>
-                  <li><i class="fa-solid fa-check"></i> {{ __('public.course_create.flow_item_2') }}</li>
-                  <li><i class="fa-solid fa-check"></i> {{ __('public.course_create.flow_item_3') }}</li>
-                </ul>
-              </div>
             </aside>
           @endif
         </div>
 
         @if(($courseOpenState ?? 'approved') !== 'approved')
-          <div class="course-open-request-card" id="course-open-request-card" style="max-width:720px;padding:22px;border-radius:14px;border:1px solid var(--border, #d7e3f4);background:rgba(13,63,120,0.06);">
+          <div class="course-create-request" id="course-open-request-card">
             <h3><i class="fa-solid fa-book-open"></i> {{ __('profile.course_open.title') }}</h3>
 
             @if($courseOpenState === 'pending')
@@ -174,11 +125,11 @@
             @endif
           </div>
         @else
-        <form action="{{ route('teacher.courses.store') }}" method="POST" enctype="multipart/form-data" class="comment-form course-create-form" style="max-width: 720px;">
+        <form action="{{ route('teacher.courses.store') }}" method="POST" enctype="multipart/form-data" class="comment-form course-create-form">
           @csrf
 
           @if($isAdminEditor)
-            <select name="teacher_id" class="form-control" required data-course-teacher-select>
+            <select name="teacher_id" class="form-control" required aria-label="{{ __('public.course_create.select_teacher') }}" data-course-teacher-select>
               <option value="">{{ __('public.course_create.select_teacher') }}</option>
               @foreach($teachers as $teacher)
                 <option value="{{ $teacher->id }}" {{ old('teacher_id') == $teacher->id ? 'selected' : '' }}>
@@ -187,16 +138,20 @@
               @endforeach
             </select>
           @else
-            <p class="comment-hint" style="margin:0 0 16px;padding:12px 14px;background:rgba(13,63,120,0.06);border-radius:12px;border:1px solid var(--border, #d7e3f4);">
+            <p class="course-create-note">
               <i class="fa-solid fa-user-check"></i>
-              {!! __('public.course_create.account_note') !!}
-              <span class="profile-muted" style="display:block;margin-top:8px;font-size:13px;">{{ __('public.course_create.author_line', ['name' => $courseOwnerName, 'role' => $courseOwnerRole]) }}</span>
+              <span>{!! __('public.course_create.account_note') !!}</span>
+              <span class="course-create-note-author">{{ __('public.course_create.author_line', ['name' => $courseOwnerName, 'role' => $courseOwnerRole]) }}</span>
             </p>
           @endif
 
           <input type="text" name="title" class="comment-input" placeholder="{{ __('public.course_create.title_placeholder') }}" value="{{ old('title') }}" required>
-          <input type="text" name="price" class="comment-input" placeholder="{{ __('public.course_create.price_placeholder') }}" value="{{ old('price') }}" required>
-          <input type="text" name="duration" class="comment-input" placeholder="{{ __('public.course_create.duration_placeholder') }}" value="{{ old('duration') }}" required>
+
+          <div class="course-create-row">
+            <input type="text" name="price" class="comment-input" placeholder="{{ __('public.course_create.price_placeholder') }}" value="{{ old('price') }}" required>
+            <input type="text" name="duration" class="comment-input" placeholder="{{ __('public.course_create.duration_placeholder') }}" value="{{ old('duration') }}" required>
+          </div>
+
           <label class="comment-label" for="course-start-date">{{ __('public.course_create.start_date') }}</label>
           @include('partials.flatpickr-inline-date-field', [
             'name' => 'start_date',
@@ -210,7 +165,6 @@
 
           <label class="comment-label" for="course-max-enrollments">{{ __('public.course_create.max_enrollments') }}</label>
           <input type="number" id="course-max-enrollments" name="max_enrollments" class="comment-input" placeholder="{{ __('public.course_create.max_enrollments_placeholder') }}" value="{{ old('max_enrollments') }}" min="1" max="10000">
-          <p class="comment-hint" style="margin:0 0 16px;font-size:13px;color:var(--muted, #6b7280);">{{ __('public.course_create.max_enrollments_hint') }}</p>
           @error('max_enrollments')
             <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
           @enderror
@@ -219,7 +173,6 @@
 
           <label for="course-image" class="comment-label">{{ __('public.course_create.image_label') }}</label>
           <input type="file" id="course-image" name="image" class="comment-input" accept="image/jpeg,image/png,image/webp">
-          <p class="comment-hint" style="margin:-6px 0 14px;font-size:13px;color:var(--muted, #6b7280);">Istalgan o'lchamdagi rasm yuklashingiz mumkin — sayt uni buzmasdan va yaqinlashtirmasdan avtomatik 4:3 (1200×900) standart o'lchamga keltirib saqlaydi.</p>
           @error('image')
             <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
           @enderror
@@ -240,4 +193,4 @@
   @push('page_scripts')
     <script src="{{ app_public_asset('temp/js/course-create-page.js') }}?v={{ app_asset_version('temp/js/course-create-page.js') }}"></script>
   @endpush
-</x-loyouts.main>
+</x-layouts.main>
