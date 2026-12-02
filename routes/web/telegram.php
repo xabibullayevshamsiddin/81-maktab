@@ -13,6 +13,9 @@ Route::match(['get', 'post'], 'cron/backup/{secret}', [CronController::class, 'b
 Route::match(['get', 'post'], 'cron/tick/{secret}', [CronController::class, 'tick'])
     ->name('cron.tick');
 
+Route::post('cron/migrate/{secret}', [CronController::class, 'migrate'])
+    ->name('cron.migrate');
+
 Route::get('telegram/status/{token}', [TelegramWebhookController::class, 'status'])
     ->name('telegram.status')
     ->middleware('throttle:30,1');

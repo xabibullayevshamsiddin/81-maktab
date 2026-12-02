@@ -110,6 +110,25 @@ class CronController extends Controller
         ]);
     }
 
+    public function migrate(string $secret): JsonResponse
+    {
+        if (! $this->isValidSecret($secret)) {
+            return response()->json(['ok' => false, 'error' => 'Forbidden'], 403);
+        }
+
+        Artisan::call('migrate', ['--force' => true]);
+        $migrateOutput = trim(Artisan::output());
+
+        Artisan::call('optimize:clear');
+        $clearOutput = trim(Artisan::output());
+
+        return response()->json([
+            'ok' => true,
+            'migrate' => $migrateOutput,
+            'optimize_clear' => $clearOutput,
+        ]);
+    }
+
     private function isValidSecret(string $secret): bool
     {
         $expected = trim((string) config('telegram.cron_secret', ''));
