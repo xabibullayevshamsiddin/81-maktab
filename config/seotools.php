@@ -23,7 +23,7 @@ return [
         'defaults' => [
             'title' => '81-IDUM - 81-sonli Maktab',
             'description' => '81-sonli maktab - zamonaviy ta\'lim, kuchli qadriyatlar va o\'quvchi muvaffaqiyati uchun xizmat qiladi.',
-            'url' => 'current',
+            'url' => null,
             'type' => 'website',
             'site_name' => '81-IDUM',
             'images' => [],
@@ -38,7 +38,7 @@ return [
         'defaults' => [
             'title' => '81-IDUM - 81-sonli Maktab',
             'description' => '81-sonli maktab - zamonaviy ta\'lim, kuchli qadriyatlar va o\'quvchi muvaffaqiyati uchun xizmat qiladi.',
-            'url' => 'current',
+            'url' => null,
             'type' => 'EducationalOrganization',
             'images' => [],
         ],
