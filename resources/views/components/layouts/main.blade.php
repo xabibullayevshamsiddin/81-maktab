@@ -433,7 +433,7 @@
                         <i class="fa-solid fa-hand-holding-heart" style="color: #f59e0b;"></i>
                         Donation
                       </a>
-                      <form class="nav-dropdown-form" action="{{ route('logout') }}" method="POST">
+                      <form class="nav-dropdown-form nav-dropdown-form--danger" action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" class="nav-dropdown-item">
                           <i class="fa-solid fa-right-from-bracket"></i>
