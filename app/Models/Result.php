@@ -12,7 +12,9 @@ class Result extends Model
         'exam_id',
         'user_id',
         'user_grade',
+        'variant',
         'question_order_json',
+        'option_order_json',
         'score',
         'points_earned',
         'points_max',
@@ -27,6 +29,8 @@ class Result extends Model
 
     protected $casts = [
         'question_order_json' => 'array',
+        'option_order_json' => 'array',
+        'variant' => 'integer',
         'started_at' => 'datetime',
         'expires_at' => 'datetime',
         'submitted_at' => 'datetime',

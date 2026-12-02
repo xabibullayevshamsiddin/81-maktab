@@ -107,9 +107,11 @@
   </label>
 </div>
 
+@include('exam-import.exam-options', ['exam' => $exam ?? null])
+
 @if(isset($exam))
   <p class="text-sm mb-20" style="color:#64748b;">
-    Savollar: <strong>{{ $exam->questions_count }}</strong> / {{ $exam->required_questions }} -
+    Savollar: <strong>{{ $exam->questionsProgressLabel() }}</strong> -
     @if($exam->is_active)
       <span style="color:#16a34a;font-weight:600;">Faol (foydalanuvchilar ko'ra oladi)</span>
     @else

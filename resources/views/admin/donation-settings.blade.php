@@ -89,11 +89,48 @@
 <div style="max-width: 1100px; margin: 0 auto; padding: 1.5rem 0;">
     <div class="page-head">
         <h2><span style="color:#6366f1;">Donation</span> sozlamalari</h2>
-        <p>Narxlar va chegirmalarni ozgartiring</p>
+        <p>To‘lov rekvizitlari, chek tahlili va tariflarni boshqaring.</p>
     </div>
 
     <form method="POST" action="{{ route("admin.donation-settings.update") }}">
         @csrf
+
+        @if($errors->any())
+            <div role="alert" style="padding:16px; margin-bottom:20px; color:var(--text); border:1px solid #e55757; border-radius:12px;">
+                @foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach
+            </div>
+        @endif
+        <div class="rank-card" style="margin-bottom:24px;">
+            <h3>To‘lovni qabul qilish</h3>
+            <p class="hint">Karta egasi va bank nomini bank ilovasidagi kabi kiriting. Rekvizitlar to‘ldirilmaguncha yangi to‘lov ochilmaydi.</p>
+            <input type="hidden" name="donation_payments_enabled" value="0">
+            <label style="display:flex; gap:10px; align-items:center; margin:18px 0;">
+                <input type="checkbox" name="donation_payments_enabled" value="1" @checked(old('donation_payments_enabled', $settings['donation_payments_enabled']) === '1')>
+                Chek orqali donat qabul qilish
+            </label>
+            <div class="field-row">
+                <div class="field">
+                    <label for="payment-card">Qabul qiluvchi karta (16 raqam)</label>
+                    <div class="inp"><input id="payment-card" name="donation_payment_card" inputmode="numeric" autocomplete="off" maxlength="19" value="{{ old('donation_payment_card', $settings['donation_payment_card']) }}"></div>
+                </div>
+                <div class="field">
+                    <label for="payment-holder">Karta egasi</label>
+                    <div class="inp"><input id="payment-holder" name="donation_payment_holder" maxlength="160" value="{{ old('donation_payment_holder', $settings['donation_payment_holder']) }}"></div>
+                </div>
+                <div class="field">
+                    <label for="payment-bank">Bank nomi</label>
+                    <div class="inp"><input id="payment-bank" name="donation_payment_bank" maxlength="100" value="{{ old('donation_payment_bank', $settings['donation_payment_bank']) }}"></div>
+                </div>
+            </div>
+            <hr style="margin:24px 0; opacity:.2;">
+            <h3>AI yordamchi — Gemini</h3>
+            <input type="hidden" name="donation_receipt_ai_enabled" value="0">
+            <label style="display:flex; gap:10px; align-items:center; margin:18px 0;">
+                <input type="checkbox" name="donation_receipt_ai_enabled" value="1" @checked(old('donation_receipt_ai_enabled', $settings['donation_receipt_ai_enabled']) === '1')>
+                Foydalanuvchi roziligi bilan chek tahlilini yoqish
+            </label>
+            <p class="hint">API: {{ filled(config('donations.ai_key')) ? 'sozlangan' : 'sozlanmagan — serverda DONATION_RECEIPT_AI_KEY yoki GEMINI_API_KEY kerak' }}. AI chekdagi ma’lumotlarni solishtiradi; bank tushumini admin tekshiradi. AI to‘lovni avtomatik tasdiqlamaydi.</p>
+        </div>
 
         <div class="rank-grid">
             @php $ranks = [
@@ -147,7 +184,7 @@
 
         <div class="actions">
             <button type="submit" class="btn-save"><i class="mdi mdi-check"></i> Saqlash</button>
-            <a href="{{ route("admin.activation-keys.index") }}" class="btn-link"><i class="mdi mdi-key-variant"></i> Kalitlar royhati</a>
+            <a href="{{ route('admin.donation-requests.index') }}" class="btn-link"><i class="mdi mdi-receipt"></i> Donat cheklari</a>
         </div>
     </form>
 </div>

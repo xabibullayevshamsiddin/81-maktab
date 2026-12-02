@@ -14,6 +14,11 @@ class AdminDonationSettingsController extends Controller
     public function index()
     {
         $settings = [
+            'donation_payments_enabled' => SiteSetting::get('donation_payments_enabled', '0'),
+            'donation_payment_card' => SiteSetting::get('donation_payment_card', ''),
+            'donation_payment_holder' => SiteSetting::get('donation_payment_holder', ''),
+            'donation_payment_bank' => SiteSetting::get('donation_payment_bank', ''),
+            'donation_receipt_ai_enabled' => SiteSetting::get('donation_receipt_ai_enabled', '0'),
             "donation_supporter_price" => SiteSetting::get("donation_supporter_price", "15000"),
             "donation_premium_price" => SiteSetting::get("donation_premium_price", "35000"),
             "donation_vip_price" => SiteSetting::get("donation_vip_price", "75000"),
@@ -30,7 +35,15 @@ class AdminDonationSettingsController extends Controller
 
     public function update(Request $request)
     {
+        if ($request->has('donation_payment_card')) {
+            $request->merge(['donation_payment_card' => preg_replace('/[\s-]/', '', $request->input('donation_payment_card', '') ?? '')]);
+        }
         $data = $request->validate([
+            'donation_payments_enabled' => 'sometimes|boolean',
+            'donation_payment_card' => 'required_if:donation_payments_enabled,1|nullable|regex:/^\d{16}$/',
+            'donation_payment_holder' => 'required_if:donation_payments_enabled,1|nullable|string|max:160',
+            'donation_payment_bank' => 'required_if:donation_payments_enabled,1|nullable|string|max:100',
+            'donation_receipt_ai_enabled' => 'sometimes|boolean',
             "donation_supporter_price" => "required|integer|min:1000|max:1000000",
             "donation_premium_price" => "required|integer|min:1000|max:1000000",
             "donation_vip_price" => "required|integer|min:1000|max:1000000",
@@ -47,7 +60,7 @@ class AdminDonationSettingsController extends Controller
         }
 
         return redirect()->route("admin.donation-settings")
-            ->with("success", "Narxlar va chegirmalar saqlandi!")
+            ->with("success", "Donat sozlamalari saqlandi!")
             ->with("toast_type", "success");
     }
 

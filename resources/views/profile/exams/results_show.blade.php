@@ -49,7 +49,7 @@
         <div class="bento-card">
             <i class="fa-solid fa-graduation-cap"></i>
             <span class="bento-label">Sinf</span>
-            <span class="bento-value">{{ $result->user_grade ?? $result->user->grade ?? '—' }}</span>
+            <span class="bento-value">{{ $result->user_grade ?? $result->user->grade ?? '—' }}@if($result->variant) · {{ $result->variant }}-variant @endif</span>
         </div>
         <div class="bento-card">
             <i class="fa-solid fa-circle-info"></i>
@@ -189,7 +189,7 @@
             </div>
 
             <div class="q-body">
-                {!! nl2br(e($question->body)) !!}
+                {!! \App\Support\ExamRichText::render($question->body) !!}
             </div>
 
             @if($question->isTextType())
@@ -283,8 +283,17 @@
                 <div class="answer-box box-student">
                     <span class="answer-box-label">Tanlangan variant</span>
                     <div class="d-flex align-items-center gap-2">
-                        <span class="fw-bold">{{ $answer->option?->label ?? '-' }}.</span>
-                        <span>{{ $answer->option?->body }}</span>
+                        @php
+                            // O'quvchi javoblarni aralashtirilgan tartibda ko'rgan: o'sha paytdagi harfni ko'rsatamiz.
+                            $shownLabel = \App\Services\Exams\ExamAttemptPlanner::displayLabelFor(
+                                $result,
+                                (int) $answer->question_id,
+                                $answer->option_id ? (int) $answer->option_id : null,
+                                $answer->question?->options ?? collect()
+                            );
+                        @endphp
+                        <span class="fw-bold">{{ $shownLabel ?? $answer->option?->label ?? '-' }}.</span>
+                        <span>{!! \App\Support\ExamRichText::render($answer->option?->body ?? '') !!}</span>
                         @if($isCorrect)
                             <i class="fa-solid fa-circle-check text-success ms-auto"></i>
                         @else

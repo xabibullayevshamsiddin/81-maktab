@@ -521,12 +521,12 @@ trait HasDonationRank
         return $this->chat_style;
     }
 
-    public function activateDonationRank(string $rank, int $amount = 0, string $paymentSystem = "manual", ?string $paymentId = null, int $durationDays = 30): Donation
+    public function activateDonationRank(string $rank, int $amount = 0, string $paymentSystem = "manual", ?string $paymentId = null, int $durationDays = 30, bool $notifyTelegram = true, bool $extendCurrent = true): Donation
     {
         $config = Donation::configForRank($rank);
 
         // Qolgan muddatni hisoblash: agar joriy obuna hali tugamagan bo'lsa, yangi muddat qo'shiladi
-        $baseDate = ($this->donation_rank_expires_at && $this->donation_rank_expires_at->isFuture())
+        $baseDate = ($extendCurrent && $this->donation_rank_expires_at && $this->donation_rank_expires_at->isFuture())
             ? $this->donation_rank_expires_at
             : now();
         $expiresAt = $baseDate->copy()->addDays($durationDays);
@@ -587,7 +587,7 @@ trait HasDonationRank
         );
 
         // Telegram tabrik xabari
-        if ($this->telegram_chat_id) {
+        if ($notifyTelegram && $this->telegram_chat_id) {
             $this->sendDonorActivationTelegram($rank, $expiresAt, $amount);
         }
 

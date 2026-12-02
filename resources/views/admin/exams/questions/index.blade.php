@@ -1,5 +1,10 @@
 @extends('admin.layouts.main')
 
+@push('admin_styles')
+  <link rel="stylesheet" href="{{ app_public_asset('temp/css/exam-rich-text.css') }}?v={{ app_asset_version('temp/css/exam-rich-text.css') }}">
+  <link rel="stylesheet" href="{{ app_public_asset('temp/css/exam-import.css') }}?v={{ app_asset_version('temp/css/exam-import.css') }}">
+@endpush
+
 @section('content')
 @php
   $qCount = $totalQuestionCount ?? $questions->count();
@@ -25,12 +30,28 @@
             @endif
           </p>
         </div>
-        @if($qCount < $need)
-          <a href="{{ route('admin.exams.questions.create', $exam) }}" class="main-btn primary-btn btn-hover">Savol qo'shish</a>
-        @else
-          <span class="text-sm" style="color:#64748b;">Reja bo‘yicha savollar to‘ldi.</span>
-        @endif
+        <div class="exam-import__actions">
+          <a href="{{ route('admin.exams.import.create', $exam) }}" class="main-btn light-btn btn-hover">
+            <i class="lni lni-upload" aria-hidden="true"></i> Fayldan import
+          </a>
+          @if(! $exam->isQuestionQuotaFilled())
+            <a href="{{ route('admin.exams.questions.create', $exam) }}" class="main-btn primary-btn btn-hover">Savol qo'shish</a>
+          @else
+            <span class="text-sm" style="color:#64748b;">Reja bo‘yicha savollar to‘ldi.</span>
+          @endif
+        </div>
       </div>
+
+      @if(count($variantStats) > 1 || ($variantStats[0]['variant'] ?? null) !== null)
+        <ul class="ei-stats ei-mt-12">
+          @foreach($variantStats as $stat)
+            <li class="{{ $stat['count'] >= $need && $stat['points'] === (int) $exam->total_points ? 'is-ok' : 'is-bad' }}">
+              <span>{{ $stat['variant'] }}-variant</span>
+              <strong>{{ $stat['count'] }} / {{ $need }} ta · {{ $stat['points'] }} / {{ (int) $exam->total_points }} ball</strong>
+            </li>
+          @endforeach
+        </ul>
+      @endif
 
       @include('admin.partials.search-bar', [
         'placeholder' => 'Savol matni bo‘yicha...',
@@ -40,7 +61,10 @@
       @forelse($questions as $question)
         <div style="border:1px solid #e5e7eb; border-radius:10px; padding:12px; margin-top:12px;">
           <span style="font-size:12px;font-weight:700;color:#1565c0;">{{ (int) $question->points }} ball</span>
-          <div class="exam-admin-preview">{!! render_exam_rich_text($question->body) !!}</div>
+          @if($question->variant)
+            <span class="ei-chip ei-chip--primary">{{ $question->variant }}-variant</span>
+          @endif
+          <div class="exam-admin-preview">{!! \App\Support\ExamRichText::render($question->body) !!}</div>
           @if($question->image_url)
             <img src="{{ $question->image_url }}" alt="Savol rasmi" class="exam-admin-image" loading="lazy">
           @endif
@@ -54,7 +78,7 @@
             <ul style="margin:10px 0 0 18px;">
               @foreach($question->options as $option)
                 <li>
-                  <strong>{{ $option->label }}.</strong> {!! render_exam_rich_text($option->body) !!}
+                  <strong>{{ $option->label }}.</strong> {!! \App\Support\ExamRichText::render($option->body) !!}
                   @if($option->is_correct) <b>(to'g'ri)</b> @endif
                 </li>
               @endforeach

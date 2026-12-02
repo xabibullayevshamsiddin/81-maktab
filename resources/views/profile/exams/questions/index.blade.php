@@ -1,5 +1,7 @@
 <x-layouts.main title="Imtihon Savollari — {{ $exam->title }}">
 @push('page_styles')
+<link rel="stylesheet" href="{{ app_public_asset('temp/css/exam-rich-text.css') }}?v={{ app_asset_version('temp/css/exam-rich-text.css') }}">
+<link rel="stylesheet" href="{{ app_public_asset('temp/css/exam-import.css') }}?v={{ app_asset_version('temp/css/exam-import.css') }}">
 <style>
 /* ====================================================================
    Exam Questions Management — Modern Glass UI
@@ -217,16 +219,36 @@
           <i class="fa-solid fa-arrow-left"></i> Imtihonlar ro'yxatiga qaytish
         </a>
 
-        @if($qCount < $need)
-          <a href="{{ route('profile.exams.questions.create', $exam) }}" class="btn-add-question">
-            <i class="fa-solid fa-plus-circle"></i> Yangi savol qo'shish
+        <div class="exam-import__actions">
+          <a href="{{ route('profile.exams.import.create', $exam) }}" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-file-import" aria-hidden="true"></i> Fayldan import (PDF, Word, rasm)
           </a>
-        @else
-          <span class="badge" style="background:#dcfce7; color:#166534; padding:8px 16px; border-radius:12px; font-weight:700;">
-            <i class="fa-solid fa-circle-check me-1"></i> Barcha savollar to'ldi
-          </span>
-        @endif
+          @if(! $exam->isQuestionQuotaFilled())
+            <a href="{{ route('profile.exams.questions.create', $exam) }}" class="btn-add-question">
+              <i class="fa-solid fa-plus-circle"></i> Yangi savol qo'shish
+            </a>
+          @else
+            <span class="badge" style="background:#dcfce7; color:#166534; padding:8px 16px; border-radius:12px; font-weight:700;">
+              <i class="fa-solid fa-circle-check me-1"></i> Barcha savollar to'ldi
+            </span>
+          @endif
+        </div>
       </div>
+
+      @if(count($variantStats) > 1 || ($variantStats[0]['variant'] ?? null) !== null)
+        <div class="ei-card">
+          <h2 class="ei-card__title">Variantlar ({{ count($variantStats) }} ta) — har bir o'quvchiga bittasi tushadi</h2>
+          <ul class="ei-stats">
+            @foreach($variantStats as $stat)
+              <li class="{{ $stat['count'] >= $need && $stat['points'] === (int) $exam->total_points ? 'is-ok' : 'is-bad' }}">
+                <span>{{ $stat['variant'] }}-variant</span>
+                <strong>{{ $stat['count'] }} / {{ $need }} ta · {{ $stat['points'] }} / {{ (int) $exam->total_points }} ball</strong>
+              </li>
+            @endforeach
+          </ul>
+          <p class="ei-muted">Savollar {{ $exam->shuffle_questions ? 'aralashtiriladi' : 'tartib bilan beriladi' }}, javob variantlari {{ $exam->shuffle_options ? 'aralashtiriladi' : 'A–D tartibida' }}.</p>
+        </div>
+      @endif
 
       {{-- Main Glass Card Container --}}
       <div class="questions-glass-card">
@@ -236,6 +258,9 @@
           <div style="font-size: 0.92rem; font-weight: 600;">
             <span>Savollar: <strong>{{ $qCount }}</strong> / {{ $need }} ta</span> ·
             <span>Ballar: <strong>{{ $pointsSum ?? 0 }}</strong> / {{ $exam->total_points }} ball</span>
+            @if(count($variantStats) > 1 || ($variantStats[0]['variant'] ?? null) !== null)
+              <span class="ei-muted">(eng kichik variant bo'yicha)</span>
+            @endif
           </div>
 
           <div>
@@ -270,11 +295,14 @@
               <span class="question-badge-points">
                 <i class="fa-solid fa-star"></i> {{ (int) $question->points }} ball
               </span>
+              @if($question->variant)
+                <span class="ei-chip ei-chip--primary">{{ $question->variant }}-variant</span>
+              @endif
               <span class="text-muted small">#{{ $loop->iteration }}</span>
             </div>
 
             <div class="exam-admin-preview" style="font-size: 1rem; font-weight: 600; line-height: 1.5;">
-              {!! render_exam_rich_text($question->body) !!}
+              {!! \App\Support\ExamRichText::render($question->body) !!}
             </div>
 
             @if($question->image_url)
@@ -294,7 +322,7 @@
                 @foreach($question->options as $option)
                   <li class="question-option-pill {{ $option->is_correct ? 'is-correct' : '' }}">
                     <strong>{{ $option->label }}.</strong>
-                    <span>{!! render_exam_rich_text($option->body) !!}</span>
+                    <span>{!! \App\Support\ExamRichText::render($option->body) !!}</span>
                     @if($option->is_correct)
                       <span class="ms-auto" style="font-size: 0.78rem; background: #10b981; color: #fff; padding: 2px 8px; border-radius: 6px;">
                         <i class="fa-solid fa-check me-1"></i> To'g'ri

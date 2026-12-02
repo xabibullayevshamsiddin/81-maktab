@@ -24,6 +24,8 @@ class Exam extends Model
         'created_by',
         'security_enabled',
         'max_participants',
+        'shuffle_questions',
+        'shuffle_options',
     ];
 
     protected $casts = [
@@ -32,6 +34,8 @@ class Exam extends Model
         'security_enabled' => 'boolean',
         'available_from' => 'datetime',
         'max_participants' => 'integer',
+        'shuffle_questions' => 'boolean',
+        'shuffle_options' => 'boolean',
     ];
 
     protected static function booted(): void
@@ -163,23 +167,132 @@ class Exam extends Model
         return $userGrade !== null && in_array($userGrade, $this->allowedGradeItems(), true);
     }
 
+    /**
+     * Bitta o'quvchiga tushadigan savollar ballari yig'indisi.
+     * Variantli imtihonda — eng katta yig'indili variant bo'yicha (har bir variant alohida reja).
+     */
     public function sumQuestionPoints(): int
     {
-        return (int) $this->questions()->sum('points');
+        $stats = $this->variantStats();
+
+        return $stats === [] ? 0 : max(array_column($stats, 'points'));
+    }
+
+    /**
+     * Variant raqamlari (o'sish tartibida). Bo'sh massiv = imtihon variantsiz.
+     *
+     * @return list<int>
+     */
+    public function variantNumbers(): array
+    {
+        return $this->questions()
+            ->whereNotNull('variant')
+            ->distinct()
+            ->orderBy('variant')
+            ->pluck('variant')
+            ->map(static fn ($variant): int => (int) $variant)
+            ->values()
+            ->all();
+    }
+
+    public function hasVariants(): bool
+    {
+        return $this->questions()->whereNotNull('variant')->exists();
+    }
+
+    /**
+     * Berilgan variant o'quvchisi ko'radigan savollar: umumiy (variant = null) + shu variant savollari.
+     * null berilsa (variantsiz imtihon) — barcha savollar.
+     */
+    public function questionsForVariant(?int $variant): HasMany
+    {
+        $query = $this->questions();
+
+        if ($variant === null) {
+            return $query;
+        }
+
+        return $query->where(static function ($builder) use ($variant): void {
+            $builder->whereNull('variant')->orWhere('variant', $variant);
+        });
+    }
+
+    /**
+     * Har bir variant bo'yicha savollar soni va ballar yig'indisi (umumiy savollar har bir variantga qo'shiladi).
+     * Variantsiz imtihonda bitta element qaytadi: ['variant' => null, ...].
+     *
+     * @return list<array{variant: int|null, count: int, points: int}>
+     */
+    public function variantStats(): array
+    {
+        $rows = $this->questions()
+            ->toBase()
+            ->selectRaw('variant, COUNT(*) as aggregate_count, COALESCE(SUM(points), 0) as aggregate_points')
+            ->groupBy('variant')
+            ->get();
+
+        $shared = ['count' => 0, 'points' => 0];
+        $perVariant = [];
+
+        foreach ($rows as $row) {
+            $item = ['count' => (int) $row->aggregate_count, 'points' => (int) $row->aggregate_points];
+
+            if ($row->variant === null) {
+                $shared = $item;
+            } else {
+                $perVariant[(int) $row->variant] = $item;
+            }
+        }
+
+        if ($perVariant === []) {
+            return [['variant' => null, 'count' => $shared['count'], 'points' => $shared['points']]];
+        }
+
+        ksort($perVariant);
+        $stats = [];
+        foreach ($perVariant as $variant => $item) {
+            $stats[] = [
+                'variant' => $variant,
+                'count' => $item['count'] + $shared['count'],
+                'points' => $item['points'] + $shared['points'],
+            ];
+        }
+
+        return $stats;
+    }
+
+    /**
+     * Savollar ro'yxati sahifasi va kartalar uchun qisqa holat: "15 / 15" yoki "15 / 15 · 7 variant".
+     */
+    public function questionsProgressLabel(): string
+    {
+        $stats = $this->variantStats();
+        $min = $stats === [] ? 0 : min(array_column($stats, 'count'));
+        $label = $min.' / '.(int) $this->required_questions;
+
+        $variantCount = count(array_filter($stats, static fn (array $item): bool => $item['variant'] !== null));
+        if ($variantCount > 0) {
+            $label .= ' · '.$variantCount.' variant';
+        }
+
+        return $label;
     }
 
     /**
      * Reja bo‘yicha savollar soni to‘liq va har bir savol bali berilgan, yig‘indi umumiy ballga teng bo‘lsa faol.
+     * Variantli imtihonda bu shart HAR BIR variant uchun bajarilishi kerak.
      */
     public function syncActiveFromQuestions(): void
     {
-        $count = $this->questions()->count();
-        $sumPoints = $this->sumQuestionPoints();
         $total = (int) $this->total_points;
+        $required = (int) $this->required_questions;
+        $stats = $this->variantStats();
 
-        $complete = $this->required_questions > 0
-            && $count >= $this->required_questions
-            && $sumPoints === $total;
+        $complete = $required > 0
+            && $stats !== []
+            && collect($stats)->every(
+                static fn (array $item): bool => $item['count'] >= $required && $item['points'] === $total
+            );
 
         // Model atributi emas, bazadagi haqiqiy qiymat bilan solishtiramiz —
         // aks holda yangi yaratilgan imtihonda (DB default true) holat yangilanmay qoladi.
@@ -190,9 +303,71 @@ class Exam extends Model
         }
     }
 
+    /**
+     * Hech bir variantga yangi savol qo'shib bo'lmaydimi (hammasi rejadagi songa yetganmi)?
+     */
     public function isQuestionQuotaFilled(): bool
     {
-        return $this->questions()->count() >= $this->required_questions;
+        $required = (int) $this->required_questions;
+
+        return collect($this->variantStats())->every(
+            static fn (array $item): bool => $item['count'] >= $required
+        );
+    }
+
+    /**
+     * Berilgan variantga (null = umumiy savol, barcha variantlarga qo'shiladi) yana savol sig'adimi?
+     */
+    public function canAddQuestionTo(?int $variant): bool
+    {
+        $required = (int) $this->required_questions;
+        $stats = collect($this->variantStats());
+
+        if ($variant === null || $stats->every(static fn (array $item): bool => $item['variant'] === null)) {
+            return $stats->every(static fn (array $item): bool => $item['count'] < $required);
+        }
+
+        $target = $stats->firstWhere('variant', $variant);
+
+        // Yangi variant ochilmoqda: unda hozircha faqat umumiy savollar bor.
+        $count = $target['count'] ?? (int) $this->questions()->whereNull('variant')->count();
+
+        return $count < $required;
+    }
+
+    /**
+     * Savol balini qo'shganda (yoki o'zgartirganda) qaysidir variantning ballar yig'indisi umumiy baldan oshadimi?
+     * Oshsa ['sum' => yangi yig'indi, 'over' => oshgan ball, 'variant' => variant] qaytaradi, aks holda null.
+     *
+     * @return array{sum: int, over: int, variant: int|null}|null
+     */
+    public function questionPointsOverflow(int $points, ?int $variant, ?int $exceptQuestionId = null): ?array
+    {
+        $total = (int) $this->total_points;
+        $variants = $variant === null ? $this->variantNumbers() : [$variant];
+        if ($variants === []) {
+            $variants = [null];
+        }
+
+        $worst = null;
+        foreach ($variants as $number) {
+            $query = $this->questionsForVariant($number);
+            if ($exceptQuestionId !== null) {
+                $query->where('id', '!=', $exceptQuestionId);
+            }
+
+            $sum = (int) $query->sum('points') + $points;
+            if ($sum > $total && ($worst === null || $sum > $worst['sum'])) {
+                $worst = ['sum' => $sum, 'over' => $sum - $total, 'variant' => $number];
+            }
+        }
+
+        return $worst;
+    }
+
+    public function imports(): HasMany
+    {
+        return $this->hasMany(ExamImport::class);
     }
 
     public function questions(): HasMany

@@ -1,5 +1,15 @@
 # 81-maktab saytini yaxshilash
 
+## Donatni chek orqali tasdiqlash (2026-12-02)
+- Audit va arxitektura: complete.
+- Ariza, maxfiy chek, admin qarori va donor huquqlari: complete.
+- Gemini tahlili va izohli xavf ko‘rsatkichlari: complete.
+- Foydalanuvchi/admin UI va eski kalit yo‘llarini yopish: complete.
+- Ruxsatlar, takroriy to‘lov, xato holatlari va brauzer tekshiruvi: in_progress.
+
+## Next Step
+Lokal brauzer, to‘liq test to‘plami va deploy yo‘riqnomasini yakunlash.
+
 ## Maqsad
 Mavjud sayt kodini va asosiy foydalanuvchi oqimlarini tekshirish, aniq topilgan muammolarni tuzatish, dizayn va foydalanish qulayligini yaxshilash hamda testlar bilan tasdiqlash.
 

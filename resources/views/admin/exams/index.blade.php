@@ -41,7 +41,7 @@
                 <tr>
                   <td>{{ $exam->id }}</td>
                   <td>{{ $exam->title }}</td>
-                  <td>{{ $exam->questions_count }} / {{ $exam->required_questions }}</td>
+                  <td>{{ $exam->questionsProgressLabel() }}</td>
                   <td>{{ $exam->total_points }}</td>
                   <td>{{ $exam->passing_points ?? '-' }}</td>
                   <td>{{ $exam->duration_minutes }} daq.</td>

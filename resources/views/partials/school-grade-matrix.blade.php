@@ -7,7 +7,7 @@
   <div class="grade-matrix-toolbar">
     <p class="grade-matrix-hint">
       <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-      <span><strong>Qator</strong> — shu sinfning barcha guruhlari; <strong>A–F</strong> ustuni — shu harf bo‘yicha barcha sinflar.</span>
+      <span><strong>Qator</strong> — shu sinfning barcha guruhlari; <strong>Ustun</strong> — shu harf (guruh) bo‘yicha barcha sinflar.</span>
     </p>
     <div class="grade-matrix-actions">
       <button type="button" class="grade-matrix-btn grade-matrix-btn--primary" data-grade-action="all">

@@ -16,6 +16,9 @@
         <p><strong>Tugallangan:</strong> {{ $result->submitted_at?->format('d.m.Y H:i') ?? 'Tugallanmagan' }}</p>
         <p><strong>Holat:</strong> {{ $result->status === 'submitted' ? 'Topshirildi' : ($result->status === 'expired' ? 'Vaqti tugagan' : 'Jarayonda') }}</p>
         <p><strong>Sinf:</strong> {{ $result->user_grade ?? $result->user->grade ?? '—' }}</p>
+        @if($result->variant)
+          <p><strong>Variant:</strong> {{ $result->variant }}-variant</p>
+        @endif
         <p><strong>To'plangan ball:</strong> {{ $result->points_earned }} / {{ $result->points_max ?? $exam?->total_points }}</p>
         <p><strong>Natija:</strong>
           @if($result->passed === null)
@@ -36,7 +39,7 @@
           $isCorrect = $answer->isCorrectAnswer();
         @endphp
         <div class="mb-20 p-3" style="border:1px solid {{ $isCorrect ? '#10b981' : '#ef4444' }}; border-radius:12px;">
-          <p><strong>{{ $index + 1 }}.</strong> {!! render_exam_rich_text($question->body) !!}</p>
+          <p><strong>{{ $index + 1 }}.</strong> {!! \App\Support\ExamRichText::render($question->body) !!}</p>
 
           @if($question->isTextType())
             <div class="mt-10 p-2" style="background:#fff; border-radius:8px; border:1px solid #e5e7eb;">
@@ -64,7 +67,7 @@
             </form>
           @else
             <div class="mt-10 p-2" style="background:#fff; border-radius:8px; border:1px solid #e5e7eb;">
-              <p style="margin:0;"><strong>Tanlangan variant:</strong> {{ $answer->option?->label ?? '-' }}. {!! render_exam_rich_text($answer->option?->body ?? '') !!}</p>
+              <p style="margin:0;"><strong>Tanlangan variant:</strong> {{ $answer->option?->label ?? '-' }}. {!! \App\Support\ExamRichText::render($answer->option?->body ?? '') !!}</p>
             </div>
             <p class="mt-2" style="color:{{ $isCorrect ? '#16a34a' : '#dc2626' }}; font-weight:700;">
               {{ $isCorrect ? "To'g'ri" : "Noto'g'ri" }} ({{ $isCorrect ? $question->points : 0 }}/{{ $question->points }} ball)

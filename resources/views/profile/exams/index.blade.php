@@ -519,7 +519,7 @@
             <tbody>
               @forelse($exams as $exam)
                 @php
-                  $isQuestionsComplete = $exam->questions_count >= $exam->required_questions;
+                  $isQuestionsComplete = $exam->isQuestionQuotaFilled();
                 @endphp
                 <tr>
                   <td>
@@ -548,7 +548,7 @@
                   {{-- Savollar --}}
                   <td>
                     <span class="badge-pill-points" style="{{ $isQuestionsComplete ? 'color:#10b981; border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.08);' : '' }}">
-                      {{ $exam->questions_count }} / {{ $exam->required_questions }}
+                      {{ $exam->questionsProgressLabel() }}
                     </span>
                   </td>
 
@@ -617,7 +617,7 @@
         <div class="exams-mobile-list">
           @forelse($exams as $exam)
             @php
-              $isQuestionsComplete = $exam->questions_count >= $exam->required_questions;
+              $isQuestionsComplete = $exam->isQuestionQuotaFilled();
             @endphp
             <div class="exam-card-mobile">
               {{-- Header: Nomi & Holati --}}
@@ -646,7 +646,7 @@
                 <div class="exam-card-mobile__item">
                   <span class="exam-card-mobile__label">Savollar:</span>
                   <span class="exam-card-mobile__val" style="{{ $isQuestionsComplete ? 'color:#10b981;' : '' }}">
-                    {{ $exam->questions_count }} / {{ $exam->required_questions }} ta
+                    {{ $exam->questionsProgressLabel() }} ta
                   </span>
                 </div>
 

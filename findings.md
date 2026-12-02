@@ -1,5 +1,13 @@
 # Topilmalar
 
+## Donat yangilanishi
+- Hozir checkout Telegramga yo‘naltiradi; ariza/chek saqlash mavjud emas.
+- Donation tarixini saqlab, yangi donation_requests jadvali orqali admin qaroriga bog‘lash.
+- Cheklar shifrlangan DB maydonida saqlanadi; public media diskiga tushmaydi (Vercel bilan ham mos).
+- AI faqat foydalanuvchi roziligi bilan Gemini orqali hujjatdan ma’lumot ajratadi. Bank tushumini tasdiqlamaydi, grant bermaydi.
+- Tasdiq tranzaksiyada, bir martalik; chek hash va tasdiqlangan bank operatsiyasi raqami takrorini cheklash.
+- Yangi to‘lov pastroq tarif orqali yuqori tarifni arzon uzaytira olmaydi.
+
 - Repozitoriy toza `main` branchida.
 - Backend Laravel 10, frontend Blade, Tailwind 3 va Alpine.js; Vite kirish nuqtalari `resources/css/app.css` hamda `resources/js/app.js`.
 - Faol web marshrutlari `RouteServiceProvider` orqali `routes/web/*.php` dan yuklanadi. `routes/web.php` mavjud emas.
