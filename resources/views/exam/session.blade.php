@@ -164,13 +164,13 @@
       </div>
 
       <nav class="exam-step-nav" aria-label="{{ __('public.exam.session.nav_aria') }}">
-        <button type="button" class="exam-btn-secondary" id="exam-btn-prev" disabled>
+        <button type="button" class="btn btn-outline" id="exam-btn-prev" disabled>
           <i class="fa-solid fa-arrow-left"></i> {{ __('public.exam.session.prev') }}
         </button>
-        <button type="button" class="exam-btn-primary" id="exam-btn-next">
+        <button type="button" class="btn" id="exam-btn-next">
           {{ __('public.exam.session.next') }} <i class="fa-solid fa-arrow-right"></i>
         </button>
-        <button type="button" class="exam-btn-primary exam-btn-submit-final" id="exam-btn-finish" hidden>
+        <button type="button" class="btn exam-btn-submit-final" id="exam-btn-finish" hidden>
           {{ __('public.exam.session.finish_submit') }} <i class="fa-solid fa-paper-plane"></i>
         </button>
       </nav>
@@ -183,7 +183,7 @@
       <span class="exam-focus-guard-badge">{{ __('public.exam.session.protected_mode') }}</span>
       <h3 id="exam-focus-guard-title">{{ __('public.exam.session.focus_title') }}</h3>
       <p id="exam-focus-guard-text">{{ __('public.exam.session.focus_text') }}</p>
-      <button type="button" class="exam-btn-primary" id="exam-focus-guard-resume" style="width:100%;justify-content:center;">
+      <button type="button" class="btn" id="exam-focus-guard-resume" style="width:100%;justify-content:center;">
         {{ __('public.exam.session.focus_resume') }}
       </button>
     </div>
@@ -194,7 +194,7 @@
     <div class="exam-rule-modal-box">
       <h3 id="exam-rule-modal-title">{{ __('public.exam.session.rules_title') }}</h3>
       <p>{!! __('public.exam.session.rules_text') !!}</p>
-      <button type="button" class="exam-btn-primary" id="exam-rule-modal-ok" style="width:100%;justify-content:center;margin-top:8px;">{{ __('public.exam.session.rules_ok') }}</button>
+      <button type="button" class="btn" id="exam-rule-modal-ok" style="width:100%;justify-content:center;margin-top:8px;">{{ __('public.exam.session.rules_ok') }}</button>
     </div>
   </div>
 
@@ -207,8 +207,8 @@
       <h3 id="exam-finish-confirm-title">{{ __('public.exam.session.finish_confirm_title') }}</h3>
       <p>{{ __('public.exam.session.finish_confirm_text') }}</p>
       <div class="exam-rule-modal-actions">
-        <button type="button" class="exam-btn-secondary" id="exam-finish-confirm-cancel">{{ __('public.exam.session.cancel') }}</button>
-        <button type="button" class="exam-btn-primary" id="exam-finish-confirm-submit">
+        <button type="button" class="btn btn-outline" id="exam-finish-confirm-cancel">{{ __('public.exam.session.cancel') }}</button>
+        <button type="button" class="btn" id="exam-finish-confirm-submit">
           {{ __('public.exam.session.confirm_submit') }} <i class="fa-solid fa-paper-plane"></i>
         </button>
       </div>

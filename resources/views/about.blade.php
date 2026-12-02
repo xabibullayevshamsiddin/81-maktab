@@ -19,7 +19,7 @@
           <span class="badge">{{ __('public.about.badge') }}</span>
           <h1 class="js-split-text">{!! __('public.about.hero_title') !!}</h1>
           <p>{{ __('public.about.hero_text') }}</p>
-          <a href="#overview" style="margin-top: 20px;" class="btn btn-prime about-hero-cta">
+          <a href="#overview" style="margin-top: 20px;" class="btn about-hero-cta">
             {{ __('public.about.jump') }}
             <i class="fa-solid fa-arrow-right" style="margin-left: 8px"></i>
           </a>
@@ -335,7 +335,7 @@
           <h2 class="js-split-text">{{ __('public.about.cta_title') }}</h2>
           <p>{{ __('public.about.cta_text') }}</p>
         </div>
-        <a href="{{ route('contact') }}" class="btn btn-prime">
+        <a href="{{ route('contact') }}" class="btn">
           {{ __('public.about.cta_button') }}
           <i class="fa-solid fa-arrow-right" style="margin-left: 6px"></i>
         </a>

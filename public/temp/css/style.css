@@ -414,54 +414,123 @@ a {
   color: #dbe9ff;
 }
 
+
+
+
+
+
+
+
+/* ==========================================================================
+   Tugmalar — yagona tizim. Butun saytda faqat shu klasslardan foydalaning:
+     .btn                 asosiy (to'ldirilgan, ko'k)
+     .btn-outline         ikkinchi darajali (chegarali)
+     .btn-danger          o'chirish / xavfli amal
+     .btn-success         tasdiqlash
+     .btn-warning         ogohlantirish
+     .btn-sm              kichik o'lcham
+   .btn-primary — .btn bilan bir xil (eski belgilashlar uchun).
+   ========================================================================== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: none;
-  border-radius: 999px;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
   padding: 10px 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
   font-size: 14px;
   font-weight: 700;
+  line-height: 1.2;
   white-space: nowrap;
-  background: linear-gradient(135deg, var(--primary-2), var(--primary));
-  color: #fff;
+  text-decoration: none;
   cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary-2), var(--primary));
   box-shadow: 0 4px 15px rgba(13, 63, 120, 0.15);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 
-.btn::before {
+.btn::after {
   content: '';
   position: absolute;
   top: 0;
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg,
-      transparent,
-      rgba(255, 255, 255, 0.2),
-      transparent);
-  transition: 0.5s;
-}
-
-.btn:hover::before {
-  left: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  z-index: -1;
+  pointer-events: none;
 }
 
 .btn:hover {
   color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
 }
 
+.btn:hover::after {
+  left: 100%;
+  transition: left 0.7s ease-in-out;
+}
 
-.btn-outline {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--primary-2);
+.btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.btn:disabled,
+.btn[disabled],
+.btn.disabled,
+.btn.is-disabled {
+  opacity: 0.5;
+  filter: grayscale(1);
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .btn-sm {
   padding: 8px 14px;
   font-size: 13px;
+}
+
+.btn-outline {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--primary-2);
+  box-shadow: none;
+}
+
+.btn-outline:hover {
+  background: var(--badge-bg);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+:root[data-theme='dark'] .btn-outline {
+  border-color: rgba(125, 180, 255, 0.28);
+  background: rgba(125, 180, 255, 0.08);
+  color: #e6eefb;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--red-500), var(--red-600));
+}
+
+.btn-success {
+  background: linear-gradient(135deg, var(--green-500), var(--green-600));
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, var(--amber-500), var(--amber-600));
 }
 
 .btn1 {
@@ -4604,23 +4673,8 @@ section.teachers.reveal::before {
 }
 
 /* Magnetic Button Base */
-.btn-prime {
-  position: relative;
-  overflow: hidden;
-}
 
-.btn-prime::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transform: translateX(-100%);
-  transition: transform 0.6s var(--prime-bezier);
-}
 
-.btn-prime:hover::after {
-  transform: translateX(100%);
-}
 
 @media (max-width: 980px) {
 
@@ -5661,10 +5715,6 @@ section.teachers.reveal::before {
   color: var(--muted);
 }
 
-.btn.btn-sm {
-  padding: 8px 14px;
-  font-size: 13px;
-}
 
 .course-card.hidden {
   display: none;
@@ -6089,7 +6139,7 @@ body.modal-open {
 .news-hero {
   padding-top: 130px;
   padding-bottom: 60px;
-  background: linear-gradient(135deg, var(--gray-900), #3b0764, var(--sky-600), #7e22ce, var(--gray-900));
+  background: var(--hero-bg);
   background-size: 400% 400%;
   animation: heroBgMove 8s ease infinite;
   position: relative;
@@ -6123,7 +6173,7 @@ body.modal-open {
   right: -20%;
   width: 60%;
   height: 80%;
-  background: radial-gradient(circle, rgba(217, 70, 239, 0.4) 0%, transparent 60%);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.35) 0%, transparent 60%);
   filter: blur(80px);
   z-index: 0;
   pointer-events: none;
@@ -6179,7 +6229,7 @@ body.modal-open {
 
 /* ===== Light-mode hero overrides ===== */
 :root:not([data-theme='dark']) .news-hero {
-  background: linear-gradient(135deg, #c5cdd8 0%, #b8c2d0 30%, #a8b5c6 60%, #bcc8d6 100%);
+  background: var(--hero-bg-light);
   background-size: 400% 400%;
   animation: heroBgMove 8s ease infinite;
 }
@@ -6829,7 +6879,7 @@ body.modal-open {
 
 .register-hero {
   padding: 120px 0 48px;
-  background: linear-gradient(135deg, var(--brand-900) 0%, #14559b 45%, var(--teal-500) 100%);
+  background: var(--hero-bg-dark);
   color: #fff;
   text-align: center;
 }
@@ -8219,7 +8269,7 @@ button.comment-avatar.comment-avatar--btn:focus-visible {
 
 .signin-hero {
   padding: 120px 0 48px;
-  background: linear-gradient(135deg, var(--brand-950) 0%, #14559b 50%, #1a6bb5 100%);
+  background: var(--hero-bg-dark);
   color: #fff;
   text-align: center;
 }
@@ -10052,11 +10102,6 @@ body {
   }
 }
 
-:root[data-theme='dark'] .btn-outline {
-  border-color: rgba(125, 180, 255, 0.28);
-  background: rgba(125, 180, 255, 0.08);
-  color: #e6eefb;
-}
 
 :root[data-theme='dark'] .nav-link,
 :root[data-theme='dark'] .nav-dropdown-toggle,
@@ -10228,7 +10273,7 @@ body {
 :root[data-theme='dark'] .contact-hero,
 :root[data-theme='dark'] .signin-hero,
 :root[data-theme='dark'] .register-hero {
-  background: linear-gradient(145deg, #08111f 0%, #10233f 55%, #17365d 100%);
+  background: var(--hero-bg-dark);
 }
 
 :root[data-theme='dark'] .glass-section {
@@ -10428,36 +10473,11 @@ body {
 }
 
 /* Premium Button & Search Bar System */
-.main-btn,
-.btn {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  position: relative;
-  overflow: hidden;
-}
 
-.main-btn:hover,
-.btn:hover:not(.disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-}
 
-.main-btn:active,
-.btn:active:not(.disabled) {
-  transform: translateY(0) scale(0.96);
-}
 
 /* Light Mode Premium Buttons */
-.primary-btn {
-  background: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-500) 100%) !important;
-  color: #fff !important;
-  border: none !important;
-  box-shadow: 0 4px 14px rgba(30, 64, 175, 0.2);
-}
 
-.primary-btn:hover {
-  background: linear-gradient(135deg, var(--brand-600) 0%, var(--brand-600) 100%) !important;
-  box-shadow: 0 6px 20px rgba(30, 64, 175, 0.3);
-}
 
 .admin-search-bar {
   background: rgba(255, 255, 255, 0.6);
@@ -11795,51 +11815,9 @@ body {
   font-weight: 700;
 }
 
-.exam-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 22px;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 15px;
-  border: none;
-  cursor: pointer;
-  color: #fff;
-  background: linear-gradient(135deg, var(--primary-2), var(--primary));
-  box-shadow: 0 8px 24px rgba(21, 101, 192, 0.35);
-  text-decoration: none;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
 
-.exam-btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 28px rgba(21, 101, 192, 0.45);
-  color: #fff;
-}
 
-.exam-btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 18px;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 14px;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--primary-2);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
 
-.exam-btn-secondary:hover {
-  background: rgba(21, 101, 192, 0.08);
-  border-color: var(--primary-2);
-  color: var(--primary-2);
-}
 
 .exam-empty {
   text-align: center;
@@ -12934,8 +12912,7 @@ body.exam-modal-open-lock {
   margin-top: 20px;
 }
 
-.exam-rule-modal-actions .exam-btn-secondary,
-.exam-rule-modal-actions .exam-btn-primary {
+.exam-rule-modal-actions .btn {
   flex: 1 1 140px;
   justify-content: center;
   min-height: 44px;
@@ -14885,49 +14862,13 @@ body:has(#chat-widget):has(#ai-widget:not([hidden])) .prime-audio-toggle {
 }
 
 /* Global Button Prime Upgrade */
-.btn {
-  position: relative;
-  overflow: hidden;
-  z-index: 1;
-  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1) !important;
-}
 
-.btn::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
-  transition: none;
-  z-index: -1;
-}
 
-.btn:hover::after {
-  left: 100%;
-  transition: left 0.7s ease-in-out;
-}
 
-.btn:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-}
 
-.btn:active {
-  transform: translateY(0) scale(0.96);
-}
 
 /* Prime Button (Primary) */
-.btn-prime {
-  background: linear-gradient(135deg, var(--primary), var(--primary-2)) !important;
-  border: none !important;
-  color: #fff !important;
-}
 
-.btn-prime:hover {
-  box-shadow: 0 10px 25px rgba(13, 63, 120, 0.35), 0 0 15px rgba(13, 63, 120, 0.2) !important;
-}
 
 /* News Card Links */
 .news-card {
@@ -15233,13 +15174,6 @@ body:has(#chat-widget):has(#ai-widget:not([hidden])) .prime-audio-toggle {
 }
 
 /* Exam Buttons States */
-.exam-btn-secondary:disabled,
-.exam-btn-primary:disabled {
-  filter: grayscale(1);
-  opacity: 0.5;
-  cursor: not-allowed !important;
-  pointer-events: none;
-}
 
 @media (max-width: 576px) {
   .exam-nav-grid {
@@ -17116,7 +17050,7 @@ body[data-cursor-animation="1"].cursor-clicking #d-cursor-ring {
 
 
 :root[data-theme='dark'] .news-hero {
-  background: linear-gradient(135deg, var(--gray-950), #1e0a3c, #0c1a3a, #2d0a6e, var(--gray-950));
+  background: var(--hero-bg-dark);
   background-size: 400% 400%;
   animation: heroBgMove 8s ease infinite;
 }

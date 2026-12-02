@@ -362,25 +362,9 @@
     border: none;
 }
 
-.btn-primary {
-    background: linear-gradient(135deg, var(--brand-900) 0%, #1a62b3 100%);
-    color: #fff !important;
-}
 
-.btn-warning {
-    background: linear-gradient(135deg, var(--amber-500) 0%, var(--amber-600) 100%);
-    color: #fff !important;
-}
 
-.btn-danger {
-    background: linear-gradient(135deg, var(--red-500) 0%, var(--red-600) 100%);
-    color: #fff !important;
-}
 
-.btn-info {
-    background: linear-gradient(135deg, var(--sky-500) 0%, var(--sky-600) 100%);
-    color: #fff !important;
-}
 
 /* Toolbars inside questions */
 .exam-builder-toolbar {

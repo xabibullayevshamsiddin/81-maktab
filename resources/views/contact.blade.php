@@ -84,7 +84,7 @@
               @endif
               <a
                 href="https://maps.app.goo.gl/erCMfrDY42DCogHL6"
-                class="btn btn-prime"
+                class="btn"
                 target="_blank"
                 rel="noopener"
               >
@@ -210,7 +210,7 @@
               </script>
 
               <x-turnstile-field />
-              <button class="btn btn-prime" type="submit">{{ __('public.contact.submit') }}</button>
+              <button class="btn" type="submit">{{ __('public.contact.submit') }}</button>
               <p id="form-message" class="form-message" aria-live="polite"></p>
             </form>
           @else
@@ -220,7 +220,7 @@
               </div>
               <h2 class="contact-auth-prompt-title">{{ __('public.contact.guest_title') }}</h2>
               <p class="contact-auth-prompt-text">{{ __('public.contact.guest_text') }}</p>
-              <a href="{{ route('login') }}" class="btn btn-prime">
+              <a href="{{ route('login') }}" class="btn">
                 <i class="fa-solid fa-right-to-bracket" style="margin-right:8px;"></i>
                 {{ __('public.contact.guest_login') }}
               </a>

@@ -3,7 +3,7 @@
 @push("page_styles")
 <style>
 .donation-hero {
-    background: linear-gradient(135deg, #1e1b4b 0%, var(--brand-900) 50%, var(--brand-700) 100%);
+    background: var(--hero-bg-dark);
     padding: 130px 2rem 4rem;
     text-align: center;
     color: #fff;

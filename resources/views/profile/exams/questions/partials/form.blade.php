@@ -36,10 +36,10 @@
 <div class="">
   <label>Savol matni</label>
   <div class="exam-builder-toolbar" data-exam-toolbar>
-    <button type="button" class="btn btn-info  btn-sm js-exam-wrap" data-before="<strong>" data-after="</strong>">Qalin yozuv</button>
-    <button type="button" class="btn btn-info  btn-sm js-exam-wrap" data-before="<sup>" data-after="</sup>">Daraja (x2)</button>
-    <button type="button" class="btn btn-info  btn-sm js-exam-wrap" data-before="<sub>" data-after="</sub>">Formula (H2)</button>
-    <button type="button" class="btn btn-info  btn-sm js-exam-insert" data-insert="<br>">Qator tashlash</button>
+    <button type="button" class="btn btn-outline btn-sm js-exam-wrap" data-before="<strong>" data-after="</strong>">Qalin yozuv</button>
+    <button type="button" class="btn btn-outline btn-sm js-exam-wrap" data-before="<sup>" data-after="</sup>">Daraja (x2)</button>
+    <button type="button" class="btn btn-outline btn-sm js-exam-wrap" data-before="<sub>" data-after="</sub>">Formula (H2)</button>
+    <button type="button" class="btn btn-outline btn-sm js-exam-insert" data-insert="<br>">Qator tashlash</button>
   </div>
   <textarea name="body" rows="6" class="js-exam-rich-input" required>{{ old('body', $question->body ?? '') }}</textarea>
   @error('body')
@@ -103,7 +103,7 @@
 
 <div id="option-box">
   @foreach(['A','B','C','D'] as $label)
-    <div class=" option-row" data-label="{{ $label }}">
+    <div class="option-row" data-label="{{ $label }}">
       <label>Variant {{ $label }}</label>
       <textarea name="options[{{ $label }}]" rows="2" class="js-exam-rich-input">{{ old('options.'.$label, $currentOptions[$label]->body ?? '') }}</textarea>
       @error('options.'.$label)
@@ -131,7 +131,7 @@
 <button
   type="button"
   id="shuffle-options"
-  class="btn btn-info btn-sm mb-20"
+  class="btn btn-outline btn-sm mb-20"
   style="{{ $currentType === 'text' ? 'display:none;' : '' }}"
 >
   Variantlarni joyini almashtirish

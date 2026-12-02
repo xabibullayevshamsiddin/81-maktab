@@ -4,7 +4,7 @@
             .verify-hero {
                 text-align: center;
                 padding: 130px 1rem 48px;
-                background: linear-gradient(135deg, var(--brand-950) 0%, #14559b 50%, #1a6bb5 100%);
+                background: var(--hero-bg-dark);
                 color: #fff;
             }
             .verify-hero h1 {

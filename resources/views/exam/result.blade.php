@@ -86,7 +86,7 @@
       </p>
 
       <div style="text-align:center;">
-        <a href="{{ route('exam.index') }}" class="exam-btn-primary">
+        <a href="{{ route('exam.index') }}" class="btn">
           {{ __('public.exam.back_to_exams') }}
           <i class="fa-solid fa-list"></i>
         </a>

@@ -1052,7 +1052,6 @@
   /* Barcha asosiy tugmalar 44px min balandlik */
   .btn,
   .btn-outline,
-  .btn-prime,
   .btn1,
   .menu-toggle,
   .scroll-top,
@@ -1081,7 +1080,7 @@
   }
 
   /* News card dagi tugmalar */
-  .news-card .btn-prime {
+  .news-card .news-card-cta {
     border-radius: 999px;
     font-weight: 700;
     font-size: 13.5px;

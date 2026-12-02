@@ -69,14 +69,7 @@
 }
 
 /* Button override */
-:root:not([data-theme='dark']) .btn-primary {
-  background: linear-gradient(135deg, var(--green-500), var(--green-600)) !important;
-  color: #fff !important;
-}
 
-:root:not([data-theme='dark']) .btn-primary:hover {
-  background: linear-gradient(135deg, var(--green-600), var(--green-700)) !important;
-}
 
 /* ====================================================================
    Terms Rules Table (Jadval)

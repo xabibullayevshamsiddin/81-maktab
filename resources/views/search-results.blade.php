@@ -71,7 +71,7 @@
             <label class="exam-filter-label" for="global-search-q">{{ __('public.search.query_label') }}</label>
             <div class="search-results-input-row">
               <input type="search" id="global-search-q" name="q" class="exam-filter-input" placeholder="{{ __('public.search.placeholder') }}" value="{{ $q }}" required>
-              <button type="submit" class="btn btn-prime search-results-submit">
+              <button type="submit" class="btn search-results-submit">
                 <i class="fa-solid fa-magnifying-glass"></i>
                 {{ __('public.search.submit') }}
               </button>

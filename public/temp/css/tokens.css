@@ -104,3 +104,16 @@
   --radius-xl: 20px;
   --radius-full: 9999px;
 }
+
+/* Sahifa sarlavhasi (hero) foni — barcha sahifalarda bir xil.
+   --hero-bg mavzuga qarab o'zgaradi; auth/donat kabi doim oq matnli
+   sarlavhalar --hero-bg-dark dan foydalanadi. */
+:root {
+  --hero-bg-light: linear-gradient(135deg, #c5cdd8 0%, #b8c2d0 30%, #a8b5c6 60%, #bcc8d6 100%);
+  --hero-bg-dark: linear-gradient(135deg, var(--gray-950) 0%, #0b1e4a 35%, var(--brand-950) 65%, var(--gray-950) 100%);
+  --hero-bg: var(--hero-bg-light);
+}
+
+:root[data-theme='dark'] {
+  --hero-bg: var(--hero-bg-dark);
+}

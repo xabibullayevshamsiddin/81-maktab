@@ -1679,7 +1679,7 @@ body {
 .signin-hero, .register-hero {
   padding-top: 130px !important;
   padding-bottom: 60px !important;
-  background: linear-gradient(135deg, #08284d 0%, var(--gray-900) 60%, var(--gray-800) 100%) !important;
+  background: var(--hero-bg-dark) !important;
   position: relative !important;
   overflow: hidden !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -3598,7 +3598,7 @@ button.is-loading::after {
 
 /* ===== Light-mode hero-v2 overrides ===== */
 :root:not([data-theme='dark']) .news-hero-v2 {
-  background: linear-gradient(135deg, #c5cdd8 0%, #b8c2d0 30%, #a8b5c6 60%, #bcc8d6 100%);
+  background: var(--hero-bg-light);
   background-size: 400% 400%;
   animation: heroBgMove 8s ease infinite;
 }

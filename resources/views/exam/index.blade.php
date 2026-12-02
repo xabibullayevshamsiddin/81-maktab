@@ -165,7 +165,7 @@
               @elseif($row && in_array($row->status, ['submitted', 'expired'], true))
                 <div class="exam-card-actions">
                   <span class="exam-tag-done"><i class="fa-solid fa-circle-check"></i> {{ __('public.exam.submitted') }}</span>
-                  <a href="{{ route('exam.result.show', $row) }}" class="exam-btn-secondary">
+                  <a href="{{ route('exam.result.show', $row) }}" class="btn btn-outline">
                     <i class="fa-solid fa-chart-simple"></i> {{ __('public.exam.view_result') }}
                   </a>
                 </div>
@@ -177,12 +177,12 @@
                 <p class="exam-card-locked-text exam-card-note">
                   {{ __('public.exam.scheduled_note') }}
                 </p>
-                <a href="{{ route('exam.start.page', $exam) }}" class="exam-btn-secondary">
+                <a href="{{ route('exam.start.page', $exam) }}" class="btn btn-outline">
                   {{ __('public.exam.details') }}
                   <i class="fa-solid fa-arrow-right"></i>
                 </a>
               @else
-                <a href="{{ route('exam.start.page', $exam) }}" class="exam-btn-primary">
+                <a href="{{ route('exam.start.page', $exam) }}" class="btn">
                   {{ __('public.exam.start') }}
                   <i class="fa-solid fa-arrow-right"></i>
                 </a>
