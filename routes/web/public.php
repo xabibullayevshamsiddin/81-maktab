@@ -4,6 +4,7 @@ use App\Http\Controllers\BookmarkController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CourseEnrollmentController;
 use App\Http\Controllers\FeatureRequestController;
+use App\Http\Controllers\GamesController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MediaController;
@@ -50,6 +51,13 @@ Route::post('courses/{course}/bookmark', [BookmarkController::class, 'toggleCour
     ->name('course.bookmark.toggle');
 
 Route::get('taqvim', [CalendarController::class, 'index'])->name('calendar');
+
+// Davra Books ta'limiy o'yinlar (API + Embed + Webhook)
+Route::redirect('games', '/oyinlar', 301);
+Route::get('oyinlar', [GamesController::class, 'index'])->name('games.index');
+Route::get('oyinlar/{slug}', [GamesController::class, 'show'])
+    ->where('slug', '[A-Za-z0-9-]+')
+    ->name('games.show');
 
 Route::get('post', [PublicPostController::class, 'index'])->name('post');
 Route::get('post/{post:slug}', [PublicPostController::class, 'show'])

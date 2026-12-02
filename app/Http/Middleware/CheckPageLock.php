@@ -17,6 +17,7 @@ class CheckPageLock
         'post'             => 'post',
         'teacher'          => 'teacher',
         'courses'          => 'courses',
+        'games'            => 'games',
         'calendar'         => 'calendar',
         'contact'          => 'contact',
         'about'            => 'about',
