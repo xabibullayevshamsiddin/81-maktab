@@ -16,31 +16,72 @@ class RegisterRequest extends FormRequest
 
     public function rules(): array
     {
+        $method = $this->resolvedAuthMethod();
+
+        $emailRules = $method === 'email'
+            ? ['required', 'email:rfc', 'max:255', 'unique:users,email']
+            : ['nullable', 'email:rfc', 'max:255', 'unique:users,email'];
+
+        $phoneBaseRules = uz_phone_rules();
+        if ($method === 'email') {
+            $phoneBaseRules = array_values(array_filter(
+                $phoneBaseRules,
+                static fn ($rule) => $rule !== 'required'
+            ));
+            array_unshift($phoneBaseRules, 'nullable');
+        }
+
+        $phoneRules = array_merge($phoneBaseRules, [
+            function ($attribute, $value, $fail) {
+                if ($value === null || trim((string) $value) === '') {
+                    return;
+                }
+                $normalized = uz_phone_format($value);
+                if ($normalized && User::query()->where('phone', $normalized)->exists()) {
+                    $fail('Bu telefon raqami allaqachon ro\'yxatdan o\'tgan.');
+                }
+            },
+        ]);
+
         return [
+            'auth_method' => ['nullable', Rule::in(['phone', 'email'])],
             'first_name' => User::nameValidationRules(),
             'last_name' => User::nameValidationRules(),
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone' => array_merge(uz_phone_rules(), [
-                function ($attribute, $value, $fail) {
-                    $normalized = uz_phone_format($value);
-                    if ($normalized && User::query()->where('phone', $normalized)->exists()) {
-                        $fail('Bu telefon raqami allaqachon ro\'yxatdan o\'tgan.');
-                    }
-                },
-            ]),
+            'email' => $emailRules,
+            'phone' => $phoneRules,
             'is_parent' => ['nullable', 'in:1'],
             'grade' => ['required_unless:is_parent,1', 'nullable', 'string', Rule::in(school_student_grade_options())],
             'password' => ['required', 'string', 'min:8', 'max:32', 'confirmed'],
         ];
     }
 
+    public function resolvedAuthMethod(): string
+    {
+        $method = strtolower(trim((string) $this->input('auth_method', '')));
+        if (in_array($method, ['phone', 'email'], true)) {
+            return $method;
+        }
+
+        $hasPhone = trim((string) $this->input('phone', '')) !== '';
+        $hasEmail = trim((string) $this->input('email', '')) !== '';
+
+        if (! $hasPhone && $hasEmail) {
+            return 'email';
+        }
+
+        return 'phone';
+    }
+
     protected function prepareForValidation(): void
     {
-        $phone = $this->input('phone');
-        $normalized = uz_phone_normalize($phone);
+        $phoneRaw = trim((string) $this->input('phone', ''));
+        $emailRaw = trim((string) $this->input('email', ''));
+        $normalizedPhone = $phoneRaw !== '' ? uz_phone_normalize($phoneRaw) : null;
+
         $this->merge([
             'grade' => $this->input('is_parent') ? null : normalize_school_grade($this->input('grade')),
-            'phone' => $normalized ?? $phone,
+            'phone' => $phoneRaw === '' ? null : ($normalizedPhone ?? $phoneRaw),
+            'email' => $emailRaw === '' ? null : strtolower($emailRaw),
         ]);
     }
 
@@ -50,6 +91,11 @@ class RegisterRequest extends FormRequest
             if ($v->errors()->isNotEmpty()) {
                 return;
             }
+
+            if (blank($this->input('email')) && blank($this->input('phone'))) {
+                $v->errors()->add('phone', 'Kamida telefon raqami yoki email kiritilishi shart.');
+            }
+
             $first = (string) $this->input('first_name', '');
             $last = (string) $this->input('last_name', '');
             if (User::isFullNameTaken($first, $last)) {
@@ -97,6 +143,7 @@ class RegisterRequest extends FormRequest
             'phone.regex' => uz_phone_validation_message(),
             'phone.unique' => 'Bu telefon raqami allaqachon ro\'yxatdan o\'tgan.',
             'grade.required' => 'Sinfni tanlash shart.',
+            'grade.required_unless' => 'Sinfni tanlash shart.',
             'grade.in' => school_grade_validation_message(),
             'password.required' => 'Parol kiritilishi shart.',
             'password.min' => 'Parol kamida 8 belgidan iborat bo\'lishi kerak.',

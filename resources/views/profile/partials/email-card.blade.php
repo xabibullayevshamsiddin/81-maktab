@@ -9,7 +9,7 @@
     <i class="fa-solid fa-envelope-circle-check"></i>
     <span class="profile-alert-copy">
       <span class="profile-alert-label">{{ __('profile.email_card.current_email') }}</span>
-      <strong class="profile-break-text" data-profile-user-email>{{ $user->email }}</strong>
+      <strong class="profile-break-text" data-profile-user-email>{{ $user->email ?: __('public.common.not_entered') }}</strong>
     </span>
   </p>
 
