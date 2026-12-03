@@ -1,4 +1,4 @@
-<x-layouts.main title="{{ __('public.calendar.page_title') }}">
+<x-layouts.main title="{{ __('public.calendar.page_title') }}" :description="__('public.seo.calendar')">
   <section class="news-hero news-hero-v2 profile-hero">
     <div class="container">
       <div class="news-hero-grid prime-reveal">

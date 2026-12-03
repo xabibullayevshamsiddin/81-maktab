@@ -1089,4 +1089,14 @@ return [
         'team_section_desc' => 'Jonli xona oching va 6 xonali kodni sinf ekraniga chiqaring — o‘quvchilar telefonlaridan qo‘shilib real vaqtda bellashadi.',
         'team_open_room' => 'Jonli xona ochish',
     ],
+    'seo' => [
+        'home_title' => '81-sonli maktab (81-IDUM) — Toshkent, Uchtepa',
+        'home_description' => '81-sonli ixtisoslashtirilgan davlat umumta\'lim maktabi (81-IDUM), Toshkent shahar Uchtepa tumani: maktab yangiliklari, o\'qituvchilar, kurslar, onlayn imtihonlar va aloqa.',
+        'about' => '81-sonli ixtisoslashtirilgan davlat umumta\'lim maktabi haqida: tarix, ta\'lim yo\'nalishlari, jamoa va maktab hayoti. Toshkent shahar, Uchtepa tumani.',
+        'courses' => '81-maktabning kurslari va to\'garaklari: muddat, narx va dars tafsilotlari. Kursga saytda onlayn yoziling.',
+        'teachers' => '81-maktab o\'qituvchilari: fani, tajribasi va aloqa ma\'lumotlari. Ustozlar bilan tanishing.',
+        'contact' => '81-maktab bilan bog\'laning: manzil, telefon, email va xarita. Savol va takliflaringizni yozib qoldiring.',
+        'posts' => '81-maktab yangiliklari: tadbirlar, yutuqlar, e\'lonlar va maktab hayotidan so\'nggi xabarlar.',
+        'calendar' => '81-maktab tadbirlar taqvimi: imtihonlar, bayramlar va muhim sanalar.',
+    ],
 ];

@@ -1,5 +1,42 @@
 <?php
 
+if (! function_exists('seo_absolute_url')) {
+    /**
+     * Qidiruv tizimlari va ijtimoiy tarmoqlar uchun to'liq URL: "/storage/a.jpg" -> "https://81-school.uz/storage/a.jpg".
+     * app_public_asset()/app_storage_asset() ko'pincha nisbiy yo'l qaytaradi, og:image va JSON-LD esa absolyut bo'lishi shart.
+     */
+    function seo_absolute_url(?string $path): string
+    {
+        $path = trim((string) $path);
+
+        if ($path === '' || preg_match('#^https?://#i', $path)) {
+            return $path;
+        }
+
+        return url(ltrim($path, '/'));
+    }
+}
+
+if (! function_exists('school_email')) {
+    /**
+     * Saytdagi aloqa email'i: admin sozlamasi (school_email) ustun, bo'sh bo'lsa config('app.school_email').
+     */
+    function school_email(): string
+    {
+        $fromSettings = '';
+
+        try {
+            $fromSettings = trim((string) \App\Models\SiteSetting::get('school_email'));
+        } catch (\Throwable) {
+            // Jadval hali yo'q (migratsiyadan oldin) — standart qiymat ishlatiladi.
+        }
+
+        $email = $fromSettings !== '' ? $fromSettings : trim((string) config('app.school_email'));
+
+        return filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '';
+    }
+}
+
 if (! function_exists('gmail_compose_url')) {
     function gmail_compose_url(string $email, ?string $subject = null, ?string $body = null): string
     {

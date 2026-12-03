@@ -152,7 +152,7 @@
 
         <div class="input-style-1 mb-20">
           <label>Email</label>
-          <input type="email" name="school_email" value="{{ old('school_email', $settings['school_email']) }}" placeholder="info@school81.uz" />
+          <input type="email" name="school_email" value="{{ old('school_email', $settings['school_email']) }}" placeholder="info@81-school.uz" />
           @error('school_email') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
         </div>
 

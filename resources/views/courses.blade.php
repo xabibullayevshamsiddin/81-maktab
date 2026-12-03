@@ -1,4 +1,4 @@
-<x-layouts.main title="{{ __('public.courses.page_title') }}">
+<x-layouts.main title="{{ __('public.courses.page_title') }}" :description="__('public.seo.courses')">
   <div class="bomba-mesh"></div>
 
   <section class="news-hero news-hero-v2" id="home">

@@ -50,7 +50,8 @@ class AdminDonationRequestController extends Controller
             'verified_reference' => 'exclude_unless:decision,approve|required|string|min:4|max:120|regex:/[\pL\pN]{4}/u',
             'paid_at' => 'exclude_unless:decision,approve|required|date_format:Y-m-d\TH:i',
         ]);
-        $review->decide($submission, $request->user(), $data);
+        $decided = $review->decide($submission, $request->user(), $data);
+        app(\App\Services\Donations\DonationTelegram::class)->decided($decided, $request->user());
 
         return redirect()->route('admin.donation-requests.show', $submission)
             ->with('success', $data['decision'] === 'approve' ? 'To‘lov tasdiqlandi va donor huquqi berildi.' : 'Ariza rad etildi. Sabab foydalanuvchiga ko‘rinadi.');
