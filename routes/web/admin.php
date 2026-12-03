@@ -29,6 +29,7 @@ Route::middleware(['auth', 'active', 'role:super_admin,admin'])->group(function 
     Route::get('user', [AdminController::class, 'user'])->name('user');
     Route::put('user/{user}', [AdminController::class, 'updateUser'])->name('user.update');
     Route::delete('user/{user}', [AdminController::class, 'destroyUser'])->name('user.destroy');
+    Route::get('user/{user}/details', [AdminController::class, 'userDetails'])->name('user.details');
     Route::post('feature-requests/{featureRequest}/status', [FeatureRequestController::class, 'updateStatus'])->name('feature-requests.status');
     Route::post('user/{user}/password-reset', [AuthController::class, 'adminSendPasswordReset'])->name('user.password-reset.send');
     Route::post('user/{user}/temp-password', [AuthController::class, 'adminGenerateTempPassword'])->name('user.temp-password.generate');
@@ -42,6 +43,7 @@ Route::middleware(['auth', 'active', 'role:super_admin,admin'])->group(function 
     Route::delete('admin/school-classes/{schoolClass}', [AdminSchoolClassController::class, 'destroy'])->name('admin.school-classes.destroy');
     Route::post('admin/school-classes/promote', [AdminSchoolClassController::class, 'promote'])->name('admin.school-classes.promote');
     Route::patch('admin/school-classes/{schoolClass}/capacity', [AdminSchoolClassController::class, 'updateCapacity'])->name('admin.school-classes.update-capacity');
+    Route::patch('admin/school-classes/{schoolClass}/activate', [AdminSchoolClassController::class, 'activate'])->name('admin.school-classes.activate');
 });
 
 Route::prefix('admin')->middleware(['auth', 'active', 'role:super_admin,admin,editor,moderator'])->group(function () {

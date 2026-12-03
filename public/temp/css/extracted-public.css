@@ -56,14 +56,49 @@
   flex-shrink: 0;
 }
 
-/* Desktop (mehmon header eng keng holat): barcha nav yozuvlari pill ichiga sig'sin */
+/* Desktop til tanlagich — ixcham pill: nav yozuvlari eski oraliqlarida qolsin */
 @media (min-width: 1181px) {
-  #site-nav ul {
+  .login.desktop-header-tools .nav-dropdown--bomba-locale {
+    margin-right: 0;
+  }
+
+  .login.desktop-header-tools .nav-dropdown--bomba-locale .nav-dropdown-toggle {
+    gap: 6px;
+    padding: 6px 9px;
+  }
+
+  .login.desktop-header-tools .nav-dropdown--bomba-locale .locale-current {
+    gap: 4px;
+  }
+
+  .login.desktop-header-tools .nav-dropdown--bomba-locale .locale-current .locale-flag img {
+    width: 20px;
+    height: 15px;
+  }
+
+  .login.desktop-header-tools .nav-dropdown--bomba-locale .locale-code {
+    padding: 2px 5px;
+    font-size: 10.5px;
+  }
+
+  /* Mehmon headerida "Kirish / Ro'yxatdan o'tish" bor — nav uchun joy bo'shatamiz */
+  .login.desktop-header-tools.login--guest {
+    gap: 8px;
+  }
+
+  .login.desktop-header-tools.login--guest .btn {
+    padding-inline: 12px;
+  }
+}
+
+/* Tor desktop oynalar: mehmon headeridagi tugmalar biroz ixchamroq bo'lsin */
+@media (min-width: 1181px) and (max-width: 1240px) {
+  .login.desktop-header-tools.login--guest {
     gap: 6px;
   }
 
-  #site-nav .nav-link {
-    padding-inline: 5px;
+  .login.desktop-header-tools.login--guest .btn {
+    padding-inline: 10px;
   }
 }
 

@@ -5,13 +5,15 @@
 - Upload chekni avval bazaga saqlaydi, keyin tranzaksiyadan tashqarida AI tahlil qiladi. AI xatosida chek yo‘qolmaydi.
 - AI tugamaguncha tasdiqlash va rad etish UI hamda serverda yopiq. Qayta tahlil tugagach yakuniy bank tekshiruvi admin zimmasida qoladi.
 - Avvalgi ai_consent ma’lumotlari tarix uchun saqlanadi; yangi oqim ularni so‘ramaydi va rozilik qaydini sun’iy o‘zgartirmaydi.
+- Yakuniy DonationReceiptTest: 20 test, 231 assertion muvaffaqiyatli. Donat muddati va donor huquqlarining yana 21 testi oldingi qo‘shma ishga tushirishda o‘tdi. Blade view cache va git diff --check ham o‘tdi.
+- Brauzerda yangi sun’iy chek yuklanganda AI hech qanday checkbox yoki admin tahlil tugmasisiz taxminan 17 soniyada yakunlandi. Admin sahifasida summa, oluvchi, karta oxirgi raqamlari, vaqt va reference tayyor turdi; sinovdagi oluvchi ismi farqi xavfga 15/100 ball qo‘shdi. Ariza pending holatida qoldi. Faqat lokal SQLite va sun’iy chek ishlatildi; haqiqiy to‘lov hamda push/deploy bajarilmadi.
 
 ## Donat qayta ishlanishi
 - Toza ishchi daraxtdan boshlandi. Mavjud donor huquqlari, narxlar va kalit yo‘llari o‘rganildi.
 - Gemini rasm/PDF va JSON schema rasmiy hujjatlari tekshirildi.
 - Yangi donation_requests migratsiyasi, shifrlangan chek saqlash, narx/oluvchi nusxasi, admin ko‘rib chiqishi va bir martalik donor huquqi tayyorlandi.
 - Aktivatsiya yaratish/ishlatish controllerlari va ko‘rinishlari olib tashlandi; eski GET havolalar yangi oqimga yo‘naltirildi. Uch tildagi eskirgan Telegram/kod matnlari tozalandi.
-- AI foydalanuvchining ixtiyoriy roziligidan keyin admin so‘rovi bilan ishlaydi. Chek maydonlari va izohli 0–100 xavf ko‘rsatkichi bor; AI hech qachon o‘zi to‘lovni tasdiqlamaydi.
+- Dastlabki versiyada AI foydalanuvchining ixtiyoriy roziligidan keyin admin so‘rovi bilan ishlagan; 2026-12-03 dagi so‘rov bilan bu avtomatik majburiy tekshiruvga almashtirildi. Chek maydonlari va izohli 0–100 xavf ko‘rsatkichi bor; AI hech qachon o‘zi to‘lovni tasdiqlamaydi.
 - Brauzerda sun’iy chek yuborildi, admin tasdiqladi, foydalanuvchi donor muddati ochilganini ko‘rdi. Muddat tanlash narxni o‘zgartirishi, light/dark va 390px mobil ko‘rinish tekshirildi. Faqat izolyatsiyalangan sinov bazasi ishlatildi.
 - Jonli Gemini ikki marta HTTP 503 qaytardi. Maxfiy ma’lumotsiz diagnostika qo‘shildi; qo‘lda tasdiqlash muvaffaqiyatli ishladi. Tashqi xizmat muvaffaqiyatli javobini bu muhitda ko‘rsatib bo‘lmadi.
 - Donat testlari: 17 passed / 175 assertions. Yakuniy donat + auth route tekshiruvi: 19 passed / 213 assertions. Dastlabki umumiy 431 testdagi yagona eski auth assertioni tuzatilib qayta tekshirildi; to‘liq to‘plam qayta ishga tushirilmadi.

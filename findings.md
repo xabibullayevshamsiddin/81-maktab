@@ -4,12 +4,13 @@
 - Dastlab checkout Telegramga yo‘naltirardi; endi maxfiy chek yuklash, ariza tarixi va admin qarori orqali ishlaydi.
 - Donation tarixini saqlab, yangi donation_requests jadvali orqali admin qaroriga bog‘lash.
 - Cheklar shifrlangan DB maydonida saqlanadi; public media diskiga tushmaydi (Vercel bilan ham mos).
-- AI faqat foydalanuvchi roziligi bilan Gemini orqali hujjatdan ma’lumot ajratadi. Bank tushumini tasdiqlamaydi, grant bermaydi.
+- Chek yuklanishi bilan Gemini avtomatik tahlil qiladi; foydalanuvchi yoki admin sozlamasi uni o‘chirmaydi. AI natijasi muvaffaqiyatli tugamaguncha admin tasdiqlay yoki rad eta olmaydi. AI bank tushumini tasdiqlamaydi, grant bermaydi.
 - Tasdiq tranzaksiyada, bir martalik; chek hash va tasdiqlangan bank operatsiyasi raqami takrorini cheklash.
 - Yangi to‘lov pastroq tarif orqali yuqori tarifni arzon uzaytira olmaydi.
 - Brauzerda alohida SQLite bazasi va sun’iy chek bilan to‘liq yuborish → tasdiqlash → donor muddati oqimi tekshirildi. 390px mobil hamda desktop light/dark ko‘rinishlari tekshirildi.
 - 2026-12-02 jonli Gemini ikki urinishda HTTP 503 qaytardi; xato arizani yo‘qotmadi va qo‘lda tekshirishni to‘xtatmadi. 2026-12-03 xizmat tiklangach, sun’iy chek bilan jonli ekstraksiya brauzerda o‘tdi: 15000 UZS, TEST RECIPIENT, 1234, sana va reference to‘g‘ri o‘qildi, xavf 0/100 bo‘ldi. Ariza pending holatida qoldi. Nomuvofiqlik, 503, yaroqsiz vaqt va qayta urinishlar HTTP fake bilan ham testlangan.
 - Umumiy 431 testdan 430 tasi dastlab o‘tdi. Bitta eski auth testi telefon usulida emailni majburiy deb kutardi; amaldagi telefon/email tanloviga moslashtirildi. Yakuniy maqsadli 19 test va 213 assertion o‘tdi (17 donat, 2 auth route).
+- 2026-12-03 avtomatik AI oqimi: 20 test va 231 assertion o‘tdi. Brauzerda yangi chek foydalanuvchi yuklashi bilanoq jonli Gemini tahlili yakunlandi; admin ochganida natija tayyor edi. Sinovdagi oluvchi ismi farqi 15/100 xavf sifatida ko‘rsatildi, ariza pending qoldi. API xatosi chekni saqlaydi, ammo muvaffaqiyatli qayta tahlilgacha admin qarorini bloklaydi.
 
 - Repozitoriy toza `main` branchida.
 - Backend Laravel 10, frontend Blade, Tailwind 3 va Alpine.js; Vite kirish nuqtalari `resources/css/app.css` hamda `resources/js/app.js`.

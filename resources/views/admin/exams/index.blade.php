@@ -1,5 +1,7 @@
 @extends('admin.layouts.main')
 
+@section('title', 'Imtihonlar | Admin Panel')
+
 @section('content')
 <div class="row">
   <div class="col-lg-12">

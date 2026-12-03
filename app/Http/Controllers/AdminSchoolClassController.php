@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PromoteAcademicYearRequest;
 use App\Http\Requests\StoreSchoolClassRequest;
+use App\Http\Requests\UpdateSchoolClassCapacityRequest;
 use App\Models\AcademicYearPromotion;
 use App\Models\SchoolClass;
 use App\Models\User;
 use App\Services\SchoolClassLifecycleService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 use LogicException;
 
@@ -22,14 +22,6 @@ class AdminSchoolClassController extends Controller
 
     public function index(): View
     {
-        $classes = SchoolClass::query()
-            ->orderByDesc('is_active')
-            ->orderBy('grade_number')
-            ->orderBy('sort_order')
-            ->orderBy('section')
-            ->get()
-            ->groupBy('grade_number');
-
         $studentCounts = User::query()
             ->selectRaw('grade, COUNT(*) as aggregate')
             ->whereNotNull('grade')
@@ -41,83 +33,112 @@ class AdminSchoolClassController extends Controller
             ->map(fn ($count) => (int) $count)
             ->all();
 
+        $all = SchoolClass::query()
+            ->orderBy('grade_number')
+            ->orderBy('sort_order')
+            ->orderBy('section')
+            ->get()
+            ->each(function (SchoolClass $schoolClass) use ($studentCounts): void {
+                $count = $studentCounts[$schoolClass->display_name] ?? 0;
+                $limit = $schoolClass->max_students;
+
+                $schoolClass->setAttribute('student_count', $count);
+                $schoolClass->setAttribute('fill_percent', $limit ? min(100, (int) round($count * 100 / $limit)) : null);
+                $schoolClass->setAttribute('is_full', $limit !== null && $limit > 0 && $count >= $limit);
+            });
+
+        [$active, $inactive] = $all->partition(fn (SchoolClass $schoolClass) => (bool) $schoolClass->is_active);
+
+        // Har bir sinf raqami (1–11) uchun qator; sinfi bo'lmagan raqamlar ham ko'rinadi.
+        $grades = collect(range(1, 11))
+            ->mapWithKeys(fn (int $grade) => [$grade => $active->where('grade_number', $grade)->values()]);
+
+        $stats = [
+            'active_classes' => $active->count(),
+            'students' => (int) $active->sum('student_count'),
+            'full_classes' => $active->where('is_full', true)->count(),
+            'empty_classes' => $active->where('student_count', 0)->count(),
+            'needs_selection' => User::query()
+                ->where('grade_needs_selection', true)
+                ->where('is_parent', false)
+                ->whereHas('roleRelation', fn ($query) => $query->where('name', User::ROLE_USER))
+                ->count(),
+        ];
+
         $latestPromotion = AcademicYearPromotion::query()
             ->latest('executed_at')
             ->first();
 
-        return view('admin.school-classes.index', compact('classes', 'studentCounts', 'latestPromotion'));
+        return view('admin.school-classes.index', [
+            'grades' => $grades,
+            'inactiveClasses' => $inactive->values(),
+            'stats' => $stats,
+            'latestPromotion' => $latestPromotion,
+        ]);
     }
 
     public function store(StoreSchoolClassRequest $request): RedirectResponse
     {
         $validated = $request->validated();
-        $result = $this->schoolClassLifecycleService->upsertClass(
-            (int) $validated['grade_number'],
-            (string) $validated['section'],
-            isset($validated['max_students']) ? (int) $validated['max_students'] : null,
+
+        try {
+            $result = $this->schoolClassLifecycleService->upsertClass(
+                (int) $validated['grade_number'],
+                (string) $validated['section'],
+                isset($validated['max_students']) ? (int) $validated['max_students'] : null,
+            );
+        } catch (LogicException $exception) {
+            return $this->back('error', $exception->getMessage(), 'warning');
+        }
+
+        $name = $result['class']->display_name;
+
+        return match (true) {
+            $result['created'] => $this->back('success', "{$name} sinfi qo'shildi."),
+            $result['reactivated'] => $this->back('success', "{$name} sinfi qayta faollashtirildi."),
+            default => $this->back('success', "{$name} sinfi allaqachon faol.", 'info'),
+        };
+    }
+
+    public function activate(SchoolClass $schoolClass): RedirectResponse
+    {
+        if ($schoolClass->is_active) {
+            return $this->back('success', "{$schoolClass->display_name} sinfi allaqachon faol.", 'info');
+        }
+
+        $this->schoolClassLifecycleService->upsertClass(
+            (int) $schoolClass->grade_number,
+            (string) $schoolClass->section,
         );
 
-        $message = match (true) {
-            $result['created']     => "{$result['class']->display_name} sinfi qo'shildi.",
-            $result['reactivated'] => "{$result['class']->display_name} sinfi qayta faollashtirildi.",
-            default                => "{$result['class']->display_name} sinfi allaqachon faol.",
-        };
-
-        return redirect()
-            ->route('admin.school-classes.index')
-            ->with('success', $message)
-            ->with('toast_type', 'success');
+        return $this->back('success', "{$schoolClass->display_name} sinfi qayta faollashtirildi.");
     }
 
     public function destroy(SchoolClass $schoolClass): RedirectResponse
     {
         if (! $schoolClass->is_active) {
-            return redirect()
-                ->route('admin.school-classes.index')
-                ->with('error', "{$schoolClass->display_name} sinfi allaqachon faol emas.")
-                ->with('toast_type', 'warning');
+            return $this->back('error', "{$schoolClass->display_name} sinfi allaqachon faol emas.", 'warning');
         }
 
-        $summary = $this->schoolClassLifecycleService->disbandClass(
-            $schoolClass,
-            auth()->id(),
-        );
+        $summary = $this->schoolClassLifecycleService->disbandClass($schoolClass, auth()->id());
 
-        return redirect()
-            ->route('admin.school-classes.index')
-            ->with('success', "{$summary['class_name']} sinfi o'chirildi. {$summary['affected_users']} ta o'quvchi majburiy qayta sinf tanlashga yuborildi.")
-            ->with('toast_type', 'warning');
+        return $this->back(
+            'success',
+            "{$summary['class_name']} sinfi o'chirildi. {$summary['affected_users']} ta o'quvchi qayta sinf tanlashga yuborildi.",
+            'warning',
+        );
     }
 
-    /**
-     * Update the max_students (capacity) for a specific class.
-     */
-    public function updateCapacity(Request $request, SchoolClass $schoolClass): RedirectResponse
+    public function updateCapacity(UpdateSchoolClassCapacityRequest $request, SchoolClass $schoolClass): RedirectResponse
     {
-        if (! $request->user()?->canManageSystem()) {
-            abort(403);
-        }
+        $limit = $request->limit();
 
-        $validated = $request->validate([
-            'max_students' => ['nullable', 'integer', 'min:1', 'max:9999'],
-        ], [
-            'max_students.min' => 'Limit kamida 1 ta bo\'lishi kerak.',
-            'max_students.max' => 'Limit 9999 tadan oshmasligi kerak.',
-        ]);
-
-        $newLimit = isset($validated['max_students']) && $validated['max_students'] !== ''
-            ? (int) $validated['max_students']
-            : null;
-
-        $schoolClass->update(['max_students' => $newLimit]);
+        $schoolClass->update(['max_students' => $limit]);
         forget_school_grade_cache();
 
-        $limitText = $newLimit !== null ? "{$newLimit} ta" : 'cheksiz';
+        $limitText = $limit !== null ? "{$limit} ta" : 'cheksiz';
 
-        return redirect()
-            ->route('admin.school-classes.index')
-            ->with('success', "{$schoolClass->display_name} sinfi limiti: {$limitText}.")
-            ->with('toast_type', 'success');
+        return $this->back('success', "{$schoolClass->display_name} sinfi limiti: {$limitText}.");
     }
 
     public function promote(PromoteAcademicYearRequest $request): RedirectResponse
@@ -133,23 +154,28 @@ class AdminSchoolClassController extends Controller
                 actorId: auth()->id(),
             );
         } catch (LogicException $exception) {
-            return redirect()
-                ->route('admin.school-classes.index')
-                ->with('error', $exception->getMessage())
-                ->with('toast_type', 'warning');
+            return $this->back('error', $exception->getMessage(), 'warning');
         }
 
-        $prefix = $summary['dry_run'] ? '[DRY RUN] ' : '';
-        $newGrade1Msg = ($summary['new_first_grade_classes'] > 0)
+        $newFirstGrade = $summary['new_first_grade_classes'] > 0
             ? ", yangi 1-sinf: {$summary['new_first_grade_classes']} ta"
             : '';
 
+        $message = "Ko'tarildi: {$summary['promoted_classes']} ta sinf ({$summary['promoted_students']} ta o'quvchi), "
+            ."bitiruvchi: {$summary['graduated_classes']} ta sinf ({$summary['graduated_students']} ta o'quvchi){$newFirstGrade}.";
+
         return redirect()
             ->route('admin.school-classes.index')
-            ->with(
-                'success',
-                "{$prefix}Ko'tarildi: {$summary['promoted_classes']} ta sinf ({$summary['promoted_students']} ta o'quvchi), Bitiruvchi: {$summary['graduated_classes']} ta sinf ({$summary['graduated_students']} ta o'quvchi){$newGrade1Msg}."
-            )
-            ->with('toast_type', $summary['dry_run'] ? 'warning' : 'success');
+            ->with('success', ($summary['dry_run'] ? 'Sinov (hech narsa o\'zgarmadi): ' : '').$message)
+            ->with('toast_type', $summary['dry_run'] ? 'warning' : 'success')
+            ->with('promotion_summary', $summary);
+    }
+
+    private function back(string $key, string $message, string $toast = 'success'): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.school-classes.index')
+            ->with($key, $message)
+            ->with('toast_type', $toast);
     }
 }
