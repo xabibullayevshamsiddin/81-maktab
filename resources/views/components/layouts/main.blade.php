@@ -382,7 +382,6 @@
               <li><a class="nav-link {{ request()->routeIs('post*') ? 'active' : '' }}" @if(request()->routeIs('post*')) aria-current="page" @endif href="{{ route('post') }}">{{ __('public.layout.nav.posts') }}</a></li>
               <li><a class="nav-link {{ request()->routeIs('calendar') ? 'active' : '' }}" @if(request()->routeIs('calendar')) aria-current="page" @endif href="{{ route('calendar') }}">{{ __('public.layout.nav.calendar') }}</a></li>
               <li><a class="nav-link {{ request()->routeIs('teacher') || request()->routeIs('teacher.show') ? 'active' : '' }}" @if(request()->routeIs('teacher') || request()->routeIs('teacher.show')) aria-current="page" @endif href="{{ route('teacher') }}">{{ __('public.layout.nav.teachers') }}</a></li>
-              <li><a class="nav-link {{ request()->routeIs('guides.*') ? 'active' : '' }}" @if(request()->routeIs('guides.*')) aria-current="page" @endif href="{{ route('guides.index') }}">{{ __('public.layout.nav.guides') }}</a></li>
               <li class="mobile-theme-toggle-wrap">
                 <button class="theme-toggle js-theme-toggle" type="button" aria-label="{{ __('public.layout.dark_mode_toggle') }}" title="{{ __('public.layout.dark_mode_toggle') }}">
                   <i class="fa-solid fa-moon theme-toggle-light-icon"></i>
@@ -434,6 +433,10 @@
                       <a class="nav-dropdown-item {{ request()->routeIs('exam.*') ? 'active' : '' }}" href="{{ route('exam.index') }}">
                         <i class="fa-solid fa-graduation-cap"></i>
                         {{ __('public.layout.menu.exams') }}
+                      </a>
+                      <a class="nav-dropdown-item {{ request()->routeIs('guides.*') ? 'active' : '' }}" href="{{ route('guides.index') }}">
+                        <i class="fa-solid fa-circle-play"></i>
+                        {{ __('public.layout.nav.guides') }}
                       </a>
 		                      <a class="nav-dropdown-item {{ request()->routeIs('feature-requests.*') ? 'active' : '' }}" href="{{ route('feature-requests.index') }}">
 		                        <i class="fa-solid fa-lightbulb"></i>
