@@ -1,5 +1,11 @@
 # 81-maktab saytini yaxshilash
 
+## Maktab haqidagi 3D sahna (2026-12-03)
+- Mavjud SVG, effektlar, mobil cheklovlar va asset yig‘ilishini o‘rganish: complete.
+- Ko‘k-oq rangdagi bino, hovli, bayroq va sport maydonchasi bilan yangi 3D maket: in_progress.
+- Light/dark, mobil, boshqaruv, harakatni to‘xtatish va fallback tekshiruvi: pending.
+- Yo‘nalish: mavjud brend ichida sahnani to‘liq yangilash. DESIGN_VARIANCE 4, MOTION_INTENSITY 4, VISUAL_DENSITY 3; Laravel/Blade va mavjud shrift/ikonalar saqlanadi.
+
 ## Avtomatik AI tekshiruvi (2026-12-03)
 - Foydalanuvchi tanlovini olib tashlash, yuklashda tahlil va serverda qaror cheklovi: complete.
 - API xatosi, to‘g‘ridan-to‘g‘ri POST, UI va jonli upload testi: complete.
@@ -12,7 +18,7 @@
 - Ruxsatlar, takroriy to‘lov, xato holatlari va brauzer tekshiruvi: complete.
 
 ## Next Step
-Avtomatik AI oqimi tayyor va tekshirilgan. Git push va serverga chiqarishni foydalanuvchi o‘zi bajaradi.
+Yangi maktab 3D sahnasini yaratish, brauzerda tekshirish va tayyor assetlarni Git orqali chiqarishga tayyorlash. Pushni foydalanuvchi o‘zi bajaradi.
 
 ## Maqsad
 Mavjud sayt kodini va asosiy foydalanuvchi oqimlarini tekshirish, aniq topilgan muammolarni tuzatish, dizayn va foydalanish qulayligini yaxshilash hamda testlar bilan tasdiqlash.

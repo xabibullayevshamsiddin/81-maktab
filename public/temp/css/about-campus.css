@@ -1,0 +1,141 @@
+/* About-school hero. Keep the illustration in the school's blue/white palette. */
+.about-hero-v2 {
+  --campus-ink: #193651;
+  --campus-muted: #50687b;
+  --campus-control: rgba(255, 255, 255, .74);
+  --campus-edge: rgba(67, 103, 134, .2);
+  padding: 154px 0 64px;
+  min-height: 660px;
+  display: flex;
+  align-items: center;
+  overflow: clip;
+  background: radial-gradient(ellipse at 77% 49%, #d6e7ed 0, transparent 49%), #eaf0f4;
+}
+:root[data-theme='dark'] .about-hero-v2 {
+  --campus-ink: #e5f0fc;
+  --campus-muted: #a1b7cc;
+  --campus-control: rgba(24, 45, 65, .85);
+  --campus-edge: rgba(156, 185, 211, .24);
+  background: radial-gradient(ellipse at 77% 49%, #18394c 0, transparent 51%), #0c1b2e;
+}
+.about-hero-v2::before, .about-hero-v2::after { display: none; }
+.about-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 48px);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.about-hero-text { min-width: 0; position: relative; z-index: 1; }
+.about-hero-text .badge {
+  display: inline-flex;
+  padding: 7px 13px;
+  border: 1px solid var(--campus-edge);
+  border-radius: 8px;
+  color: var(--campus-ink);
+  background: var(--campus-control);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .035em;
+  margin-bottom: 22px;
+}
+.about-hero-text h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(32px, 3.6vw, 49px);
+  font-weight: 800;
+  line-height: 1.13;
+  letter-spacing: -.035em;
+  color: var(--campus-ink);
+  margin-bottom: 22px;
+  text-wrap: balance;
+}
+.about-hero-text h1 strong {
+  color: #236b9b;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  animation: none;
+}
+:root[data-theme='dark'] .about-hero-text h1 strong { color: #86c9ec; }
+.about-hero-text p { color: var(--campus-muted); font-size: 16px; line-height: 1.75; max-width: 540px; margin: 0 0 28px; }
+.about-hero-v2 .about-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 25px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: #226797;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 5px 14px rgba(26, 73, 106, .13);
+  transition: background .2s, transform .2s;
+}
+.about-hero-v2 .about-hero-cta:hover { background: #184f78; transform: translateY(-2px); }
+:root[data-theme='dark'] .about-hero-v2 .about-hero-cta { background: #91d0ee; color: #0e3048; }
+:root[data-theme='dark'] .about-hero-v2 .about-hero-cta:hover { background: #b2e0f5; }
+.school-campus { min-width: 0; margin: 0; position: relative; isolation: isolate; }
+.campus-viewport { position: relative; width: 100%; aspect-ratio: 1.2; touch-action: pan-y; border-radius: 24px; }
+.school-campus[data-state='ready'] .campus-viewport { cursor: grab; }
+.school-campus.is-dragging .campus-viewport { cursor: grabbing; }
+.campus-viewport::before {
+  content: ''; position: absolute; width: 74%; height: 19%; left: 15%; bottom: 13%;
+  border-radius: 50%; background: rgba(29, 66, 82, .16); filter: blur(22px); pointer-events: none;
+}
+:root[data-theme='dark'] .campus-viewport::before { background: rgba(0, 9, 19, .42); }
+.campus-poster, .campus-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; }
+.campus-poster { transition: opacity .2s; pointer-events: none; }
+.campus-canvas { opacity: 0; transition: opacity .25s; }
+.school-campus[data-state='ready'] .campus-poster { opacity: 0; }
+.school-campus[data-state='ready'] .campus-canvas { opacity: 1; }
+.campus-caption { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -6px 18px 0; padding-top: 16px; border-top: 1px solid var(--campus-edge); }
+.campus-caption-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.campus-caption-text strong { font-size: 15px; font-weight: 800; letter-spacing: .02em; color: var(--campus-ink); }
+.campus-caption-text span { font-size: 12px; color: var(--campus-muted); line-height: 1.45; }
+.campus-controls { display: flex; flex-shrink: 0; gap: 6px; }
+.campus-controls[hidden] { display: none; }
+.campus-help { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.campus-controls button {
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  border: 1px solid var(--campus-edge); border-radius: 11px; background: var(--campus-control);
+  color: var(--campus-ink); font-size: 12px; cursor: pointer;
+  transition: background .15s, transform .15s;
+}
+.campus-controls button:hover { background: #d8e9f2; transform: translateY(-1px); }
+:root[data-theme='dark'] .campus-controls button:hover { background: #25475e; }
+.campus-controls button:active { transform: scale(.96); }
+.campus-controls button:focus-visible, .campus-viewport:focus-visible, .about-hero-cta:focus-visible { outline: 3px solid #3989ba; outline-offset: 4px; }
+:root[data-theme='dark'] .campus-controls button:focus-visible, :root[data-theme='dark'] .campus-viewport:focus-visible { outline-color: #91d0ee; }
+@media (max-width: 1000px) {
+  .about-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  .about-hero-text h1 { font-size: 34px; }
+  .about-hero-text p { font-size: 15px; line-height: 1.65; }
+  .campus-caption { margin-inline: 0; }
+  .campus-controls { gap: 4px; }
+  .campus-controls button { width: 36px; height: 38px; }
+}
+@media (max-width: 767px) {
+  .about-hero-v2 { padding: 116px 0 40px; min-height: 0; }
+  .about-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 570px; }
+  .about-hero-v2 .about-hero-text { text-align: left; padding: 0; }
+  .about-hero-text .badge { font-size: 11px; margin-bottom: 16px; }
+  .about-hero-text h1 { font-size: clamp(30px, 6.2vw, 40px); margin-bottom: 16px; }
+  .about-hero-text p { margin-bottom: 20px; max-width: none; }
+  .about-hero-v2 .about-hero-cta { padding: 13px 20px; font-size: 14px; }
+  .school-campus { width: 100%; max-width: 530px; justify-self: center; }
+  .campus-viewport { aspect-ratio: 1.26; }
+  .campus-caption { margin: -8px 4px 0; padding-top: 12px; }
+  .campus-controls button { width: 40px; height: 42px; }
+}
+@media (max-width: 370px) {
+  .campus-caption { gap: 8px; }
+  .campus-controls { gap: 3px; }
+  .campus-controls button { width: 34px; }
+  .campus-caption-text span { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campus-poster, .campus-canvas, .campus-controls button, .about-hero-v2 .about-hero-cta { transition: none; }
+}

@@ -610,8 +610,9 @@
           }
           if (previewRoleEl) {
             var rl = escChatHtml(d.role_label || '');
+            var previewRoleClass = 'chat-user-preview-badge chat-user-preview-badge--base' + (d.is_admin ? ' chat-user-preview-badge--admin' : '');
             previewRoleEl.innerHTML = rl
-              ? '<span class="chat-user-preview-badge chat-user-preview-badge--base">' + rl + '</span>'
+              ? '<span class="' + previewRoleClass + '">' + rl + '</span>'
               : '';
           }
           if (previewAvatar) {
@@ -3095,7 +3096,8 @@ function refreshChatAvailability() {
         };
         var roleText = m.role_label || defaultRoleLabels[roleKey] || '';
         if (roleText) {
-          badge = '<span class="chat-msg-role-tag">' + escChatHtml(roleText) + '</span>';
+          var roleTagClass = 'chat-msg-role-tag' + (roleKey === 'admin' || roleKey === 'super_admin' ? ' chat-msg-role-tag--admin' : '');
+          badge = '<span class="' + roleTagClass + '">' + escChatHtml(roleText) + '</span>';
         }
       }
       if (m.donor_badge) {

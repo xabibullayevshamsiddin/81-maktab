@@ -234,7 +234,8 @@
       var defaultRoleLabels = { super_admin: 'Super Admin', admin: 'Admin', moderator: 'Moderator', editor: 'Editor' };
       var roleText = m.role_label || defaultRoleLabels[roleKey] || '';
       if (roleText) {
-        roleTagHtml = '<span class="chat-msg-role-tag">' + escHtml(roleText) + '</span>';
+        var roleTagClass = 'chat-msg-role-tag' + (roleKey === 'admin' || roleKey === 'super_admin' ? ' chat-msg-role-tag--admin' : '');
+        roleTagHtml = '<span class="' + roleTagClass + '">' + escHtml(roleText) + '</span>';
       }
     }
     var donorBadgeHtml = m.donor_badge ? '<span class="chat-msg-donor-badge">' + m.donor_badge + '</span>' : '';
