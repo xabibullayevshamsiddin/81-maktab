@@ -40,6 +40,7 @@ class AdminSettingsController extends Controller
         'teacher'          => 'O\'qituvchilar',
         'courses'          => 'Kurslar',
         'calendar'         => 'Taqvim',
+        'guides'           => "Qo'llanmalar",
         'contact'          => 'Aloqa',
         'about'            => 'Biz haqimizda',
         'search'           => 'Qidiruv',

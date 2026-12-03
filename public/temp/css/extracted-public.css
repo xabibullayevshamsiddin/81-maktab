@@ -56,6 +56,18 @@
   flex-shrink: 0;
 }
 
+/* Desktop: 8 ta menyu bandi (Qo'llanmalar bilan) bir qatorga sig'ishi uchun ixcham oraliq */
+@media (min-width: 1181px) {
+  #site-nav ul {
+    gap: 2px;
+  }
+
+  #site-nav .nav-link {
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+}
+
 /* Desktop til tanlagich — ixcham pill: nav yozuvlari eski oraliqlarida qolsin */
 @media (min-width: 1181px) {
   .login.desktop-header-tools .nav-dropdown--bomba-locale {

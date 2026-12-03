@@ -55,4 +55,29 @@ final class VideoEmbed
 
         return null;
     }
+
+    /**
+     * Ommaviy Telegram kanal posti (https://t.me/kanal/123) ni embed manziliga aylantirish.
+     * Yopiq kanal (t.me/c/...) postlarini joylab bo'lmaydi — null qaytadi.
+     *
+     * @return array{type: string, src: string, id: string|null}|null
+     */
+    public static function parseTelegram(?string $url): ?array
+    {
+        if ($url === null || trim($url) === '') {
+            return null;
+        }
+
+        if (! preg_match('~^(?:https?://)?(?:www\.)?(?:t\.me|telegram\.me)/(?:s/)?([A-Za-z][A-Za-z0-9_]{3,31})/(\d{1,10})(?:[/?#].*)?$~', trim($url), $m)) {
+            return null;
+        }
+
+        $post = $m[1].'/'.$m[2];
+
+        return [
+            'type' => 'telegram',
+            'src' => "https://t.me/{$post}?embed=1&mode=tme",
+            'id' => $post,
+        ];
+    }
 }
