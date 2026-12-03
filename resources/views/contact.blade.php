@@ -1,9 +1,9 @@
 @php
   $contactAddress = trim((string) \App\Models\SiteSetting::get('school_address'));
   $contactPhone = \App\Models\SiteSetting::get('school_phone') ?: '+99890-958-00-67';
-  $contactEmail = trim((string) \App\Models\SiteSetting::get('school_email'));
+  $contactEmail = school_email();
 @endphp
-<x-layouts.main :title="__('public.contact.page_title')">
+<x-layouts.main :title="__('public.contact.page_title')" :description="__('public.seo.contact')">
   <section class="news-hero news-hero-v2" id="home">
     <div class="container">
       <div class="news-hero-grid prime-reveal">

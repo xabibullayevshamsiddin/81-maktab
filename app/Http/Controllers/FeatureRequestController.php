@@ -71,7 +71,7 @@ class FeatureRequestController extends Controller
             'description' => ['nullable', 'string', 'max:3000'],
         ]);
 
-        FeatureRequest::query()->create([
+        $feature = FeatureRequest::query()->create([
             'user_id' => $request->user()->id,
             'title' => sanitize_plain_text($validated['title']),
             'description' => isset($validated['description'])
@@ -79,6 +79,17 @@ class FeatureRequestController extends Controller
                 : null,
             'is_active' => true,
             'status' => FeatureRequest::STATUS_PENDING,
+        ]);
+
+        $e = [\App\Services\TelegramNotifier::class, 'e'];
+        app(\App\Services\TelegramNotifier::class)->admins(implode("\n", array_filter([
+            '💡 <b>Yangi taklif</b>',
+            '',
+            '👤 '.$e($request->user()->name),
+            '📌 <b>'.$e($feature->title).'</b>',
+            $feature->description ? $e(\Illuminate\Support\Str::limit((string) $feature->description, 500)) : null,
+        ], fn ($line) => $line !== null)), [
+            'Takliflar' => route('feature-requests.index'),
         ]);
 
         return redirect()
@@ -170,6 +181,26 @@ class FeatureRequestController extends Controller
                 ? now()
                 : $featureRequest->announced_at,
         ]);
+
+        if ($featureRequest->wasChanged('status')) {
+            $labels = [
+                FeatureRequest::STATUS_PENDING => '⏳ ko\'rib chiqilmoqda',
+                FeatureRequest::STATUS_PLANNED => '🗓 rejaga kiritildi',
+                FeatureRequest::STATUS_IN_PROGRESS => '🛠 ustida ishlanmoqda',
+                FeatureRequest::STATUS_DONE => '✅ amalga oshirildi',
+                FeatureRequest::STATUS_REJECTED => '❌ rad etildi',
+            ];
+            $e = [\App\Services\TelegramNotifier::class, 'e'];
+            app(\App\Services\TelegramNotifier::class)->user($featureRequest->user, implode("\n", array_filter([
+                '💡 <b>Taklifingiz holati yangilandi</b>',
+                '',
+                '📌 '.$e($featureRequest->title),
+                '📍 <b>Holat:</b> '.($labels[$newStatus] ?? $e($newStatus)),
+                $featureRequest->admin_note ? '📝 <b>Admin izohi:</b> '.$e($featureRequest->admin_note) : null,
+            ], fn ($line) => $line !== null)), [
+                'Takliflar' => route('feature-requests.index'),
+            ]);
+        }
 
         return back()->with('success', 'Taklif statusi yangilandi.');
     }

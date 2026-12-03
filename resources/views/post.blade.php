@@ -1,4 +1,4 @@
-<x-layouts.main title="{{ __('public.posts.page_title') }}">
+<x-layouts.main title="{{ __('public.posts.page_title') }}" :description="__('public.seo.posts')">
   @php
     $f = $filter ?? 'all';
     $filterOptions = [

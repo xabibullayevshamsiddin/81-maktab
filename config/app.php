@@ -19,6 +19,12 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+    | Saytda ko'rsatiladigan aloqa email'i. Admin panel → Sozlamalar → "school_email" to'ldirilsa,
+    | o'sha ishlatiladi; bo'sh bo'lsa shu qiymat. Xatlar Cloudflare Email Routing orqali yo'naltiriladi.
+    */
+    'school_email' => env('SCHOOL_EMAIL', 'info@81-school.uz'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------

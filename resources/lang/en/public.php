@@ -1089,4 +1089,14 @@ return [
         'team_section_desc' => 'Open a live room and display the 6-digit PIN on the classroom screen — students join from their phones and compete in real time.',
         'team_open_room' => 'Open live room',
     ],
+    'seo' => [
+        'home_title' => 'School No. 81 (81-IDUM) — Tashkent, Uchtepa',
+        'home_description' => 'Specialized State School No. 81 (81-IDUM), Uchtepa district, Tashkent: school news, teachers, courses, online exams and contacts.',
+        'about' => 'About Specialized State School No. 81: history, study programs, the team and school life. Uchtepa district, Tashkent.',
+        'courses' => 'Courses and clubs at School No. 81: duration, price and details. Enroll online on the website.',
+        'teachers' => 'Teachers of School No. 81: subject, experience and contact details. Meet our teachers.',
+        'contact' => 'Contact School No. 81: address, phone, email and map. Send your questions and suggestions.',
+        'posts' => 'School No. 81 news: events, achievements, announcements and the latest from school life.',
+        'calendar' => 'School No. 81 events calendar: exams, holidays and important dates.',
+    ],
 ];

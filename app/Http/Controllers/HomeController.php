@@ -84,8 +84,10 @@ class HomeController extends Controller
             }
         }
 
-        SEOMeta::setTitle('Bosh sahifa');
-        SEOMeta::setDescription('81-IDUM maktab sayti — yangiliklar, o\'qituvchilar, kurslar va imtihonlar.');
+        SEOMeta::setTitle(__('public.seo.home_title'), false);
+        SEOMeta::setDescription(__('public.seo.home_description'));
+        OpenGraph::setTitle(__('public.seo.home_title'));
+        OpenGraph::setDescription(__('public.seo.home_description'));
         OpenGraph::setUrl(route('home'));
 
         return response()
@@ -226,7 +228,22 @@ class HomeController extends Controller
             }
         }
 
-        ContactMessage::query()->create($data);
+        $contact = ContactMessage::query()->create($data);
+
+        $notifier = app(\App\Services\TelegramNotifier::class);
+        $e = [\App\Services\TelegramNotifier::class, 'e'];
+        $notifier->staff(\App\Services\TelegramNotifier::INBOX, implode("\n", array_filter([
+            '✉️ <b>Yangi murojaat (Aloqa)</b>',
+            '',
+            '👤 <b>Kimdan:</b> '.$e($contact->name ?: ($user?->name ?? '—')),
+            ($contact->phone ?: $user?->phone) ? '📞 <b>Telefon:</b> '.$e($contact->phone ?: $user?->phone) : null,
+            $contact->note ? '🏷 '.$e($contact->note) : null,
+            '',
+            $e(\Illuminate\Support\Str::limit((string) $contact->message, 600)),
+            $contact->image_path ? "\n🖼 Rasm biriktirilgan" : null,
+        ], fn ($line) => $line !== null)), [
+            'Xabarni ochish' => route('admin.contact-messages.show', $contact),
+        ]);
 
         $msg = 'Xabaringiz qabul qilindi. Tez orada siz bilan bog‘lanamiz.';
 

@@ -187,7 +187,7 @@ class PublicPostController extends Controller
         OpenGraph::setUrl(route('post.show', $post));
         OpenGraph::setTitle($postTitle);
         if ($post->image) {
-            OpenGraph::addImage(app_storage_asset($post->image));
+            OpenGraph::addImage(seo_absolute_url(app_storage_asset($post->image)));
         }
 
         return response()

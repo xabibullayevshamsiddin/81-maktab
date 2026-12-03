@@ -23,7 +23,7 @@ class TelegramApprovalTest extends TestCase
             Role::query()->firstOrCreate(['name' => $role['name']], $role);
         }
 
-        config(['telegram.webhook_secret' => 'test-secret']);
+        config(['telegram.webhook_secret' => 'test-secret', 'telegram.bot_token' => 'test-bot-token']);
 
         Http::fake([
             'api.telegram.org/*' => Http::response(['ok' => true, 'result' => true]),

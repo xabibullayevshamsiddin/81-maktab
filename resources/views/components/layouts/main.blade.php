@@ -1,13 +1,51 @@
-@props(['title' => '81-IDUM'])
+@props(['title' => '81-IDUM', 'description' => null])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <title>{{ $title }}</title>
-    {!! \Artesaos\SEOTools\Facades\SEOMeta::generate() !!}
-    {!! \Artesaos\SEOTools\Facades\OpenGraph::generate() !!}
+    @php
+      // Bitta <title>: kontroller SEOMeta::setTitle() bergan bo'lsa o'sha, aks holda sahifa sarlavhasi.
+      $seoMeta = \Artesaos\SEOTools\Facades\SEOMeta::class;
+      $seoTitle = $seoMeta::getTitle() !== $seoMeta::getDefaultTitle() ? $seoMeta::getTitle() : $title;
+      if (filled($description)) {
+          $seoMeta::setDescription($description);
+      }
+      $seoDescription = (string) $seoMeta::getDescription();
+      $seoCanonical = (string) $seoMeta::getCanonical();
+      $ogHtml = \Artesaos\SEOTools\Facades\OpenGraph::generate();
+      $defaultShareImage = seo_absolute_url('temp/img/og-image.jpg');
+      $ogHasImage = str_contains($ogHtml, 'og:image');
+      $shareImage = preg_match('/property="og:image"\s+content="([^"]+)"/', $ogHtml, $imageMatch) ? seo_absolute_url(html_entity_decode($imageMatch[1])) : $defaultShareImage;
+      $ogLocale = ['uz' => 'uz_UZ', 'ru' => 'ru_RU', 'en' => 'en_US'][app()->getLocale()] ?? 'uz_UZ';
+    @endphp
+    <title>{{ $seoTitle }}</title>
+    {!! preg_replace('#<title\b[^>]*>.*?</title>\s*#s', '', \Artesaos\SEOTools\Facades\SEOMeta::generate()) !!}
+    {!! $ogHtml !!}
+    @unless (str_contains($ogHtml, 'og:title'))
+      <meta property="og:title" content="{{ $seoTitle }}" />
+    @endunless
+    @unless (str_contains($ogHtml, 'og:description'))
+      <meta property="og:description" content="{!! $seoDescription !!}" />
+    @endunless
+    @unless (str_contains($ogHtml, 'og:url'))
+      <meta property="og:url" content="{!! $seoCanonical !!}" />
+    @endunless
+    @unless ($ogHasImage)
+      <meta property="og:image" content="{{ $defaultShareImage }}" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content="{{ __('public.layout.logo_alt') }}" />
+    @endunless
+    <meta property="og:locale" content="{{ $ogLocale }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{ $seoTitle }}" />
+    <meta name="twitter:description" content="{!! $seoDescription !!}" />
+    <meta name="twitter:image" content="{{ $shareImage }}" />
+    @if (request()->routeIs('home'))
+      @include('partials.structured-data')
+    @endif
     @stack('seo')
     <link rel="dns-prefetch" href="//cdnjs.cloudflare.com" />
     <link rel="dns-prefetch" href="//fonts.googleapis.com" />
@@ -761,7 +799,7 @@
               $fb = \App\Models\SiteSetting::get('social_facebook') ?: 'https://www.facebook.com/groups/751099325082714';
               $yt = \App\Models\SiteSetting::get('social_youtube') ?: 'https://www.youtube.com/@81-idum';
               $schoolPhone = \App\Models\SiteSetting::get('school_phone') ?: '+99890-958-00-67';
-              $schoolEmail = trim((string) \App\Models\SiteSetting::get('school_email'));
+              $schoolEmail = school_email();
               $schoolAddress = \App\Models\SiteSetting::get('school_address') ?: __('public.layout.address');
             @endphp
             <a href="{{ $tg }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Telegram" title="Telegram"><i class="fa-brands fa-telegram"></i></a>

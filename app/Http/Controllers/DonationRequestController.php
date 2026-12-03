@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DonationRequest;
 use App\Models\User;
 use App\Services\Donations\DonationCheckout;
+use App\Services\Donations\DonationTelegram;
 use App\Services\Donations\ReceiptAnalyzer;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -68,6 +69,8 @@ class DonationRequestController extends Controller
         } catch (ValidationException $e) {
             // An admin may have already claimed the same request for analysis.
         }
+
+        app(DonationTelegram::class)->submitted($submission);
 
         return redirect()->route('donation.requests.show', $submission)->with('success', __('donations.submitted'));
     }

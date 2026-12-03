@@ -5,6 +5,43 @@
   $postCategory = localized_model_value($post->category, 'name');
 @endphp
 <x-layouts.main title="81-IDUM | {{ $postTitle }}">
+  @push('seo')
+    @php
+      $articleUrl = route('post.show', $post);
+      $articleImage = $post->image ? seo_absolute_url(app_storage_asset($post->image)) : seo_absolute_url('temp/img/og-image.jpg');
+      $articleSchema = [
+          '@context' => 'https://schema.org',
+          '@graph' => [
+              array_filter([
+                  '@type' => 'NewsArticle',
+                  'headline' => \Illuminate\Support\Str::limit($postTitle, 110, ''),
+                  'description' => \Illuminate\Support\Str::limit(strip_tags($postShort), 200),
+                  'image' => [$articleImage],
+                  'datePublished' => optional($post->created_at)->toIso8601String(),
+                  'dateModified' => optional($post->updated_at)->toIso8601String(),
+                  'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $articleUrl],
+                  'articleSection' => $postCategory ?: null,
+                  'inLanguage' => app()->getLocale(),
+                  'author' => ['@type' => 'Organization', 'name' => '81-IDUM', 'url' => url('/')],
+                  'publisher' => [
+                      '@type' => 'Organization',
+                      'name' => '81-IDUM',
+                      'logo' => ['@type' => 'ImageObject', 'url' => seo_absolute_url('temp/img/photo_2026-02-06_11-05-24-2.jpg')],
+                  ],
+              ], fn ($value) => $value !== null && $value !== ''),
+              [
+                  '@type' => 'BreadcrumbList',
+                  'itemListElement' => [
+                      ['@type' => 'ListItem', 'position' => 1, 'name' => '81-IDUM', 'item' => url('/')],
+                      ['@type' => 'ListItem', 'position' => 2, 'name' => __('public.posts.page_title'), 'item' => route('post')],
+                      ['@type' => 'ListItem', 'position' => 3, 'name' => $postTitle, 'item' => $articleUrl],
+                  ],
+              ],
+          ],
+      ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($articleSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+  @endpush
   @push('page_styles')
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/post-embed.css') }}?v={{ app_asset_version('temp/css/post-embed.css') }}" />
   @endpush
