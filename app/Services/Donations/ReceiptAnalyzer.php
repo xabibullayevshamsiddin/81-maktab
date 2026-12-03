@@ -3,7 +3,6 @@
 namespace App\Services\Donations;
 
 use App\Models\DonationRequest;
-use App\Models\SiteSetting;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
@@ -16,15 +15,11 @@ class ReceiptAnalyzer
 {
     public function enabled(): bool
     {
-        return SiteSetting::get('donation_receipt_ai_enabled', '0') === '1'
-            && filled(config('donations.ai_key'));
+        return filled(config('donations.ai_key'));
     }
 
     public function analyze(DonationRequest $submission): bool
     {
-        if (! $submission->ai_consent || ! $this->enabled()) {
-            throw ValidationException::withMessages(['ai' => 'AI uchun foydalanuvchi roziligi va sozlangan Gemini xizmati kerak.']);
-        }
         $attempt = (string) Str::uuid();
         $claimed = DonationRequest::whereKey($submission->id)->where('status', DonationRequest::PENDING)
             ->where(function ($q) {
@@ -35,6 +30,9 @@ class ReceiptAnalyzer
         }
 
         try {
+            if (! $this->enabled()) {
+                throw new \RuntimeException('Receipt AI is not configured');
+            }
             $model = config('donations.ai_model');
             if (! is_string($model) || ! preg_match('/\A[a-zA-Z0-9._-]+\z/', $model)) {
                 throw new \RuntimeException('Invalid model');
@@ -91,7 +89,7 @@ class ReceiptAnalyzer
 
             return true;
         } catch (\Throwable $e) {
-            // Never log provider bodies, API keys or receipt contents; review can continue manually.
+            // Keep the receipt pending for retry. Never log keys, receipts or provider bodies.
             Log::warning('donation.receipt_analysis_failed', [
                 'request_id' => $submission->id,
                 'category' => class_basename($e),

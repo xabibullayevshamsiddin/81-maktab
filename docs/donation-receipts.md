@@ -1,16 +1,16 @@
 # Chek orqali donat
 
-Foydalanuvchi tarif va muddatni tanlaydi, saytdagi karta rekvizitlariga to‘laydi va JPG, PNG, WebP yoki PDF chek yuboradi. Ariza pending holatida qoladi. Admin bankdagi tushumni tekshiradi, summa, operatsiya raqami va Toshkent vaqtidagi to‘lov sanasini kiritadi. Tasdiqlash donor huquqini bir marta beradi; rad etish sababi foydalanuvchiga ko‘rinadi.
+Foydalanuvchi tarif va muddatni tanlaydi, saytdagi karta rekvizitlariga to‘laydi va JPG, PNG, WebP yoki PDF chek yuboradi. Chek saqlangach Gemini AI avtomatik tahlil qiladi; foydalanuvchi tekshiruvni o‘chira olmaydi. Ariza pending holatida qoladi. AI natijasi tayyor bo‘lgach admin bankdagi tushumni tekshiradi, summa, operatsiya raqami va Toshkent vaqtidagi to‘lov sanasini kiritadi. Tasdiqlash donor huquqini bir marta beradi; rad etish sababi foydalanuvchiga ko‘rinadi.
 
 ## Ishga tushirish
 
 1. Odatdagi deploy bilan kodni chiqaring va **php artisan migrate --force** bajaring.
 2. **php artisan optimize:clear** bilan eski route/config/view keshlarini yangilang. Deploy jarayoningiz ishlatsa, keyin config:cache, route:cache, view:cache ni bajaring.
 3. Super admin sifatida /admin/donation-settings sahifasida karta raqami, karta egasi va bank nomini kiriting, **Chek orqali donat qabul qilish** ni yoqing. Rekvizitlar kodga yozilmagan; ular yo‘q bo‘lsa to‘lov formasi ochilmaydi.
-4. AI kerak bo‘lsa server muhitida DONATION_RECEIPT_AI_KEY va DONATION_RECEIPT_AI_MODEL ni sozlang. Ular bo‘lmasa mavjud GEMINI_API_KEY va GEMINI_MODEL ishlatiladi. Model rasm/PDF va structured output qo‘llaydigan Gemini modeli bo‘lishi kerak. Sozlamalarda AI tahlilini yoqing.
+4. Avtomatik AI tekshiruvi uchun server muhitida DONATION_RECEIPT_AI_KEY va DONATION_RECEIPT_AI_MODEL ni sozlang. Ular bo‘lmasa mavjud GEMINI_API_KEY va GEMINI_MODEL ishlatiladi. Model rasm/PDF va structured output qo‘llaydigan Gemini modeli bo‘lishi kerak. AI doim yoqilgan; alohida checkbox yo‘q. Kalit bo‘lmasa yangi to‘lov rekvizitlari ochilmaydi, oldin ochilgan haqiqiy shakldagi cheklar esa yo‘qotilmasdan qabul qilinadi.
 5. /admin/donation-requests orqali arizalarni tekshiring. Buni admin va super_admin rollari bajaradi. O‘z arizasiga qaror berish taqiqlangan.
 
-PHP upload_max_filesize kamida 5M, post_max_size undan katta bo‘lsin. Hostingning so‘rov hajmi limiti ham amal qiladi (masalan serverless platformalarda kichikroq bo‘lishi mumkin); config/donations.php dagi receipt_max_kb ni shu limitga moslang. AI so‘rovi 30 soniyagacha davom etishi mumkin; platforma request timeouti bunga yetishi kerak. Navbat worker talab qilinmaydi.
+PHP upload_max_filesize kamida 5M, post_max_size undan katta bo‘lsin. Hostingning so‘rov hajmi limiti ham amal qiladi (masalan serverless platformalarda kichikroq bo‘lishi mumkin); config/donations.php dagi receipt_max_kb ni shu limitga moslang. Yuklash so‘rovi chekni bazada saqlagach, DB tranzaksiyasidan tashqarida AI tahlilini kutadi. AI so‘rovi 30 soniyagacha davom etishi mumkin; platforma request timeouti upload va tahlil uchun yetishi kerak. Navbat worker talab qilinmaydi.
 
 ## Ma’lumot va ruxsatlar
 
@@ -24,15 +24,17 @@ PHP upload_max_filesize kamida 5M, post_max_size undan katta bo‘lsin. Hostingn
 
 ## AI qanday ishlaydi
 
-Foydalanuvchi alohida, ixtiyoriy rozilik beradi. Admin **AI bilan tahlil qilish** tugmasini bosgandagina chek Google Gemini APIga yuboriladi. Roziliksiz yoki API sozlanmagan holatda qo‘lda ko‘rib chiqish ishlaydi.
+Yuklash shaklida chek Google Gemini orqali avtomatik tahlil qilinishi ochiq yozilgan. Foydalanuvchi AI tekshiruvini tanlamaydi. Yuklash POST so‘rovi saqlangan chekni avtomatik tahlil qiladi. Eski ai_consent/ai_consented_at ustunlari tarix uchun saqlangan, yangi oqim ularga bog‘liq emas va ularni majburan true qilib yozmaydi. Eski donation_receipt_ai_enabled sozlamasi ham tekshiruvni o‘chirmaydi.
+
+Admin tasdiqlash va rad etish amallari faqat ai_status=completed va tahlil natijasi mavjud bo‘lganda ishlaydi. Cheklov sahifada ham, tranzaksiyadagi server tekshiruvida ham bor; to‘g‘ridan-to‘g‘ri POST bilan chetlab o‘tib bo‘lmaydi. Avvalgi tahlilsiz arizalar uchun admin **Qayta tahlil qilish** orqali natija oladi, undan keyin qaror beradi.
 
 AI chekda yozilgan summa, valyuta, oluvchi ismi, karta oxirgi 4 raqami, vaqt, operatsiya raqami va holatini ajratadi. Chek ichidagi buyruqlar ishonchsiz kirish sifatida ko‘riladi; javob qat’iy schema va server validatsiyasidan o‘tadi. Xom AI javobi va chek API loglariga yozilmaydi.
 
 **Tekshiruv xavfi** qoidalarga asoslangan 0–100 ball: summa/karta farqi, eski yoki kelajakdagi sana, muvaffaqiyatsiz holat, o‘qilmagan maydonlar va takroriy reference baholanadi. Bu kalibrlangan firibgarlik ehtimoli, bank tasdig‘i yoki chek haqiqiyligi kafolati emas. AI haqiqiy karta egasini bankdan topa olmaydi. Hech qanday AI natijasi avtomatik donor huquqini bermaydi.
 
-API xatosi, vaqt tugashi yoki yaroqsiz JSON bo‘lsa ariza pending holatida qoladi, AI holati failed bo‘ladi va xavf balli ko‘rsatilmaydi. Admin qayta tahlil qiladi yoki bankdan tekshirib qo‘lda qaror beradi.
+API xatosi, vaqt tugashi yoki yaroqsiz JSON bo‘lsa ariza pending holatida qoladi, AI holati failed bo‘ladi va xavf balli ko‘rsatilmaydi. Chek qayta yuklanishi yoki yana to‘lov qilinishi shart emas. Admin **Qayta tahlil qilish** tugmasi bilan urinadi; tahlil muvaffaqiyatli tugamaguncha qaror berish yopiq.
 
-Xatolar logda donation.receipt_analysis_failed nomi bilan faqat ariza IDsi, xato turi va HTTP kodi orqali qayd etiladi. API kaliti, chek va tashqi xizmat javobining mazmuni logga yozilmaydi. 503 bo‘lsa keyin qayta urinib ko‘ring; 401/403 bo‘lsa serverdagi kalit va ruxsatlarni tekshiring. Xizmat mavjud bo‘lmasa ham admin bank tekshiruvini davom ettirishi mumkin.
+Xatolar logda donation.receipt_analysis_failed nomi bilan faqat ariza IDsi, xato turi va HTTP kodi orqali qayd etiladi. API kaliti, chek va tashqi xizmat javobining mazmuni logga yozilmaydi. 503 bo‘lsa keyin qayta urinib ko‘ring; 401/403 bo‘lsa serverdagi kalit va ruxsatlarni tekshiring. Xizmat tiklanmaguncha ariza saqlanadi va qaror kutadi.
 
 API shartnomasi: [Gemini generateContent](https://aistudio.google.com/api-reference/generate-content), [structured output](https://aistudio.google.com/docs/structured-output).
 
@@ -40,6 +42,8 @@ API shartnomasi: [Gemini generateContent](https://aistudio.google.com/api-refere
 
 **php vendor/bin/phpunit tests/Feature/DonationReceiptTest.php**
 
-Testlar haqiqiy bank yoki AI xizmatiga ulanmaydi; Gemini javoblari test uchun beriladi. Ruxsatlar, maxfiylik, narxni o‘zgartirish, fayl turi/hajmi, bir chekni qayta yuborish, bank reference dublikati, takroriy tasdiqlash, tarif muddatlari, AI roziligi/xatosi va eski kalit yo‘llari tekshiriladi.
+Testlar haqiqiy bank yoki AI xizmatiga ulanmaydi; Gemini javoblari test uchun beriladi. Ruxsatlar, maxfiylik, narxni o‘zgartirish, fayl turi/hajmi, bir chekni qayta yuborish, bank reference dublikati, takroriy tasdiqlash, tarif muddatlari, avtomatik AI, xato/qayta urinish, AI tugamasdan qaror berishni bloklash va eski kalit yo‘llari tekshiriladi.
 
-2026-12-02: 17 donat testi (175 assertion) o‘tdi. Brauzerda sun’iy chek bilan yuborish, admin tasdiqlashi, donor muddati va mobil/light/dark ko‘rinish tekshirildi. Jonli Gemini ikki marta HTTP 503 qaytargani sabab real tahlilning muvaffaqiyatli javobi ushbu sinovda tasdiqlanmadi; xizmat xatosida qo‘lda tasdiqlash ishladi. Sinov ma’lumotlari faqat alohida lokal SQLite bazasida.
+2026-12-02 dastlabki versiyada: 17 donat testi (175 assertion) o‘tdi. Brauzerda sun’iy chek bilan yuborish, admin tasdiqlashi, donor muddati va mobil/light/dark ko‘rinish tekshirildi. Bu versiyadagi AI xatosida qo‘lda tasdiqlash imkoniyati yangi majburiy AI oqimida olib tashlangan.
+
+2026-12-03: jonli Gemini bilan yangi sun’iy chek tahlili muvaffaqiyatli yakunlandi. Admin panelida 15 000 UZS, oluvchi, karta oxirgi 4 raqami, to‘lov sanasi va operatsiya raqami to‘g‘ri ko‘rindi; mos maydonlar uchun xavf 0/100 chiqdi. AI natijasidan keyin ariza pending holatida qoldi. Barcha sinov ma’lumotlari faqat alohida lokal SQLite bazasida; haqiqiy bank to‘lovi bajarilmadi.

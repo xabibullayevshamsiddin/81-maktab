@@ -17,7 +17,7 @@
                     @if($submission->donation)<div><dt>{{ __('donations.expires') }}</dt><dd>{{ $submission->donation->expires_at?->timezone('Asia/Tashkent')->format('d.m.Y H:i') }}</dd></div>@endif
                 </dl>
                 @if($submission->review_note)<div class="dr-notice"><strong>{{ __('donations.note') }}</strong><p class="dr-preserve">{{ $submission->review_note }}</p></div>@endif
-                <p class="dr-muted dr-small">{{ $submission->ai_status === 'completed' ? __('donations.ai_completed') : ($submission->ai_consent ? __('donations.ai_ready') : __('donations.manual')) }}</p>
+                <p class="dr-muted dr-small">{{ $submission->ai_status === 'completed' ? __('donations.ai_completed') : ($submission->ai_status === 'failed' ? __('donations.ai_failed') : __('donations.ai_ready')) }}</p>
                 @if($submission->status === 'pending')
                     <a href="{{ route('donation.requests.show', $submission) }}" class="dr-button dr-button-secondary">{{ __('donations.refresh') }}</a>
                 @elseif($submission->status === 'rejected')

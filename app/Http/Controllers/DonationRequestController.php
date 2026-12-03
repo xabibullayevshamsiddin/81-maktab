@@ -25,7 +25,6 @@ class DonationRequestController extends Controller
         $data = $request->validate([
             'quote' => 'required|string|max:8192',
             'receipt' => 'required|file|mimetypes:image/jpeg,image/png,image/webp,application/pdf|max:'.config('donations.receipt_max_kb'),
-            'ai_consent' => 'sometimes|boolean',
         ]);
         $quote = $checkout->readQuote($request->user(), $data['quote']);
         $file = $request->file('receipt');
@@ -36,13 +35,12 @@ class DonationRequestController extends Controller
         }
 
         try {
-            $submission = DB::transaction(function () use ($request, $checkout, $analyzer, $quote, $file, $bytes, $hash) {
+            $submission = DB::transaction(function () use ($request, $checkout, $quote, $file, $bytes, $hash) {
                 $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
                 $checkout->ensureRankAllowed($user, $quote['rank']);
                 if (DonationRequest::where('pending_user_id', $user->id)->exists()) {
                     throw ValidationException::withMessages(['receipt' => __('donations.pending_exists')]);
                 }
-                $consent = $analyzer->enabled() && $request->boolean('ai_consent');
                 $destination = $quote['destination'];
                 unset($destination['card']);
 
@@ -52,9 +50,8 @@ class DonationRequestController extends Controller
                     'duration_days' => $quote['duration_days'], 'amount' => $quote['amount'],
                     'destination' => $destination, 'receipt_hash' => $hash,
                     'receipt_content' => base64_encode($bytes), 'receipt_mime' => $file->getMimeType(),
-                    'receipt_size' => strlen($bytes), 'ai_consent' => $consent,
-                    'ai_consented_at' => $consent ? now() : null,
-                    'ai_status' => $consent ? 'ready' : 'not_requested',
+                    'receipt_size' => strlen($bytes),
+                    'ai_status' => 'ready',
                 ]);
             }, 3);
         } catch (QueryException $e) {
@@ -62,6 +59,14 @@ class DonationRequestController extends Controller
                 throw ValidationException::withMessages(['receipt' => __('donations.duplicate_or_pending')]);
             }
             throw $e;
+        }
+
+        // Persist first: an AI outage must not lose a receipt for an already-paid transfer.
+        // Analysis runs before returning to the user, without holding database locks.
+        try {
+            $analyzer->analyze($submission);
+        } catch (ValidationException $e) {
+            // An admin may have already claimed the same request for analysis.
         }
 
         return redirect()->route('donation.requests.show', $submission)->with('success', __('donations.submitted'));

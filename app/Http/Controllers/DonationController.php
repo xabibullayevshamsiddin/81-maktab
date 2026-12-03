@@ -131,7 +131,7 @@ class DonationController extends Controller
 
         $durationConfig = Donation::DURATIONS()[$duration];
         $totalPrice = Donation::priceForDuration($rank, $duration);
-        $destination = $checkout->destination();
+        $destination = $analyzer->enabled() ? $checkout->destination() : null;
         $quote = $destination ? $checkout->quote($request->user(), $rank, $duration, $destination) : null;
         if (is_string($request->old('quote'))) {
             try {
@@ -154,7 +154,6 @@ class DonationController extends Controller
             "totalPrice" => $totalPrice,
             "destination" => $destination,
             "quote" => $quote,
-            "aiEnabled" => $analyzer->enabled(),
         ]);
     }
 }

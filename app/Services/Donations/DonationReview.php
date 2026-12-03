@@ -24,6 +24,9 @@ class DonationReview
                 if ($submission->status !== DonationRequest::PENDING) {
                     throw ValidationException::withMessages(['decision' => 'Bu ariza allaqachon ko‘rib chiqilgan.']);
                 }
+                if ($submission->ai_status !== 'completed' || ! $submission->ai_result) {
+                    throw ValidationException::withMessages(['ai' => 'Admin qaroridan oldin AI tahlili yakunlanishi kerak. Tahlilni qayta ishga tushiring.']);
+                }
 
                 $values = [
                     'status' => $data['decision'] === 'approve' ? DonationRequest::APPROVED : DonationRequest::REJECTED,

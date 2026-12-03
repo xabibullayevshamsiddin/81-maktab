@@ -20,7 +20,7 @@
                         <td>{{ $submission->user?->name ?? 'O‘chirilgan foydalanuvchi' }}</td>
                         <td><strong>{{ \App\Models\Donation::configForRank($submission->rank)['label'] }}</strong> · {{ $submission->duration_days }} kun<br>{{ number_format($submission->amount, 0, '.', ' ') }} UZS</td>
                         <td><span class="dr-status dr-status-{{ $submission->status }}">{{ __('donations.'.$submission->status) }}</span></td>
-                        <td>{{ $submission->ai_status === 'completed' ? $submission->risk_score.' / 100' : '—' }}<br><span class="dr-small dr-muted">{{ ['not_requested' => 'Qo‘lda tekshirish', 'ready' => 'Tahlilga tayyor', 'analyzing' => 'Tahlil ketmoqda', 'completed' => 'Tahlil tayyor', 'failed' => 'Tahlil olinmadi'][$submission->ai_status] ?? '' }}</span></td>
+                        <td>{{ $submission->ai_status === 'completed' ? $submission->risk_score.' / 100' : '—' }}<br><span class="dr-small dr-muted">{{ ['not_requested' => 'Tahlil kutilmoqda', 'ready' => 'Tahlil kutilmoqda', 'analyzing' => 'Tahlil ketmoqda', 'completed' => 'Tahlil tayyor', 'failed' => 'Qayta tahlil kerak'][$submission->ai_status] ?? '' }}</span></td>
                         <td><a class="dr-text-link" href="{{ route('admin.donation-requests.show', $submission) }}" aria-label="#{{ $submission->id }} arizani ko‘rib chiqish">Ko‘rib chiqish →</a></td>
                     </tr>
                 @empty

@@ -8,7 +8,7 @@
 - Tasdiq tranzaksiyada, bir martalik; chek hash va tasdiqlangan bank operatsiyasi raqami takrorini cheklash.
 - Yangi to‘lov pastroq tarif orqali yuqori tarifni arzon uzaytira olmaydi.
 - Brauzerda alohida SQLite bazasi va sun’iy chek bilan to‘liq yuborish → tasdiqlash → donor muddati oqimi tekshirildi. 390px mobil hamda desktop light/dark ko‘rinishlari tekshirildi.
-- Jonli Gemini sinovining ikkala urinishida HTTP 503 qaytdi; real ekstraksiya natijasi shu muhitda tasdiqlanmadi. Xato arizani yo‘qotmadi va bankni qo‘lda tekshirish oqimini to‘xtatmadi. Muvaffaqiyatli ekstraksiya, nomuvofiqlik, 503, yaroqsiz vaqt va qayta urinishlar HTTP fake bilan testlangan.
+- 2026-12-02 jonli Gemini ikki urinishda HTTP 503 qaytardi; xato arizani yo‘qotmadi va qo‘lda tekshirishni to‘xtatmadi. 2026-12-03 xizmat tiklangach, sun’iy chek bilan jonli ekstraksiya brauzerda o‘tdi: 15000 UZS, TEST RECIPIENT, 1234, sana va reference to‘g‘ri o‘qildi, xavf 0/100 bo‘ldi. Ariza pending holatida qoldi. Nomuvofiqlik, 503, yaroqsiz vaqt va qayta urinishlar HTTP fake bilan ham testlangan.
 - Umumiy 431 testdan 430 tasi dastlab o‘tdi. Bitta eski auth testi telefon usulida emailni majburiy deb kutardi; amaldagi telefon/email tanloviga moslashtirildi. Yakuniy maqsadli 19 test va 213 assertion o‘tdi (17 donat, 2 auth route).
 
 - Repozitoriy toza `main` branchida.
