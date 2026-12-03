@@ -1,4 +1,6 @@
 @extends('admin.layouts.main')
+
+@section('title', 'Donat arizalari | Admin Panel')
 @section('content')
 @include('admin.donation-requests.assets')
 <main class="dr-admin">

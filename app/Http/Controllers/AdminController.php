@@ -245,6 +245,56 @@ class AdminController extends Controller
         ));
     }
 
+    public function userDetails(User $user)
+    {
+        $user->loadMissing('roleRelation', 'teacherProfile');
+
+        $resultQuery = Result::query()->where('user_id', $user->id);
+        $submittedAvg = (clone $resultQuery)->whereNotNull('submitted_at')->avg('score');
+
+        $stats = [
+            'comments' => $user->comments()->count(),
+            'likes' => $user->likes()->count(),
+            'bookmarks' => $user->bookmarks()->count(),
+            'createdCourses' => $user->createdCourses()->count(),
+            'enrollments' => $user->courseEnrollments()->count(),
+            'examResults' => (clone $resultQuery)->count(),
+            'passedExams' => (clone $resultQuery)->where('passed', true)->count(),
+            'averageScore' => $submittedAvg === null ? '—' : round((float) $submittedAvg, 1),
+            'linkedStudents' => $user->linkedStudents()->count(),
+            'linkedParents' => $user->linkedParents()->count(),
+        ];
+
+        $recentEnrollments = $user->courseEnrollments()
+            ->with('course:id,title')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $recentResults = Result::query()
+            ->where('user_id', $user->id)
+            ->with('exam:id,title')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $blockedBy = $user->blocked_by
+            ? User::query()->find($user->blocked_by, ['id', 'name'])
+            : null;
+
+        $familyStudents = $user->linkedStudents()->pluck('users.name')->take(10);
+        $familyParents = $user->linkedParents()->pluck('users.name')->take(10);
+
+        return view('admin.partials.user-details', compact(
+            'user',
+            'stats',
+            'recentEnrollments',
+            'recentResults',
+            'blockedBy',
+            'familyStudents',
+            'familyParents',
+        ));
+    }
     public function updateUser(Request $request, User $user)
     {
         if ($request->exists('grade')) {

@@ -1,0 +1,308 @@
+/* Admin → Sinflar boshqaruvi */
+.sc-page {
+  --sc-ok: #16a34a;
+  --sc-warn: #d97706;
+  --sc-full: #dc2626;
+  --sc-surface: var(--admin-card-bg, #fff);
+  --sc-border: var(--admin-border-subtle, rgba(0, 0, 0, 0.06));
+  --sc-muted: var(--admin-text-muted, #64748b);
+  --sc-text: var(--admin-text-main, #0f172a);
+  --sc-prime: var(--admin-prime, #3b82f6);
+}
+
+/* Ko'rsatkichlar */
+.sc-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.sc-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  box-shadow: var(--admin-glass-shadow, none);
+}
+
+.sc-stat__label {
+  font-size: 13px;
+  color: var(--sc-muted);
+}
+
+.sc-stat__value {
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--sc-text);
+}
+
+.sc-stat--danger .sc-stat__value { color: var(--sc-full); }
+.sc-stat--warning .sc-stat__value { color: var(--sc-warn); }
+
+/* Sinflar xaritasi */
+.sc-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.sc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--sc-muted);
+}
+
+.sc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+.sc-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.sc-dot--ok { background: var(--sc-ok); }
+.sc-dot--warn { background: var(--sc-warn); }
+.sc-dot--full { background: var(--sc-full); }
+
+.sc-board {
+  display: flex;
+  flex-direction: column;
+}
+
+.sc-row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
+  align-items: start;
+  padding: 14px 0;
+  border-top: 1px solid var(--sc-border);
+}
+
+.sc-row:first-child { border-top: none; }
+
+.sc-row__grade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--sc-prime) 10%, transparent);
+  color: var(--sc-prime);
+}
+
+.sc-row__grade strong { font-size: 20px; line-height: 1; }
+.sc-row__grade span { font-size: 11px; opacity: 0.8; }
+
+.sc-row__classes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 8px;
+}
+
+.sc-row__empty {
+  margin: 0;
+  padding: 18px 0;
+  font-size: 13px;
+  color: var(--sc-muted);
+}
+
+.sc-class {
+  --sc-state: var(--sc-ok);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--sc-border);
+  border-left: 4px solid var(--sc-state);
+  background: var(--sc-surface);
+}
+
+.sc-class--warn { --sc-state: var(--sc-warn); }
+.sc-class--full { --sc-state: var(--sc-full); }
+
+.sc-class__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sc-class__top form { margin: 0; }
+
+.sc-class__name {
+  font-weight: 700;
+  color: var(--sc-text);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.sc-class__count {
+  font-size: 18px;
+  line-height: 1;
+  color: var(--sc-text);
+}
+
+.sc-class__slash {
+  color: var(--sc-muted);
+}
+
+.sc-meter {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--sc-border);
+  overflow: hidden;
+}
+
+.sc-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sc-state);
+}
+
+.sc-limit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.sc-limit input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--sc-border);
+  background: transparent;
+  color: var(--sc-text);
+  font-size: 13px;
+}
+
+.sc-limit input:focus {
+  outline: none;
+  border-color: var(--sc-prime);
+}
+
+.sc-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--sc-prime) 12%, transparent);
+  color: var(--sc-prime);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.sc-icon-btn:hover { background: color-mix(in srgb, var(--sc-prime) 22%, transparent); }
+
+.sc-icon-btn--danger {
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  color: var(--sc-muted);
+}
+
+.sc-icon-btn--danger:hover {
+  background: color-mix(in srgb, var(--sc-full) 12%, transparent);
+  color: var(--sc-full);
+}
+
+/* O'ng ustun */
+.sc-form__grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sc-form__grid--two { grid-template-columns: 1fr 1fr; }
+
+.sc-inactive {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--sc-border);
+}
+
+.sc-inactive:first-of-type { border-top: none; }
+.sc-inactive form { margin: 0; }
+
+.sc-link-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sc-prime);
+  cursor: pointer;
+}
+
+.sc-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  color: var(--sc-text);
+  cursor: pointer;
+}
+
+.sc-check input { margin-top: 3px; }
+.sc-check--danger span { color: var(--sc-full); }
+
+.sc-advanced {
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.sc-advanced summary {
+  cursor: pointer;
+  color: var(--sc-muted);
+  margin-bottom: 10px;
+}
+
+.sc-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--sc-warn) 10%, transparent);
+}
+
+.sc-summary div {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--sc-muted);
+}
+
+.sc-summary strong {
+  font-size: 18px;
+  color: var(--sc-text);
+}
+
+@media (max-width: 575px) {
+  .sc-row { grid-template-columns: 1fr; }
+  .sc-row__grade { flex-direction: row; gap: 6px; height: 40px; }
+  .sc-form__grid { grid-template-columns: 1fr; }
+}

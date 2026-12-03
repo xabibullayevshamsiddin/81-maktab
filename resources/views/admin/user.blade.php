@@ -41,6 +41,10 @@
                   <i class="lni lni-shield me-1"></i>
                   Qalqon tugmasi foydalanuvchiga vaqtincha parol yaratadi va Telegram ga yuboradi.
                 </p>
+                <p class="text-sm" style="color:var(--muted);margin:0;">
+                  <i class="lni lni-eye me-1"></i>
+                  Foydalanuvchi qatorini bossangiz, u haqidagi barcha ma'lumotlar oynada ochiladi.
+                </p>
               </div>
               <div>
                 <button type="button" class="main-btn info-btn btn-hover btn-sm" data-bs-toggle="modal" data-bs-target="#rulesGuideModal" style="display:inline-flex;align-items:center;gap:8px;border-radius:10px;font-weight:700;padding:9px 18px;box-shadow:0 4px 12px rgba(13,110,253,0.18);">
@@ -123,7 +127,7 @@
                 </thead>
                 <tbody>
                   @forelse ($users as $user)
-                    <tr>
+                    <tr class="js-user-row" data-user-details-url="{{ route('user.details', $user) }}" style="cursor:pointer;" title="Batafsil ma'lumot uchun bosing">
                       <td><p>{{ $user->id }}</p></td>
                       <td>
                         <p><strong>{{ $user->name }}</strong></p>
@@ -450,7 +454,58 @@
   </div>
 </div>
 
+{{-- Foydalanuvchi haqida to'liq ma'lumot oynasi --}}
+<div id="userDetailsModal" class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
+    <div class="modal-content" style="border-radius:16px;overflow:hidden;border:none;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+      <div class="modal-header" style="background:#0f172a;padding:14px 20px;">
+        <h5 class="modal-title" style="font-size:1rem;font-weight:700;color:#fff;">
+          <i class="fa-solid fa-id-card me-2"></i> Foydalanuvchi ma'lumotlari
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Yopish"></button>
+      </div>
+      <div class="modal-body" id="userDetailsBody" style="padding:0;background:#f8fafc;">
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="text-muted mt-3 mb-0">Yuklanmoqda...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
+var userDetailsModalEl = document.getElementById('userDetailsModal');
+var userDetailsBody = document.getElementById('userDetailsBody');
+
+function openUserDetails(url) {
+  if (!userDetailsModalEl || !userDetailsBody) { return; }
+  userDetailsBody.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="text-muted mt-3 mb-0">Yuklanmoqda...</p></div>';
+  bootstrap.Modal.getOrCreateInstance(userDetailsModalEl).show();
+
+  fetch(url, {
+    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' },
+    credentials: 'same-origin'
+  })
+    .then(function (response) {
+      if (!response.ok) { throw new Error('HTTP ' + response.status); }
+      return response.text();
+    })
+    .then(function (html) {
+      userDetailsBody.innerHTML = html;
+    })
+    .catch(function () {
+      userDetailsBody.innerHTML = '<div class="p-4 text-center"><p class="text-danger mb-0">Ma\'lumotni yuklab bo\'lmadi. Sahifani yangilab, qaytadan urinib ko\'ring.</p></div>';
+    });
+}
+
+document.addEventListener('click', function (event) {
+  var row = event.target.closest('tr[data-user-details-url]');
+  if (!row) { return; }
+  if (event.target.closest('a, button, select, input, textarea, label, option, form')) { return; }
+  openUserDetails(row.getAttribute('data-user-details-url'));
+});
+
 function openTelegramModal(userName, actionUrl) {
   document.getElementById('telegramRecipient').textContent = userName;
   document.getElementById('telegramForm').action = actionUrl;

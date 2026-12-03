@@ -2,7 +2,7 @@
 
 ## Avtomatik AI tekshiruvi (2026-12-03)
 - Foydalanuvchi tanlovini olib tashlash, yuklashda tahlil va serverda qaror cheklovi: complete.
-- API xatosi, to‘g‘ridan-to‘g‘ri POST, UI va jonli upload testi: in_progress.
+- API xatosi, to‘g‘ridan-to‘g‘ri POST, UI va jonli upload testi: complete.
 
 ## Donatni chek orqali tasdiqlash (2026-12-02)
 - Audit va arxitektura: complete.
@@ -12,7 +12,7 @@
 - Ruxsatlar, takroriy to‘lov, xato holatlari va brauzer tekshiruvi: complete.
 
 ## Next Step
-Avtomatik AI oqimi uchun maqsadli testlarni yakunlash va brauzerda checkboxsiz yuborishni tekshirish.
+Avtomatik AI oqimi tayyor va tekshirilgan. Git push va serverga chiqarishni foydalanuvchi o‘zi bajaradi.
 
 ## Maqsad
 Mavjud sayt kodini va asosiy foydalanuvchi oqimlarini tekshirish, aniq topilgan muammolarni tuzatish, dizayn va foydalanish qulayligini yaxshilash hamda testlar bilan tasdiqlash.
