@@ -3,7 +3,8 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite build"
+        "build": "vite build && npm run build:campus",
+        "build:campus": "vite build --config vite.campus.config.js && node scripts/build-campus-poster.mjs"
     },
     "devDependencies": {
         "alpinejs": "^3.15.8",
@@ -13,5 +14,8 @@
         "postcss": "^8.5.8",
         "tailwindcss": "^3.4.19",
         "vite": "^5.0.0"
+    },
+    "dependencies": {
+        "three": "^0.187.0"
     }
 }

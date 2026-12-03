@@ -27,6 +27,9 @@
   --input-focus: #3b82f6;
   --badge-bg: rgba(59, 130, 246, 0.08);
   --badge-text: #1d4ed8;
+  --admin-tag-bg: #ede9fe;
+  --admin-tag-text: #5b21b6;
+  --admin-tag-border: #c4b5fd;
   --success-bg: rgba(22, 163, 74, 0.08);
   --success-text: #15803d;
   --danger-bg: rgba(220, 38, 38, 0.08);
@@ -74,6 +77,9 @@
   --input-focus: #7db4ff;
   --badge-bg: rgba(125, 180, 255, 0.15);
   --badge-text: #7db4ff;
+  --admin-tag-bg: #302744;
+  --admin-tag-text: #ddd6fe;
+  --admin-tag-border: #65558d;
   --success-bg: rgba(74, 222, 128, 0.15);
   --success-text: #4ade80;
   --danger-bg: rgba(239, 68, 68, 0.15);
@@ -8199,8 +8205,6 @@ button.comment-avatar.comment-avatar--btn:focus-visible {
   border: 1px solid transparent;
 }
 
-.comment-role-badge.role-super_admin,
-.comment-role-badge.role-admin,
 .comment-role-badge.role-editor,
 .comment-role-badge.role-moderator {
   color: #475569;
@@ -8211,13 +8215,24 @@ button.comment-avatar.comment-avatar--btn:focus-visible {
   text-shadow: none;
 }
 
-:root[data-theme='dark'] .comment-role-badge.role-super_admin,
-:root[data-theme='dark'] .comment-role-badge.role-admin,
 :root[data-theme='dark'] .comment-role-badge.role-editor,
 :root[data-theme='dark'] .comment-role-badge.role-moderator {
   color: #cbd5e1;
   background: rgba(148, 163, 184, 0.14);
   border-color: rgba(148, 163, 184, 0.26);
+}
+
+/* Admin yorliqlari chat, profil va izohlarda bir xil sokin tusda. */
+:root .chat-msg-role-tag.chat-msg-role-tag--admin,
+:root .chat-user-preview-badge.chat-user-preview-badge--admin,
+:root .comment-role-badge.role-admin,
+:root .comment-role-badge.role-super_admin {
+  color: var(--admin-tag-text);
+  background: var(--admin-tag-bg);
+  border-color: var(--admin-tag-border);
+  font-weight: 600;
+  animation: none;
+  text-shadow: none;
 }
 
 .comment-role-badge.role-teacher {
