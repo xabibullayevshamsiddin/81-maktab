@@ -12,7 +12,8 @@ class PromoteGrades extends Command
         {--from-year= : Joriy o\'quv yilining boshlanish yili}
         {--to-year= : Keyingi o\'quv yilining boshlanish yili}
         {--dry-run : Hech narsani o\'zgartirmaydi, faqat ko\'rsatadi}
-        {--force : Shu o\'quv yili promotionini qayta ishga tushirishga ruxsat beradi}';
+        {--force : Shu o\'quv yili promotionini qayta ishga tushirishga ruxsat beradi}
+        {--auto : Avtomatik rejim: faqat 1-sentabr kuni va shu yil uchun hali bajarilmagan bo\'lsa ishlaydi}';
 
     protected $description = 'O\'quvchilarni keyingi sinfga o\'tkazadi, 11-sinflarni ota-ona rejimiga chiqaradi.';
 
@@ -24,6 +25,25 @@ class PromoteGrades extends Command
 
     public function handle(): int
     {
+        if ($this->option('auto')) {
+            try {
+                $summary = $this->schoolClassLifecycleService->runAutomaticPromotionIfDue();
+            } catch (LogicException $exception) {
+                $this->error($exception->getMessage());
+
+                return self::FAILURE;
+            }
+
+            if ($summary === null) {
+                $this->info("Bugun avtomatik ko'tarish kuni emas yoki u allaqachon bajarilgan — hech narsa qilinmadi.");
+
+                return self::SUCCESS;
+            }
+
+            $this->info("Avtomatik ko'tarish bajarildi: {$summary['promoted_students']} ta o'quvchi ko'tarildi, {$summary['graduated_students']} ta bitiruvchi.");
+
+            return self::SUCCESS;
+        }
         $dryRun = (bool) $this->option('dry-run');
         $force = (bool) $this->option('force');
         $fromYear = (int) ($this->option('from-year') ?: now()->year);

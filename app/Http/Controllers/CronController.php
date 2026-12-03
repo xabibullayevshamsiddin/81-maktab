@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\SiteSetting;
 use App\Services\DatabaseBackupService;
+use App\Services\SchoolClassLifecycleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class CronController extends Controller
 {
@@ -84,6 +86,17 @@ class CronController extends Controller
             }
         }
 
+        // 3. Yangi o'quv yili (1-sentabr): o'quvchilarni keyingi sinfga o'tkazish, 11-sinflar ota-ona rejimiga.
+        try {
+            @set_time_limit(300);
+            $promotion = app(SchoolClassLifecycleService::class)->runAutomaticPromotionIfDue($now);
+            if ($promotion !== null) {
+                $ran[] = 'grades:promote';
+                Log::notice('grades.auto_promotion.done', $promotion);
+            }
+        } catch (\Throwable $e) {
+            Log::error('grades.auto_promotion.failed', ['error' => $e->getMessage()]);
+        }
         return response()->json([
             'ok' => true,
             'time_tashkent' => $now->format('Y-m-d H:i:s'),

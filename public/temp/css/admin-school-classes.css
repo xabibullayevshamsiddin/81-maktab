@@ -306,3 +306,14 @@
   .sc-row__grade { flex-direction: row; gap: 6px; height: 40px; }
   .sc-form__grid { grid-template-columns: 1fr; }
 }
+
+.sc-auto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--sc-text);
+  background: color-mix(in srgb, var(--sc-prime) 8%, transparent);
+}
