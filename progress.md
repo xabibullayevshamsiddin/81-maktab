@@ -1,5 +1,11 @@
 # Jarayon
 
+## Majburiy avtomatik AI (2026-12-03)
+- Foydalanuvchi so‘roviga ko‘ra AI tanlovi va adminning AI yoqish/o‘chirish sozlamasi olib tashlandi. Checkout’da Google Gemini orqali avtomatik tahlil haqida izoh bor.
+- Upload chekni avval bazaga saqlaydi, keyin tranzaksiyadan tashqarida AI tahlil qiladi. AI xatosida chek yo‘qolmaydi.
+- AI tugamaguncha tasdiqlash va rad etish UI hamda serverda yopiq. Qayta tahlil tugagach yakuniy bank tekshiruvi admin zimmasida qoladi.
+- Avvalgi ai_consent ma’lumotlari tarix uchun saqlanadi; yangi oqim ularni so‘ramaydi va rozilik qaydini sun’iy o‘zgartirmaydi.
+
 ## Donat qayta ishlanishi
 - Toza ishchi daraxtdan boshlandi. Mavjud donor huquqlari, narxlar va kalit yo‘llari o‘rganildi.
 - Gemini rasm/PDF va JSON schema rasmiy hujjatlari tekshirildi.
@@ -10,6 +16,7 @@
 - Jonli Gemini ikki marta HTTP 503 qaytardi. Maxfiy ma’lumotsiz diagnostika qo‘shildi; qo‘lda tasdiqlash muvaffaqiyatli ishladi. Tashqi xizmat muvaffaqiyatli javobini bu muhitda ko‘rsatib bo‘lmadi.
 - Donat testlari: 17 passed / 175 assertions. Yakuniy donat + auth route tekshiruvi: 19 passed / 213 assertions. Dastlabki umumiy 431 testdagi yagona eski auth assertioni tuzatilib qayta tekshirildi; to‘liq to‘plam qayta ishga tushirilmadi.
 - Blade view cache, CSS parser, JS va PHP sintaksisi, git diff --check o‘tdi. Ishga tushirish tartibi docs/donation-receipts.md da. Push/deploy bajarilmadi.
+- 2026-12-03 davomida Gemini ulanishi HTTP 200 qaytardi. Alohida SQLite bazasida yangi sun’iy chek yaratilib, haqiqiy admin UI orqali Gemini tahlili bajarildi: summa, oluvchi, karta oxirgi 4 raqami, sana, reference to‘g‘ri; xavf 0/100, status pending. Jonli AI javobi ham tasdiqlandi. Lokal 8009 preview’da AI natijasi ko‘rish uchun ochiq qoldirildi.
 
 ## 2026-12-02
 - Loyiha ro‘yxati, texnologiyalar, marshrut tuzilmasi va ishchi daraxt holati ko‘rildi.

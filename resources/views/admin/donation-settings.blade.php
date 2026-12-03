@@ -123,13 +123,9 @@
                 </div>
             </div>
             <hr style="margin:24px 0; opacity:.2;">
-            <h3>AI yordamchi — Gemini</h3>
-            <input type="hidden" name="donation_receipt_ai_enabled" value="0">
-            <label style="display:flex; gap:10px; align-items:center; margin:18px 0;">
-                <input type="checkbox" name="donation_receipt_ai_enabled" value="1" @checked(old('donation_receipt_ai_enabled', $settings['donation_receipt_ai_enabled']) === '1')>
-                Foydalanuvchi roziligi bilan chek tahlilini yoqish
-            </label>
-            <p class="hint">API: {{ filled(config('donations.ai_key')) ? 'sozlangan' : 'sozlanmagan — serverda DONATION_RECEIPT_AI_KEY yoki GEMINI_API_KEY kerak' }}. AI chekdagi ma’lumotlarni solishtiradi; bank tushumini admin tekshiradi. AI to‘lovni avtomatik tasdiqlamaydi.</p>
+            <h3>Avtomatik AI tekshiruvi — Gemini</h3>
+            <p>Har bir chek yuborilganda AI avtomatik tahlil qiladi. Tahlil tugamaguncha admin tasdiqlay yoki rad eta olmaydi. Foydalanuvchi AI tekshiruvini o‘chira olmaydi.</p>
+            <p class="hint">API: {{ filled(config('donations.ai_key')) ? 'sozlangan' : 'sozlanmagan — serverda DONATION_RECEIPT_AI_KEY yoki GEMINI_API_KEY kerak' }}. AI sozlanmaguncha yangi to‘lov ochilmaydi. Bank tushumini admin tekshiradi; AI donor huquqini o‘zi bermaydi.</p>
         </div>
 
         <div class="rank-grid">

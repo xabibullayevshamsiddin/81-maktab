@@ -53,22 +53,20 @@
                     <ul class="dr-reasons">@foreach($submission->risk_reasons ?? [] as $reason)<li>{{ $reason }}</li>@endforeach</ul>
                     <p class="dr-muted dr-small">Tahlil: {{ $submission->ai_analyzed_at?->timezone('Asia/Tashkent')->format('d.m.Y H:i') }} (UTC+5). Keyingi arizalar paydo bo‘lsa, takroriy operatsiya tekshiruvi tasdiqlash vaqtida yana ishlaydi.</p>
                 @elseif($submission->ai_status === 'failed')
-                    <p class="dr-notice">AI javobi olinmadi yoki kerakli ma’lumotlar o‘qilmadi. Qo‘lda tekshirish davom etadi; qayta tahlil qilish mumkin.</p>
+                    <p class="dr-notice">AI javobi olinmadi yoki kerakli ma’lumotlar o‘qilmadi. Chek saqlangan. Qaror berish uchun tahlilni qayta ishga tushiring.</p>
                 @elseif($submission->ai_status === 'analyzing')
                     <p class="dr-notice">Tahlil boshlangan. Natija uchun sahifani yangilang. Uzilib qolgan tahlilni 2 daqiqadan so‘ng qayta boshlash mumkin.</p>
-                @elseif(!$submission->ai_consent)
-                    <p class="dr-notice">Foydalanuvchi tashqi AI xizmatiga yuborishga rozilik bermagan. Chekni qo‘lda tekshiring.</p>
                 @else
-                    <p class="dr-notice">Foydalanuvchi AI tahliliga rozilik bergan. Summa, oluvchi, sana va operatsiya raqamini ajratish uchun tahlilni boshlang.</p>
+                    <p class="dr-notice">Chek avval AI orqali tekshiriladi. Avtomatik tahlil uzilgan bo‘lsa, uni qayta ishga tushiring.</p>
                 @endif
-                @if($submission->status === 'pending' && $submission->ai_consent)
+                @if($submission->status === 'pending')
                     @if($aiEnabled)
                         <form method="POST" action="{{ route('admin.donation-requests.analyze', $submission) }}" data-busy-form data-sending="Tahlil qilinmoqda…">
                             @csrf
-                            <button type="submit" class="dr-button dr-button-secondary">{{ $submission->ai_status === 'completed' ? 'Qayta tahlil qilish' : 'AI bilan tahlil qilish' }}</button>
+                            <button type="submit" class="dr-button dr-button-secondary" @disabled($submission->ai_status === 'analyzing' && $submission->ai_started_at?->gt(now()->subMinutes(2)))>Qayta tahlil qilish</button>
                         </form>
                     @else
-                        <p class="dr-muted dr-small">AI xizmati o‘chiq yoki API sozlanmagan. To‘lovni qo‘lda tekshirish mumkin.</p>
+                        <p class="dr-muted dr-small">AI API sozlanmagan. Serverda AI kalitini sozlab, tahlilni qayta boshlash kerak. Ungacha qaror berib bo‘lmaydi.</p>
                     @endif
                 @endif
             </section>
@@ -85,6 +83,8 @@
                     @if($submission->review_note)<p class="dr-notice dr-preserve">{{ $submission->review_note }}</p>@endif
                 @elseif($submission->user_id === auth()->id())
                     <p class="dr-notice">O‘z arizangizni tasdiqlash yoki rad etish mumkin emas. Boshqa admin ko‘rib chiqishi kerak.</p>
+                @elseif($submission->ai_status !== 'completed' || !$submission->ai_result)
+                    <p class="dr-notice" role="status">AI tekshiruvi tugashi kutilmoqda. Tahlil natijasi tayyor bo‘lgach, tasdiqlash va rad etish ochiladi.</p>
                 @else
                     <p class="dr-notice">Bank ilovasidagi haqiqiy tushumni toping. Quyidagi maydonlarni bankdagi yozuvdan kiriting; AI natijasini tasdiq deb qabul qilmang.</p>
                     <form action="{{ route('admin.donation-requests.review', $submission) }}" method="POST" data-busy-form data-sending="Tasdiqlanmoqda…">

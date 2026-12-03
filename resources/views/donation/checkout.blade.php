@@ -41,12 +41,8 @@
                             </div>
                             <p id="receipt-help" class="dr-muted dr-small">{{ __('donations.file_help') }}</p>
                             <p class="dr-private"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ __('donations.private_receipt') }}</p>
-                            @if($aiEnabled)
-                                <label class="dr-checkbox"><input type="checkbox" name="ai_consent" value="1" @checked(old('ai_consent'))><span>{{ __('donations.consent') }}</span></label>
-                                <p class="dr-muted dr-small">{{ __('donations.ai_hint') }}</p>
-                            @else
-                                <p class="dr-muted dr-small">{{ __('donations.manual') }}</p>
-                            @endif
+                            <p class="dr-notice">{{ __('donations.ai_notice') }}</p>
+                            <p class="dr-muted dr-small">{{ __('donations.ai_hint') }}</p>
                             <button type="submit" class="dr-button dr-submit">{{ __('donations.submit') }} <span aria-hidden="true">→</span></button>
                         </form>
                     </section>

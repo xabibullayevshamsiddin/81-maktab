@@ -37,7 +37,7 @@ class AdminDonationRequestController extends Controller
 
         return back()->with($success ? 'success' : 'error', $success
             ? 'Chek tahlil qilindi. Yakuniy qarordan oldin bank tushumini tekshiring.'
-            : 'AI chekni tahlil qila olmadi. Qo‘lda tekshiring yoki qayta urinib ko‘ring.');
+            : 'AI chekni tahlil qila olmadi. Ariza saqlandi; qaror berishdan oldin tahlilni qayta ishga tushiring.');
     }
 
     public function review(Request $request, DonationRequest $submission, DonationReview $review)

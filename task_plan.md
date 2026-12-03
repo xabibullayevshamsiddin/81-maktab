@@ -1,5 +1,9 @@
 # 81-maktab saytini yaxshilash
 
+## Avtomatik AI tekshiruvi (2026-12-03)
+- Foydalanuvchi tanlovini olib tashlash, yuklashda tahlil va serverda qaror cheklovi: complete.
+- API xatosi, to‘g‘ridan-to‘g‘ri POST, UI va jonli upload testi: in_progress.
+
 ## Donatni chek orqali tasdiqlash (2026-12-02)
 - Audit va arxitektura: complete.
 - Ariza, maxfiy chek, admin qarori va donor huquqlari: complete.
@@ -8,7 +12,7 @@
 - Ruxsatlar, takroriy to‘lov, xato holatlari va brauzer tekshiruvi: complete.
 
 ## Next Step
-Kod va deploy yo‘riqnomasi tayyor. Foydalanuvchi Gitga push qiladi. Serverda migratsiya va admin rekvizitlari kerak; jonli Gemini xizmati sinovda HTTP 503 qaytardi, qo‘lda tasdiqlash ishlaydi.
+Avtomatik AI oqimi uchun maqsadli testlarni yakunlash va brauzerda checkboxsiz yuborishni tekshirish.
 
 ## Maqsad
 Mavjud sayt kodini va asosiy foydalanuvchi oqimlarini tekshirish, aniq topilgan muammolarni tuzatish, dizayn va foydalanish qulayligini yaxshilash hamda testlar bilan tasdiqlash.

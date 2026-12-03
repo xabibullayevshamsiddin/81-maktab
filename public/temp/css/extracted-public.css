@@ -56,6 +56,17 @@
   flex-shrink: 0;
 }
 
+/* Desktop (mehmon header eng keng holat): barcha nav yozuvlari pill ichiga sig'sin */
+@media (min-width: 1181px) {
+  #site-nav ul {
+    gap: 6px;
+  }
+
+  #site-nav .nav-link {
+    padding-inline: 5px;
+  }
+}
+
 .login {
   display: flex;
   align-items: center;

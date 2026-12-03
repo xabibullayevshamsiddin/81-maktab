@@ -57,6 +57,8 @@ class DonationReceiptTest extends TestCase
             'destination' => ['holder' => 'TEST RECIPIENT', 'last4' => '1234', 'bank' => 'Test Bank'],
             'receipt_hash' => hash('sha256', Str::uuid()), 'receipt_content' => base64_encode('private receipt'),
             'receipt_mime' => 'image/png', 'receipt_size' => 15,
+            'ai_status' => 'completed', 'ai_result' => $this->extraction(),
+            'risk_score' => 0, 'risk_reasons' => [], 'ai_analyzed_at' => now(),
         ], $attributes));
     }
 
@@ -80,7 +82,6 @@ class DonationReceiptTest extends TestCase
 
     private function fakeAnalysis(array $result): void
     {
-        SiteSetting::set('donation_receipt_ai_enabled', '1');
         Http::fake(['generativelanguage.googleapis.com/*' => Http::response([
             'candidates' => [['content' => ['parts' => [['text' => json_encode($result)]]]]],
         ])]);
@@ -88,15 +89,18 @@ class DonationReceiptTest extends TestCase
 
     public function test_receipt_upload_uses_signed_price_and_private_encrypted_storage(): void
     {
+        $this->fakeAnalysis($this->extraction());
         $user = $this->user();
         $token = $this->quote($user);
         // A paid quote stays valid after an admin changes prices and payee.
         SiteSetting::set('donation_supporter_price', '19000');
         SiteSetting::set('donation_payment_card', '8600000000005678');
+        SiteSetting::set('donation_receipt_ai_enabled', '0');
         $file = UploadedFile::fake()->image('receipt.png', 100, 80);
         $bytes = file_get_contents($file->getRealPath());
         $this->actingAs($user)->post(route('donation.requests.store'), [
             'quote' => $token, 'receipt' => $file, 'amount' => 1, 'status' => 'approved',
+            'ai_consent' => '0', 'ai_status' => 'not_requested',
         ])->assertSessionHasNoErrors()->assertRedirect();
 
         $submission = DonationRequest::firstOrFail();
@@ -104,13 +108,15 @@ class DonationReceiptTest extends TestCase
         $this->assertSame('1234', $submission->destination['last4']);
         $this->assertArrayNotHasKey('card', $submission->destination);
         $this->assertSame('pending', $submission->status);
+        $this->assertSame('completed', $submission->ai_status);
+        $this->assertSame(15000, $submission->ai_result['amount']);
         $this->assertNull($user->fresh()->donation_rank);
         $this->assertSame(base64_encode($bytes), $submission->receipt_content);
         $this->assertNotSame($submission->receipt_content, DB::table('donation_requests')->value('receipt_content'));
         $this->get(route('donation.requests.receipt', $submission))->assertOk()->assertContent($bytes)
             ->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->assertStringContainsString('no-store', $this->get(route('donation.requests.show', $submission))->assertOk()->headers->get('Cache-Control'));
-        Http::assertNothingSent();
+        Http::assertSentCount(1);
     }
 
     public function test_receipts_and_details_are_not_visible_to_other_users_or_guests(): void
@@ -159,6 +165,7 @@ class DonationReceiptTest extends TestCase
 
     public function test_only_supported_mime_types_and_bounded_files_are_accepted(): void
     {
+        $this->fakeAnalysis($this->extraction());
         $user = $this->user();
         foreach ([
             UploadedFile::fake()->createWithContent('receipt.png', '<html>not a receipt</html>')->mimeType('text/html'),
@@ -178,6 +185,7 @@ class DonationReceiptTest extends TestCase
 
     public function test_duplicate_files_and_multiple_pending_requests_are_blocked(): void
     {
+        $this->fakeAnalysis($this->extraction());
         $user = $this->user();
         $file = UploadedFile::fake()->image('receipt.png', 100, 80);
         $bytes = file_get_contents($file->getRealPath());
@@ -289,28 +297,84 @@ class DonationReceiptTest extends TestCase
         $this->get(route('admin.donation-requests.show', $submission))->assertOk()->assertSee('9999');
     }
 
-    public function test_ai_refuses_without_consent_or_credentials_and_fails_safely_on_bad_responses(): void
+    public function test_ai_failure_blocks_review_until_a_successful_retry(): void
     {
-        $submission = $this->submission();
-        SiteSetting::set('donation_receipt_ai_enabled', '1');
-        $this->actingAs($this->user('admin'))->post(route('admin.donation-requests.analyze', $submission))->assertSessionHasErrors('ai');
-        Http::assertNothingSent();
-        $submission->update(['ai_consent' => true]);
+        $submission = $this->submission(null, ['ai_status' => 'ready', 'ai_result' => null]);
+        $this->actingAs($this->user('admin'));
         config(['donations.ai_key' => null]);
-        $this->post(route('admin.donation-requests.analyze', $submission))->assertSessionHasErrors('ai');
+        $this->post(route('admin.donation-requests.analyze', $submission))->assertSessionHas('error');
         Http::assertNothingSent();
         config(['donations.ai_key' => 'test-only-key']);
-        Http::fake(['*' => Http::response(['candidates' => [['content' => ['parts' => [['text' => 'not JSON']]]]]])]);
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::sequence()
+            ->push(['candidates' => [['content' => ['parts' => [['text' => 'not JSON']]]]]])
+            ->push(['candidates' => [['content' => ['parts' => [['text' => json_encode($this->extraction())]]]]]])]);
         $this->post(route('admin.donation-requests.analyze', $submission))->assertSessionHas('error');
         $this->assertSame('failed', $submission->fresh()->ai_status);
         $this->assertNull($submission->fresh()->risk_score);
+        $this->post(route('admin.donation-requests.review', $submission), $this->approval())->assertSessionHasErrors('ai');
+        $this->assertSame('pending', $submission->fresh()->status);
+        $this->post(route('admin.donation-requests.analyze', $submission))->assertSessionHasNoErrors();
         $this->post(route('admin.donation-requests.review', $submission), $this->approval())->assertSessionHasNoErrors();
         $this->assertSame('approved', $submission->fresh()->status);
     }
 
+    public function test_an_automatic_ai_outage_preserves_the_uploaded_receipt_and_requires_retry(): void
+    {
+        $user = $this->user();
+        $token = $this->quote($user);
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['error' => ['status' => 'UNAVAILABLE']], 503)]);
+        $this->actingAs($user)->post(route('donation.requests.store'), [
+            'quote' => $token, 'receipt' => UploadedFile::fake()->image('outage.png'),
+        ])->assertSessionHasNoErrors()->assertRedirect();
+        $submission = DonationRequest::firstOrFail();
+        $this->assertSame('pending', $submission->status);
+        $this->assertSame('failed', $submission->ai_status);
+        $this->assertNotEmpty($submission->receipt_content);
+        $this->assertNull($submission->risk_score);
+        Http::assertSentCount(1);
+        $this->actingAs($this->user('admin'))->get(route('admin.donation-requests.show', $submission))
+            ->assertOk()->assertSee('AI tekshiruvi tugashi kutilmoqda.')
+            ->assertDontSee('name="decision"', false);
+        $this->post(route('admin.donation-requests.review', $submission), $this->approval())->assertSessionHasErrors('ai');
+        $this->assertDatabaseCount('donations', 0);
+    }
+
+    public function test_admin_cannot_bypass_ai_by_posting_a_decision_directly(): void
+    {
+        $submission = $this->submission();
+        $this->actingAs($this->user('admin'));
+        foreach (['not_requested', 'ready', 'analyzing', 'failed', 'completed'] as $state) {
+            $submission->update(['ai_status' => $state, 'ai_result' => $state === 'completed' ? null : $this->extraction()]);
+            $this->post(route('admin.donation-requests.review', $submission), $this->approval(['ai_status' => 'completed']))
+                ->assertSessionHasErrors('ai');
+            $this->post(route('admin.donation-requests.review', $submission), [
+                'decision' => 'reject', 'review_note' => 'AI tekshiruvini chetlab o‘tish sinovi.',
+            ])->assertSessionHasErrors('ai');
+            $this->assertSame('pending', $submission->fresh()->status);
+        }
+        $this->assertDatabaseCount('donations', 0);
+        Http::assertNothingSent();
+    }
+
+    public function test_missing_ai_credentials_stop_new_payments_but_keep_receipts_for_existing_quotes(): void
+    {
+        $user = $this->user();
+        $token = $this->quote($user);
+        config(['donations.ai_key' => null]);
+        $this->actingAs($user)->get(route('donation.checkout', 'supporter'))->assertOk()
+            ->assertDontSee('id="receipt"', false)->assertDontSee('8600 0000 0000 1234');
+        $this->post(route('donation.requests.store'), [
+            'quote' => $token, 'receipt' => UploadedFile::fake()->image('already-paid.png'),
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('failed', DonationRequest::firstOrFail()->ai_status);
+        $this->assertDatabaseCount('donation_requests', 1);
+        $this->assertDatabaseCount('donations', 0);
+        Http::assertNothingSent();
+    }
+
     public function test_matching_ai_result_is_encrypted_and_never_approves_the_request(): void
     {
-        $submission = $this->submission(null, ['ai_consent' => true]);
+        $submission = $this->submission(null, ['ai_consent' => false]);
         $this->fakeAnalysis($this->extraction());
         $this->actingAs($this->user('admin'))->post(route('admin.donation-requests.analyze', $submission))
             ->assertSessionHasNoErrors();
@@ -331,7 +395,6 @@ class DonationReceiptTest extends TestCase
     public function test_ai_service_outage_and_invalid_time_zone_allow_a_later_retry(): void
     {
         $submission = $this->submission(null, ['ai_consent' => true]);
-        SiteSetting::set('donation_receipt_ai_enabled', '1');
         Http::fake(['generativelanguage.googleapis.com/*' => Http::sequence()
             ->push(['error' => ['status' => 'UNAVAILABLE']], 503)
             ->push(['candidates' => [['content' => ['parts' => [['text' => json_encode($this->extraction(['paid_at' => '2026-12-02 12:00']))]]]]]])
@@ -368,7 +431,8 @@ class DonationReceiptTest extends TestCase
         foreach (['uz', 'ru', 'en'] as $locale) {
             $this->withSession(['locale' => $locale])->get(route('donation.index'))->assertOk()
                 ->assertDontSee('t.me/NgLord_404', false)->assertDontSee('/donation/activate', false);
-            $this->actingAs($user)->get(route('donation.checkout', 'supporter'))->assertOk()->assertSee('TEST RECIPIENT');
+            $this->actingAs($user)->get(route('donation.checkout', 'supporter'))->assertOk()->assertSee('TEST RECIPIENT')
+                ->assertSee('Google Gemini')->assertDontSee('name="ai_consent"', false);
             $this->get(route('donation.requests.index'))->assertOk();
         }
         SiteSetting::set('donation_payments_enabled', '0');
