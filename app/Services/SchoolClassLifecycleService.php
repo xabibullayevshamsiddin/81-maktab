@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\SchoolClass;
 use App\Models\User;
 use App\Models\UserNotification;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use LogicException;
@@ -111,6 +112,44 @@ class SchoolClassLifecycleService
         });
     }
 
+    public const AUTO_PROMOTION_SETTING = 'auto_grade_promotion';
+
+    /**
+     * Avtomatik ko'tarish birinchi marta shu yil 1-sentabrda ishlaydi.
+     * 2026-yil uchun ishga tushmaydi (sayt o'quv yili o'rtasida ishga tushirilgan).
+     */
+    public const AUTO_PROMOTION_FIRST_YEAR = 2027;
+
+    public function autoPromotionEnabled(): bool
+    {
+        return \App\Models\SiteSetting::get(self::AUTO_PROMOTION_SETTING, '1') === '1';
+    }
+
+    /**
+     * Cron (cron/tick) yoki scheduler chaqiradi. Faqat 1-sentabr kuni (Toshkent vaqti) va
+     * shu yil uchun ko'tarish hali bajarilmagan bo'lsa, barcha o'quvchilarni keyingi sinfga o'tkazadi.
+     * Boshqa kunlarda hech narsa qilmaydi; kerak bo'lsa admin panelidan qo'lda ishga tushiriladi.
+     *
+     * @return array<string, mixed>|null natija yoki hech narsa qilinmagan bo'lsa null
+     */
+    public function runAutomaticPromotionIfDue(?\Carbon\CarbonInterface $now = null): ?array
+    {
+        $now = $now ?? now('Asia/Tashkent');
+
+        if ((int) $now->month !== 9 || (int) $now->day !== 1 || (int) $now->year < self::AUTO_PROMOTION_FIRST_YEAR || ! $this->autoPromotionEnabled()) {
+            return null;
+        }
+
+        $fromYear = (int) $now->year;
+        $toYear = $fromYear + 1;
+
+        if (AcademicYearPromotion::query()->where(['from_year' => $fromYear, 'to_year' => $toYear])->exists()) {
+            return null;
+        }
+
+        return $this->promoteAcademicYear($fromYear, $toYear);
+    }
+
     /**
      * @return array{total: int, promoted: int, graduated: int, selection_required: int, skipped: int, dry_run: bool}
      */
@@ -147,6 +186,11 @@ class SchoolClassLifecycleService
             /* 1. Promote active SchoolClass entities (even if 0 students) */
             $activeClasses = SchoolClass::query()->active()->get();
             $sections = $activeClasses->pluck('section')->unique()->values();
+
+            // Yangi 1-sinflar faqat hozir 1-sinfda bor harflar bo'yicha ochiladi.
+            // ("V UT/ДО" kabi faqat yuqori sinflarda bor guruhlar uchun 1-sinf ochilmaydi.)
+            $firstGradeSections = $activeClasses->where('grade_number', 1)->pluck('section')->unique()->values()->all();
+            $firstGradeLimits = $activeClasses->where('grade_number', 1)->pluck('max_students', 'section')->all();
 
             foreach ($sections as $sec) {
                 $classesInSec = $activeClasses->where('section', $sec)->keyBy('grade_number');
@@ -204,26 +248,35 @@ class SchoolClassLifecycleService
                     }
                 }
 
-                // C) Grade 1:
-                $summary['new_first_grade_classes']++;
-                if (! $dryRun) {
-                    $c1 = SchoolClass::query()->firstOrCreate(
-                        ['grade_number' => 1, 'section' => $sec],
-                        ['name' => SchoolClass::buildName(1, $sec), 'sort_order' => 100]
-                    );
-                    $c1->update([
-                        'is_active' => true,
-                        'max_students' => null, // New 1st grade class starts unlimited for new intake
-                    ]);
+                // C) Grade 1: o'tgan yildagi 1-sinflar o'rniga yangi qabul uchun xuddi shu harflar.
+                if (in_array($sec, $firstGradeSections, true)) {
+                    $summary['new_first_grade_classes']++;
+                    if (! $dryRun) {
+                        $c1 = SchoolClass::query()->firstOrCreate(
+                            ['grade_number' => 1, 'section' => $sec],
+                            ['name' => SchoolClass::buildName(1, $sec), 'sort_order' => 100]
+                        );
+                        $c1->update([
+                            'is_active' => true,
+                            'max_students' => $firstGradeLimits[$sec] ?? null,
+                        ]);
+                    }
+                } elseif (isset($classesInSec[1]) && ! $dryRun) {
+                    $classesInSec[1]->update(['is_active' => false]);
                 }
             }
 
-            /* 2. Promote Users / Students */
+            forget_school_grade_cache();
+            $activeAfter = $dryRun ? null : array_flip(SchoolClass::activeNames());
+
+            /* 2. Promote Users / Students (faqat o'quvchilar: "user" roli, ota-ona emas) */
             User::query()
                 ->whereNotNull('grade')
                 ->where('grade', '!=', '')
+                ->where('is_parent', false)
+                ->whereHas('roleRelation', fn ($query) => $query->where('name', User::ROLE_USER))
                 ->orderBy('id')
-                ->chunkById(100, function ($students) use (&$summary, $dryRun): void {
+                ->chunkById(100, function ($students) use (&$summary, $dryRun, $activeAfter): void {
                     foreach ($students as $student) {
                         $summary['total_students']++;
                         $grade = normalize_school_grade((string) ($student->grade ?? ''));
@@ -265,6 +318,15 @@ class SchoolClassLifecycleService
 
                         $newGrade = ($gradeNumber + 1).'-'.$section;
 
+                        if ($activeAfter !== null && ! isset($activeAfter[$newGrade])) {
+                            $summary['selection_required']++;
+                            $this->requireGradeSelection(
+                                $student,
+                                "{$grade} sinfidan keyingi {$newGrade} sinfi saytda yo'q. Iltimos, yangi sinfingizni tanlang."
+                            );
+                            continue;
+                        }
+
                         $summary['promoted_students']++;
                         $summary['promoted']++;
                         if (! $dryRun) {
@@ -293,6 +355,26 @@ class SchoolClassLifecycleService
             return $summary;
         }
 
+        $lock = Cache::lock("grades-promotion:{$fromYear}-{$toYear}", 600);
+        if (! $lock->get()) {
+            throw new LogicException("{$fromYear}-{$toYear} o'quv yili ko'tarilishi hozir boshqa jarayonda bajarilmoqda.");
+        }
+
+        try {
+            if (! $force && AcademicYearPromotion::query()->where(['from_year' => $fromYear, 'to_year' => $toYear])->exists()) {
+                throw new LogicException("{$fromYear}-{$toYear} o'quv yili ko'tarilishi oldin bajarilgan. Qayta yuritish uchun force kerak.");
+            }
+
+            $this->runPromotionTransaction($runner, $summary, $fromYear, $toYear, $actorId, $force);
+        } finally {
+            $lock->release();
+        }
+
+        return $summary;
+    }
+
+    private function runPromotionTransaction(callable $runner, array &$summary, int $fromYear, int $toYear, ?int $actorId, bool $force): void
+    {
         DB::transaction(function () use ($runner, &$summary, $fromYear, $toYear, $actorId, $force): void {
             if ($force) {
                 AcademicYearPromotion::query()->where([
@@ -314,8 +396,6 @@ class SchoolClassLifecycleService
                 'executed_at' => now(),
             ]);
         });
-
-        return $summary;
     }
 
     public function requireGradeSelection(User $user, string $reason): void

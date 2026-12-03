@@ -31,6 +31,7 @@ class SchoolClassLifecycleTest extends TestCase
     {
         $service = app(SchoolClassLifecycleService::class);
         $service->upsertClass(10, 'X');
+        $service->upsertClass(8, 'E');
 
         $promoted = $this->student('student-8e@example.com', '8-E');
         $graduated = $this->student('student-11d@example.com', '11-D');

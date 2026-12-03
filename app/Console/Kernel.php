@@ -12,7 +12,7 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        $schedule->command('grades:promote')->yearlyOn(9, 1, '06:00');
+        $schedule->command('grades:promote --auto')->yearlyOn(9, 1, '06:00')->timezone('Asia/Tashkent');
 
         // Telegram verifikatsiya eskirgan yozuvlarini tozalash
         $schedule->command('telegram:clean-expired')->hourly();

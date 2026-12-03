@@ -195,6 +195,15 @@
             Avval <strong>sinov rejimida</strong> ishga tushirib natijani ko'ring.
           </p>
 
+          <p class="sc-auto mb-20">
+            @if ($autoPromotion['enabled'])
+              <i class="lni lni-calendar"></i>
+              Avtomatik: har yili <strong>1-sentabr</strong> kuni. Keyingisi: <strong>{{ $autoPromotion['next_date'] }}</strong>
+            @else
+              <i class="lni lni-pause"></i> Avtomatik ko'tarish o'chirilgan — faqat qo'lda.
+            @endif
+          </p>
+
           @if (session('promotion_summary'))
             @php $ps = session('promotion_summary'); @endphp
             <div class="sc-summary mb-20">

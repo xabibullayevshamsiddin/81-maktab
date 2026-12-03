@@ -74,6 +74,7 @@ class AdminSchoolClassController extends Controller
             'inactiveClasses' => $inactive->values(),
             'stats' => $stats,
             'latestPromotion' => $latestPromotion,
+            'autoPromotion' => $this->autoPromotionInfo(),
         ]);
     }
 
@@ -169,6 +170,22 @@ class AdminSchoolClassController extends Controller
             ->with('success', ($summary['dry_run'] ? 'Sinov (hech narsa o\'zgarmadi): ' : '').$message)
             ->with('toast_type', $summary['dry_run'] ? 'warning' : 'success')
             ->with('promotion_summary', $summary);
+    }
+
+    /** @return array{enabled: bool, next_date: string} */
+    private function autoPromotionInfo(): array
+    {
+        $now = now('Asia/Tashkent');
+        $year = max(SchoolClassLifecycleService::AUTO_PROMOTION_FIRST_YEAR, (int) $now->year);
+        $done = AcademicYearPromotion::query()->where(['from_year' => $year, 'to_year' => $year + 1])->exists();
+        if ($done || $now->greaterThan($now->copy()->setDate($year, 9, 1)->endOfDay())) {
+            $year++;
+        }
+
+        return [
+            'enabled' => $this->schoolClassLifecycleService->autoPromotionEnabled(),
+            'next_date' => sprintf('01.09.%d', $year),
+        ];
     }
 
     private function back(string $key, string $message, string $toast = 'success'): RedirectResponse
