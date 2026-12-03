@@ -120,6 +120,16 @@ class Handler extends ExceptionHandler
                 ->withErrors(['error' => 'Sessiya vaqti tugadi (419). Qayta urinib ko‘ring.']);
         }
 
+        if ($e instanceof PostTooLargeException && $request->is('admin/guides*')) {
+            $maxMb = \App\Support\GuideVideoLimit::maxMb();
+
+            return redirect()->back()->with(
+                'error',
+                "Qo'llanma saqlanmadi: video {$maxMb} MB dan katta (hosting cheklovi). "
+                    ."Videoni YouTube'ga (Unlisted) yoki maktab Telegram kanaliga joylab, «Havola» usulini tanlang."
+            );
+        }
+
         if ($e instanceof PostTooLargeException) {
             $hint = 'OSPanel: «PHP» → loyiha uchun PHP versiyasi → «Sozlamalar» (yoki php.ini): '
                 .'upload_max_filesize va post_max_size ni oshiring (masalan 512M). '

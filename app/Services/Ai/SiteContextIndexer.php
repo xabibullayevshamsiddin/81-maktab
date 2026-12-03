@@ -9,6 +9,7 @@ use App\Models\CourseEnrollment;
 use App\Models\Donation;
 use App\Models\Exam;
 use App\Models\FeatureRequest;
+use App\Models\Guide;
 use App\Models\Post;
 use App\Models\Result;
 use App\Models\SchoolClass;
@@ -109,6 +110,8 @@ class SiteContextIndexer
             'site_settings',
             'site_announcements',
             'feature_requests',
+            'guides',
+            'guide_categories',
         ];
 
         foreach ($tables as $table) {
@@ -183,6 +186,7 @@ class SiteContextIndexer
             $this->compileLiveExamsChapter(),
             $this->compileLiveCalendarChapter(),
             $this->compileLiveClassesAndFeaturesChapter(),
+            $this->compileLiveGuidesChapter(),
         ]));
     }
 
@@ -304,6 +308,7 @@ class SiteContextIndexer
             '- Imtihonlar (onlayn test va nazorat imtihonlari — tizimga kirgan o\'quvchilar uchun): '.$this->safeRoute('exam.index', '/exams'),
             '- Maktab taqvimi (tadbirlar, bayramlar va muhim sanalar): '.$this->safeRoute('calendar', '/taqvim'),
             '- Takliflar doskasi (saytni rivojlantirish uchun g\'oya qoldirish va ovoz berish): '.$this->safeRoute('feature-requests.index', '/feature-requests'),
+            '- Video qo\'llanmalar (saytdan foydalanishni videoda o\'rgatuvchi darslar, qadamma-qadam izoh bilan): '.$this->safeRoute('guides.index', '/qollanmalar'),
             '- Aloqa (maktab ma\'muriyatiga rasmiy xabar yuborish): '.$this->safeRoute('contact', '/contact'),
             '- Shaxsiy profil va sozlamalar: '.$this->safeRoute('profile.show', '/profile'),
             '- Mening imtihon natijalarim: '.$this->safeRoute('profile.results.index', '/profile/natijalar'),
@@ -658,6 +663,40 @@ class SiteContextIndexer
     }
 
     /**
+     * Video qo'llanmalar — AI yordamchi "qanday qilaman?" savollariga mos qo'llanma havolasini berishi uchun.
+     */
+    private function compileLiveGuidesChapter(): string
+    {
+        if (! $this->hasTable('guides')) {
+            return '';
+        }
+
+        $guides = Guide::publishedInOrder();
+        if ($guides->isEmpty()) {
+            return '';
+        }
+
+        $lines = [
+            '=== 9-BOB: VIDEO QO\'LLANMALAR (SAYTDAN FOYDALANISH BO\'YICHA) ===',
+            '- Foydalanuvchi saytda biror ishni qanday qilishni so\'rasa, mos qo\'llanma havolasini bering va qadamlarni qisqacha tushuntiring. Ro\'yxat: '.$this->safeRoute('guides.index', '/qollanmalar'),
+        ];
+
+        foreach ($guides->take(60) as $guide) {
+            $audiences = $guide->isForEveryone() ? 'hamma' : implode(', ', $guide->audienceList());
+            $lines[] = sprintf(
+                '- "%s" [Bo\'lim: %s, Kim uchun: %s] — %s Havola: %s',
+                $this->cleanText($guide->title, 140),
+                $this->cleanText($guide->category?->name ?: 'Umumiy', 60),
+                $audiences,
+                $this->cleanText($guide->summary, 220),
+                $this->safeRoute('guides.show', '/qollanmalar/'.$guide->slug, ['guide' => $guide->slug])
+            );
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
      * Savoldagi kalit so'zlar asosida bazadan chuqur qidiruv (masalan, eski yangiliklarning
      * to'liq matni yoki aniq bitta ustozning to'liq tarjimai holi va yutuqlari).
      *
@@ -742,6 +781,33 @@ class SiteContextIndexer
                     $url,
                     $bio !== '' ? "\n  Bio: {$bio}" : '',
                     $achievements !== '' ? "\n  Yutuqlari: {$achievements}" : ''
+                );
+            }
+        }
+
+        if ($this->hasTable('guides')) {
+            $matchedGuides = Guide::query()
+                ->published()
+                ->with('category')
+                ->where(function ($builder) use ($keywords): void {
+                    foreach ($keywords as $kw) {
+                        $like = '%'.addcslashes($kw, '%_\\').'%';
+                        $builder->orWhere('title', 'like', $like)
+                            ->orWhere('summary', 'like', $like)
+                            ->orWhere('body', 'like', $like);
+                    }
+                })
+                ->orderBy('sort_order')
+                ->limit(3)
+                ->get();
+
+            foreach ($matchedGuides as $guide) {
+                $deepLines[] = sprintf(
+                    "- [VIDEO QO'LLANMA] \"%s\" (Bo'lim: %s, Havola: %s):\n  %s",
+                    $this->cleanText($guide->title, 160),
+                    $this->cleanText($guide->category?->name ?: 'Umumiy', 60),
+                    $this->safeRoute('guides.show', '/qollanmalar/'.$guide->slug, ['guide' => $guide->slug]),
+                    $this->cleanText(trim($guide->summary."\n".$guide->body), 1200)
                 );
             }
         }

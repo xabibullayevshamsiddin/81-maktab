@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Models\Guide;
 use App\Models\Post;
 use App\Models\Teacher;
 use Illuminate\Http\Response;
@@ -28,6 +29,7 @@ class SitemapController extends Controller
                 ['route' => 'post', 'priority' => '0.9', 'freq' => 'daily'],
                 ['route' => 'teacher', 'priority' => '0.8', 'freq' => 'weekly'],
                 ['route' => 'calendar', 'priority' => '0.6', 'freq' => 'weekly'],
+                ['route' => 'guides.index', 'priority' => '0.7', 'freq' => 'weekly'],
                 ['route' => 'contact', 'priority' => '0.5', 'freq' => 'monthly'],
             ];
 
@@ -81,6 +83,20 @@ class SitemapController extends Controller
                         'loc' => route('courses.show', $course->id),
                         'lastmod' => optional($course->updated_at)->toAtomString() ?? now()->toAtomString(),
                         'changefreq' => 'weekly',
+                        'priority' => '0.6',
+                    ];
+                });
+
+            // Video qo'llanmalar (faqat nashr qilingan)
+            Guide::query()
+                ->select(['slug', 'updated_at'])
+                ->where('is_published', true)
+                ->get()
+                ->each(function (Guide $guide) use (&$urls) {
+                    $urls[] = [
+                        'loc' => route('guides.show', $guide->slug),
+                        'lastmod' => optional($guide->updated_at)->toAtomString() ?? now()->toAtomString(),
+                        'changefreq' => 'monthly',
                         'priority' => '0.6',
                     ];
                 });
