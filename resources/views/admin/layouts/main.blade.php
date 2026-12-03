@@ -95,6 +95,13 @@
                 </a>
               </li>
 
+              <li class="nav-item {{ request()->routeIs('admin.guides.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.guides.index') }}">
+                  <span class="icon"><i class="mdi mdi-play-box-multiple-outline"></i></span>
+                  <span class="text">Qo'llanmalar</span>
+                </a>
+              </li>
+
             @endif
 
             @if($canManageInbox)

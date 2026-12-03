@@ -16,6 +16,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ExamImportController;
 use App\Http\Controllers\FeatureRequestController;
+use App\Http\Controllers\AdminGuideCategoryController;
+use App\Http\Controllers\AdminGuideController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\TeacherCourseController;
@@ -51,6 +53,13 @@ Route::prefix('admin')->middleware(['auth', 'active', 'role:super_admin,admin,ed
         Route::resource('posts', PostController::class);
         Route::resource('categories', CategoryController::class)->except('show');
         Route::resource('calendar-events', AdminCalendarEventController::class)->except(['show']);
+
+        // Video qo'llanmalar
+        Route::resource('guides', AdminGuideController::class)->except(['show'])->names('admin.guides');
+        Route::patch('guides/{guide}/publish', [AdminGuideController::class, 'togglePublish'])->name('admin.guides.publish');
+        Route::post('guide-categories', [AdminGuideCategoryController::class, 'store'])->name('admin.guide-categories.store');
+        Route::put('guide-categories/{guideCategory}', [AdminGuideCategoryController::class, 'update'])->name('admin.guide-categories.update');
+        Route::delete('guide-categories/{guideCategory}', [AdminGuideCategoryController::class, 'destroy'])->name('admin.guide-categories.destroy');
     });
 
     Route::middleware('role:super_admin,admin,moderator')->group(function () {
