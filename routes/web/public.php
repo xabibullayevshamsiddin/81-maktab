@@ -5,6 +5,7 @@ use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CourseEnrollmentController;
 use App\Http\Controllers\FeatureRequestController;
 use App\Http\Controllers\GamesController;
+use App\Http\Controllers\GuideController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MediaController;
@@ -58,6 +59,23 @@ Route::get('oyinlar', [GamesController::class, 'index'])->name('games.index');
 Route::get('oyinlar/{slug}', [GamesController::class, 'show'])
     ->where('slug', '[A-Za-z0-9-]+')
     ->name('games.show');
+
+// Video qo'llanmalar
+Route::get('qollanmalar', [GuideController::class, 'index'])->name('guides.index');
+Route::get('qollanmalar/{guide:slug}', [GuideController::class, 'show'])
+    ->name('guides.show')
+    ->missing(function () {
+        return redirect()
+            ->route('guides.index')
+            ->with('error', "Qo'llanma topilmadi yoki o'chirilgan.")
+            ->with('toast_type', 'warning');
+    });
+Route::post('qollanmalar/{guide:slug}/watched', [GuideController::class, 'toggleWatched'])
+    ->middleware(['auth', 'active', 'throttle:60,1'])
+    ->name('guides.watched');
+Route::post('qollanmalar/{guide:slug}/feedback', [GuideController::class, 'feedback'])
+    ->middleware(['active', 'throttle:20,1'])
+    ->name('guides.feedback');
 
 Route::get('post', [PublicPostController::class, 'index'])->name('post');
 Route::get('post/{post:slug}', [PublicPostController::class, 'show'])
