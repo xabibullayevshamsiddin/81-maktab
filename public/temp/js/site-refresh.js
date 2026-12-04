@@ -320,32 +320,11 @@
     });
   }
 
-  function initThemeAutoReset() {
-    document.querySelectorAll('.js-theme-auto-reset').forEach((button) => {
-      if (button.dataset.bound === 'true') return;
-      button.dataset.bound = 'true';
-
-      button.addEventListener('click', () => {
-        localStorage.removeItem('site-theme');
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const theme = prefersDark ? 'dark' : 'light';
-
-        document.documentElement.setAttribute('data-theme', theme);
-        document.body?.setAttribute('data-theme', theme);
-
-        if (window.showToast) {
-          window.showToast("Avto rejim faollashtirildi. Sayt endi qurilma rejimiga moslashadi.", 'success');
-        }
-      });
-    });
-  }
-
   function init() {
     initAutoSubmitFilters();
     initExamFilters();
     initSectionNav();
     initSearchShortcut();
-    initThemeAutoReset();
   }
 
   if (document.readyState === 'loading') {

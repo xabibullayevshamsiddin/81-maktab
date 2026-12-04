@@ -74,27 +74,12 @@ class ProfileController extends Controller
             ? Exam::query()->where('created_by', $user->id)->count()
             : 0;
 
-        $postComments = collect();
-        $teacherComments = collect();
         $createdCourses = collect();
         $courseEnrollments = collect();
         $pendingTeacherEnrollments = collect();
         $createdExams = collect();
 
         if ($panel === 'activity') {
-            $postComments = Comment::query()
-                ->where('user_id', $user->id)
-                ->with(['post:id,title,slug'])
-                ->latest()
-                ->limit(40)
-                ->get();
-
-            $teacherComments = TeacherComment::query()
-                ->where('user_id', $user->id)
-                ->latest()
-                ->limit(40)
-                ->get();
-
             $createdCourses = Course::query()
                 ->where('created_by', $user->id)
                 ->with([
@@ -156,8 +141,6 @@ class ProfileController extends Controller
 
         return view('profile.show', compact(
             'user',
-            'postComments',
-            'teacherComments',
             'createdCourses',
             'createdExams',
             'courseEnrollments',

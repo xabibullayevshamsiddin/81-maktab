@@ -38,11 +38,8 @@
       </div>
       <div class="profile-form-actions">
         <button class="btn" type="submit"><i class="fa-solid fa-check"></i> {{ __('profile.security.confirm') }}</button>
+        <button class="btn btn-outline" type="submit" formaction="{{ route('profile.email.cancel') }}" formnovalidate>{{ __('profile.security.cancel') }}</button>
       </div>
-    </form>
-    <form action="{{ route('profile.email.cancel') }}" method="POST" class="profile-inline-form">
-      @csrf
-      <button class="btn btn-outline btn-sm" type="submit">{{ __('profile.security.cancel') }}</button>
     </form>
   @else
     <form action="{{ route('profile.email.update') }}" method="POST" class="signin-form comment-form profile-form-stack">

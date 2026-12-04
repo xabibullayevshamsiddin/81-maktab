@@ -43,11 +43,8 @@
       </div>
       <div class="profile-form-actions">
         <button class="btn" type="submit"><i class="fa-solid fa-check"></i> {{ __('profile.security.tf_enable') }}</button>
+        <button class="btn btn-outline" type="submit" formaction="{{ route('profile.two-factor.cancel') }}" formnovalidate>{{ __('profile.security.cancel') }}</button>
       </div>
-    </form>
-    <form action="{{ route('profile.two-factor.cancel') }}" method="POST" class="profile-inline-form">
-      @csrf
-      <button class="btn btn-outline btn-sm" type="submit">{{ __('profile.security.cancel') }}</button>
     </form>
   @else
     <form action="{{ route('profile.two-factor.start') }}" method="POST" class="signin-form comment-form profile-form-stack">
