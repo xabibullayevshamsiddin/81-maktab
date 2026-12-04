@@ -182,8 +182,8 @@ return [
         'stat_category' => 'Categorized teachers',
     ],
     'about' => [
-        'campus_caption' => 'A school-inspired 3D miniature',
-        'campus_alt' => '81-IDUM: an artistic miniature of a school building, green courtyard and sports court.',
+        'campus_caption' => '3D model from the school site plan',
+        'campus_alt' => 'A gallery links the two-storey building facing Ali Qushchi Street to the four-storey block. A detached building stands on the left, with a small football pitch and a basketball court at the lower right.',
         'campus_controls' => '3D model controls',
         'campus_left' => 'Rotate left',
         'campus_right' => 'Rotate right',
