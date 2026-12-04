@@ -325,6 +325,8 @@ return [
         'cta_button' => 'Contact',
     ],
     'posts' => [
+        'gallery_label' => 'Post photos',
+        'view_on_telegram' => 'View on Telegram',
         'page_title' => '81-IDUM | News',
         'hero_title' => '81-IDUM News',
         'hero_text' => 'Discover the latest events, competitions, and activities in school life. Interesting news and important updates are always with you.',

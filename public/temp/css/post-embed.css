@@ -98,3 +98,39 @@
 :root[data-theme='dark'] .post-detail-video-native {
   box-shadow: 0 20px 40px rgba(0,0,0,0.4);
 }
+
+/* Telegram kanaldan kelgan albom rasmlari va manba havolasi */
+.post-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 18px 0 6px;
+}
+
+.post-gallery img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  cursor: zoom-in;
+}
+
+.post-source {
+  margin: 14px 0 0;
+  font-size: 14px;
+}
+
+.post-source a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.post-source a:hover {
+  text-decoration: underline;
+}

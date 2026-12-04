@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\TelegramVerification;
 use App\Services\TelegramAdminToolkit;
+use App\Services\TelegramChannel\ChannelImporter;
 use App\Services\TelegramService;
 use App\Services\TelegramUpdateHandler;
 use Illuminate\Http\JsonResponse;
@@ -49,6 +50,18 @@ class TelegramWebhookController extends Controller
         }
 
         $update = $request->all();
+
+        // Kanal postlari: rasm/video yuklash uzoq davom etishi mumkin — Telegram'ga darhol javob qaytarib,
+        // ishni javobdan keyin bajaramiz (aks holda Telegram xabarni qayta-qayta yuboradi).
+        if (ChannelImporter::isChannelUpdate($update)) {
+            $importer = app(ChannelImporter::class);
+            app()->terminating(static function () use ($importer, $update): void {
+                @set_time_limit(300);
+                $importer->handleUpdate($update);
+            });
+
+            return response()->json(['ok' => true]);
+        }
 
         try {
             if (isset($update['callback_query'])) {

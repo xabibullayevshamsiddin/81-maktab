@@ -1,0 +1,179 @@
+/* Admin → Telegram kanal */
+.tgc-page {
+  --tgc-ok: #16a34a;
+  --tgc-warn: #d97706;
+  --tgc-bad: #dc2626;
+  --tgc-wait: #0284c7;
+  --tgc-border: var(--admin-border-subtle, rgba(0, 0, 0, 0.06));
+  --tgc-muted: var(--admin-text-muted, #64748b);
+  --tgc-text: var(--admin-text-main, #0f172a);
+  --tgc-prime: var(--admin-prime, #3b82f6);
+}
+
+.tgc-muted { color: var(--tgc-muted); font-size: 13px; }
+.tgc-note { margin: 10px 0 0; font-size: 12.5px; color: var(--tgc-muted); line-height: 1.5; }
+.tgc-ok { color: var(--tgc-ok); font-weight: 600; }
+.tgc-warn { color: var(--tgc-warn); font-weight: 600; }
+
+.tgc-channel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tgc-channel__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font-size: 22px;
+  color: #fff;
+  background: linear-gradient(135deg, #2aabee, #229ed9);
+  flex-shrink: 0;
+}
+
+.tgc-channel > div:nth-child(2) { flex: 1; min-width: 0; }
+
+.tgc-pending {
+  padding: 14px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tgc-wait) 10%, transparent);
+}
+
+.tgc-inline { display: flex; gap: 10px; }
+.tgc-inline .form-control { flex: 1; min-width: 0; }
+
+.tgc-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  color: var(--tgc-text);
+}
+
+.tgc-check input { margin-top: 4px; }
+
+.tgc-help { margin: 0; padding-left: 18px; color: var(--tgc-text); font-size: 13.5px; line-height: 1.6; }
+.tgc-help li { margin-bottom: 6px; }
+
+.tgc-link-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tgc-prime);
+  cursor: pointer;
+}
+
+.tgc-link-btn--danger { color: var(--tgc-bad); }
+
+.tgc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--tgc-muted);
+}
+
+.tgc-badge--ok, .tgc-badge--imported { background: var(--tgc-ok); }
+.tgc-badge--skipped { background: var(--tgc-muted); }
+.tgc-badge--failed { background: var(--tgc-bad); }
+.tgc-badge--awaiting_link { background: var(--tgc-wait); }
+
+.tgc-log-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tgc-log-head h6 { margin: 0; }
+
+.tgc-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tgc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--tgc-border);
+  font-size: 12.5px;
+  color: var(--tgc-text);
+  text-decoration: none;
+}
+
+.tgc-chip span {
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: var(--tgc-border);
+}
+
+.tgc-chip.is-active {
+  border-color: var(--tgc-prime);
+  color: var(--tgc-prime);
+  background: color-mix(in srgb, var(--tgc-prime) 8%, transparent);
+}
+
+.tgc-log { display: flex; flex-direction: column; }
+
+.tgc-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--tgc-border);
+}
+
+.tgc-row:first-child { border-top: none; }
+.tgc-row__main { flex: 1; min-width: 0; }
+
+.tgc-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tgc-kind { font-size: 12.5px; color: var(--tgc-text); }
+.tgc-row__text { font-size: 13.5px; color: var(--tgc-text); overflow-wrap: anywhere; }
+
+.tgc-target {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tgc-prime);
+  overflow-wrap: anywhere;
+}
+
+.tgc-row__error { margin-top: 6px; font-size: 12.5px; color: var(--tgc-warn); }
+.tgc-row--failed .tgc-row__error { color: var(--tgc-bad); }
+
+.tgc-row__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tgc-row__actions form { margin: 0; }
+
+@media (max-width: 575px) {
+  .tgc-inline { flex-direction: column; }
+  .tgc-row { flex-direction: column; }
+  .tgc-row__actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px; }
+}

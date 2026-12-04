@@ -102,6 +102,15 @@
                 </a>
               </li>
 
+              @if(auth()->user()?->isAdmin())
+                <li class="nav-item {{ request()->routeIs('admin.telegram-channel.*') ? 'active' : '' }}">
+                  <a href="{{ route('admin.telegram-channel.index') }}">
+                    <span class="icon"><i class="mdi mdi-send-circle-outline"></i></span>
+                    <span class="text">Telegram kanal</span>
+                  </a>
+                </li>
+              @endif
+
             @endif
 
             @if($canManageInbox)
