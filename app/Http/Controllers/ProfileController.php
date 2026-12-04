@@ -242,12 +242,9 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'first_name' => User::nameValidationRules(),
             'last_name' => User::nameValidationRules(),
-            'email' => ['required', 'email:rfc', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . $request->user()->donorMaxAvatarSize()],
             'remove_avatar' => ['nullable', 'boolean'],
         ], [
-            'email.required' => 'Email kiritilishi shart.',
-            'email.email' => 'To\'g\'ri email manzil kiriting.',
             'first_name.required' => 'Ism kiritilishi shart.',
             'first_name.regex' => $nameMsg,
             'last_name.required' => 'Familiya kiritilishi shart.',
@@ -261,7 +258,6 @@ class ProfileController extends Controller
             'first_name' => $validated['first_name'],
             'last_name' => $validated['last_name'],
             'name' => trim($validated['first_name'] . ' ' . $validated['last_name']),
-            'email' => strtolower(trim($validated['email'])),
         ];
 
         $previousAvatar = $user->avatar;
@@ -421,55 +417,6 @@ class ProfileController extends Controller
         return redirect()
             ->route('profile.show', ['panel' => 'security'])
             ->with('success', 'Parol muvaffaqiyatli yangilandi.')
-            ->with('toast_type', 'success');
-    }
-
-    public function updateEmail(Request $request)
-    {
-        $user = $request->user();
-
-        $validated = $request->validate([
-            'email' => [
-                'required',
-                'email:rfc',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($user->id),
-            ],
-        ]);
-
-        $newEmail = strtolower(trim($validated['email']));
-        $oldEmail = (string) $user->email;
-
-        if ($newEmail === $oldEmail) {
-            if ($this->wantsJson($request)) {
-                return $this->sectionErrorResponse('email', 'Yangi email joriy manzildan farq qilishi kerak.');
-            }
-
-            return back()
-                ->withErrors(['email' => 'Yangi email joriy manzildan farq qilishi kerak.'])
-                ->withInput();
-        }
-
-        $user->update([
-            'email' => $newEmail,
-            'email_verified_at' => now(),
-        ]);
-
-        \App\Services\UserActivityLogger::log(
-            $user,
-            \App\Models\UserActivity::TYPE_EMAIL_CHANGED,
-            'Email manzili o\'zgartirildi',
-            ['old_email' => $oldEmail],
-            ['new_email' => $newEmail]
-        );
-
-        if ($this->wantsJson($request)) {
-            return $this->sectionSuccessResponse($request, 'email', 'Email manzili yangilandi.');
-        }
-
-        return redirect()
-            ->route('profile.show', ['panel' => 'security'])
-            ->with('success', 'Email manzili yangilandi.')
             ->with('toast_type', 'success');
     }
 
@@ -678,117 +625,6 @@ class ProfileController extends Controller
         return redirect()
             ->route('profile.show', ['panel' => 'security'])
             ->with('success', 'Telefon almashtirish bekor qilindi.')
-            ->with('toast_type', 'warning');
-    }
-
-    public function verifyEmailChange(Request $request)
-    {
-        $pending = (string) $request->session()->get('profile_email_change_pending', '');
-        if ($pending === '') {
-            if ($this->wantsJson($request)) {
-                return $this->sectionErrorResponse('email', 'Avval yangi email kiriting.');
-            }
-
-            return redirect()
-                ->route('profile.show', ['panel' => 'security'])
-                ->with('error', 'Avval yangi email kiriting.')
-                ->with('toast_type', 'error');
-        }
-
-        $user = $request->user();
-
-        // Telegram orqali tasdiqlanganini tekshirish
-        $verification = TelegramVerification::query()
-            ->where('user_id', $user->id)
-            ->where('purpose', TelegramVerification::PURPOSE_EMAIL_CHANGE)
-            ->where('status', TelegramVerification::STATUS_COMPLETED)
-            ->latest('id')
-            ->first();
-
-        if ($verification) {
-            $request->session()->forget('profile_email_change_pending');
-            $verification->delete();
-
-            if ($this->wantsJson($request)) {
-                return $this->sectionSuccessResponse($request, 'email', 'Email manzili yangilandi.');
-            }
-
-            return redirect()
-                ->route('profile.show', ['panel' => 'security'])
-                ->with('success', 'Email manzili yangilandi.')
-                ->with('toast_type', 'success');
-        }
-
-        // Hali tasdiqlanmagan
-        if ($this->wantsJson($request)) {
-            return $this->sectionErrorResponse('email', 'Telegram orqali tasdiqlanmagan. Telegramdagini tekshiring.');
-        }
-
-        return back()
-            ->withErrors(['email' => 'Telegram orqali tasdiqlanmagan. Telegramdagini tekshiring.'])
-            ->with('toast_type', 'warning');
-    }
-
-    public function resendEmailChange(Request $request)
-    {
-        $pending = (string) $request->session()->get('profile_email_change_pending', '');
-        if ($pending === '') {
-            if ($this->wantsJson($request)) {
-                return $this->sectionErrorResponse('email', 'Avval yangi email kiriting.');
-            }
-
-            return redirect()
-                ->route('profile.show', ['panel' => 'security'])
-                ->with('error', 'Avval yangi email kiriting.')
-                ->with('toast_type', 'error');
-        }
-
-        $user = $request->user();
-
-        if (! $user->telegram_chat_id) {
-            if ($this->wantsJson($request)) {
-                return $this->sectionErrorResponse('email', 'Telegram bot bilan bog\'lanish kerak.');
-            }
-
-            return back()->withErrors(['email' => 'Telegram bot bilan bog\'lanish kerak.']);
-        }
-
-        // Eski pending yozuvlarni expired qilish
-        TelegramVerification::query()
-            ->where('user_id', $user->id)
-            ->where('purpose', TelegramVerification::PURPOSE_EMAIL_CHANGE)
-            ->where('status', TelegramVerification::STATUS_PENDING)
-            ->update(['status' => TelegramVerification::STATUS_EXPIRED]);
-
-        // Yangi token yaratish
-        $token = \Illuminate\Support\Str::random(40);
-        TelegramVerification::create([
-            'token' => $token,
-            'purpose' => TelegramVerification::PURPOSE_EMAIL_CHANGE,
-            'user_id' => $user->id,
-            'email' => $user->email,
-            'phone' => $user->phone ?? '',
-            'session_payload' => ['user_id' => $user->id, 'new_email' => $pending],
-            'status' => TelegramVerification::STATUS_PENDING,
-            'expires_at' => now()->addMinutes(10),
-        ]);
-
-        $telegram = app(\App\Services\TelegramService::class);
-        $telegram->sendInlineConfirm(
-            (int) $user->telegram_chat_id,
-            "📧 Email o'zgartirish so'rovi\n\n"
-            .'Yangi email: <b>'.htmlspecialchars($pending).'</b>'
-            .'\n\nEmail manzilingizni o\'zgartirmoqchimisiz?',
-            'confirm_email_change:'.$token,
-            'cancel_email_change:'.$token
-        );
-
-        if ($this->wantsJson($request)) {
-            return $this->sectionSuccessResponse($request, 'email', 'Yangi tasdiqlash xabari Telegram\'ga yuborildi.', 'warning');
-        }
-
-        return back()
-            ->with('success', 'Yangi tasdiqlash xabari Telegram\'ga yuborildi.')
             ->with('toast_type', 'warning');
     }
 

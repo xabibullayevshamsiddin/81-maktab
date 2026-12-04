@@ -20,6 +20,7 @@ class AuthTest extends TestCase
 
         config([
             'telegram.bot_username' => 'test_bot',
+            'telegram.bot_token' => 'test-bot-token',
         ]);
 
         $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
@@ -89,7 +90,10 @@ class AuthTest extends TestCase
         $response->assertRedirect(route('login.verify.form'));
         $this->assertGuest();
         $this->assertSame($user->id, session('login_verification.user_id'));
-        $this->assertMatchesRegularExpression('/^\d{6}$/', (string) session('login_verification.code'));
+        // Kod sessiyada ochiq emas, faqat HMAC-xesh holida saqlanadi.
+        $this->assertNull(session('login_verification.code'));
+        $this->assertMatchesRegularExpression('/^[a-f0-9]{64}$/', (string) session('login_verification.code_hash'));
+        $this->assertSame('telegram', session('login_verification.method'));
         $this->assertGreaterThan(now()->timestamp, (int) session('login_verification.expires_at'));
     }
 
@@ -103,7 +107,9 @@ class AuthTest extends TestCase
 
         $this->withSession(['login_verification' => [
             'user_id' => $user->id,
-            'code' => '424242',
+            'method' => 'telegram',
+            'code_hash' => hash_hmac('sha256', $user->id.'|424242', (string) config('app.key')),
+            'attempts' => 0,
             'expires_at' => now()->addMinutes(5)->timestamp,
         ]]);
 

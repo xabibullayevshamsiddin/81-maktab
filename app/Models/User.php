@@ -183,6 +183,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_trust_token',
     ];
 
     protected $casts = [
@@ -193,6 +194,8 @@ class User extends Authenticatable
         'donation_rank_expires_at' => 'datetime',
         'total_donated' => 'integer',
         'grade_needs_selection' => 'boolean',
+        'two_factor_enabled' => 'boolean',
+        'two_factor_enabled_at' => 'datetime',
         'course_open_approved' => 'boolean',
         'course_open_request_pending' => 'boolean',
         'course_open_requested_at' => 'datetime',
@@ -207,6 +210,14 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
+        // Parol qayerda o'zgarmasin (profil, tiklash, admin bergan vaqtinchalik parol) —
+        // 2FA "eslab qolingan qurilmalar" bekor bo'ladi.
+        static::updating(function (User $user): void {
+            if ($user->isDirty('password') && \Illuminate\Support\Facades\Schema::hasColumn('users', 'two_factor_trust_token')) {
+                $user->two_factor_trust_token = \Illuminate\Support\Str::random(40);
+            }
+        });
+
         static::creating(function (User $user): void {
             if ($user->role_id) {
                 return;

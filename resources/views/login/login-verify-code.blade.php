@@ -99,6 +99,17 @@
             .verify-btn:active {
                 transform: translateY(-1px) scale(0.98);
             }
+            .verify-remember {
+                display: flex;
+                align-items: flex-start;
+                gap: 8px;
+                margin: 0 0 14px;
+                font-size: 0.85rem;
+                color: var(--muted);
+                text-align: left;
+                cursor: pointer;
+            }
+            .verify-remember input { margin-top: 3px; }
             .resend-btn {
                 display: inline-flex;
                 align-items: center;
@@ -184,7 +195,8 @@
     <section class="verify-hero">
         <div class="container">
             <h1>Tizimga kirish</h1>
-            <p>Telegramga yuborilgan 6 xonali tasdiqlash kodini kiriting</p>
+            @php $viaEmail = ($method ?? null) === 'email'; @endphp
+            <p>{{ $viaEmail ? 'Emailingizga' : 'Telegramga' }} yuborilgan 6 xonali tasdiqlash kodini kiriting</p>
         </div>
     </section>
 
@@ -195,7 +207,13 @@
                     <i class="fa-solid fa-shield-halved"></i>
                 </div>
                 <h2>Xavfsizlik tasdiqlashi</h2>
-                <p class="verify-subtitle">Telegram botimizga yuborilgan 6 xonali kodni kiriting</p>
+                <p class="verify-subtitle">
+                    @if($viaEmail)
+                        <strong>{{ $destination }}</strong> manziliga yuborilgan 6 xonali kodni kiriting
+                    @else
+                        Telegram botimizga yuborilgan 6 xonali kodni kiriting
+                    @endif
+                </p>
 
                 @if (session('error'))
                     <div class="signin-alert" role="alert">
@@ -225,6 +243,10 @@
                     @error('code')
                         <p class="form-message" style="color:#b91c1c;margin-bottom:1rem;">{{ $message }}</p>
                     @enderror
+                    <label class="verify-remember">
+                        <input type="checkbox" name="remember_device" value="1">
+                        <span>Bu qurilmani 30 kun eslab qol — keyingi safar kod so'ralmaydi</span>
+                    </label>
                     <button class="verify-btn" type="submit">
                         <i class="fa-solid fa-check"></i> Tasdiqlash
                     </button>
@@ -241,7 +263,7 @@
                 <div class="verify-info">
                     <p>
                         <strong>Qanday ishlaydi?</strong><br>
-                        1. Telegram botimizga 6 xonali kod yuborildi<br>
+                        1. {{ $viaEmail ? 'Emailingizga' : 'Telegram botimizga' }} 6 xonali kod yuborildi<br>
                         2. Kodni yuqoridagi maydonlarga kiriting<br>
                         3. "Tasdiqlash" tugmasini bosing
                     </p>
