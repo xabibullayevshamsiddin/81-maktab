@@ -44,20 +44,20 @@
     </div>
 
     <div class="profile-form-actions">
-      <form action="{{ route('profile.phone.verify') }}" method="POST" style="display:inline;">
+      <form action="{{ route('profile.phone.verify') }}" method="POST" class="profile-inline-form">
         @csrf
         <button class="btn" type="submit">
           <i class="fa-solid fa-rotate"></i> Tekshirish
         </button>
       </form>
-      <form action="{{ route('profile.phone.resend') }}" method="POST" style="display:inline;" data-profile-async="phone">
+      <form action="{{ route('profile.phone.resend') }}" method="POST" class="profile-inline-form" data-profile-async="phone">
         @csrf
         <button class="btn btn-outline phone-resend-btn" type="submit" disabled style="opacity:0.5;cursor:not-allowed;">
           <i class="fa-solid fa-paper-plane"></i> <span class="phone-resend-text">Qayta yuborish</span>
         </button>
       </form>
-      <div class="phone-resend-countdown" style="font-size:0.78rem;color:var(--muted);margin-top:4px;width:100%;text-align:center;"></div>
-      <form action="{{ route('profile.phone.cancel') }}" method="POST" style="display:inline;" data-profile-async="phone">
+      <div class="phone-resend-countdown"></div>
+      <form action="{{ route('profile.phone.cancel') }}" method="POST" class="profile-inline-form" data-profile-async="phone">
         @csrf
         <button class="btn btn-outline" type="submit">
           <i class="fa-solid fa-xmark"></i> Bekor qilish

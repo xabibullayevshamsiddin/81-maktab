@@ -2,7 +2,7 @@
 
 if (! function_exists('seo_absolute_url')) {
     /**
-     * Qidiruv tizimlari va ijtimoiy tarmoqlar uchun to'liq URL: "/storage/a.jpg" -> "https://81-school.uz/storage/a.jpg".
+     * Qidiruv tizimlari va ijtimoiy tarmoqlar uchun to'liq URL: "/storage/a.jpg" -> "https://example.com/storage/a.jpg".
      * app_public_asset()/app_storage_asset() ko'pincha nisbiy yo'l qaytaradi, og:image va JSON-LD esa absolyut bo'lishi shart.
      */
     function seo_absolute_url(?string $path): string

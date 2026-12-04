@@ -42,7 +42,7 @@
               @foreach($exams as $exam)
                 <tr>
                   <td>{{ $exam->id }}</td>
-                  <td>{{ $exam->title }}</td>
+                  <td><a href="{{ route('admin.exams.questions.index', $exam) }}" class="exam-title-link" title="{{ $exam->title }}">{{ $exam->title }}</a></td>
                   <td>{{ $exam->questionsProgressLabel() }}</td>
                   <td>{{ $exam->total_points }}</td>
                   <td>{{ $exam->passing_points ?? '-' }}</td>

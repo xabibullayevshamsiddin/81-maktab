@@ -147,7 +147,6 @@
             @include('profile.partials.two-factor-card')
             @include('profile.partials.phone-card')
             @include('profile.partials.password-card')
-            @include('profile.partials.app-settings-card')
           @endif
         </div>
 
@@ -235,12 +234,8 @@
 
                 <div class="profile-form-grid">
                   <div class="profile-field">
-                    <label for="profile-email">{{ __('profile.main_card.email_label') }}</label>
+                    <label>{{ __('profile.main_card.email_label') }}</label>
                     <span class="profile-field-hint">{{ __('profile.security.email_locked_hint') }}</span>
-                    <input type="email" id="profile-email" value="{{ $user->email ?: __('public.common.not_entered') }}" readonly disabled />
-                    <a href="{{ route('profile.show', ['panel' => 'security']) }}#security" class="profile-email-change-link">
-                      <i class="fa-solid fa-shield-halved"></i> {{ __('profile.security.email_change_link') }}
-                    </a>
                   </div>
                 </div>
 
@@ -448,74 +443,6 @@
                 </div>
               </section>
             @endif
-
-            <section class="profile-activity-block reveal">
-              <div class="profile-block-head">
-                <div class="profile-block-copy">
-                  <h3><i class="fa-regular fa-comments"></i> {{ __('profile.blocks.post_comments.title') }}</h3>
-                  <p>{{ __('profile.blocks.post_comments.text') }}</p>
-                </div>
-                <span class="profile-section-count">{{ $postCommentCount }}</span>
-              </div>
-
-              <ul class="profile-activity-list profile-activity-list-compact profile-activity-list--trimmed" data-activity-list data-preview-limit="{{ $activityPreviewLimit }}">
-                @forelse($postComments as $c)
-                  <li class="profile-activity-item">
-                    @if($c->parent_id)
-                      <span class="profile-tag">{{ __('profile.reply_tag') }}</span>
-                    @endif
-                    <p class="profile-activity-body">{{ \Illuminate\Support\Str::limit($c->body, 160) }}</p>
-                    @if($c->post)
-                      <a class="profile-activity-link"
-                        href="{{ route('post.show', $c->post->slug) }}">{{ localized_model_value($c->post, 'title') }}</a>
-                    @endif
-                    <span class="profile-activity-date">{{ $c->created_at?->diffForHumans() }}</span>
-                  </li>
-                @empty
-                  <li class="profile-empty">{{ __('profile.blocks.post_comments.empty') }}</li>
-                @endforelse
-              </ul>
-              @if($postCommentCount > $activityPreviewLimit)
-                <div class="profile-actions-row profile-actions-row--activity">
-                  <button type="button" class="btn btn-outline btn-sm" data-activity-more data-more-step="{{ $activityStep }}">
-                    {{ __('profile.show_more') }}
-                  </button>
-                </div>
-              @endif
-            </section>
-
-            <section class="profile-activity-block reveal">
-              <div class="profile-block-head">
-                <div class="profile-block-copy">
-                  <h3><i class="fa-regular fa-message"></i> {{ __('profile.blocks.teacher_comments.title') }}</h3>
-                  <p>{{ __('profile.blocks.teacher_comments.text') }}</p>
-                </div>
-                <span class="profile-section-count">{{ $teacherCommentCount }}</span>
-              </div>
-
-              <ul class="profile-activity-list profile-activity-list-compact profile-activity-list--trimmed" data-activity-list data-preview-limit="{{ $activityPreviewLimit }}">
-                @forelse($teacherComments as $c)
-                  <li class="profile-activity-item">
-                    @if($c->parent_id)
-                      <span class="profile-tag">{{ __('profile.reply_tag') }}</span>
-                    @endif
-                    <p class="profile-activity-body">{{ \Illuminate\Support\Str::limit($c->body, 160) }}</p>
-                    <a class="profile-activity-link"
-                      href="{{ route('teacher') }}">{{ __('profile.blocks.teacher_comments.page') }}</a>
-                    <span class="profile-activity-date">{{ $c->created_at?->diffForHumans() }}</span>
-                  </li>
-                @empty
-                  <li class="profile-empty">{{ __('profile.blocks.teacher_comments.empty') }}</li>
-                @endforelse
-              </ul>
-              @if($teacherCommentCount > $activityPreviewLimit)
-                <div class="profile-actions-row profile-actions-row--activity">
-                  <button type="button" class="btn btn-outline btn-sm" data-activity-more data-more-step="{{ $activityStep }}">
-                    {{ __('profile.show_more') }}
-                  </button>
-                </div>
-              @endif
-            </section>
 
             <section class="profile-activity-block reveal">
               <div class="profile-block-head">

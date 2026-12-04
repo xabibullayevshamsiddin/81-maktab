@@ -832,14 +832,6 @@ body {
   background: var(--site-panel) !important;
 }
 
-.profile-form-grid--settings {
-  margin-top: 15px;
-}
-
-.profile-field-hint--spaced {
-  margin-bottom: 10px;
-}
-
 /* ── Chat Username Font Families ── */
 .chat-msg-name.font-orbitron { font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 0.04em; }
 .chat-msg-name.font-caveat { font-family: 'Caveat', cursive; font-size: 16px; font-weight: 700; }

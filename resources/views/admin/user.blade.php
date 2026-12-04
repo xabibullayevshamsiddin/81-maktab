@@ -111,7 +111,7 @@
             @endif
 
             <div class="table-wrapper table-responsive">
-              <table class="table">
+              <table class="table users-table">
                 <thead>
                   <tr>
                     <th><h6>ID</h6></th>
@@ -129,14 +129,14 @@
                   @forelse ($users as $user)
                     <tr class="js-user-row" data-user-details-url="{{ route('user.details', $user) }}" style="cursor:pointer;" title="Batafsil ma'lumot uchun bosing">
                       <td><p>{{ $user->id }}</p></td>
-                      <td>
+                      <td class="text-nowrap">
                         <p><strong>{{ $user->name }}</strong></p>
                         @if ($user->id === auth()->id())
                           <span class="badge bg-primary">Siz</span>
                         @endif
                       </td>
-                      <td><p>{{ $user->email }}</p></td>
-                      <td><p>{{ $user->phone ?: '-' }}</p></td>
+                      <td class="text-nowrap"><p>{{ $user->email }}</p></td>
+                      <td class="text-nowrap"><p>{{ $user->phone ?: '-' }}</p></td>
                       <td>
                         @if (auth()->id() !== $user->id && auth()->user()->canManage($user) && $user->hasRole(\App\Models\User::ROLE_USER))
                           <form action="{{ route('user.update', $user) }}" method="POST" class="d-inline">
@@ -220,7 +220,7 @@
                         @endif
                       </td>
 
-                      <td><p>{{ $user->created_at?->format('Y-m-d H:i') }}</p></td>
+                      <td class="text-nowrap"><p>{{ $user->created_at?->format('Y-m-d H:i') }}</p></td>
                       <td>
                         <div class="action">
                           @if($user->telegram_chat_id)

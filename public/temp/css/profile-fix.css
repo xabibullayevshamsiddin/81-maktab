@@ -1150,6 +1150,18 @@
   display: block !important;
 }
 
+/* #security anchor grid katagini egallamasin — aks holda email kartasi
+   o'ng ustunga surilib, chap ustun bo'sh qoladi */
+.profile-main[data-active-panel='security'] .profile-column-settings > #security {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .profile-main[data-active-panel='security'] .profile-column-activity {
   display: none !important; /* Nothing in activity col for security */
 }
@@ -1335,3 +1347,90 @@
 }
 
 .profile-email-change-link:hover { text-decoration: underline; }
+
+/* ── Profil formalari: tugmalar joylashuvi ─────────────────────────── */
+.profile-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px 12px;
+  margin-top: 6px;
+}
+
+.profile-form-actions > form {
+  display: flex;
+  flex: 1 1 160px;
+  min-width: 0;
+  margin: 0;
+}
+
+.profile-form-actions > form > .btn {
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+  margin-top: 0;
+}
+
+.profile-form-actions > .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: auto;
+  min-height: 48px;
+  margin-top: 0;
+}
+
+.profile-form-actions .profile-inline-form {
+  margin: 0;
+}
+
+.profile-form-actions .phone-resend-countdown {
+  flex: 1 1 100%;
+  margin-top: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.profile-helper-inline {
+  flex: 1 1 100%;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── XAVFSIZLIK: radio/checkbox — .profile-field input qoidalari tegmasin ── */
+.profile-field input[type='radio'],
+.profile-field input[type='checkbox'] {
+  flex: 0 0 auto;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  margin: 3px 0 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 50% !important;
+  background: none !important;
+  box-shadow: none !important;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.profile-field input[type='radio']:focus,
+.profile-field input[type='checkbox']:focus {
+  background: none !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent) !important;
+}
+
+/* Tanlangan variant: yumshoq chegara + yengil yorug'lik */
+.security-option:has(input:checked) {
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 40%, transparent),
+              0 8px 22px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.security-option:has(input:focus-visible) {
+  border-color: color-mix(in srgb, var(--primary) 70%, transparent);
+}

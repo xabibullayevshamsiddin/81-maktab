@@ -54,7 +54,6 @@
 	          $canManageTeachers = $sidebarUser->canManageTeachers();
 	          $canManageSystem = $sidebarUser->canManageSystem();
 		          $adminAvatarUrl = $sidebarUser->avatar_url;
-		          $adminAvatarInitial = $sidebarUser->avatar_initial;
 	          $examsIndexActive = request()->routeIs('admin.exams.index')
 	              || request()->routeIs('admin.exams.create')
 	              || request()->routeIs('admin.exams.edit')
@@ -315,9 +314,7 @@
                     data-bs-toggle="dropdown" aria-expanded="false">
 		                    <div class="profile-info">
 		                      <div class="info">
-					                        <div class="image admin-avatar-frame admin-avatar-frame--header">
-		                              <span class="admin-user-avatar-fallback">{{ $adminAvatarInitial }}</span>
-					                        </div>
+					                        <div class="image admin-avatar-frame admin-avatar-frame--header"><img src="{{ $adminAvatarUrl ?: app_public_asset('temp/img/default-avatar.svg') }}" alt="{{ $sidebarUser->name }}" onerror="this.onerror=null;this.src='{{ app_public_asset('temp/img/default-avatar.svg') }}';" /></div>
 	                        <div>
 	                          <h6 class="fw-500">{{ auth()->user()->name }}</h6>
 	                          <p>{{ auth()->user()->role_label }}</p>
@@ -327,26 +324,22 @@
                   </button>
                   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profile">                    <li>
 		                      <div class="author-info flex items-center !p-1">
-			                        <div class="image admin-avatar-frame">
-                                <span class="admin-user-avatar-fallback">{{ $adminAvatarInitial }}</span>
-			                        </div>
+			                        <div class="image admin-avatar-frame"><img src="{{ $adminAvatarUrl ?: app_public_asset('temp/img/default-avatar.svg') }}" alt="{{ $sidebarUser->name }}" onerror="this.onerror=null;this.src='{{ app_public_asset('temp/img/default-avatar.svg') }}';" /></div>
                         <div class="content">
                           <h4 class="text-sm">{{ auth()->user()->name }}</h4>
-                          <a class="text-black/40 dark:text-white/40 hover:text-black dark:hover:text-white text-xs" href="#">{{ auth()->user()->email ?? 'admin@example.com' }}</a>
+                          <a href="mailto:{{ auth()->user()->email }}" title="{{ auth()->user()->email }}">{{ auth()->user()->email ?? 'admin@example.com' }}</a>
                         </div>
                       </div>
                     </li>
                     <li class="divider"></li>
                     <li>
-                      <a href="#0">
-                        <i class="lni lni-user"></i> View Profile
-                      </a>
+                      <a href="{{ route('profile.show') }}"><i class="lni lni-user"></i> View Profile</a>
                     </li>
                     <li>
-                      <a href="#0"> <i class="lni lni-inbox"></i> Messages </a>
+                      <a href="{{ route('admin.contact-messages.index') }}"><i class="lni lni-inbox"></i> Messages</a>
                     </li>
                     <li>
-                      <a href="#0"> <i class="lni lni-cog"></i> Settings </a>
+                      <a href="{{ route('admin.settings.index') }}"><i class="lni lni-cog"></i> Settings</a>
                     </li>
                     <li class="divider"></li>
                     <li>
@@ -391,8 +384,8 @@
           </div>
           <div class="col-md-6">
             <div class="terms d-flex justify-content-center justify-content-md-end">
-              <a href="#0" class="text-sm">Term & Conditions</a>
-              <a href="#0" class="text-sm ml-15">Privacy & Policy</a>
+              <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="text-sm">Term & Conditions</a>
+              <a href="{{ route('privacy-policy') }}" target="_blank" rel="noopener" class="text-sm ml-15">Privacy & Policy</a>
             </div>
           </div>
         </div>
