@@ -177,3 +177,15 @@
   .tgc-row { flex-direction: column; }
   .tgc-row__actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px; }
 }
+
+.tgc-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 0 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--tgc-text);
+  background: var(--tgc-border);
+}
