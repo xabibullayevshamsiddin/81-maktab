@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminAiReviewController;
 use App\Http\Controllers\AdminCalendarEventController;
 use App\Http\Controllers\AdminCommentController;
+use App\Http\Controllers\AdminTelegramChannelController;
 use App\Http\Controllers\AdminContactMessageController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminCourseController;
@@ -129,6 +130,17 @@ Route::prefix('admin')->middleware(['auth', 'active', 'role:super_admin,admin,ed
         Route::delete('exam-results/{result}', [AdminExamController::class, 'destroyResult'])
             ->whereNumber('result')
             ->name('admin.exams.results.destroy');
+    });
+
+    Route::middleware('role:super_admin,admin')->prefix('telegram-channel')->name('admin.telegram-channel.')->group(function () {
+        Route::get('/', [AdminTelegramChannelController::class, 'index'])->name('index');
+        Route::put('/', [AdminTelegramChannelController::class, 'update'])->name('update');
+        Route::post('link', [AdminTelegramChannelController::class, 'link'])->middleware('throttle:10,1')->name('link');
+        Route::post('accept-pending', [AdminTelegramChannelController::class, 'acceptPending'])->name('accept-pending');
+        Route::delete('link', [AdminTelegramChannelController::class, 'unlink'])->name('unlink');
+        Route::post('webhook', [AdminTelegramChannelController::class, 'refreshWebhook'])->middleware('throttle:5,1')->name('webhook');
+        Route::post('records/{record}/reimport', [AdminTelegramChannelController::class, 'reimport'])->middleware('throttle:30,1')->name('reimport');
+        Route::delete('records/{record}', [AdminTelegramChannelController::class, 'remove'])->name('remove');
     });
 
     Route::middleware('role:super_admin,admin')->group(function () {

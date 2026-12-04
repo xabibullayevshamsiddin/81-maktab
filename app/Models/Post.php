@@ -28,7 +28,13 @@ class Post extends Model
         'image',
         'video_url',
         'video_path',
+        'gallery',
+        'source_url',
         'views',
+    ];
+
+    protected $casts = [
+        'gallery' => 'array',
     ];
 
     protected static function booted(): void
@@ -55,13 +61,18 @@ class Post extends Model
                     PublicStorage::delete($post->getOriginal($attribute));
                 }
             }
+
+            if ($post->isDirty('gallery')) {
+                $before = (array) (json_decode((string) $post->getRawOriginal('gallery'), true) ?: []);
+                PublicStorage::deleteMany(array_values(array_diff($before, (array) ($post->gallery ?? []))));
+            }
         });
 
         static::deleted(function (Post $post): void {
-            PublicStorage::deleteMany([
+            PublicStorage::deleteMany(array_merge([
                 $post->image,
                 $post->video_path,
-            ]);
+            ], (array) ($post->gallery ?? [])));
 
             if (Schema::hasTable('bookmarks')) {
                 Bookmark::query()

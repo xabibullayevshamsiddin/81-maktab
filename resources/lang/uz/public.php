@@ -325,6 +325,8 @@ return [
         'cta_button' => 'Aloqa',
     ],
     'posts' => [
+        'gallery_label' => 'Post rasmlari',
+        'view_on_telegram' => 'Telegram kanalda ko\'rish',
         'page_title' => '81-IDUM | Yangiliklar',
         'hero_title' => '81-IDUM Yangiliklari',
         'hero_text' => 'Maktab hayotidagi eng dolzarb voqealar, tanlovlar va tadbirlar bilan tanishing. Qiziqarli yangiliklar va muhim jarayonlar doimo siz bilan.',

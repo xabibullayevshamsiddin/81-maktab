@@ -195,6 +195,34 @@
           {!! nl2br(highlight_entities(e($postContent))) !!}
         </div>
 
+        @php $postGallery = array_values(array_filter((array) ($post->gallery ?? []))); @endphp
+        @if($postGallery !== [])
+          <div class="post-gallery" aria-label="{{ __('public.posts.gallery_label') }}">
+            @foreach($postGallery as $galleryImage)
+              <img
+                src="{{ app_storage_asset($galleryImage) }}"
+                alt="{{ $postTitle }} — {{ $loop->iteration + 1 }}"
+                class="js-image-zoom-trigger zoomable-image"
+                data-zoom-src="{{ app_storage_asset($galleryImage) }}"
+                loading="lazy"
+                decoding="async"
+                width="600"
+                height="450"
+                role="button"
+                tabindex="0"
+              />
+            @endforeach
+          </div>
+        @endif
+
+        @if(filled($post->source_url))
+          <p class="post-source">
+            <a href="{{ $post->source_url }}" target="_blank" rel="noopener noreferrer">
+              <i class="fa-brands fa-telegram"></i> {{ __('public.posts.view_on_telegram') }}
+            </a>
+          </p>
+        @endif
+
         @php
           $canEdit = auth()->check() && auth()->user()->canAccessDashboard();
         @endphp

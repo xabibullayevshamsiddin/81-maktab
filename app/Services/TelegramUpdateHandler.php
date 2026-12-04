@@ -559,6 +559,12 @@ class TelegramUpdateHandler
      */
     private function dispatchCallbackQuery(string $data, int $chatId, string $callbackId, array $callbackQuery): bool
     {
+        if (str_starts_with($data, 'tgch_')) {
+            // Telegram kanalni saytga ulash / rad etish (faqat super admin).
+            return app(\App\Services\TelegramChannel\ChannelImporter::class)
+                ->handleLinkCallback($data, $chatId, $callbackId, $callbackQuery);
+        }
+
         if (str_starts_with($data, 'confirm_telegram_login:')) {
             $token = substr($data, strlen('confirm_telegram_login:'));
             $this->handleTelegramLoginConfirm($chatId, $token, $callbackId);

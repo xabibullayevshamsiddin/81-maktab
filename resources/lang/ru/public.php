@@ -327,6 +327,8 @@ return array_replace_recursive($fallback, [
         'cta_button' => 'Контакты',
     ],
     'posts' => [
+        'gallery_label' => 'Фотографии поста',
+        'view_on_telegram' => 'Смотреть в Telegram',
         'page_title' => '81-IDUM | Новости',
         'hero_title' => 'Новости 81-IDUM',
         'hero_text' => 'Познакомьтесь с актуальными событиями, конкурсами и мероприятиями школьной жизни.',

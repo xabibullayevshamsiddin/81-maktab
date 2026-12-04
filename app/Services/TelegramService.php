@@ -290,8 +290,79 @@ class TelegramService
         return $this->callApi('setWebhook', [
             'url' => $url,
             'secret_token' => $secretToken,
-            'allowed_updates' => ['message', 'callback_query'],
+            'allowed_updates' => self::ALLOWED_UPDATES,
         ]);
+    }
+
+    /**
+     | Webhook qabul qiladigan yangilanish turlari. Kanal postlari (channel_post, edited_channel_post)
+     | va bot kanalga qo'shilishi (my_chat_member) ham shu yerda — aks holda Telegram ularni yubormaydi.
+     */
+    public const ALLOWED_UPDATES = ['message', 'callback_query', 'channel_post', 'edited_channel_post', 'my_chat_member'];
+
+    /** Bot API faqat 20 MB gacha fayllarni yuklab berishga ruxsat beradi. */
+    public const MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024;
+
+    public function getWebhookInfo(): ?array
+    {
+        return $this->callApi('getWebhookInfo');
+    }
+
+    public function getChat(int|string $chatId): ?array
+    {
+        return $this->callApi('getChat', ['chat_id' => $chatId]);
+    }
+
+    public function getChatMember(int|string $chatId, int $userId): ?array
+    {
+        return $this->callApi('getChatMember', ['chat_id' => $chatId, 'user_id' => $userId]);
+    }
+
+    public function getFile(string $fileId): ?array
+    {
+        return $this->callApi('getFile', ['file_id' => $fileId]);
+    }
+
+    /**
+     | Telegram serveridagi faylni vaqtinchalik faylga yuklab olish.
+     | Hajm chegarasidan oshsa yoki xato bo'lsa null qaytaradi (sayt yiqilmaydi).
+     | Chaqiruvchi ishlatib bo'lgach faylni o'chirishi kerak.
+     */
+    public function downloadFile(string $fileId, int $maxBytes = self::MAX_DOWNLOAD_BYTES): ?string
+    {
+        if ($this->token === '') {
+            return null;
+        }
+
+        $file = $this->getFile($fileId);
+        $remotePath = (string) ($file['file_path'] ?? '');
+        if ($remotePath === '' || (int) ($file['file_size'] ?? 0) > $maxBytes) {
+            return null;
+        }
+
+        $tmp = tempnam(sys_get_temp_dir(), 'tgf_');
+        if ($tmp === false) {
+            return null;
+        }
+
+        try {
+            $url = rtrim($this->baseUrl, '/').'/file/bot'.$this->token.'/'.ltrim($remotePath, '/');
+            $response = Http::timeout(45)->get($url);
+            $body = $response->successful() ? $response->body() : '';
+
+            if ($body === '' || strlen($body) > $maxBytes || file_put_contents($tmp, $body) === false) {
+                @unlink($tmp);
+
+                return null;
+            }
+
+            return $tmp;
+        } catch (\Throwable $e) {
+            @unlink($tmp);
+            Log::warning('Telegram file download failed', ['error' => $e->getMessage()]);
+
+            return null;
+        }
     }
 
     /**
