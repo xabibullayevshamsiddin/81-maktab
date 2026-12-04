@@ -1,5 +1,14 @@
 # Jarayon
 
+## Maktabning yangi 3D maketi (2026-12-03–04)
+- Keyingi vizual tuzatish: maydon cheti va maysazorning bir xil y=0.11 sirtlari z-fighting bergan. Maydon asosi yerda qoldirilib, usti y=0.15 ga ko‘tarildi; chiziqlar va basketbol halqalari moslashtirildi. Birlashgan geometriyadagi raycast 0.04 farqni tasdiqladi, campus build/poster va boshqa kamera burchagidagi brauzer tekshiruvi o‘tdi.
+- Eski SVG, orbital chiziqlar va tasdiqlanmagan Top 100 yozuvi o‘rniga Three.js bilan haqiqiy 3D maket yaratildi: uch qavatli bino, ko‘k tom, hovli, daraxtlar, sport maydonchasi, o‘quvchi figuralari va hilpiraydigan O‘zbekiston bayrog‘i.
+- Maketni sichqoncha/barmoq, strelka tugmalari bilan aylantirish, animatsiyani pauza qilish va ko‘rinishni tiklash mumkin. Light/dark yoritish, avtomatik reduced-motion, ekrandan tashqarida to‘xtash va 30 fps chegarasi bor.
+- Aynan shu geometriyadan offline PNG poster yaratiladi. Brauzerda WebGL yo‘qligi, kontekst yo‘qolishi va tiklanishi sinovdan o‘tdi; kamaytirilgan harakatda maket pauzada ochildi.
+- Desktop light/dark, 390px mobil va 820px kenglik tekshirildi. Mobil tugmalar chat bilan ustma-ust tushishi tuzatildi; tugmalar 44px. About hero eski news gradientidan ajratildi, matn va poster kirish animatsiyasini kutmay ko‘rinadi.
+- Tegishli HomePageTest, PublicPagesTest, SeoMetaTest va LocalizationTest: 50 test, 167 assertion o‘tdi. To‘liq npm run build (shu jumladan campus va poster), CSS parser, Blade view cache va git diff --check muvaffaqiyatli. Tekshiruvda qayta yaratilgan umumiy app build fayllari ushbu vazifaga kiritilmadi; campus aktivlari tayyor holda saqlanadi.
+- Sinov faqat lokal 8009 preview va alohida SQLite bilan bajarildi. Push/deploy bajarilmadi. Shu paytdagi parallel Telegram o‘zgarishlariga tegilmadi.
+
 ## Majburiy avtomatik AI (2026-12-03)
 - Foydalanuvchi so‘roviga ko‘ra AI tanlovi va adminning AI yoqish/o‘chirish sozlamasi olib tashlandi. Checkout’da Google Gemini orqali avtomatik tahlil haqida izoh bor.
 - Upload chekni avval bazaga saqlaydi, keyin tranzaksiyadan tashqarida AI tahlil qiladi. AI xatosida chek yo‘qolmaydi.

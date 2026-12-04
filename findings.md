@@ -1,5 +1,12 @@
 # Topilmalar
 
+## Maktabning 3D sahnasi (2026-12-04)
+- Eski maket aslida SVG edi; mobil CSS uni yashirgan va news-hero klassi o‘z animatsiyali fonini about sahifasiga ham qo‘llagan.
+- Yangi sahna Three.js geometriyasidan chiziladi. U maktab mavzusidagi badiiy maket, haqiqiy bino o‘lchovlariga asoslangan arxitektura nusxasi emas.
+- Ko‘p deraza/daraxtlar material bo‘yicha birlashtirildi; render 30 fps, DPR 1.75 bilan cheklangan. Tab yashirilganda yoki maket ko‘rinmay qolganda render to‘xtaydi.
+- Bundle va PNG public/temp ichida saqlanadi, faqat about sahifasida yuklanadi; PHP-only hostingda runtime CDN yoki serverda Node talab qilinmaydi. Manbalar va build tartibi docs/about-campus.md da.
+- WebGL bo‘lmasa poster, kontekst tiklansa yana 3D ishlashi brauzerda tasdiqlandi. 390px mobil va 820px kenglikda gorizontal toshish yo‘q; desktop light/dark konsolida xato/ogohlantirish yo‘q.
+
 ## Donat yangilanishi
 - Dastlab checkout Telegramga yo‘naltirardi; endi maxfiy chek yuklash, ariza tarixi va admin qarori orqali ishlaydi.
 - Donation tarixini saqlab, yangi donation_requests jadvali orqali admin qaroriga bog‘lash.

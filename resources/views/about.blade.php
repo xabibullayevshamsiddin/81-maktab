@@ -18,16 +18,16 @@
     $stats = trans('public.about.stats');
   @endphp
 
-  <section class="news-hero about-hero-v2" id="home">
+  <section class="about-hero-v2" id="home">
     <div class="container">
-      <div class="about-hero-grid prime-reveal">
+      <div class="about-hero-grid">
         <div class="about-hero-text">
-          <span class="badge">{{ __('public.about.badge') }}</span>
-          <h1 class="js-split-text">{!! __('public.about.hero_title') !!}</h1>
+          <span class="about-hero-badge">{{ __('public.about.badge') }}</span>
+          <h1>{!! __('public.about.hero_title') !!}</h1>
           <p>{{ __('public.about.hero_text') }}</p>
-          <a href="#overview" class="btn btn-prime about-hero-cta">
+          <a href="#overview" class="about-hero-cta">
             {{ __('public.about.jump') }}
-            <i class="fa-solid fa-arrow-right" style="margin-left: 8px"></i>
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
           </a>
         </div>
         <x-school-campus />
