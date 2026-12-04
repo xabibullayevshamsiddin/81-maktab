@@ -161,20 +161,22 @@ export function createCampus(makeTextures = true) {
     box(-0.35, 1.81, -0.1, 2.35, 0.055, 1.8, 'trim');
     for (const x of [-1.35, 0.65]) cylinder(x, 0.98, 0.55, 0.045, 0.045, 1.8, 'trim');
 
-    // Basketball markings are real geometry, so they stay crisp from every angle.
-    rounded(-4.15, 0.07, 2.65, 5.9, 0.08, 3.5, 0.035, 'court');
-    box(-4.15, 0.119, 2.65, 5.35, 0.012, 2.95, 'courtInside');
-    for (const z of [1.2, 4.1]) box(-4.15, 0.13, z, 5.3, 0.016, 0.035, 'whiteLine');
-    for (const x of [-6.78, -4.15, -1.52]) box(x, 0.13, 2.65, 0.035, 0.016, 2.9, 'whiteLine');
-    const centre = mesh(new TorusGeometry(0.45, 0.018, 4, 40), 'whiteLine', -4.15, 0.142, 2.65);
+    // Keep the slab grounded while lifting its surface above the adjoining lawn.
+    // Coplanar lawn/court faces caused flickering along the far-left court edge.
+    const courtLift = 0.04;
+    rounded(-4.15, 0.07 + courtLift / 2, 2.65, 5.9, 0.08 + courtLift, 3.5, 0.035, 'court');
+    box(-4.15, 0.119 + courtLift, 2.65, 5.35, 0.012, 2.95, 'courtInside');
+    for (const z of [1.2, 4.1]) box(-4.15, 0.13 + courtLift, z, 5.3, 0.016, 0.035, 'whiteLine');
+    for (const x of [-6.78, -4.15, -1.52]) box(x, 0.13 + courtLift, 2.65, 0.035, 0.016, 2.9, 'whiteLine');
+    const centre = mesh(new TorusGeometry(0.45, 0.018, 4, 40), 'whiteLine', -4.15, 0.142 + courtLift, 2.65);
     centre.rotation.x = Math.PI / 2;
     for (const side of [-1, 1]) {
         const x = -4.15 + side * 2.64;
-        for (const z of [2.05, 3.25]) box(x - side * 0.5, 0.14, z, 0.98, 0.015, 0.03, 'whiteLine');
-        box(x - side * 0.98, 0.14, 2.65, 0.03, 0.015, 1.2, 'whiteLine');
-        cylinder(x + side * 0.11, 0.64, 2.65, 0.035, 0.04, 1.16, 'metal');
-        box(x, 1.22, 2.65, 0.045, 0.48, 0.75, 'trim');
-        const ring = mesh(new TorusGeometry(0.15, 0.018, 5, 16), 'court', x - side * 0.18, 1.04, 2.65);
+        for (const z of [2.05, 3.25]) box(x - side * 0.5, 0.14 + courtLift, z, 0.98, 0.015, 0.03, 'whiteLine');
+        box(x - side * 0.98, 0.14 + courtLift, 2.65, 0.03, 0.015, 1.2, 'whiteLine');
+        cylinder(x + side * 0.11, 0.64 + courtLift, 2.65, 0.035, 0.04, 1.16, 'metal');
+        box(x, 1.22 + courtLift, 2.65, 0.045, 0.48, 0.75, 'trim');
+        const ring = mesh(new TorusGeometry(0.15, 0.018, 5, 16), 'court', x - side * 0.18, 1.04 + courtLift, 2.65);
         ring.rotation.x = Math.PI / 2;
     }
 
