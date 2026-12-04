@@ -55,7 +55,17 @@ Route::middleware('auth')->group(function () {
             ->name('profile.results.single.export');
         Route::get('profile/results/{result}/export', [ProfileController::class, 'exportSingleResult'])
             ->whereNumber('result');
-        Route::put('profile/email', [ProfileController::class, 'updateEmail'])->middleware('active')->name('profile.email.update');
+        // Xavfsizlik: email faqat parol + yangi manzilga yuborilgan kod bilan o'zgaradi; 2FA sozlamasi.
+        Route::middleware('active')->controller(\App\Http\Controllers\ProfileSecurityController::class)->group(function (): void {
+            Route::put('profile/email', 'requestEmailChange')->middleware('throttle:6,1')->name('profile.email.update');
+            Route::post('profile/email/confirm', 'confirmEmailChange')->middleware('throttle:10,1')->name('profile.email.confirm');
+            Route::post('profile/email/cancel', 'cancelEmailChange')->name('profile.email.cancel');
+            Route::post('profile/two-factor/start', 'startTwoFactor')->middleware('throttle:6,1')->name('profile.two-factor.start');
+            Route::post('profile/two-factor/confirm', 'confirmTwoFactor')->middleware('throttle:10,1')->name('profile.two-factor.confirm');
+            Route::post('profile/two-factor/cancel', 'cancelTwoFactorSetup')->name('profile.two-factor.cancel');
+            Route::post('profile/two-factor/disable', 'disableTwoFactor')->middleware('throttle:6,1')->name('profile.two-factor.disable');
+            Route::post('profile/two-factor/forget-devices', 'forgetDevices')->name('profile.two-factor.forget-devices');
+        });
         Route::post('profile/phone/request', [ProfileController::class, 'requestPhoneChange'])->middleware('active')->name('profile.phone.request');
         Route::post('profile/phone/verify', [ProfileController::class, 'verifyPhoneChange'])->middleware('active')->name('profile.phone.verify');
         Route::post('profile/phone/resend', [ProfileController::class, 'resendPhoneChange'])->middleware('active')->name('profile.phone.resend');

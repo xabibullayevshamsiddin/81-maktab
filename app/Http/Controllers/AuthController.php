@@ -8,6 +8,7 @@ use App\Models\OneTimeCode;
 use App\Models\SchoolClass;
 use App\Models\TelegramVerification;
 use App\Models\User;
+use App\Services\Security\TwoFactorService;
 use App\Services\TelegramService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,43 +76,32 @@ class AuthController extends Controller
                 ->onlyInput($errorKey);
         }
 
-        // Telegram chat_id bor — 2FA: Telegramga 6 xonali kod yuborish
-        if ($user->telegram_chat_id) {
-            $loginCode = (string) random_int(100000, 999999);
+        return $this->finishLogin($request, $user, $remember, 'password', 'Tizimga muvaffaqiyatli kirdingiz.');
+    }
 
-            $request->session()->put('login_verification', [
-                'user_id' => $user->id,
-                'code' => $loginCode,
-                'remember' => $remember,
-                'expires_at' => now()->addMinutes(5)->timestamp,
-            ]);
+    /**
+     * Birinchi bosqich (parol, Google, email kodi yoki Telegram) muvaffaqiyatli bo'lgach chaqiriladi.
+     * 2FA yoqilgan bo'lsa — ikkinchi bosqich kodi yuboriladi; aks holda foydalanuvchi tizimga kiritiladi.
+     *
+     * @param  string  $primary  password | google | email | telegram
+     */
+    private function finishLogin(Request $request, User $user, bool $remember, string $primary, string $message): RedirectResponse
+    {
+        $twoFactor = app(TwoFactorService::class);
 
-            $telegram = app(TelegramService::class);
-            $text = "🔐 <b>Tizimga kirish tasdiqlash kodi</b>\n"
-                ."━━━━━━━━━━━━━━━━━━━━\n\n"
-                ."👤 <b>Foydalanuvchi:</b> ".htmlspecialchars($user->name)."\n"
-                ."⏰ <b>Sana:</b> ".now()->format('d.m.Y H:i')."\n\n"
-                ."🔑 <b>Tasdiqlash kodi:</b>\n"
-                ."<code>{$loginCode}</code>\n\n"
-                ."━━━━━━━━━━━━━━━━━━━━\n\n"
-                ."⚠️ <b>Muhim!</b>\n"
-                ."• Kod 5 daqiqa amal qiladi\n"
-                ."• Kodni hech kimga bermang\n"
-                ."• Agar siz bu so'rovni yubormagan bo'lsangiz, e'tiborsiz qoldiring";
-
-            $telegram->sendMessage((int) $user->telegram_chat_id, $text);
+        if ($twoFactor->needsChallenge($request, $user, $primary)) {
+            $result = $twoFactor->startChallenge($request, $user, $remember);
 
             return redirect()->route('login.verify.form')
-                ->with('success', 'Telegramga tasdiqlash kodi yuborildi.')
-                ->with('toast_type', 'success');
+                ->with($result['ok'] ? 'success' : 'error', $result['message'])
+                ->with('toast_type', $result['ok'] ? 'success' : 'error');
         }
 
-        // Telegram chat_id yo'q — to'g'ridan-to'g'ri kirishga ruxsat berish
         Auth::login($user, $remember);
         $request->session()->regenerate();
 
         return redirect()->intended(route('home'))
-            ->with('success', 'Tizimga muvaffaqiyatli kirdingiz.')
+            ->with('success', $message)
             ->with('toast_type', 'success');
     }
 
@@ -136,7 +126,7 @@ class AuthController extends Controller
                 ->with('toast_type', 'error');
         }
 
-        return view('login.login-verify-code');
+        return view('login.login-verify-code', app(TwoFactorService::class)->pendingInfo($request));
     }
 
     /**
@@ -151,42 +141,28 @@ class AuthController extends Controller
             'code.digits' => 'Kod 6 xonali bo\'lishi kerak.',
         ]);
 
-        $verification = $request->session()->get('login_verification');
+        $twoFactor = app(TwoFactorService::class);
+        $result = $twoFactor->verify($request, $validated['code']);
 
-        if (! $verification || ! isset($verification['user_id'])) {
-            return redirect()->route('login')
-                ->withErrors(['phone' => 'Sessiya muddati tugagan. Qayta kiring.'])
-                ->with('toast_type', 'error');
-        }
+        if (! $result['ok']) {
+            if ($result['expired']) {
+                return redirect()->route('login')
+                    ->withErrors(['phone' => $result['message']])
+                    ->with('toast_type', 'error');
+            }
 
-        if (now()->timestamp > ($verification['expires_at'] ?? 0)) {
-            $request->session()->forget('login_verification');
-
-            return redirect()->route('login')
-                ->withErrors(['phone' => 'Tasdiqlash kodi muddati tugagan. Qayta kiring.'])
-                ->with('toast_type', 'error');
-        }
-
-        if ($validated['code'] !== $verification['code']) {
             return back()
-                ->withErrors(['code' => 'Kod noto\'g\'ri.'])
+                ->withErrors(['code' => $result['message']])
                 ->onlyInput('code');
         }
 
-        $user = User::find($verification['user_id']);
-        if (! $user) {
-            $request->session()->forget('login_verification');
-
-            return redirect()->route('login')
-                ->withErrors(['phone' => 'Foydalanuvchi topilmadi.'])
-                ->with('toast_type', 'error');
-        }
-
-        $remember = (bool) ($verification['remember'] ?? true);
-        $request->session()->forget('login_verification');
-
-        Auth::login($user, $remember);
+        $user = $result['user'];
+        Auth::login($user, $result['remember']);
         $request->session()->regenerate();
+
+        if ($request->boolean('remember_device')) {
+            $twoFactor->trustDevice($user);
+        }
 
         return redirect()->intended(route('home'))
             ->with('success', 'Tizimga muvaffaqiyatli kirdingiz.')
@@ -198,48 +174,20 @@ class AuthController extends Controller
      */
     public function resendLoginCode(Request $request)
     {
-        $verification = $request->session()->get('login_verification');
+        $state = $request->session()->get(TwoFactorService::SESSION_KEY);
+        $user = isset($state['user_id']) ? User::query()->find($state['user_id']) : null;
 
-        if (! $verification || ! isset($verification['user_id'])) {
+        if (! $user) {
             return redirect()->route('login')
                 ->withErrors(['phone' => 'Sessiya muddati tugagan. Qayta kiring.'])
                 ->with('toast_type', 'error');
         }
 
-        $user = User::find($verification['user_id']);
-        if (! $user || ! $user->telegram_chat_id) {
-            return redirect()->route('login')
-                ->withErrors(['phone' => 'Foydalanuvchi topilmadi.'])
-                ->with('toast_type', 'error');
-        }
-
-        $loginCode = (string) random_int(100000, 999999);
-
-        $request->session()->put('login_verification', [
-            'user_id' => $user->id,
-            'code' => $loginCode,
-            'remember' => (bool) ($verification['remember'] ?? true),
-            'expires_at' => now()->addMinutes(5)->timestamp,
-        ]);
-
-        $telegram = app(TelegramService::class);
-        $text = "🔐 <b>Tizimga kirish tasdiqlash kodi (yangi)</b>\n"
-            ."━━━━━━━━━━━━━━━━━━━━\n\n"
-            ."👤 <b>Foydalanuvchi:</b> ".htmlspecialchars($user->name)."\n"
-            ."⏰ <b>Sana:</b> ".now()->format('d.m.Y H:i')."\n\n"
-            ."🔑 <b>Tasdiqlash kodi:</b>\n"
-            ."<code>{$loginCode}</code>\n\n"
-            ."━━━━━━━━━━━━━━━━━━━━\n\n"
-            ."⚠️ <b>Muhim!</b>\n"
-            ."• Kod 5 daqiqa amal qiladi\n"
-            ."• Kodni hech kimga bermang\n"
-            ."• Agar siz bu so'rovni yubormagan bo'lsangiz, e'tiborsiz qoldiring";
-
-        $telegram->sendMessage((int) $user->telegram_chat_id, $text);
+        $result = app(TwoFactorService::class)->sendCode($request, $user);
 
         return back()
-            ->with('success', 'Telegramga yangi tasdiqlash kodi yuborildi.')
-            ->with('toast_type', 'success');
+            ->with($result['ok'] ? 'success' : 'error', $result['message'])
+            ->with('toast_type', $result['ok'] ? 'success' : 'error');
     }
 
     // =========================================================================
@@ -376,12 +324,7 @@ class AuthController extends Controller
                 $user->forceFill($updates)->save();
             }
 
-            Auth::login($user, true);
-            $request->session()->regenerate();
-
-            return redirect()->intended(route('home'))
-                ->with('success', 'Google orqali tizimga muvaffaqiyatli kirdingiz.')
-                ->with('toast_type', 'success');
+            return $this->finishLogin($request, $user, true, 'google', 'Google orqali tizimga muvaffaqiyatli kirdingiz.');
         }
 
         // Yangi foydalanuvchi — 1 bosqichda ism/familiya va sinf tanlash
@@ -547,12 +490,7 @@ class AuthController extends Controller
                 $user->forceFill(['email_verified_at' => now()])->save();
             }
 
-            Auth::login($user, true);
-            $request->session()->regenerate();
-
-            return redirect()->intended(route('home'))
-                ->with('success', 'Email orqali tizimga muvaffaqiyatli kirdingiz.')
-                ->with('toast_type', 'success');
+            return $this->finishLogin($request, $user, true, 'email', 'Email orqali tizimga muvaffaqiyatli kirdingiz.');
         }
 
         // Yangi foydalanuvchi — profil ma'lumotlarini yakunlash
@@ -1183,12 +1121,7 @@ class AuthController extends Controller
 
             $verification->update(['status' => TelegramVerification::STATUS_COMPLETED]);
 
-            Auth::login($user, true);
-            session()->regenerate();
-
-            return redirect()->intended(route('home'))
-                ->with('success', 'Telegram orqali tizimga muvaffaqiyatli kirdingiz.')
-                ->with('toast_type', 'success');
+            return $this->finishLogin(request(), $user, true, 'telegram', 'Telegram orqali tizimga muvaffaqiyatli kirdingiz.');
         }
 
         // Direct Telegram login orqali kelgan yangi foydalanuvchi -> 1-bosqichli profil yakunlash

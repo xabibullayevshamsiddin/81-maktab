@@ -142,6 +142,9 @@
           @elseif($profilePanel === 'appearance')
             @include('profile.partials.appearance-card')
           @elseif($profilePanel === 'security')
+            <span id="security"></span>
+            @include('profile.partials.security-email-card')
+            @include('profile.partials.two-factor-card')
             @include('profile.partials.phone-card')
             @include('profile.partials.password-card')
             @include('profile.partials.app-settings-card')
@@ -233,12 +236,11 @@
                 <div class="profile-form-grid">
                   <div class="profile-field">
                     <label for="profile-email">{{ __('profile.main_card.email_label') }}</label>
-                    <span class="profile-field-hint">{{ __('profile.main_card.email_hint') }}</span>
-                    <input style="margin-top:25px;" type="email" id="profile-email" name="email"
-                      value="{{ old('email', $user->email) }}" required autocomplete="email" />
-                    @error('email')
-                      <p class="form-message profile-form-error">{{ $message }}</p>
-                    @enderror
+                    <span class="profile-field-hint">{{ __('profile.security.email_locked_hint') }}</span>
+                    <input type="email" id="profile-email" value="{{ $user->email ?: __('public.common.not_entered') }}" readonly disabled />
+                    <a href="{{ route('profile.show', ['panel' => 'security']) }}#security" class="profile-email-change-link">
+                      <i class="fa-solid fa-shield-halved"></i> {{ __('profile.security.email_change_link') }}
+                    </a>
                   </div>
                 </div>
 
