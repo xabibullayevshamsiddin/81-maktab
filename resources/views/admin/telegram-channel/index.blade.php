@@ -144,12 +144,13 @@
               <span><strong>Tadbirlarni taqvimga avtomatik ajratish</strong><br><span class="tgc-muted">Postda tadbir so'zi va kelajakdagi sana bo'lsa — taqvimga tushadi.</span></span>
             </label>
             <label class="form-label" for="tgc-category">Yangiliklar kategoriyasi</label>
-            <select id="tgc-category" name="category_id" class="form-select mb-20">
-              <option value="">— Birinchi kategoriya —</option>
+            <select id="tgc-category" name="category_id" class="form-select">
+              <option value="">🤖 Avtomatik — mavzuga qarab</option>
               @foreach ($categories as $category)
                 <option value="{{ $category->id }}" @selected($categoryId === $category->id)>{{ $category->name }}</option>
               @endforeach
             </select>
+            <p class="tgc-note mb-20">Avtomatik rejimda post mavzusi (sport, olimpiada, tadbir, e'lon, ta'lim...) yoki hashtagi bo'yicha mos kategoriya tanlanadi. Mosi bo'lmasa — yangi kategoriya yaratiladi. Aniq kategoriya tanlansa, barcha postlar o'shanga tushadi.</p>
             <button type="submit" class="main-btn primary-btn btn-hover w-100">Saqlash</button>
           </form>
         </div>
@@ -202,6 +203,9 @@
                     <div class="tgc-row__text">{{ \Illuminate\Support\Str::limit($record->text ?: '(matnsiz media)', 160) }}</div>
                     @if ($record->post)
                       <a href="{{ route('post.show', $record->post) }}" target="_blank" class="tgc-target">→ {{ $record->post->title }}</a>
+                      @if ($record->post->category)
+                        <span class="tgc-category"><i class="lni lni-tag"></i> {{ $record->post->category->name }}</span>
+                      @endif
                     @elseif ($record->calendarEvent)
                       <a href="{{ route('calendar-events.edit', $record->calendarEvent) }}" class="tgc-target">→ Taqvim: {{ $record->calendarEvent->title }} ({{ $record->calendarEvent->event_date?->format('d.m.Y') }})</a>
                     @endif

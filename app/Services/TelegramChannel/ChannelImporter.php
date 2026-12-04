@@ -33,6 +33,7 @@ class ChannelImporter
         private readonly ChannelMediaImporter $media,
         private readonly TelegramService $telegram,
         private readonly TelegramNotifier $notifier,
+        private readonly ChannelCategoryResolver $categories,
     ) {
     }
 
@@ -420,7 +421,8 @@ class ChannelImporter
         $post = Post::query()->create([
             'title' => $title,
             'slug' => $this->uniqueSlug($title, $record->message_id),
-            'category_id' => $this->settings->categoryId(),
+            // Admin aniq kategoriya tanlagan bo'lsa — o'sha; aks holda mavzuga qarab (kerak bo'lsa yangisi yaratiladi).
+            'category_id' => $this->settings->categoryId() ?? $this->categories->resolve($clean, $this->settings->username())->id,
             'post_kind' => ($videoPath || $videoUrl) ? 'video_news' : 'general',
             'short_content' => ChannelText::excerpt($body !== '' ? $body : $title),
             'content' => $body !== '' ? $body : $title,

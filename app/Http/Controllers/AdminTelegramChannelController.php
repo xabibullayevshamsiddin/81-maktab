@@ -33,7 +33,7 @@ class AdminTelegramChannelController extends Controller
 
         $records = $ready
             ? TelegramChannelPost::query()
-                ->with(['post:id,title,slug', 'calendarEvent:id,title,event_date'])
+                ->with(['post:id,title,slug,category_id', 'post.category:id,name', 'calendarEvent:id,title,event_date'])
                 ->when(in_array($filter, ['imported', 'skipped', 'failed', 'awaiting_link'], true), fn ($q) => $q->where('status', $filter))
                 ->latest('id')
                 ->paginate(30)
