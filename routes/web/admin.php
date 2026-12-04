@@ -28,12 +28,11 @@ Route::middleware(['auth', 'active', 'role:super_admin,admin,editor,moderator'])
     Route::get('dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
 });
 
-Route::middleware(['auth', 'active', 'role:super_admin,admin'])->group(function () {
+Route::prefix('admin')->middleware(['auth', 'active', 'role:super_admin,admin'])->group(function () {
     Route::get('user', [AdminController::class, 'user'])->name('user');
     Route::put('user/{user}', [AdminController::class, 'updateUser'])->name('user.update');
     Route::delete('user/{user}', [AdminController::class, 'destroyUser'])->name('user.destroy');
     Route::get('user/{user}/details', [AdminController::class, 'userDetails'])->name('user.details');
-    Route::post('feature-requests/{featureRequest}/status', [FeatureRequestController::class, 'updateStatus'])->name('feature-requests.status');
     Route::post('user/{user}/password-reset', [AuthController::class, 'adminSendPasswordReset'])->name('user.password-reset.send');
     Route::post('user/{user}/temp-password', [AuthController::class, 'adminGenerateTempPassword'])->name('user.temp-password.generate');
     Route::post('user/{user}/send-telegram', [AdminController::class, 'sendTelegramMessage'])->name('user.send-telegram');
@@ -41,6 +40,10 @@ Route::middleware(['auth', 'active', 'role:super_admin,admin'])->group(function 
     Route::post('user/{user}/unblock', [AdminController::class, 'unblockUser'])->name('user.unblock');
     Route::post('user/{user}/course-open/approve', [AdminController::class, 'approveCourseOpenRequest'])->name('user.course-open.approve');
     Route::post('user/{user}/course-open/reject', [AdminController::class, 'rejectCourseOpenRequest'])->name('user.course-open.reject');
+});
+
+Route::middleware(['auth', 'active', 'role:super_admin,admin'])->group(function () {
+    Route::post('feature-requests/{featureRequest}/status', [FeatureRequestController::class, 'updateStatus'])->name('feature-requests.status');
     Route::get('admin/school-classes', [AdminSchoolClassController::class, 'index'])->name('admin.school-classes.index');
     Route::post('admin/school-classes', [AdminSchoolClassController::class, 'store'])->name('admin.school-classes.store');
     Route::delete('admin/school-classes/{schoolClass}', [AdminSchoolClassController::class, 'destroy'])->name('admin.school-classes.destroy');
@@ -174,3 +177,15 @@ Route::prefix('admin')->middleware(['auth', 'active', 'role:super_admin,admin,ed
         Route::post('settings/page-locks/unlock', [AdminSettingsController::class, 'unlockPage'])->name('admin.settings.page-locks.unlock');
     });
 });
+
+// Eski /user havolalari yangi admin manziliga yo'naltiriladi
+Route::redirect('user', '/admin/user');
+
+// Eski /user/{id}/... sub-havolalari (block, unblock, temp-password, details, send-telegram, ...)
+// yangi /admin/user/{id}/... manziliga o'tkaziladi. 307 — metod va so'rov tanasi saqlanadi.
+Route::any('user/{path}', function (string $path) {
+    $target = '/admin/user/' . $path;
+    $query = request()->getQueryString();
+
+    return redirect($query ? $target . '?' . $query : $target, 307);
+})->where('path', '.*');
