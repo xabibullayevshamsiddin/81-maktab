@@ -3,22 +3,22 @@ import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { DoubleSide, OrthographicCamera, Vector3 } from 'three';
 import { createCampus } from '../resources/js/campus-model.js';
+import { frameCampusCamera, positionCampusCamera } from '../resources/js/campus-view.js';
 
 const width = 960, height = 800, scale = 2;
 const w = width * scale, h = height * scale;
 const pixels = new Uint8Array(w * h * 4);
 const depths = new Float32Array(w * h).fill(Infinity);
-const model = createCampus(false);
+const model = createCampus();
 model.animateFlag(0);
 model.root.updateMatrixWorld(true);
-const size = Math.max(16.4, 23.8 / (width / height));
-const camera = new OrthographicCamera(-size * width / height / 2, size * width / height / 2, size / 2, -size / 2, 0.1, 100);
-camera.position.set(Math.sin(0.58) * 24, 15, Math.cos(0.58) * 24);
-camera.lookAt(0, 1.1, 0);
+const camera = new OrthographicCamera(-12, 12, 10, -10, 0.1, 100);
+frameCampusCamera(camera, width / height);
+positionCampusCamera(camera);
 camera.updateMatrixWorld(true);
-const towardCamera = camera.position.clone().sub(new Vector3(0, 1.1, 0)).normalize();
+const towardCamera = camera.getWorldDirection(new Vector3()).negate();
 const light = new Vector3(-7, 13, 10).normalize();
-const faces = [], labels = [];
+const faces = [];
 const project = point => {
     const p = point.clone().project(camera);
     return [(p.x + 1) * w / 2, (1 - p.y) * h / 2, p.z];
@@ -40,7 +40,6 @@ model.root.traverse(item => {
         const screen = points.map(project);
         faces.push({ points: screen, depth: screen.reduce((sum, p) => sum + p[2], 0) / 3, rgb });
     }
-    if (item.userData.posterText) labels.push(item);
 });
 
 // A soft contact shadow beneath the miniature, on a transparent background.
@@ -85,31 +84,6 @@ function triangle(points, rgb) {
 }
 faces.sort((a, b) => b.depth - a.depth).forEach(face => triangle(face.points, face.rgb));
 
-// Small deterministic lettering for the two signs in the static rendering.
-const font = {
-    '8': ['01110','10001','10001','01110','10001','10001','01110'],
-    '1': ['00100','01100','00100','00100','00100','00100','01110'],
-    '-': ['00000','00000','00000','11111','00000','00000','00000'],
-    I: ['11111','00100','00100','00100','00100','00100','11111'],
-    D: ['11110','10001','10001','10001','10001','10001','11110'],
-    U: ['10001','10001','10001','10001','10001','10001','01110'],
-    M: ['10001','11011','10101','10101','10001','10001','10001'],
-};
-for (const sign of labels) {
-    const text = sign.userData.posterText;
-    const cell = Math.min(sign.geometry.parameters.width * 0.85 / (text.length * 6), sign.geometry.parameters.height * 0.78 / 7);
-    const startX = -text.length * 6 * cell / 2;
-    [...text].forEach((letter, n) => {
-        font[letter]?.forEach((row, y) => [...row].forEach((pixel, x) => {
-            if (pixel !== '1') return;
-            const left = startX + (n * 6 + x) * cell, top = cell * 3.5 - y * cell;
-            const p = [[left, top], [left, top - cell], [left + cell, top - cell], [left + cell, top]]
-                .map(([px, py]) => project(new Vector3(px, py, 0.01).applyMatrix4(sign.matrixWorld)));
-            triangle([p[0], p[1], p[2]], [250, 253, 255]);
-            triangle([p[0], p[2], p[3]], [250, 253, 255]);
-        }));
-    });
-}
 // Supersampling keeps diagonals and window frames clean at small sizes.
 const raw = Buffer.alloc((width * 4 + 1) * height);
 for (let y = 0; y < height; y++) {

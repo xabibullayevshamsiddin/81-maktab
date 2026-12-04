@@ -3,6 +3,7 @@ import {
     PCFShadowMap, Scene, SRGBColorSpace, WebGLRenderer,
 } from 'three';
 import { createCampus } from './campus-model.js';
+import { frameCampusCamera, positionCampusCamera } from './campus-view.js';
 
 const host = document.querySelector('[data-campus]');
 if (host) initialiseCampus(host);
@@ -18,7 +19,6 @@ function initialiseCampus(host) {
     let frame = 0, disposed = false, visible = true, lost = false;
     let paused = motion.matches, time = 0, previous = 0, lastPaint = 0;
     let yaw = 0, targetYaw = 0, tilt = 0, targetTilt = 0, drag = null;
-    const baseAngle = 0.58;
     const scene = new Scene();
     const camera = new OrthographicCamera(-12, 12, 10, -10, 0.1, 100);
 
@@ -91,9 +91,7 @@ function initialiseCampus(host) {
         yaw += (targetYaw - yaw) * smoothing;
         tilt += (targetTilt - tilt) * smoothing;
         const drift = paused || drag ? 0 : Math.sin(time * 0.22) * 0.045;
-        const angle = baseAngle + yaw + drift;
-        camera.position.set(Math.sin(angle) * 24, 15 + tilt, Math.cos(angle) * 24);
-        camera.lookAt(0, 1.1, 0);
+        positionCampusCamera(camera, yaw + drift, tilt);
         model.animateFlag(time);
         renderer.render(scene, camera);
         if (host.dataset.state !== 'ready') {
@@ -108,13 +106,7 @@ function initialiseCampus(host) {
     function resize() {
         const { width, height } = viewport.getBoundingClientRect();
         if (!width || !height) return;
-        const aspect = width / height;
-        const size = Math.max(16.4, 23.8 / aspect);
-        camera.left = -size * aspect / 2;
-        camera.right = size * aspect / 2;
-        camera.top = size / 2;
-        camera.bottom = -size / 2;
-        camera.updateProjectionMatrix();
+        frameCampusCamera(camera, width / height);
         renderer.setSize(width, height, false);
         requestRender();
     }

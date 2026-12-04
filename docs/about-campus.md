@@ -1,10 +1,12 @@
 # About sahifasidagi 3D maket
 
-Maket 81-IDUM mavzusidagi badiiy talqin: o‘quv binosi, hovli, daraxtlar, basketbol maydonchasi va O‘zbekiston bayrog‘i. Bu haqiqiy bino o‘lchovlaridan tayyorlangan arxitektura modeli emas. Maktab statistikasi va boshqa sahifa ma’lumotlari tarjima fayllaridan olinadi.
+Maket uchun 81-maktabning 2400 × 1792 pikselli tarhidan foydalanilgan. Ko‘cha tomondagi ikki qavatli bino galereya orqali uzun to‘rt qavatli korpusga tutashadi. Chapda bir qavatli bino, pastki o‘ngda mini-futbol va basketbol maydonchalari joylashgan. Rasm chetidan tashqaridagi ikki burchak ko‘rinadigan chegara chiziqlari kesishmasidan olindi. Balandliklar berilgan qavat soniga moslashtirildi.
 
 ## Tahrirlash
 
-- `resources/js/campus-model.js`: geometriya, materiallar, yozuvlar va bayroq.
+- `resources/js/campus-plan.js` tarh koordinatalari, konturlar va sport maydonlari orasidagi bo‘linishni saqlaydi.
+- `resources/js/campus-model.js` geometriya, materiallar va bayroqni yaratadi. `campus-sign.js` maysazor chetidagi «81 MY SCHOOL» harflarini chizadi.
+- `resources/js/campus-view.js` interaktiv maket va PNG uchun umumiy kamera holatini belgilaydi.
 - `resources/js/about-campus.js`: kamera, boshqaruv, yoritish, animatsiya va fallback.
 - `resources/views/components/school-campus.blade.php`: semantik HTML va tarjima qilingan boshqaruvlar.
 - `public/temp/css/about-campus.css`: about hero, ranglar, mobil joylashuv va fokus.

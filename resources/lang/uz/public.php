@@ -182,8 +182,8 @@ return [
         'stat_category' => 'Toifali ustozlar',
     ],
     'about' => [
-        'campus_caption' => 'Maktab ruhidagi badiiy 3D maket',
-        'campus_alt' => '81-IDUM: o‘quv binosi, yashil hovli va sport maydonchasining badiiy maketi.',
+        'campus_caption' => 'Maktab tarhi asosidagi 3D maket',
+        'campus_alt' => 'Ali Qushchi ko‘chasi tomonidagi ikki qavatli korpus galereya orqali to‘rt qavatli korpusga ulanadi. Chapda alohida bino, pastki o‘ngda mini-futbol va basketbol maydonchalari bor.',
         'campus_controls' => '3D maketni boshqarish',
         'campus_left' => 'Chapga aylantirish',
         'campus_right' => 'O‘ngga aylantirish',
