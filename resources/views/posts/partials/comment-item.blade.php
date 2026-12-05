@@ -81,7 +81,7 @@
       </span>
     </div>
 
-    <p>{{ $comment->body }}</p>
+    <p>{!! nl2br(linkify_text(e($comment->body))) !!}</p>
 
     <div class="comment-actions">
       <form action="{{ route("post.comments.like", [$post, $comment]) }}" method="POST" class="js-like-form">

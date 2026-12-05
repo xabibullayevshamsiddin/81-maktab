@@ -154,7 +154,6 @@
             @include('games.partials.game-card', [
               'game' => $game,
               'showDescription' => true,
-              'index' => $loop->index,
             ])
           @endforeach
         </div>

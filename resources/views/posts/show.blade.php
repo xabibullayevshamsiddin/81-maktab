@@ -134,7 +134,7 @@
               alt="{{ $postTitle }}"
               class="js-image-zoom-trigger zoomable-image"
               data-zoom-src="{{ app_storage_asset($post->image) }}"
-              onerror="this.src='{{ app_public_asset('temp/img/ChatGPT Image Jul 5, 2026, 01_48_59 AM.png') }}'; this.onerror=null; this.removeAttribute('data-zoom-src');"
+              onerror="this.onerror=null; this.src='{{ app_public_asset('temp/img/post-placeholder.webp') }}'; this.removeAttribute('data-zoom-src');"
               loading="lazy"
               decoding="async"
               width="1200"
@@ -190,10 +190,10 @@
         </div>
 
         <h3>{{ $postTitle }}</h3>
-        <p>{!! highlight_entities(e($postShort)) !!}</p>
+        <p>{!! highlight_entities(linkify_text(e($postShort))) !!}</p>
 
         <div class="post-content">
-          {!! nl2br(highlight_entities(e($postContent))) !!}
+          {!! nl2br(highlight_entities(linkify_text(e($postContent)))) !!}
         </div>
 
         @php $postGallery = array_values(array_filter((array) ($post->gallery ?? []))); @endphp

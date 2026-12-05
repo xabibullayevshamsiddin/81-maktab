@@ -107,10 +107,10 @@ class Course extends Model
     public function instructorImageUrl(): string
     {
         if ($this->teacher?->image) {
-            return app_storage_asset($this->teacher->image) ?? app_public_asset('temp/img/kurs.png');
+            return app_storage_asset($this->teacher->image) ?? app_public_asset('temp/img/course-placeholder.webp');
         }
 
-        return $this->creator?->avatar_url ?? app_public_asset('temp/img/kurs.png');
+        return $this->creator?->avatar_url ?? app_public_asset('temp/img/course-placeholder.webp');
     }
 
     public function instructorBio(int $limit = 260): string
@@ -171,15 +171,15 @@ class Course extends Model
     }
 
     /**
-     * Karta uchun rasm: avval kurs rasmi, bo'lmasa public/temp/img/kurs.png.
+     * Show the course image when available, or the default course artwork.
      */
     public function coverImageUrl(): string
     {
         if (! empty($this->image)) {
-            return app_storage_asset($this->image) ?? app_public_asset('temp/img/kurs.png');
+            return app_storage_asset($this->image) ?? app_public_asset('temp/img/course-placeholder.webp');
         }
 
-        return app_public_asset('temp/img/kurs.png');
+        return app_public_asset('temp/img/course-placeholder.webp');
     }
 
     /**

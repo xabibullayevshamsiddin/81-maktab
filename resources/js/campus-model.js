@@ -348,6 +348,7 @@ export function createCampus() {
         clothMaterial.side = DoubleSide;
         const cloth = mesh(new PlaneGeometry(flagWidth, height, 20, 1), clothMaterial, flagWidth / 2, y, 0, flag);
         cloth.userData.animated = true;
+        cloth.castShadow = false;
     }
     const crescent = new Shape();
     const cx = 0.142 - flagWidth / 2;
@@ -382,9 +383,10 @@ export function createCampus() {
         const batches = new Map(), originals = [], oldGeometry = new Set();
         root.traverse(item => {
             if (!item.isMesh || item.userData.animated) return;
-            const key = item.material.uuid + ':' + item.castShadow;
+            // Indexed pieces can share vertices within a batch.
+            const key = item.material.uuid + ':' + item.castShadow + ':' + Boolean(item.geometry.index);
             if (!batches.has(key)) batches.set(key, { material: item.material, shadow: item.castShadow, geometries: [] });
-            const geometry = item.geometry.index ? item.geometry.toNonIndexed() : item.geometry.clone();
+            const geometry = item.geometry.clone();
             geometry.applyMatrix4(item.matrixWorld);
             batches.get(key).geometries.push(geometry);
             originals.push(item);

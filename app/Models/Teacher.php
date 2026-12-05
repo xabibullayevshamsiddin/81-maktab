@@ -136,6 +136,6 @@ class Teacher extends Model
             }
         }
 
-        return app_public_asset('temp/img/ChatGPT Image Jul 5, 2026, 01_38_09 AM.png');
+        return app_public_asset('temp/img/teacher-placeholder.webp');
     }
 }

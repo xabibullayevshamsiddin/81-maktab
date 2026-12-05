@@ -672,6 +672,7 @@
 @endsection
 
 @section('page_scripts')
+<script src="{{ app_public_asset('panel-assets/js/Chart.min.js') }}" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var canvas = document.getElementById('dashboard-weekly-activity-chart');

@@ -7,6 +7,9 @@ export default defineConfig({
         outDir: 'public/temp/js',
         emptyOutDir: false,
         minify: 'esbuild',
-        lib: { entry: 'resources/js/about-campus.js', formats: ['es'], fileName: () => 'about-campus.js' },
+        rollupOptions: {
+            input: 'resources/js/about-campus.js',
+            output: { entryFileNames: 'about-campus.js' },
+        },
     },
 });

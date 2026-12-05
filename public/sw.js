@@ -2,7 +2,7 @@
 // 81-IDUM — SERVICE WORKER (Optimized PWA & Offline Strategy)
 // ═══════════════════════════════════════════════════════════════════
 
-const CACHE_NAME = '81-idum-v2.1.3';
+const CACHE_NAME = '81-idum-v2.1.4';
 const OFFLINE_URL = '/offline.html';
 
 // Critical static shell assets to pre-cache on install
@@ -52,7 +52,7 @@ function isNeverCache(url) {
 }
 
 function isCacheable(response) {
-  if (!response.ok) return false;
+  if (!response.ok || response.status === 206) return false;
 
   // Laravel marks personalized pages private/no-store. Respect those headers
   // even when a page appears in the offline reading list.
@@ -99,7 +99,8 @@ self.addEventListener('activate', (event) => {
 // ═══════════════════════════════════════════════════════════════════
 self.addEventListener('fetch', (event) => {
   // Only handle GET requests with http/https
-  if (event.request.method !== 'GET' || !event.request.url.startsWith('http')) {
+  if (event.request.method !== 'GET' || !event.request.url.startsWith('http') ||
+      event.request.headers.has('range') || ['audio', 'video'].includes(event.request.destination)) {
     return;
   }
 
@@ -137,22 +138,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Static assets (CSS, JS, images, fonts): STALE-WHILE-REVALIDATE
-  event.respondWith(
-    (async () => {
-      const cachedResponse = await caches.match(event.request);
-      const fetchPromise = fetch(event.request).then((networkResponse) => {
-        if (isCacheable(networkResponse)) {
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, networkResponse.clone());
-          });
-        }
-        return networkResponse;
-      }).catch(() => null);
+  // 3. Reuse versioned assets directly. Refresh unversioned assets in the background.
+  if (!['style', 'script', 'image', 'font', 'manifest'].includes(event.request.destination)) return;
 
-      return cachedResponse || (await fetchPromise) || new Response('', { status: 408 });
-    })()
-  );
+  const assetUrl = new URL(url);
+  const versioned = assetUrl.origin === self.location.origin &&
+    (assetUrl.searchParams.has('v') || assetUrl.pathname.startsWith('/build/assets/'));
+
+  const asset = caches.open(CACHE_NAME).then(async (cache) => {
+    const cachedResponse = await cache.match(event.request);
+    if (cachedResponse && versioned) return { response: cachedResponse };
+
+    const networkResponse = fetch(event.request).catch(() => null);
+    const cacheUpdate = networkResponse.then((response) => {
+      if (response && isCacheable(response)) return cache.put(event.request, response.clone());
+    });
+    return { response: cachedResponse || networkResponse, cacheUpdate };
+  }).catch(() => ({ response: fetch(event.request).catch(() => null) }));
+
+  event.respondWith(asset.then(({ response }) => response).then((response) => response || new Response('', { status: 408 })));
+  event.waitUntil(asset.then(({ cacheUpdate }) => cacheUpdate).catch(() => {}));
 });
 
 // ═══════════════════════════════════════════════════════════════════

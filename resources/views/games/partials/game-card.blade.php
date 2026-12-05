@@ -13,13 +13,12 @@
   $gAuthor = $game['author']['name'] ?? null;
   $gSupportsTeam = \App\Support\DavraGameVisuals::supportsTeam($gTplKey);
   $visual = \App\Support\DavraGameVisuals::forTemplate($gTplKey, $game['theme'] ?? null);
-  $cardIndex = isset($index) ? (int) $index : 0;
 @endphp
 
-<article class="game-card gm-theme-{{ $visual['theme'] }} gm-anim-{{ $visual['anim'] }}" style="--card-i: {{ $cardIndex }};">
+<article class="game-card gm-theme-{{ $visual['theme'] }}">
   <a href="{{ route('games.show', ['slug' => $gSlug]) }}" class="game-card-cover" aria-label="{{ $gTitle }}">
     @if(!empty($gCover))
-      <img src="{{ $gCover }}" alt="{{ $gTitle }}" loading="lazy" />
+      <img src="{{ $gCover }}" alt="{{ $gTitle }}" loading="lazy" decoding="async" />
     @else
       <span class="gm-cover-orb gm-cover-orb--1" aria-hidden="true"></span>
       <span class="gm-cover-orb gm-cover-orb--2" aria-hidden="true"></span>

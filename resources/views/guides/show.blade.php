@@ -5,6 +5,7 @@
 
   @php
     $video = $guide->video();
+    $cover = $guide->coverUrl();
     $chapters = $guide->chapterList();
     $bodyHtml = \App\Support\GuideText::toHtml($guide->body);
     $percent = $guide->helpfulPercent();
@@ -38,7 +39,7 @@
               </div>
             @elseif ($video['type'] === 'file')
               <video class="gd-player__video" id="gd-video" controls playsinline preload="metadata"
-                     @if ($guide->coverUrl()) poster="{{ $guide->coverUrl() }}" @endif>
+                     @if ($cover) poster="{{ $cover }}" @endif>
                 <source src="{{ $video['src'] }}" type="{{ $video['mime'] }}">
                 {{ __('public.guides.browser_no_video') }}
               </video>
@@ -51,13 +52,23 @@
               </div>
             @else
               <div class="gd-player__frame">
-                <iframe id="gd-iframe"
-                        src="{{ $video['src'] }}"
-                        data-base-src="{{ $video['src'] }}"
-                        title="{{ $guide->title }}"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowfullscreen
-                        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                <a id="gd-video-launch" class="gd-player__launch" href="{{ $guide->video_url }}" target="_blank" rel="noopener noreferrer">
+                  @if ($cover)
+                    <img src="{{ $cover }}" alt="" decoding="async" loading="lazy">
+                  @endif
+                  <span class="gd-btn gd-btn--primary">
+                    <i class="fa-solid fa-play" aria-hidden="true"></i> {{ __('public.guides.open_video') }}
+                  </span>
+                </a>
+                <template id="gd-iframe-template">
+                  <iframe id="gd-iframe"
+                          data-base-src="{{ $video['src'] }}"
+                          data-provider="{{ $video['type'] }}"
+                          title="{{ $guide->title }}"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                          allowfullscreen
+                          referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </template>
               </div>
             @endif
           </div>

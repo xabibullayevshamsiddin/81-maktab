@@ -125,7 +125,7 @@
                             <span class="profile-muted" style="font-size:13px;"><i class="fa-regular fa-clock"></i> {{ $eventTime }}</span>
                           @endif
                           @if($eventBody)
-                            <p class="profile-activity-body" style="margin-top:8px;">{{ $eventBody }}</p>
+                            <p class="profile-activity-body" style="margin-top:8px;">{!! nl2br(linkify_text(e($eventBody))) !!}</p>
                           @endif
                         </li>
                       @endforeach

@@ -38,7 +38,7 @@
 
           @if(filled($teacherBioText))
             <p class="teacher-detail-summary" style="margin-bottom: 20px; line-height: 1.6; color: var(--muted);">
-              {{ $teacherBioText }}
+              {!! nl2br(linkify_text(e($teacherBioText))) !!}
             </p>
           @endif
 
@@ -61,7 +61,7 @@
                 @foreach(preg_split("/\r\n|\r|\n/", $teacherAchievements) as $line)
                   @php $line = trim($line); @endphp
                   @if($line !== '')
-                    <li><i class="fa-solid fa-award"></i> {{ $line }}</li>
+                    <li><i class="fa-solid fa-award"></i> {!! linkify_text(e($line)) !!}</li>
                   @endif
                 @endforeach
               </ul>

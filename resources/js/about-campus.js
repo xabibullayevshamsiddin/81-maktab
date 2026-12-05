@@ -16,8 +16,9 @@ function initialiseCampus(host) {
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const events = new AbortController();
     let renderer, model, resizeObserver, visibilityObserver, themeObserver;
-    let frame = 0, disposed = false, visible = true, lost = false;
+    let frame = 0, scrollTimer = 0, disposed = false, visible = true, lost = false;
     let paused = motion.matches, time = 0, previous = 0, lastPaint = 0;
+    let flagTime = -1;
     let yaw = 0, targetYaw = 0, tilt = 0, targetTilt = 0, drag = null;
     const scene = new Scene();
     const camera = new OrthographicCamera(-12, 12, 10, -10, 0.1, 100);
@@ -30,13 +31,15 @@ function initialiseCampus(host) {
     }
     try {
         renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
         renderer.outputColorSpace = SRGBColorSpace;
         renderer.toneMapping = ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.2;
         renderer.setClearColor(0x000000, 0);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = PCFShadowMap;
+        // The light and its casters stay in place when the camera or flag moves.
+        renderer.shadowMap.autoUpdate = false;
+        renderer.shadowMap.needsUpdate = true;
         renderer.domElement.setAttribute('aria-hidden', 'true');
         renderer.domElement.className = 'campus-canvas';
         viewport.appendChild(renderer.domElement);
@@ -76,13 +79,15 @@ function initialiseCampus(host) {
         previous = 0;
     }
     function requestRender() {
+        if (scrollTimer && !paused) return;
         if (!frame && !disposed && !lost && visible && !document.hidden) frame = requestAnimationFrame(render);
     }
     function render(timestamp) {
         frame = 0;
         if (disposed || lost || !visible || document.hidden) return;
-        // Rendering at 30 fps is sufficient for the slow model and flag movement.
-        if (timestamp - lastPaint < 32) { requestRender(); return; }
+        const movingCamera = Math.abs(targetYaw - yaw) + Math.abs(targetTilt - tilt) > 0.001;
+        const interval = movingCamera || drag?.active ? 16 : 32;
+        if (previous && timestamp - lastPaint < interval) { requestRender(); return; }
         const delta = previous ? Math.min((timestamp - previous) / 1000, 0.08) : 0;
         previous = timestamp;
         lastPaint = timestamp;
@@ -92,7 +97,10 @@ function initialiseCampus(host) {
         tilt += (targetTilt - tilt) * smoothing;
         const drift = paused || drag ? 0 : Math.sin(time * 0.22) * 0.045;
         positionCampusCamera(camera, yaw + drift, tilt);
-        model.animateFlag(time);
+        if (flagTime !== time) {
+            model.animateFlag(time);
+            flagTime = time;
+        }
         renderer.render(scene, camera);
         if (host.dataset.state !== 'ready') {
             host.dataset.state = 'ready';
@@ -106,6 +114,8 @@ function initialiseCampus(host) {
     function resize() {
         const { width, height } = viewport.getBoundingClientRect();
         if (!width || !height) return;
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75, Math.sqrt(600000 / (width * height)));
+        if (pixelRatio !== renderer.getPixelRatio()) renderer.setPixelRatio(pixelRatio);
         frameCampusCamera(camera, width / height);
         renderer.setSize(width, height, false);
         requestRender();
@@ -190,16 +200,29 @@ function initialiseCampus(host) {
         updateMotionControl();
         requestRender();
     });
+    listen(window, 'scroll', () => {
+        if (!visible || paused) return;
+        if (!scrollTimer) stop();
+        clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(() => {
+            scrollTimer = 0;
+            requestRender();
+        }, 120);
+    }, { passive: true });
     listen(document, 'visibilitychange', () => document.hidden ? stop() : requestRender());
     listen(renderer.domElement, 'webglcontextlost', event => {
         event.preventDefault(); lost = true; stop(); showFallback();
     });
     listen(renderer.domElement, 'webglcontextrestored', () => {
-        lost = false; resize(); applyTheme(); requestRender();
+        lost = false;
+        renderer.shadowMap.needsUpdate = true;
+        resize();
+        applyTheme();
     });
     function dispose() {
         if (disposed) return;
         disposed = true; stop(); events.abort();
+        clearTimeout(scrollTimer);
         resizeObserver?.disconnect(); visibilityObserver?.disconnect(); themeObserver?.disconnect();
         sun.shadow.map?.dispose();
         model.dispose(); renderer.dispose();

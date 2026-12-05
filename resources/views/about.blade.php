@@ -3,7 +3,28 @@
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/about-campus.css') }}?v={{ app_asset_version('temp/css/about-campus.css') }}" />
   @endpush
   @push('page_scripts')
-    <script type="module" src="{{ app_public_asset('temp/js/about-campus.js') }}?v={{ app_asset_version('temp/js/about-campus.js') }}"></script>
+    <script type="module">
+      const campus = document.querySelector('[data-campus]');
+      const loadCampus = () => {
+        import(@json(app_public_asset('temp/js/about-campus.js').'?v='.app_asset_version('temp/js/about-campus.js')))
+          .catch(() => { campus.dataset.state = 'fallback'; });
+      };
+      const scheduleCampus = () => {
+        if (window.requestIdleCallback) window.requestIdleCallback(loadCampus, { timeout: 500 });
+        else window.requestAnimationFrame(() => window.setTimeout(loadCampus, 0));
+      };
+
+      if (campus && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          scheduleCampus();
+        }, { rootMargin: '120px' });
+        observer.observe(campus);
+      } else if (campus) {
+        scheduleCampus();
+      }
+    </script>
   @endpush
   @php
     $passportFacts = trans('public.about.passport_facts');

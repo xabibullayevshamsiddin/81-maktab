@@ -820,6 +820,67 @@ if (! function_exists('turnstile_enabled')) {
     }
 }
 
+if (! function_exists('linkify_text')) {
+    /**
+     * Oddiy matn ichidagi http(s):// va www. havolalarini bosiladigan <a> ga aylantiradi.
+     * Matn allaqachon e() bilan ekranlangan bo'lishi kerak. Mavjud HTML teglar va
+     * <a>...</a> bloklari o'zgartirilmaydi.
+     */
+    function linkify_text(?string $text): string
+    {
+        $text = (string) ($text ?? '');
+
+        if ($text === '' || (stripos($text, 'http') === false && stripos($text, 'www.') === false)) {
+            return $text;
+        }
+
+        $parts = preg_split('/(<a\b[^>]*>.*?<\/a>|<[^>]+>)/is', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+
+        if ($parts === false) {
+            return $text;
+        }
+
+        foreach ($parts as $index => $part) {
+            if ($part === '' || $part[0] === '<') {
+                continue;
+            }
+
+            $parts[$index] = (string) preg_replace_callback(
+                '~\b((?:https?://|www\.)[^\s<>"\']+)~iu',
+                static function (array $m): string {
+                    $url = $m[1];
+                    $suffix = '';
+
+                    // Oxiridagi tinish belgilari havola ichiga kirmaydi.
+                    while ($url !== '' && str_contains('.,;:!?*', substr($url, -1))) {
+                        $suffix = substr($url, -1).$suffix;
+                        $url = substr($url, 0, -1);
+                    }
+
+                    // Yopuvchi qavs matnga tegishli bo'lsa (masalan "(https://...)"), uni ajratamiz.
+                    foreach ([')' => '(', ']' => '[', '}' => '{'] as $close => $open) {
+                        while (str_ends_with($url, $close) && substr_count($url, $close) > substr_count($url, $open)) {
+                            $suffix = $close.$suffix;
+                            $url = substr($url, 0, -1);
+                        }
+                    }
+
+                    if ($url === '') {
+                        return $m[0];
+                    }
+
+                    $href = stripos($url, 'www.') === 0 ? 'https://'.$url : $url;
+                    $href = html_entity_decode($href, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+                    return '<a href="'.e($href).'" class="auto-link" target="_blank" rel="noopener noreferrer">'.$url.'</a>'.$suffix;
+                },
+                $part
+            );
+        }
+
+        return implode('', $parts);
+    }
+}
 if (! function_exists('highlight_entities')) {
     /**
      * Matndagi yillar, maktab nomlari, ko'cha nomlarini ajratib ko'rsatadi.
@@ -839,8 +900,8 @@ if (! function_exists('highlight_entities')) {
         $placeholders = [];
         $counter = 0;
         
-        // Barcha HTML tag'larni vaqtinchalik olib tashlash
-        $text = preg_replace_callback('/<[^>]+>/', function ($matches) use (&$placeholders, &$counter) {
+        // Barcha HTML tag'larni va mavjud havolalarni vaqtinchalik olib tashlash
+        $text = preg_replace_callback('/(<a\b[^>]*>.*?<\/a>|<[^>]+>)/is', function ($matches) use (&$placeholders, &$counter) {
             $key = '___PLACEHOLDER_' . $counter . '___';
             $placeholders[$key] = $matches[0];
             $counter++;

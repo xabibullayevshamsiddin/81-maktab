@@ -18,7 +18,6 @@
     <link rel="stylesheet" href="{{ app_public_asset('panel-assets/css/bootstrap.min.css') }}" />
     <link rel="stylesheet" href="{{ app_public_asset('panel-assets/css/lineicons.css') }}" />
 	    <link rel="stylesheet" href="{{ app_public_asset('panel-assets/css/materialdesignicons.min.css') }}" />
-	    <link rel="stylesheet" href="{{ app_public_asset('panel-assets/css/fullcalendar.css') }}" />
 	    <link rel="stylesheet" href="{{ app_public_asset('panel-assets/css/main.css') }}" />
       <link rel="stylesheet" href="{{ app_public_asset('temp/css/extracted-admin.css') }}?v={{ app_asset_version('temp/css/extracted-admin.css') }}" />
       <link rel="stylesheet" href="{{ app_public_asset('temp/css/confirm-modal.css') }}?v={{ app_asset_version('temp/css/confirm-modal.css') }}" />
@@ -397,13 +396,6 @@
 
     <!-- ========= All Javascript files linkup ======== -->
     <script src="{{ app_public_asset('panel-assets/js/bootstrap.bundle.min.js') }}"></script>
-    <script src="{{ app_public_asset('panel-assets/js/Chart.min.js') }}"></script>
-    <script src="{{ app_public_asset('panel-assets/js/dynamic-pie-chart.js') }}"></script>
-    <script src="{{ app_public_asset('panel-assets/js/moment.min.js') }}"></script>
-    <script src="{{ app_public_asset('panel-assets/js/fullcalendar.js') }}"></script>
-    <script src="{{ app_public_asset('panel-assets/js/jvectormap.min.js') }}"></script>
-	    <script src="{{ app_public_asset('panel-assets/js/world-merc.js') }}"></script>
-	    <script src="{{ app_public_asset('panel-assets/js/polyfill.js') }}"></script>
 	    <script src="{{ app_public_asset('panel-assets/js/main.js') }}"></script>
       <script src="{{ app_public_asset('temp/js/extracted-admin.js') }}?v={{ app_asset_version('temp/js/extracted-admin.js') }}"></script>
 

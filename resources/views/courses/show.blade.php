@@ -32,6 +32,7 @@
             src="{{ $course->coverImageUrl() }}"
             alt="{{ $courseTitle }}"
             loading="eager"
+            decoding="async"
             width="1200"
             height="900"
           />
@@ -93,7 +94,7 @@
 
 	              <div class="course-details-copy">
 	                <h3>{{ __('public.courses.learn') }}</h3>
-	                <p>{!! nl2br(e($courseDescription)) !!}</p>
+	                <p>{!! nl2br(linkify_text(e($courseDescription))) !!}</p>
 	              </div>
 
                 <div class="course-details-story-grid">

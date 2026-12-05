@@ -753,21 +753,6 @@
         }
       })();
     </script>
-    <script>
-	      (function() {
-	        var nav = document.getElementById('navbar');
-	        if (!nav) return;
-	        function updateFixedNav() {
-	          if (window.scrollY > 20) {
-	            nav.classList.add('scrolled');
-	          } else {
-	            nav.classList.remove('scrolled');
-	          }
-	        }
-	        updateFixedNav();
-	        window.addEventListener('scroll', updateFixedNav, { passive: true });
-	      })();
-	    </script>
 	    @endunless
 	    <div class="site-shell" id="site-content" tabindex="-1" data-locale-shell>
       <div class="prime-progress-container" aria-hidden="true">

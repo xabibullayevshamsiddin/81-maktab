@@ -226,83 +226,6 @@
     } catch (e) {}
   };
 
-  /** Prime Pro Max: Page Transition */
-  function initPageTransitions() {
-    const loader = document.getElementById('prime-page-loader');
-
-    function setPageReady() {
-      if (loader) loader.classList.add('fade-out');
-      document.body.classList.add('page-ready');
-    }
-
-    if (document.readyState === 'complete') {
-      setPageReady();
-    } else {
-      window.addEventListener('load', () => {
-        setTimeout(setPageReady, 100);
-      });
-    }
-
-    // Always restore page-ready state when navigating back/forward via BFCache
-    window.addEventListener('pageshow', () => {
-      setPageReady();
-    });
-  }
-
-  /** Prime Pro Max: Cinematic Theme Toggle */
-  function initCinematicThemeToggle() {
-    const toggle = document.querySelector('.js-theme-toggle') || document.querySelector('[data-theme-toggle]');
-    if (!toggle) return;
-
-    toggle.addEventListener('click', (e) => {
-      const isDark = root.getAttribute('data-theme') === 'dark';
-      const nextTheme = isDark ? 'light' : 'dark';
-
-      // Cinematic Reveal
-      const canvas = document.getElementById('theme-transition-canvas');
-      if (!canvas) {
-        root.setAttribute('data-theme', nextTheme);
-        localStorage.setItem('site-theme', nextTheme);
-        return;
-      }
-
-      const rect = toggle.getBoundingClientRect();
-      const x = rect.left + rect.width / 2;
-      const y = rect.top + rect.height / 2;
-
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      document.body.classList.add('theme-transition-active');
-
-      let radius = 0;
-      const maxRadius = Math.sqrt(Math.pow(window.innerWidth, 2) + Math.pow(window.innerHeight, 2));
-
-      function animate() {
-        radius += maxRadius / 20;
-        ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
-        ctx.fillStyle = nextTheme === 'dark' ? '#07111f' : '#edf2fb';
-        ctx.fill();
-
-        if (radius < maxRadius) {
-          requestAnimationFrame(animate);
-        } else {
-          root.setAttribute('data-theme', nextTheme);
-          localStorage.setItem('site-theme', nextTheme);
-          document.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: nextTheme } }));
-          setTimeout(() => {
-            document.body.classList.remove('theme-transition-active');
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-          }, 100);
-        }
-      }
-      animate();
-    });
-  }
-
-  /** Prime Pro Max: Animated Charts (ApexCharts) */
   function playPrimeConfetti(x, y, isGold = false) {
     const colors = isGold
         ? ['#f59e0b', '#fbbf24', '#fcd34d', '#ffffff']
@@ -920,49 +843,53 @@
     const navbar = document.getElementById('navbar');
     const scrollTopBtn = document.getElementById('scroll-top');
     const year = document.getElementById('year');
-    const navLinks = document.querySelectorAll('.nav-link');
+    const sectionLinks = [];
+    for (const link of document.querySelectorAll('.nav-link[href^="#"]')) {
+      const section = document.getElementById(link.hash.slice(1));
+      if (section) sectionLinks.push({ link, section });
+    }
 
     if (year) {
       year.textContent = String(new Date().getFullYear());
     }
 
-    const getScrollThreshold = () => {
-      if (navbar) {
-        const rect = navbar.getBoundingClientRect();
-        return Math.max(80, (navbar.offsetHeight || 80) + 40);
-      }
-      return 120;
-    };
-
-    const onScroll = () => {
+    let scrollThreshold = 120;
+    let scrollFrame = 0;
+    const updateScroll = () => {
+      scrollFrame = 0;
       const scrollY = window.scrollY;
+      const fromTop = scrollY + 120;
+      for (const { link, section } of sectionLinks) {
+        const top = section.offsetTop;
+        link.classList.toggle('active', top <= fromTop && top + section.offsetHeight > fromTop);
+      }
 
       if (navbar) {
         navbar.classList.toggle('scrolled', scrollY > 30);
       }
 
       if (scrollTopBtn) {
-        scrollTopBtn.classList.toggle('show', scrollY > getScrollThreshold());
+        scrollTopBtn.classList.toggle('show', scrollY > scrollThreshold);
       }
-
-      const fromTop = scrollY + 120;
-      navLinks.forEach((link) => {
-        const href = link.getAttribute('href');
-        if (!href || !href.startsWith('#')) return;
-
-        const section = document.querySelector(href);
-        if (!section) return;
-
-        const isActive =
-          section.offsetTop <= fromTop &&
-          section.offsetTop + section.offsetHeight > fromTop;
-
-        link.classList.toggle('active', isActive);
-      });
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    const scheduleScroll = () => {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
+    };
+    if (navbar) {
+      const measureNavbar = () => {
+        scrollThreshold = (navbar.offsetHeight || 80) + 40;
+        scheduleScroll();
+      };
+      measureNavbar();
+      if ('ResizeObserver' in window) new ResizeObserver(measureNavbar).observe(navbar);
+      else window.addEventListener('resize', measureNavbar);
+    }
+    if (navbar || scrollTopBtn || sectionLinks.length) {
+      window.addEventListener('scroll', scheduleScroll, { passive: true });
+      window.addEventListener('pageshow', scheduleScroll);
+      scheduleScroll();
+    }
 
     if (scrollTopBtn) {
       scrollTopBtn.addEventListener('click', () => {
@@ -1522,20 +1449,62 @@
   }
 
   function initHeaderDropdowns() {
-    const headerDropdowns = document.querySelectorAll('.js-header-dropdown');
-    if (!headerDropdowns.length) return;
+    const dropdowns = Array.from(document.querySelectorAll('.js-header-dropdown')).map(dropdown => ({
+      dropdown,
+      summary: dropdown.querySelector('summary'),
+      menu: dropdown.querySelector('.nav-dropdown-menu'),
+    })).filter(({ summary, menu }) => summary && menu);
+    if (!dropdowns.length) return;
 
-    document.addEventListener('click', (event) => {
-      headerDropdowns.forEach((dropdown) => {
-        if (!dropdown.contains(event.target)) {
-          dropdown.removeAttribute('open');
+    const closing = new WeakMap();
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function close({ dropdown, menu }) {
+      if (!dropdown.open || closing.has(dropdown)) return;
+      menu.classList.remove('is-open');
+      if (reducedMotion.matches) {
+        dropdown.open = false;
+        return;
+      }
+
+      menu.classList.add('is-closing');
+      closing.set(dropdown, setTimeout(() => {
+        dropdown.open = false;
+        menu.classList.remove('is-closing');
+        closing.delete(dropdown);
+      }, 250));
+    }
+
+    dropdowns.forEach(item => {
+      const { dropdown, summary, menu } = item;
+      summary.addEventListener('click', event => {
+        event.preventDefault();
+        if (dropdown.open && !closing.has(dropdown)) {
+          close(item);
+          return;
         }
+
+        dropdowns.forEach(other => { if (other !== item) close(other); });
+        clearTimeout(closing.get(dropdown));
+        closing.delete(dropdown);
+        menu.classList.remove('is-closing');
+        dropdown.open = true;
+        menu.classList.add('is-open');
       });
     });
 
-    document.addEventListener('keydown', (event) => {
+    document.addEventListener('click', event => {
+      dropdowns.forEach(item => {
+        if (!item.dropdown.contains(event.target)) close(item);
+      });
+    });
+
+    document.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
-      headerDropdowns.forEach((dropdown) => dropdown.removeAttribute('open'));
+      dropdowns.forEach(item => {
+        if (item.dropdown.open && item.dropdown.contains(document.activeElement)) item.summary.focus();
+        close(item);
+      });
     });
   }
 
@@ -2216,29 +2185,29 @@
   // 🌙☀️ THEME BURST ANIMATION
   // ============================
   function initThemeBurstEffect() {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
-    const canvas = document.createElement('canvas');
-    canvas.id = 'theme-burst-canvas';
-    Object.assign(canvas.style, {
-      position: 'fixed', top: '0', left: '0',
-      width: '100%', height: '100%',
-      pointerEvents: 'none', zIndex: '9998',
-      opacity: '0', transition: 'opacity 0.15s ease',
-    });
-    document.body.appendChild(canvas);
-    const ctx = canvas.getContext('2d');
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas, { passive: true });
+    const staticMotion = window.matchMedia('(prefers-reduced-motion: reduce), (min-width: 1800px)');
+    let activeCanvas;
+    let burstFrame = 0;
 
     function burstEffect(originX, originY, goingDark) {
-      canvas.style.opacity = '1';
+      if (staticMotion.matches || document.hidden) return;
+      cancelAnimationFrame(burstFrame);
+      activeCanvas?.remove();
+
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      canvas.id = 'theme-burst-canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      Object.assign(canvas.style, {
+        position: 'fixed', top: '0', left: '0',
+        width: '100%', height: '100%',
+        pointerEvents: 'none', zIndex: '9998',
+      });
+      activeCanvas = canvas;
+      document.body.appendChild(canvas);
       const particleColors = goingDark
         ? ['#7fc8ff', '#a0c4ff', '#dde8ff', '#ffffff', '#c8d8ff']
         : ['#ffd700', '#ffb700', '#fff7a0', '#ffffff', '#ffa500'];
@@ -2398,20 +2367,21 @@
 
         frame++;
         if (frame < totalFrames) {
-          requestAnimationFrame(drawFrame);
+          burstFrame = requestAnimationFrame(drawFrame);
         } else {
-          canvas.style.opacity = '0';
-          setTimeout(() => ctx.clearRect(0, 0, canvas.width, canvas.height), 200);
+          canvas.remove();
+          activeCanvas = null;
+          burstFrame = 0;
         }
       }
 
-      requestAnimationFrame(drawFrame);
+      burstFrame = requestAnimationFrame(drawFrame);
     }
 
     // Intercept theme toggle clicks BEFORE the theme changes
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('.js-theme-toggle');
-      if (!btn) return;
+      if (!btn || staticMotion.matches) return;
       const rect = btn.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
@@ -4137,158 +4107,71 @@ function refreshChatAvailability() {
 
   }
 
-  /** Prime Pro Max: Animated Charts (ApexCharts) */
-  function initPrimeCharts() {
-    const chartContainers = document.querySelectorAll('.prime-chart-container');
-    if (!chartContainers.length) return;
-    if (typeof ApexCharts === 'undefined') {
-      const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/apexcharts';
-      s.onload = () => initPrimeCharts();
-      document.head.appendChild(s);
-      return;
-    }
-
-    chartContainers.forEach(container => {
-      const type = container.getAttribute('data-chart-type') || 'area';
-      const data = JSON.parse(container.getAttribute('data-chart-series') || '[]');
-      const categories = JSON.parse(container.getAttribute('data-chart-categories') || '[]');
-      const color = container.getAttribute('data-chart-color') || '#4f46e5';
-
-      const options = {
-        series: data,
-        chart: {
-          height: 350,
-          type: type,
-          toolbar: { show: false },
-          zoom: { enabled: false },
-          background: 'transparent',
-          foreColor: 'var(--muted)',
-          animations: {
-            enabled: true,
-            easing: 'easeinout',
-            speed: 800,
-            animateGradually: { enabled: true, delay: 150 },
-            dynamicAnimation: { enabled: true, speed: 350 }
-          }
-        },
-        dataLabels: { enabled: false },
-        stroke: {
-          curve: 'smooth',
-          width: 3,
-          colors: [color]
-        },
-        fill: {
-          type: 'gradient',
-          gradient: {
-            shadeIntensity: 1,
-            opacityFrom: 0.45,
-            opacityTo: 0.05,
-            stops: [20, 100, 100],
-            colorStops: [
-              { offset: 0, color: color, opacity: 0.4 },
-              { offset: 100, color: color, opacity: 0 }
-            ]
-          }
-        },
-        markers: {
-          size: 5,
-          colors: [color],
-          strokeColors: '#fff',
-          strokeWidth: 2,
-          hover: { size: 7 }
-        },
-        xaxis: {
-          categories: categories,
-          axisBorder: { show: false },
-          axisTicks: { show: false }
-        },
-        yaxis: {
-          labels: {
-            formatter: (val) => val.toFixed(0)
-          }
-        },
-        grid: {
-          borderColor: 'var(--border-soft)',
-          strokeDashArray: 4,
-          padding: { left: 20, right: 20 }
-        },
-        theme: {
-          mode: root.getAttribute('data-theme') || 'light'
-        },
-        tooltip: {
-          theme: root.getAttribute('data-theme') || 'light',
-          x: { show: true },
-          marker: { show: true }
-        }
-      };
-
-      const chart = new ApexCharts(container, options);
-      chart.render();
-
-      // Update chart theme on toggle
-      document.addEventListener('themeChanged', () => {
-        chart.updateOptions({
-          theme: { mode: root.getAttribute('data-theme') },
-          tooltip: { theme: root.getAttribute('data-theme') }
-        });
-      });
-    });
-  }
-
   /** Advanced Parallax Scroll Engine for .news-hero & .profile-hero */
   function initHeroParallax() {
-    const heroSections = document.querySelectorAll('.news-hero, .profile-hero');
-    if (!heroSections.length || window.matchMedia('(prefers-reduced-motion: reduce), (hover: none)').matches) return;
+    const heroSections = Array.from(document.querySelectorAll('.news-hero, .profile-hero'), (hero) => ({
+      hero,
+      content: hero.querySelector('.news-hero-content, .news-hero-text'),
+      visual: hero.querySelector('.news-hero-visual, .about-hero-visual'),
+      banner: hero.querySelector('.donor-banner'),
+    }));
+    if (!heroSections.length) return;
 
-    let ticking = false;
+    const staticMotion = window.matchMedia('(prefers-reduced-motion: reduce), (hover: none), (min-width: 1800px)');
+    let frame = 0;
 
     function updateParallax() {
+      frame = 0;
+      if (staticMotion.matches) return;
       const scrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
 
-      heroSections.forEach((hero) => {
+      heroSections.forEach(({ hero, content, visual, banner }) => {
         const rect = hero.getBoundingClientRect();
         if (rect.bottom > 0 && rect.top < window.innerHeight) {
-          const heroContent = hero.querySelector('.news-hero-content, .news-hero-text');
-          const heroButtons = hero.querySelectorAll('.btn-prime, .btn, .news-hero-cta');
-          const donorBanner = hero.querySelector('.donor-banner');
-          const heroHeight = hero.offsetHeight || 400;
+          const heroHeight = rect.height || 400;
 
-          if (heroContent) {
+          if (content) {
             const translateY = (scrollY * 0.28).toFixed(2);
             const opacity = Math.max(0, 1 - (scrollY / (heroHeight * 1.3))).toFixed(2);
-            heroContent.style.transform = `translate3d(0, ${translateY}px, 0)`;
-            heroContent.style.opacity = opacity;
+            content.style.transform = `translate3d(0, ${translateY}px, 0)`;
+            content.style.opacity = opacity;
           }
 
           // 3D SVG visual parallax — counter-movement for depth effect
-          const heroVisual = hero.querySelector('.news-hero-visual, .about-hero-visual');
-          if (heroVisual) {
+          if (visual) {
             const visualTranslateY = (scrollY * -0.15).toFixed(2);
             const visualScale = Math.max(0.92, 1 - (scrollY / (heroHeight * 5))).toFixed(3);
-            heroVisual.style.transform = `translate3d(0, ${visualTranslateY}px, 0) scale(${visualScale})`;
-            heroVisual.style.opacity = Math.max(0, 1 - (scrollY / (heroHeight * 1.6))).toFixed(2);
+            visual.style.transform = `translate3d(0, ${visualTranslateY}px, 0) scale(${visualScale})`;
+            visual.style.opacity = Math.max(0, 1 - (scrollY / (heroHeight * 1.6))).toFixed(2);
           }
 
-          if (donorBanner) {
+          if (banner) {
             const translateY = (scrollY * 0.14).toFixed(2);
             const scale = (1 + (scrollY / (heroHeight * 3.5))).toFixed(3);
-            donorBanner.style.transform = `translate3d(0, ${translateY}px, 0) scale(${scale})`;
+            banner.style.transform = `translate3d(0, ${translateY}px, 0) scale(${scale})`;
           }
         }
       });
-
-      ticking = false;
     }
 
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        window.requestAnimationFrame(updateParallax);
-        ticking = true;
+    const scheduleParallax = () => {
+      if (!staticMotion.matches && !frame) frame = requestAnimationFrame(updateParallax);
+    };
+    window.addEventListener('scroll', scheduleParallax, { passive: true });
+    staticMotion.addEventListener?.('change', () => {
+      if (!staticMotion.matches) {
+        scheduleParallax();
+        return;
       }
-    }, { passive: true });
+      heroSections.forEach(({ content, visual, banner }) => {
+        for (const layer of [content, visual, banner]) {
+          layer?.style.removeProperty('transform');
+          layer?.style.removeProperty('opacity');
+        }
+      });
+    });
 
-    updateParallax();
+    scheduleParallax();
   }
 
   function runInitializers() {
@@ -4319,8 +4202,6 @@ function refreshChatAvailability() {
     initSeniorInteractions();
     initHeroParallax();
 
-    // Prime Pro Max Initializers
-    initPrimeCharts();
 
     // Pointer interaction to unlock AudioContext
     const unlockAudio = () => {
@@ -4350,133 +4231,7 @@ function refreshChatAvailability() {
 })();
 
 
-// DROPDOWN OVERRIDE — har marta animatsiya
 (function() {
-  function initDropdownAnimations() {
-    var dds = document.querySelectorAll('.js-header-dropdown');
-    if (!dds.length) return;
-
-    function openDD(dd) {
-      var menu = dd.querySelector('.nav-dropdown-menu');
-      if (!menu) { dd.setAttribute('open', ''); return; }
-      menu.classList.remove('is-closing');
-      dd.setAttribute('open', '');
-      menu.classList.remove('is-open');
-      void menu.offsetWidth;
-      menu.classList.add('is-open');
-    }
-
-    function closeDD(dd) {
-      var menu = dd.querySelector('.nav-dropdown-menu');
-      if (!menu) { dd.removeAttribute('open'); return; }
-      menu.classList.remove('is-open');
-      menu.classList.add('is-closing');
-      function onEnd() {
-        menu.classList.remove('is-closing');
-        dd.removeAttribute('open');
-        menu.removeEventListener('animationend', onEnd);
-      }
-      menu.addEventListener('animationend', onEnd, { once: true });
-      // Fallback: animatsiya ishlamasa ham yopilsin
-      setTimeout(function() {
-        if (dd.hasAttribute('open')) {
-          menu.classList.remove('is-closing');
-          dd.removeAttribute('open');
-        }
-      }, 350);
-    }
-
-    dds.forEach(function(dd) {
-      var summary = dd.querySelector('summary');
-      if (!summary) return;
-      // Eski click listener ni o'chirib yangi qo'yamiz
-      var newSummary = summary.cloneNode(true);
-      summary.parentNode.replaceChild(newSummary, summary);
-
-      newSummary.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (dd.hasAttribute('open')) {
-          closeDD(dd);
-        } else {
-          dds.forEach(function(o) { if (o !== dd && o.hasAttribute('open')) closeDD(o); });
-          openDD(dd);
-        }
-      });
-    });
-
-    document.addEventListener('click', function(e) {
-      dds.forEach(function(dd) {
-        if (dd.hasAttribute('open') && !dd.contains(e.target)) closeDD(dd);
-      });
-    });
-
-    document.addEventListener('keydown', function(e) {
-      if (e.key !== 'Escape') return;
-      dds.forEach(function(dd) { if (dd.hasAttribute('open')) closeDD(dd); });
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initDropdownAnimations);
-  } else {
-    initDropdownAnimations();
-  }
-})();
-
-
-(function() {
-  function initDropdownAnimations() {
-    var dds = document.querySelectorAll('.js-header-dropdown');
-    if (!dds.length) return;
-
-    function openDD(dd) {
-      var menu = dd.querySelector('.nav-dropdown-menu');
-      if (!menu) { dd.setAttribute('open', ''); return; }
-      menu.classList.remove('is-closing');
-      dd.setAttribute('open', '');
-      menu.classList.remove('is-open');
-      void menu.offsetWidth;
-      menu.classList.add('is-open');
-    }
-
-    function closeDD(dd) {
-      var menu = dd.querySelector('.nav-dropdown-menu');
-      if (!menu) { dd.removeAttribute('open'); return; }
-      menu.classList.remove('is-open');
-      menu.classList.add('is-closing');
-      function onEnd() { menu.classList.remove('is-closing'); dd.removeAttribute('open'); }
-      menu.addEventListener('animationend', onEnd, { once: true });
-      setTimeout(function() { if (dd.hasAttribute('open')) { menu.classList.remove('is-closing'); dd.removeAttribute('open'); } }, 350);
-    }
-
-    dds.forEach(function(dd) {
-      var summary = dd.querySelector('summary');
-      if (!summary) return;
-      var fresh = summary.cloneNode(true);
-      summary.parentNode.replaceChild(fresh, summary);
-      fresh.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (dd.hasAttribute('open')) {
-          closeDD(dd);
-        } else {
-          dds.forEach(function(o) { if (o !== dd && o.hasAttribute('open')) closeDD(o); });
-          openDD(dd);
-        }
-      });
-    });
-
-    document.addEventListener('click', function(e) {
-      dds.forEach(function(dd) { if (dd.hasAttribute('open') && !dd.contains(e.target)) closeDD(dd); });
-    });
-
-    document.addEventListener('keydown', function(e) {
-      if (e.key !== 'Escape') return;
-      dds.forEach(function(dd) { if (dd.hasAttribute('open')) closeDD(dd); });
-    });
-  }
-
   /**
    * Agency-Tier 3D Kinetic Hero Title Engine
    */
@@ -4536,40 +4291,68 @@ function refreshChatAvailability() {
 
     // 3D Parallax Mouse Tilt Physics
     var heroCard = heroTitle.closest('.card-home') || heroTitle.closest('.hero');
+    var staticMotion = window.matchMedia('(prefers-reduced-motion: reduce), (hover: none), (min-width: 1800px)');
     if (heroCard) {
       var mouseX = 0, mouseY = 0;
       var currentX = 0, currentY = 0;
+      var tiltFrame = 0;
+      var pointer;
+
+      function scheduleTilt() {
+        if (!tiltFrame && !staticMotion.matches && !document.hidden) {
+          tiltFrame = requestAnimationFrame(renderTilt);
+        }
+      }
 
       heroCard.addEventListener('mousemove', function(e) {
-        var rect = heroCard.getBoundingClientRect();
-        var x = e.clientX - rect.left - (rect.width / 2);
-        var y = e.clientY - rect.top - (rect.height / 2);
-        mouseX = (x / (rect.width / 2)) * 10;
-        mouseY = -(y / (rect.height / 2)) * 8;
+        if (staticMotion.matches) return;
+        pointer = { x: e.clientX, y: e.clientY };
+        scheduleTilt();
       });
 
       heroCard.addEventListener('mouseleave', function() {
+        pointer = null;
         mouseX = 0;
         mouseY = 0;
+        scheduleTilt();
       });
 
       function renderTilt() {
+        tiltFrame = 0;
+        if (staticMotion.matches) return;
+        if (pointer) {
+          var rect = heroCard.getBoundingClientRect();
+          mouseX = ((pointer.x - rect.left) / rect.width - 0.5) * 20;
+          mouseY = (0.5 - (pointer.y - rect.top) / rect.height) * 16;
+          pointer = null;
+        }
         currentX += (mouseX - currentX) * 0.08;
         currentY += (mouseY - currentY) * 0.08;
+        if (Math.abs(mouseX - currentX) + Math.abs(mouseY - currentY) < 0.04) {
+          currentX = mouseX;
+          currentY = mouseY;
+        } else {
+          scheduleTilt();
+        }
         heroTitle.style.transform = 'rotateY(' + currentX.toFixed(2) + 'deg) rotateX(' + currentY.toFixed(2) + 'deg)';
-        requestAnimationFrame(renderTilt);
       }
-      renderTilt();
+      staticMotion.addEventListener?.('change', function() {
+        cancelAnimationFrame(tiltFrame);
+        tiltFrame = 0;
+        pointer = null;
+        mouseX = mouseY = currentX = currentY = 0;
+        heroTitle.style.removeProperty('transform');
+      });
     }
   }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function() {
-      initDropdownAnimations();
+
       init3DHeroTitleAnimation();
     });
   } else {
-    initDropdownAnimations();
+
     init3DHeroTitleAnimation();
   }
 })();

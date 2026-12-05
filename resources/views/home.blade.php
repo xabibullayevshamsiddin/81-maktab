@@ -1,11 +1,8 @@
 <x-layouts.main title="81-IDUM">
   <section class="hero" id="home">
-    <video autoplay muted loop playsinline preload="metadata" class="bg-video">
-      <source
-        src="{{ app_public_asset('temp/img/video_40mb.mp4') }}"
-        type="video/mp4"
-      />
-    </video>
+    <video muted loop playsinline preload="none" class="bg-video" aria-hidden="true"
+      poster="{{ app_public_asset('temp/img/home-hero.webp') }}?v={{ app_asset_version('temp/img/home-hero.webp') }}"
+      data-src="{{ app_public_asset('temp/img/home-hero.mp4') }}?v={{ app_asset_version('temp/img/home-hero.mp4') }}"></video>
     <div class="hero-overlay"></div>
 
     <div class="container">
@@ -21,7 +18,7 @@
             <strong class="hero-title-main js-hero-3d-main">{{ __('public.home.hero_main') }}</strong>
           </h1>
 
-          <p class="hero-description prime-reveal prime-reveal--blur" style="transition-delay: 0.3s;">
+          <p class="hero-description prime-reveal" style="transition-delay: 0.3s;">
             {{ __('public.home.hero_text') }}
           </p>
 
@@ -161,23 +158,40 @@
           if (!video) return;
 
           var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-          var visible = true;
+          var pauseDuringScroll = window.matchMedia('(hover: none), (min-width: 1800px)');
+          var connection = navigator.connection;
+          var visible = !('IntersectionObserver' in window);
+          var scrollTimer = 0;
           function syncPlayback() {
-            if (reducedMotion.matches || !visible || document.hidden) {
+            if (reducedMotion.matches || (connection && connection.saveData) || scrollTimer || !visible || document.hidden) {
               video.pause();
-            } else if (video.paused) {
+            } else {
+              if (!video.hasAttribute('src')) video.src = video.dataset.src;
+              if (!video.paused) return;
               var playback = video.play();
               if (playback && typeof playback.catch === 'function') playback.catch(function() {});
             }
           }
 
-          var observer = new IntersectionObserver(function(entries) {
-            visible = entries[0].isIntersecting;
-            syncPlayback();
-          }, { threshold: 0.05 });
-          observer.observe(heroSection);
+          if ('IntersectionObserver' in window) {
+            var observer = new IntersectionObserver(function(entries) {
+              visible = entries[0].intersectionRatio >= 0.05;
+              syncPlayback();
+            }, { threshold: 0.05 });
+            observer.observe(heroSection);
+          }
           document.addEventListener('visibilitychange', syncPlayback);
           window.addEventListener('pageshow', syncPlayback);
+          window.addEventListener('scroll', function() {
+            if (!pauseDuringScroll.matches || !visible || (video.paused && !scrollTimer)) return;
+            if (!scrollTimer) video.pause();
+            clearTimeout(scrollTimer);
+            scrollTimer = window.setTimeout(function() {
+              scrollTimer = 0;
+              syncPlayback();
+            }, 120);
+          }, { passive: true });
+          if (connection && connection.addEventListener) connection.addEventListener('change', syncPlayback);
           if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', syncPlayback);
           else reducedMotion.addListener(syncPlayback);
           syncPlayback();
@@ -192,11 +206,7 @@
           var sideCard = heroSection.querySelector('.hero-side-card');
           var bgVideo = heroSection.querySelector('.bg-video');
 
-          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            return;
-          }
-          // Scroll Parallax Depth (desktop only — mobile'da ishlamaydi)
-          if (window.matchMedia('(max-width: 768px)').matches) return;
+          var staticMotion = window.matchMedia('(prefers-reduced-motion: reduce), (hover: none), (max-width: 768px), (min-width: 1800px)');
           var heroLimit = heroSection.offsetHeight + 100;
           var parallaxFrame = 0;
           window.addEventListener('resize', function() {
@@ -204,6 +214,7 @@
           });
           function updateParallax() {
             parallaxFrame = 0;
+            if (staticMotion.matches) return;
             var scrollY = window.pageYOffset || document.documentElement.scrollTop;
             if (scrollY < heroLimit) {
               var speedContent = scrollY * 0.18;
@@ -214,8 +225,19 @@
             }
           }
           window.addEventListener('scroll', function() {
-            if (!parallaxFrame) parallaxFrame = requestAnimationFrame(updateParallax);
+            if (!staticMotion.matches && !parallaxFrame) parallaxFrame = requestAnimationFrame(updateParallax);
           }, { passive: true });
+          function refreshParallax() {
+            if (staticMotion.matches) {
+              heroContent.style.removeProperty('translate');
+              sideCard.style.removeProperty('translate');
+              bgVideo.style.removeProperty('transform');
+            } else {
+              updateParallax();
+            }
+          }
+          if (staticMotion.addEventListener) staticMotion.addEventListener('change', refreshParallax);
+          else staticMotion.addListener(refreshParallax);
           updateParallax();
         }
 

@@ -50,9 +50,9 @@ class DavraGameVisuals
     }
 
     /**
-     * Davra Books o'yin shablonlari uchun rang mavzusi, animatsiya turi va SVG ikonkalar.
+     * Davra Books o'yin shablonlari uchun rang mavzusi va SVG ikonkalar.
      *
-     * @return array{theme: string, anim: string, svg: string, badge_svg: string}
+     * @return array{theme: string, svg: string, badge_svg: string}
      */
     public static function forTemplate(?string $template, ?string $explicitTheme = null): array
     {
@@ -70,20 +70,10 @@ class DavraGameVisuals
                 default => 'aurora',
             };
 
-        $anim = match ($key) {
-            'boss_battle', 'castle_siege', 'tug_of_war', 'space_duel' => 'clash',
-            'meteor', 'space', 'knowledge_race', 'math_sprint' => 'meteor',
-            'spin_wheel', 'globe' => 'spin',
-            'signal_echo', 'gameshow', 'whack', 'cipher_keys', 'pair_wires', 'open_box' => 'pulse',
-            'memory', 'flashcards', 'match_pairs', 'group_sort', 'anagram', 'crossword', 'word_search', 'atlas', 'maze_run' => 'tilt',
-            default => 'float',
-        };
-
         $paths = self::svgPaths($key);
 
         return [
             'theme' => $theme,
-            'anim' => $anim,
             'svg' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $paths . '</svg>',
             'badge_svg' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $paths . '</svg>',
         ];

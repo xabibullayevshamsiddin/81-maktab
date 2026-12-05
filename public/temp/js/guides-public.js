@@ -8,7 +8,29 @@
   var csrfMeta = document.querySelector('meta[name="csrf-token"]');
   var csrf = csrfMeta ? csrfMeta.getAttribute('content') : '';
   var video = document.getElementById('gd-video');
-  var iframe = document.getElementById('gd-iframe');
+  var launch = document.getElementById('gd-video-launch');
+  var frameTemplate = document.getElementById('gd-iframe-template');
+  var iframe;
+
+  function openEmbed(seconds) {
+    if (!iframe) iframe = frameTemplate.content.firstElementChild.cloneNode(true);
+    var url = new URL(iframe.dataset.baseSrc);
+    if (iframe.dataset.provider === 'youtube') {
+      if (Number.isFinite(seconds)) url.searchParams.set('start', String(seconds));
+      url.searchParams.set('autoplay', '1');
+    }
+    iframe.src = url.toString();
+    if (launch.isConnected) launch.replaceWith(iframe);
+  }
+
+  if (launch && frameTemplate) {
+    launch.addEventListener('click', function (event) {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      openEmbed();
+      iframe.focus();
+    });
+  }
 
   function toast(message, type) {
     if (message && typeof window.showToast === 'function') {
@@ -42,13 +64,7 @@
       return;
     }
 
-    if (iframe) {
-      var base = iframe.getAttribute('data-base-src') || iframe.src;
-      var url = new URL(base, window.location.href);
-      url.searchParams.set('start', String(seconds));
-      url.searchParams.set('autoplay', '1');
-      iframe.src = url.toString();
-    }
+    if (launch && frameTemplate) openEmbed(seconds);
   }
 
   root.querySelectorAll('.js-gd-chapter').forEach(function (btn) {

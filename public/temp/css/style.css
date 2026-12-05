@@ -713,11 +713,6 @@ a {
   animation: none;
 }
 
-@keyframes heroFloat {
-  0% { transform: translateY(0px); }
-  100% { transform: translateY(-12px); }
-}
-
 .hero-glass-panel {
   background: rgba(15, 23, 42, 0.68);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -4647,16 +4642,6 @@ section.teachers.reveal::before {
   transition: transform 0.15s ease-out;
 }
 
-@keyframes primeGradientFlow {
-  0% {
-    background-position: 0% 50%;
-  }
-
-  100% {
-    background-position: 200% 50%;
-  }
-}
-
 /* Global Reveal Classes */
 .prime-reveal {
   opacity: 0;
@@ -4688,6 +4673,21 @@ section.teachers.reveal::before {
 .prime-stagger.active>* {
   opacity: 1;
   transform: translateY(0);
+}
+
+@media (min-width: 1800px), (hover: none), (prefers-reduced-motion: reduce) {
+  .prime-reveal,
+  .prime-reveal--scale,
+  .prime-reveal.active,
+  .prime-stagger > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .prime-progress-bar {
+    transition: none;
+  }
 }
 
 /* Glow Hover Effect */
@@ -6241,12 +6241,6 @@ body.modal-open {
   overflow: hidden;
 }
 
-@keyframes heroBgMove {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
 .news-hero::before {
   content: "";
   position: absolute;
@@ -6273,16 +6267,6 @@ body.modal-open {
   z-index: 0;
   pointer-events: none;
   animation: none;
-}
-
-@keyframes floatGlow1 {
-  0% { transform: translate(0, 0) scale(1); filter: hue-rotate(0deg) blur(80px); opacity: 0.5; }
-  100% { transform: translate(150px, 80px) scale(1.5); filter: hue-rotate(180deg) blur(80px); opacity: 1; }
-}
-
-@keyframes floatGlow2 {
-  0% { transform: translate(0, 0) scale(1); filter: hue-rotate(0deg) blur(80px); opacity: 0.5; }
-  100% { transform: translate(-120px, -100px) scale(1.6); filter: hue-rotate(-180deg) blur(80px); opacity: 1; }
 }
 
 :root[data-theme='dark'] .news-page .header-main {
@@ -16121,16 +16105,6 @@ body:has(#chat-widget):has(#ai-widget:not([hidden])) .prime-audio-toggle {
   transform: none;
 }
 
-@keyframes bombaMeshMove {
-  0% {
-    transform: scale(1) translate(0, 0) rotate(0deg);
-  }
-
-  100% {
-    transform: scale(1.1) translate(1%, 2%) rotate(2deg);
-  }
-}
-
 :root[data-theme='dark'] .bomba-mesh {
   background:
     radial-gradient(circle at 15% 25%, rgba(59, 130, 246, 0.1) 0%, transparent 45%),
@@ -18662,15 +18636,6 @@ body[data-cursor-animation="1"][data-cursor-type="trailing"] #d-cursor-dot::afte
   100% { opacity: 0; transform: translate(-80%, -30%) scale(0.3); }
 }
 
-/* ═══ View Transition — tezkor sahifa o'tish animatsiyasi (Premium/VIP) ═══ */
-@view-transition {
-  navigation: auto;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.18s;
-}
-
 /* =====================================================================
    BLOCKED USER LIVE COUNTDOWN & LOCK BAR (GLOBAL CHAT & AI)
    ===================================================================== */
@@ -18870,3 +18835,30 @@ body[data-cursor-animation="1"][data-cursor-type="trailing"] #d-cursor-dot::afte
 }
 
 
+
+/* Matn ichidagi avtomatik havolalar (yangilik, taqvim, ustoz, kurs va izohlar) */
+.auto-link,
+.post-content a,
+.post-detail-card .post-content a,
+.teacher-detail-summary a,
+.teacher-achievements-list a,
+.profile-activity-body a,
+.comment-body a,
+.course-details-copy a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  word-break: break-word;
+}
+
+.auto-link:hover,
+.post-content a:hover,
+.teacher-detail-summary a:hover,
+.teacher-achievements-list a:hover,
+.profile-activity-body a:hover,
+.comment-body a:hover,
+.course-details-copy a:hover {
+  color: var(--primary);
+  opacity: 0.8;
+}
