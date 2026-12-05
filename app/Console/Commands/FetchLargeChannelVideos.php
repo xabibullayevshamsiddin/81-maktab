@@ -31,7 +31,8 @@ class FetchLargeChannelVideos extends Command
             return self::SUCCESS;
         }
 
-        $lock = Cache::lock('telegram:fetch-large-videos', 3600);
+        // Jarayon 900 s dan oshmaydi — bundan eski qulf qulagan jarayondan qolgan bo'ladi.
+        $lock = Cache::lock('telegram:large-videos', 960);
         if (! $lock->get()) {
             $this->info('Oldingi yuklash hali tugamagan.');
 

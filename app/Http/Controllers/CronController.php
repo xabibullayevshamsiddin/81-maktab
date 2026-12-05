@@ -58,8 +58,13 @@ class CronController extends Controller
             if ((int) ini_get('max_execution_time') !== 0) {
                 @set_time_limit(900);
             }
-            Artisan::call('telegram:fetch-large-videos');
-            Log::info('telegram_channel.large_videos_run', ['output' => trim(Artisan::output())]);
+            try {
+                Artisan::call('telegram:fetch-large-videos');
+                $output = trim(Artisan::output());
+            } catch (\Throwable $e) {
+                $output = 'XATO: '.$e->getMessage();
+            }
+            Cache::put('telegram:large-videos:last-run', ['at' => now()->toDateTimeString(), 'output' => $output], now()->addDay());
         });
 
         return response()->json([
@@ -67,6 +72,7 @@ class CronController extends Controller
             'configured' => $downloader->configured(),
             'proc_open' => function_exists('proc_open'),
             'set_time_limit' => function_exists('set_time_limit'),
+            'last_run' => Cache::get('telegram:large-videos:last-run'),
         ]);
     }
 
