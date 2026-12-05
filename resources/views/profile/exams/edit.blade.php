@@ -1,4 +1,4 @@
-<x-layouts.main title="Imtihonlar">
+<x-layouts.main :title="__('public.profile_exams.page_title')">
 @push('page_styles')
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/profile-exams.css') }}?v={{ app_asset_version('temp/css/profile-exams.css') }}">
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/exam-import.css') }}?v={{ app_asset_version('temp/css/exam-import.css') }}">
@@ -12,7 +12,7 @@
 <div class="row">
   <div class="col-lg-12">
     <div class="exam-public-card mb-30">
-      <h6 class="mb-20">Imtihonni tahrirlash</h6>
+      <h6 class="mb-20">{{ __('cabinet.exams.edit_title') }}</h6>
       <form method="POST" action="{{ route('profile.exams.update', $exam) }}">
         @csrf
         @method('PUT')

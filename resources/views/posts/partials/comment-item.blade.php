@@ -11,7 +11,7 @@
     \Illuminate\Support\Str::substr(trim((string) ($comment->author_name ?: "M")), 0, 1)
   );
   $roleKey = $comment->user?->role ?? "guest";
-  $roleLabel = $comment->user?->role_label ?? "Mehmon";
+  $roleLabel = $comment->user?->role_label ?? __('public.comments.guest');
   $commentBodyMax = $comment->parent_id ? 50 : 100;
 
   $userTheme = $comment->user?->effectiveTheme();
@@ -49,7 +49,7 @@
   @else
     <div class="comment-avatar {{ $avatarAccent ? "accent" : "" }} {{ $avatarUrl ? "comment-avatar--image" : "" }}">
       @if($avatarUrl)
-        <img class="comment-avatar-image" src="{{ $avatarUrl }}" alt="{{ $comment->author_name ?? "Mehmon" }}" loading="lazy" decoding="async">
+        <img class="comment-avatar-image" src="{{ $avatarUrl }}" alt="{{ $comment->author_name ?? __('public.comments.guest') }}" loading="lazy" decoding="async">
       @else
         <span>{{ $avatarInitial }}</span>
       @endif
@@ -72,7 +72,7 @@
         }
       @endphp
       @if($donorBadge && $badgePos === 'before'){!! $donorBadge !!} @endif
-      <strong class="{{ $authorFontClass }}" style="{{ $authorStyle }}">{{ $comment->author_name ?? "Mehmon" }}{{ $statusEmoji ? ' '.$statusEmoji : '' }}</strong>
+      <strong class="{{ $authorFontClass }}" style="{{ $authorStyle }}">{{ $comment->author_name ?? __('public.comments.guest') }}{{ $statusEmoji ? ' '.$statusEmoji : '' }}</strong>
       @if($donorBadge && $badgePos !== 'before') {!! $donorBadge !!}@endif
       <span class="comment-role-badge role-{{ $roleKey }}">{{ $roleLabel }}</span>
       <span class="comment-date">
@@ -86,7 +86,7 @@
     <div class="comment-actions">
       <form action="{{ route("post.comments.like", [$post, $comment]) }}" method="POST" class="js-like-form">
         @csrf
-        <button type="submit" class="like-btn comment-like {{ $commentIsLiked ? "liked" : "" }}" aria-label="Yoqtirish">
+        <button type="submit" class="like-btn comment-like {{ $commentIsLiked ? "liked" : "" }}" aria-label="{{ __('public.comments.like') }}">
           <i class="{{ $commentIsLiked ? "fa-solid" : "fa-regular" }} fa-heart"></i>
           <span class="like-count">{{ $comment->likes_count ?? 0 }}</span>
         </button>
@@ -114,11 +114,11 @@
               type="text"
               class="comment-input"
               name="body"
-              placeholder="Javobingizni yozing"
+              placeholder="{{ __('public.comments.reply_placeholder') }}"
               maxlength="50"
               required
             />
-            <button class="btn btn-sm" type="submit">Javob yuborish</button>
+            <button class="btn btn-sm" type="submit">{{ __('public.comments.reply_submit') }}</button>
           </form>
         </div>
       @endif
@@ -144,7 +144,7 @@
                 maxlength="{{ $commentBodyMax }}"
                 required
               />
-            <button class="btn btn-sm" type="submit">Saqlash</button>
+            <button class="btn btn-sm" type="submit">{{ __('public.comments.save') }}</button>
           </form>
         </details>
 
@@ -172,7 +172,7 @@
           type="button"
           class="btn btn-sm comment-block-btn"
           style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 8px; font-weight: 600; padding: 4px 10px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; transition: all 0.2s;"
-          title="Foydalanuvchini bloklash"
+          title="{{ __('site.misc.block_user') }}"
           onclick="openCommentUserBlockModal({{ $comment->user->id }}, '{{ addslashes($comment->user->name) }}', {{ (int) $comment->user->block_count }})"
         >
           <i class="fa-solid fa-ban"></i> Bloklash

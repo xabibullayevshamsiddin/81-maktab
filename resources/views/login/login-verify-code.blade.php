@@ -1,4 +1,4 @@
-<x-layouts.main :title="'Tizimga kirish - Tasdiqlash'">
+<x-layouts.main :title="__('site.login_verify.page_title')">
     @push('page_styles')
         <style>
             .verify-hero {
@@ -194,9 +194,9 @@
 
     <section class="verify-hero">
         <div class="container">
-            <h1>Tizimga kirish</h1>
+            <h1>{{ __('site.login_verify.heading') }}</h1>
             @php $viaEmail = ($method ?? null) === 'email'; @endphp
-            <p>{{ $viaEmail ? 'Emailingizga' : 'Telegramga' }} yuborilgan 6 xonali tasdiqlash kodini kiriting</p>
+            <p>{{ $viaEmail ? __('site.login_verify.subtitle_email') : __('site.login_verify.subtitle_telegram') }}</p>
         </div>
     </section>
 
@@ -206,12 +206,12 @@
                 <div class="verify-card-icon">
                     <i class="fa-solid fa-shield-halved"></i>
                 </div>
-                <h2>Xavfsizlik tasdiqlashi</h2>
+                <h2>{{ __('site.login_verify.security_title') }}</h2>
                 <p class="verify-subtitle">
                     @if($viaEmail)
-                        <strong>{{ $destination }}</strong> manziliga yuborilgan 6 xonali kodni kiriting
+                        {!! __('site.login_verify.intro_email', ['destination' => '']) !!}
                     @else
-                        Telegram botimizga yuborilgan 6 xonali kodni kiriting
+                        {{ __('site.login_verify.intro_telegram') }}
                     @endif
                 </p>
 
@@ -245,27 +245,27 @@
                     @enderror
                     <label class="verify-remember">
                         <input type="checkbox" name="remember_device" value="1">
-                        <span>Bu qurilmani 30 kun eslab qol — keyingi safar kod so'ralmaydi</span>
+                        <span>{{ __('site.login_verify.remember') }}</span>
                     </label>
                     <button class="verify-btn" type="submit">
-                        <i class="fa-solid fa-check"></i> Tasdiqlash
+                        <i class="fa-solid fa-check"></i> {{ __('site.login_verify.submit') }}
                     </button>
                 </form>
 
                 <form action="{{ route('login.verify.resend') }}" method="POST" style="margin-bottom:1rem;">
                     @csrf
                     <button type="submit" class="resend-btn" id="login-resend-btn" disabled style="opacity:0.5;cursor:not-allowed;">
-                        <i class="fa-solid fa-rotate"></i> <span id="login-resend-text">Kodni qayta yuborish</span>
+                        <i class="fa-solid fa-rotate"></i> <span id="login-resend-text">{{ __('site.login_verify.resend') }}</span>
                     </button>
                 </form>
                 <div id="login-resend-countdown" style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem;"></div>
 
                 <div class="verify-info">
                     <p>
-                        <strong>Qanday ishlaydi?</strong><br>
-                        1. {{ $viaEmail ? 'Emailingizga' : 'Telegram botimizga' }} 6 xonali kod yuborildi<br>
-                        2. Kodni yuqoridagi maydonlarga kiriting<br>
-                        3. "Tasdiqlash" tugmasini bosing
+                        <strong>{{ __('site.login_verify.how_title') }}</strong><br>
+                        {{ $viaEmail ? __('site.login_verify.how_1_email') : __('site.login_verify.how_1_telegram') }}<br>
+                        {{ __('site.login_verify.how_2') }}<br>
+                        {{ __('site.login_verify.how_3') }}
                     </p>
                 </div>
 

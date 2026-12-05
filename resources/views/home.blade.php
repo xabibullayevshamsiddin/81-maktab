@@ -1,6 +1,6 @@
 <x-layouts.main title="81-IDUM">
   <section class="hero" id="home">
-    <video autoplay muted loop playsinline class="bg-video">
+    <video autoplay muted loop playsinline preload="metadata" class="bg-video">
       <source
         src="{{ app_public_asset('temp/img/video_40mb.mp4') }}"
         type="video/mp4"
@@ -13,7 +13,7 @@
         <div class="hero-content">
           <div class="hero-badge prime-reveal">
             <span class="hero-badge-pulse"></span>
-            <span>81-IDUM · Toshkent shahar</span>
+            <span>{{ __('public.home.hero_badge') }}</span>
           </div>
 
           <h1 class="hero-title hero-title-3d" id="animated-hero">
@@ -42,28 +42,28 @@
             <div class="hero-panel-head">
               <div class="hero-panel-icon"><i class="fa-solid fa-graduation-cap"></i></div>
               <div>
-                <div class="hero-panel-title">81-sonli IDUM</div>
-                <div class="hero-panel-sub">Zamonaviy ta'lim maktabi</div>
+                <div class="hero-panel-title">{{ __('public.home.hero_panel_title') }}</div>
+                <div class="hero-panel-sub">{{ __('public.home.hero_panel_sub') }}</div>
               </div>
             </div>
 
             <div class="hero-panel-stats">
               <div class="hero-mini-stat">
                 <span class="stat-val js-counter" data-counter="2157" data-suffix="+">2 157+</span>
-                <span class="stat-lbl">O'quvchi</span>
+                <span class="stat-lbl">{{ __('public.home.hero_stat_students') }}</span>
               </div>
               <div class="hero-mini-stat">
                 <span class="stat-val js-counter" data-counter="101" data-suffix="+">101+</span>
-                <span class="stat-lbl">Pedagog</span>
+                <span class="stat-lbl">{{ __('public.home.hero_stat_teachers') }}</span>
               </div>
               <div class="hero-mini-stat">
                 <span class="stat-val js-counter" data-counter="1963">1963</span>
-                <span class="stat-lbl">Yildan buyon</span>
+                <span class="stat-lbl">{{ __('public.home.hero_stat_since') }}</span>
               </div>
             </div>
 
             <div class="hero-social-strip">
-              <span class="hero-social-lbl">Ijtimoiy tarmoqlar:</span>
+              <span class="hero-social-lbl">{{ __('public.home.hero_social_label') }}</span>
               <div class="hero-social-links">
                 <a href="{{ \App\Models\SiteSetting::get('social_instagram') ?: 'https://www.instagram.com/81_idum/' }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
                 <a href="{{ \App\Models\SiteSetting::get('social_facebook') ?: 'https://www.facebook.com/groups/751099325082714' }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
@@ -154,6 +154,35 @@
           }
         }
 
+        // Pause video decoding when the hero is offscreen or the tab is hidden.
+        function initHeroVideo() {
+          var heroSection = document.getElementById('home');
+          var video = heroSection && heroSection.querySelector('.bg-video');
+          if (!video) return;
+
+          var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+          var visible = true;
+          function syncPlayback() {
+            if (reducedMotion.matches || !visible || document.hidden) {
+              video.pause();
+            } else if (video.paused) {
+              var playback = video.play();
+              if (playback && typeof playback.catch === 'function') playback.catch(function() {});
+            }
+          }
+
+          var observer = new IntersectionObserver(function(entries) {
+            visible = entries[0].isIntersecting;
+            syncPlayback();
+          }, { threshold: 0.05 });
+          observer.observe(heroSection);
+          document.addEventListener('visibilitychange', syncPlayback);
+          window.addEventListener('pageshow', syncPlayback);
+          if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', syncPlayback);
+          else reducedMotion.addListener(syncPlayback);
+          syncPlayback();
+        }
+
         // ── 2. Home Hero Scroll Parallax ──
         function initHeroParallax() {
           var heroSection = document.getElementById('home');
@@ -164,30 +193,41 @@
           var bgVideo = heroSection.querySelector('.bg-video');
 
           if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            if (bgVideo) bgVideo.pause();
             return;
           }
           // Scroll Parallax Depth (desktop only — mobile'da ishlamaydi)
           if (window.matchMedia('(max-width: 768px)').matches) return;
-          window.addEventListener('scroll', function() {
+          var heroLimit = heroSection.offsetHeight + 100;
+          var parallaxFrame = 0;
+          window.addEventListener('resize', function() {
+            heroLimit = heroSection.offsetHeight + 100;
+          });
+          function updateParallax() {
+            parallaxFrame = 0;
             var scrollY = window.pageYOffset || document.documentElement.scrollTop;
-            if (scrollY < heroSection.offsetHeight + 100) {
+            if (scrollY < heroLimit) {
               var speedContent = scrollY * 0.18;
               var speedSideCard = scrollY * 0.28;
               if (heroContent) heroContent.style.translate = '0px ' + speedContent + 'px';
               if (sideCard) sideCard.style.translate = '0px ' + speedSideCard + 'px';
               if (bgVideo) bgVideo.style.transform = 'translateY(' + (scrollY * 0.1) + 'px) scale(1.04)';
             }
+          }
+          window.addEventListener('scroll', function() {
+            if (!parallaxFrame) parallaxFrame = requestAnimationFrame(updateParallax);
           }, { passive: true });
+          updateParallax();
         }
 
         if (document.readyState === 'loading') {
           document.addEventListener('DOMContentLoaded', function() {
             initCounters();
+            initHeroVideo();
             initHeroParallax();
           });
         } else {
           initCounters();
+          initHeroVideo();
           initHeroParallax();
         }
       })();
@@ -305,7 +345,7 @@
           <article class="teacher-img">
             <img
               src="{{ $featuredTeacher->image ? app_storage_asset($featuredTeacher->image) : app_public_asset('temp/img/teacher-default.webp') }}"
-              alt="{{ $featuredTeacher->full_name }} profil rasmi"
+              alt="{{ __('public.common.avatar_alt', ['name' => $featuredTeacher->full_name]) }}"
               width="1200"
               height="900"
               loading="lazy"
@@ -477,65 +517,65 @@
       <div class="pw-modal" onclick="event.stopPropagation()">
         <div class="pw-modal-header">
           <span class="pw-emoji">👨‍👩‍👧</span>
-          <h2>Xush kelibsiz, ota-ona!</h2>
-          <p>Siz ota-ona sifatida ro'yxatdan o'tdingiz. Quyida sizning imkoniyatlaringiz haqida ma'lumot.</p>
+          <h2>{{ __('site.parent_modal.title') }}</h2>
+          <p>{{ __('site.parent_modal.intro') }}</p>
         </div>
         <div class="pw-modal-body">
           <div class="pw-section-title can">
-            <i class="fa-solid fa-circle-check"></i> Siz nima qila olasiz:
+            <i class="fa-solid fa-circle-check"></i> {{ __('site.parent_modal.can_title') }}
           </div>
           <ul class="pw-list">
             <li>
               <span class="pw-icon ok"><i class="fa-solid fa-check"></i></span>
-              <span><b>Farzandni bog'lash</b> — Profilingizdan ota-ona kodini yarating va farzandingizga bering. U kodni kiritib, siz bilan bog'lanadi.</span>
+              <span>{!! __('site.parent_modal.can_1') !!}</span>
             </li>
             <li>
               <span class="pw-icon ok"><i class="fa-solid fa-check"></i></span>
-              <span><b>Imtihon natijalarini ko'rish</b> — Farzandingiz imtihon topshirgandan keyin natijalari sizning profilingizda ham ko'rinadi.</span>
+              <span>{!! __('site.parent_modal.can_2') !!}</span>
             </li>
             <li>
               <span class="pw-icon ok"><i class="fa-solid fa-check"></i></span>
-              <span><b>Telegram xabarlar olish</b> — Farzandingiz imtihon topshirganda, kursga yozilganda yoki bloklanganda sizga ham xabar keladi.</span>
+              <span>{!! __('site.parent_modal.can_3') !!}</span>
             </li>
             <li>
               <span class="pw-icon ok"><i class="fa-solid fa-check"></i></span>
-              <span><b>Kurslarni ko'rish</b> — Saytdagi kurslar, yangiliklar va o'qituvchilar haqida ma'lumot olishingiz mumkin.</span>
+              <span>{!! __('site.parent_modal.can_4') !!}</span>
             </li>
             <li>
               <span class="pw-icon ok"><i class="fa-solid fa-check"></i></span>
-              <span><b>Bog'lanishni uzish</b> — Agar noto'g'ri bog'langan bo'lsangiz, o'zingiz uzishingiz mumkin.</span>
+              <span>{!! __('site.parent_modal.can_5') !!}</span>
             </li>
           </ul>
 
           <div class="pw-section-title cannot">
-            <i class="fa-solid fa-circle-xmark"></i> Siz nima qila olmaysiz:
+            <i class="fa-solid fa-circle-xmark"></i> {{ __('site.parent_modal.cannot_title') }}
           </div>
           <ul class="pw-list">
             <li>
               <span class="pw-icon no"><i class="fa-solid fa-xmark"></i></span>
-              <span><b>Imtihon topshirish</b> — Ota-ona akkaunti imtihonlarga qatnasha olmaydi.</span>
+              <span>{!! __('site.parent_modal.cannot_1') !!}</span>
             </li>
             <li>
               <span class="pw-icon no"><i class="fa-solid fa-xmark"></i></span>
-              <span><b>Kursga yozilish</b> — Ota-ona akkaunti kurslarga yozila olmaydi.</span>
+              <span>{!! __('site.parent_modal.cannot_2') !!}</span>
             </li>
             <li>
               <span class="pw-icon no"><i class="fa-solid fa-xmark"></i></span>
-              <span><b>Savol yozish yoki chatlashish</b> — Ota-ona akkaunti AI yordamchi va umumiy chatdan foydalanolmaydi.</span>
+              <span>{!! __('site.parent_modal.cannot_3') !!}</span>
             </li>
             <li>
               <span class="pw-icon no"><i class="fa-solid fa-xmark"></i></span>
-              <span><b>Export qilish</b> — Natijalarni Excel formatida yuklab olish uchun Donor hisob kerak.</span>
+              <span>{!! __('site.parent_modal.cannot_4') !!}</span>
             </li>
           </ul>
 
           <div class="pw-note">
             <i class="fa-solid fa-lightbulb"></i>
-            <b>Maslahat:</b> Farzandingizni bog'lash uchun profilingizdagi "Faollik" bo'limiga o'ting, "Kod yaratish" tugmasini bosing va kodni farzandingizga yuboring. Farzand o'z profilidan shu kodni kiritadi — bog'lanish tayyor!
+            {!! __('site.parent_modal.tip') !!}
           </div>
         </div>
         <div class="pw-modal-footer">
-          <button class="pw-btn pw-btn-primary" onclick="closeParentWelcome()">Tushundim, boshlaylik!</button>
+          <button class="pw-btn pw-btn-primary" onclick="closeParentWelcome()">{{ __('site.parent_modal.cta') }}</button>
         </div>
       </div>
     </div>

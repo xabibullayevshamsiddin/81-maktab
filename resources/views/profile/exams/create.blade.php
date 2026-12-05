@@ -1,4 +1,4 @@
-<x-layouts.main title="Imtihonlar">
+<x-layouts.main :title="__('public.profile_exams.page_title')">
 @push('page_styles')
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/profile-exams.css') }}?v={{ app_asset_version('temp/css/profile-exams.css') }}">
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/exam-import.css') }}?v={{ app_asset_version('temp/css/exam-import.css') }}">
@@ -12,8 +12,8 @@
 <div class="row">
   <div class="col-lg-12">
     <div class="exam-public-card mb-30">
-      <h6 class="mb-10">Yangi imtihon — 1-bosqich (reja)</h6>
-      <p class="exam-create-lead mb-24">Nom, ballar, davomiylik, <strong>boshlash sanasi va vaqti (reja, Toshkent)</strong> va sinflar — keyin savollar qo‘shiladi.</p>
+      <h6 class="mb-10">{{ __('cabinet.exams.create_title') }}</h6>
+      <p class="exam-create-lead mb-24">{{ __('cabinet.exams.create_lead') }}</p>
       <form method="POST" action="{{ route('profile.exams.store') }}" enctype="multipart/form-data">
         @csrf
         @include('profile.exams.partials.form', ['exam' => null])

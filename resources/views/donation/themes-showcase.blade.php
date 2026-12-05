@@ -155,14 +155,14 @@
           <div class="ts-prev-chat-av">{{ $initial }}</div>
           <div>
             <div class="ts-prev-chat-name">{{ $sampleName }}</div>
-            <div class="ts-prev-chat-text">Salom! 🔥</div>
+            <div class="ts-prev-chat-text">{{ __('site.misc.sample_chat') }}</div>
           </div>
         </div>
 
         <div class="ts-prev-label"><i class="fa-solid fa-comments"></i> {{ __('public.donation.showcase_comment_preview') }}</div>
         <div class="ts-prev-comment">
           <div class="ts-prev-comment-name">{{ $sampleName }}</div>
-          <div class="ts-prev-comment-text">Juda zo'r!</div>
+          <div class="ts-prev-comment-text">{{ __('site.misc.sample_comment') }}</div>
         </div>
 
         <div class="ts-prev-label" style="margin-top:.8rem;"><i class="fa-solid fa-gift"></i> {{ __('public.donation.showcase_features') }}</div>

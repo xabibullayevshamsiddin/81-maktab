@@ -1152,3 +1152,37 @@
     width: 100%;
   }
 }
+
+/* Keep the cover artwork, but avoid dozens of continuous repaints per page. */
+.game-card,
+.gm-cover-orb,
+.gm-cover-spark,
+.game-card .gm-cover-icon svg,
+.gm-live-badge i {
+  animation: none;
+}
+
+.gm-cover-orb,
+.gm-cover-icon {
+  will-change: auto;
+}
+
+/* Coarse pointers can leave hover states stuck after a touch. */
+@media (min-width: 1800px), (hover: none) {
+  .news-hero-grid.prime-reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+    will-change: auto;
+  }
+
+  .game-card:hover,
+  .game-card-play:hover {
+    transform: none;
+  }
+
+  .game-card:hover .gm-cover-icon {
+    transform: translateY(-50%);
+  }
+}

@@ -125,19 +125,19 @@ class Course extends Model
     public function instructorExperienceLabel(): string
     {
         if ($this->teacher) {
-            return ((int) ($this->teacher->experience_years ?? 0)).' yil tajriba';
+            return __('public.courses_show.years_experience', ['years' => (int) ($this->teacher->experience_years ?? 0)]);
         }
 
-        return "O'qituvchi akkaunti";
+        return __('public.courses_show.teacher_account');
     }
 
     public function instructorGradesLabel(): string
     {
         if ($this->teacher) {
-            return $this->teacher->grades ?: 'Barcha sinflar';
+            return $this->teacher->grades ?: __('public.common.all_grades');
         }
 
-        return $this->creator?->displayGrade('Barcha sinflar') ?: 'Barcha sinflar';
+        return $this->creator?->displayGrade(__('public.common.all_grades')) ?: __('public.common.all_grades');
     }
 
     public function instructorAchievements(): array

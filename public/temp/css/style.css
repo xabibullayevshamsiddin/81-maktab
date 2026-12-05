@@ -710,7 +710,7 @@ a {
 .hero-side-card {
   position: relative;
   width: 100%;
-  animation: heroFloat 6s ease-in-out infinite alternate;
+  animation: none;
 }
 
 @keyframes heroFloat {
@@ -4639,12 +4639,12 @@ section.teachers.reveal::before {
 
 .prime-progress-bar {
   height: 100%;
-  width: 0%;
+  width: 100%;
   background: linear-gradient(90deg, var(--accent), var(--primary-2), var(--accent));
-  background-size: 200% 100%;
-  animation: primeGradientFlow 3s linear infinite;
   box-shadow: 0 0 10px var(--accent);
-  transition: width 0.2s ease-out;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.15s ease-out;
 }
 
 @keyframes primeGradientFlow {
@@ -4661,17 +4661,13 @@ section.teachers.reveal::before {
 .prime-reveal {
   opacity: 0;
   transform: translateY(30px) scale(0.98);
-  filter: blur(5px);
   transition: opacity var(--prime-duration) var(--prime-bezier),
-    transform var(--prime-duration) var(--prime-bezier),
-    filter var(--prime-duration) var(--prime-bezier);
-  will-change: transform, opacity, filter;
+    transform var(--prime-duration) var(--prime-bezier);
 }
 
 .prime-reveal.active {
   opacity: 1;
   transform: translateY(0) scale(1);
-  filter: blur(0);
 }
 
 .prime-reveal--scale {
@@ -4680,14 +4676,6 @@ section.teachers.reveal::before {
 
 .prime-reveal--scale.active {
   transform: scale(1);
-}
-
-.prime-reveal--blur {
-  filter: blur(15px);
-}
-
-.prime-reveal--blur.active {
-  filter: blur(0);
 }
 
 /* Stagger Support */
@@ -6248,7 +6236,7 @@ body.modal-open {
   padding-bottom: 60px;
   background: linear-gradient(135deg, #0f172a, #3b0764, #0284c7, #7e22ce, #0f172a);
   background-size: 400% 400%;
-  animation: heroBgMove 8s ease infinite;
+  background-position: 0% 50%;
   position: relative;
   overflow: hidden;
 }
@@ -6270,7 +6258,7 @@ body.modal-open {
   filter: blur(80px);
   z-index: 0;
   pointer-events: none;
-  animation: floatGlow1 6s ease-in-out infinite alternate;
+  animation: none;
 }
 
 .news-hero::after {
@@ -6284,7 +6272,7 @@ body.modal-open {
   filter: blur(80px);
   z-index: 0;
   pointer-events: none;
-  animation: floatGlow2 7s ease-in-out infinite alternate;
+  animation: none;
 }
 
 @keyframes floatGlow1 {
@@ -6338,17 +6326,17 @@ body.modal-open {
 :root:not([data-theme='dark']) .news-hero {
   background: linear-gradient(135deg, #c5cdd8 0%, #b8c2d0 30%, #a8b5c6 60%, #bcc8d6 100%);
   background-size: 400% 400%;
-  animation: heroBgMove 8s ease infinite;
+  animation: none;
 }
 
 :root:not([data-theme='dark']) .news-hero::before {
   background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 60%);
-  animation: floatGlow1 6s ease-in-out infinite alternate;
+  animation: none;
 }
 
 :root:not([data-theme='dark']) .news-hero::after {
   background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 60%);
-  animation: floatGlow2 7s ease-in-out infinite alternate;
+  animation: none;
 }
 
 :root:not([data-theme='dark']) .news-hero-content h1 {
@@ -16129,7 +16117,8 @@ body:has(#chat-widget):has(#ai-widget:not([hidden])) .prime-audio-toggle {
     radial-gradient(circle at 15% 25%, rgba(59, 130, 246, 0.07) 0%, transparent 45%),
     radial-gradient(circle at 85% 75%, rgba(45, 212, 191, 0.07) 0%, transparent 45%),
     radial-gradient(circle at 50% 50%, transparent 0%, var(--bg) 100%);
-  animation: bombaMeshMove 25s infinite alternate ease-in-out;
+  animation: none;
+  transform: none;
 }
 
 @keyframes bombaMeshMove {
@@ -17548,7 +17537,7 @@ body[data-cursor-animation="1"].cursor-clicking #d-cursor-ring {
 :root[data-theme='dark'] .news-hero {
   background: linear-gradient(135deg, #020617, #1e0a3c, #0c1a3a, #2d0a6e, #020617);
   background-size: 400% 400%;
-  animation: heroBgMove 8s ease infinite;
+  animation: none;
 }
 
 :root[data-theme='dark'] .banner-anim-pulse.profile-hero::after {
@@ -18406,7 +18395,6 @@ body[data-theme='dark'] .theme-toggle.js-theme-toggle .theme-toggle-dark-icon {
 .profile-hero {
   position: relative;
   overflow: hidden !important;
-  will-change: transform;
 }
 .news-hero-content {
   will-change: transform, opacity;

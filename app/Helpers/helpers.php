@@ -527,7 +527,7 @@ if (! function_exists('uz_phone_input_pattern')) {
 if (! function_exists('uz_phone_validation_message')) {
     function uz_phone_validation_message(): string
     {
-        return "Telefon raqam 90 123 45 67 yoki +998 90 123 45 67 ko'rinishida bo'lishi kerak.";
+        return (string) __('public.common.phone_format');
     }
 }
 

@@ -121,7 +121,7 @@
 <section class="news-hero profile-hero {{ $user->donorThemeClass() }} banner-anim-{{ $user->donorBannerAnimation() }}">
   <div class="container">
     @if($user->donorBannerUrl())
-      <img src="{{ $user->donorBannerUrl() }}" alt="Banner" class="donor-banner banner-anim-{{ $user->donorBannerAnimation() }}">
+      <img src="{{ $user->donorBannerUrl() }}" alt="{{ __('site.misc.banner_alt') }}" class="donor-banner banner-anim-{{ $user->donorBannerAnimation() }}">
     @endif
     <div class="news-hero-content prime-reveal">
       <span class="badge">{{ __('profile.badge') }}</span>

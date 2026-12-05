@@ -617,8 +617,8 @@
               <i class="fa-solid fa-wand-magic-sparkles"></i>
             </div>
             <div>
-              <h3 class="feature-submit-title">Yangi taklif yoki g'oya qoldiring</h3>
-              <p class="feature-submit-subtitle">Qanday qulaylik yoki yangilik saytimizni yanada yaxshilaydi deb o'ylaysiz?</p>
+              <h3 class="feature-submit-title">{{ __('site.feature_requests.submit_title') }}</h3>
+              <p class="feature-submit-subtitle">{{ __('site.feature_requests.submit_subtitle') }}</p>
             </div>
           </div>
 
@@ -643,7 +643,7 @@
         <div class="feature-submit-card text-center prime-reveal" style="padding: 32px 20px;">
           <i class="fa-solid fa-lock mb-2" style="font-size: 2.2rem; color: #6366f1; opacity: 0.8;"></i>
           <h3 class="feature-submit-title">{{ __('public.feature_requests.login_required') }}</h3>
-          <p class="feature-submit-subtitle mb-3">Taklif qoldirish va boshqalarning g'oyalariga ovoz berish uchun tizimga kiring.</p>
+          <p class="feature-submit-subtitle mb-3">{{ __('site.feature_requests.guest_hint') }}</p>
           <a href="{{ route('login') }}" class="btn-submit-proposal" style="text-decoration: none;">
             <i class="fa-solid fa-right-to-bracket"></i> {{ __('public.feature_requests.login') }}
           </a>
@@ -656,7 +656,7 @@
           <i class="fa-solid fa-fire text-primary"></i> {{ __('public.feature_requests.list_title') }}
         </h2>
         <span class="features-feed-count">
-          Jami: {{ $featureRequests->total() }} ta taklif
+          {{ __('site.feature_requests.total', ['count' => $featureRequests->total()]) }}
         </span>
       </div>
 
@@ -717,21 +717,21 @@
                       <button type="submit" class="feature-vote-box {{ $hasVoted ? 'is-voted' : '' }}" title="{{ $hasVoted ? 'Ovozni bekor qilish' : 'Ovoz berish' }}">
                         <i class="fa-solid {{ $hasVoted ? 'fa-check' : 'fa-chevron-up' }} vote-icon"></i>
                         <span class="vote-count">{{ (int) $requestItem->votes_count }}</span>
-                        <span class="vote-label">{{ $hasVoted ? 'Ovoz berildi' : 'Ovoz' }}</span>
+                        <span class="vote-label">{{ $hasVoted ? __('site.feature_requests.voted') : __('site.feature_requests.vote') }}</span>
                       </button>
                     </form>
                   @else
                     <div class="feature-vote-box" style="opacity: 0.6; cursor: default;">
                       <i class="fa-solid fa-lock vote-icon"></i>
                       <span class="vote-count">{{ (int) $requestItem->votes_count }}</span>
-                      <span class="vote-label">Yopiq</span>
+                      <span class="vote-label">{{ __('site.feature_requests.closed') }}</span>
                     </div>
                   @endif
                 @else
-                  <a href="{{ route('login') }}" class="feature-vote-box" title="Ovoz berish uchun tizimga kiring">
+                  <a href="{{ route('login') }}" class="feature-vote-box" title="{{ __('site.feature_requests.vote_login_hint') }}">
                     <i class="fa-solid fa-chevron-up vote-icon"></i>
                     <span class="vote-count">{{ (int) $requestItem->votes_count }}</span>
-                    <span class="vote-label">Ovoz</span>
+                    <span class="vote-label">{{ __('site.feature_requests.vote') }}</span>
                   </a>
                 @endauth
               </div>
@@ -854,7 +854,7 @@
                                     data-confirm-ok="{{ __('public.feature_requests.delete_ok') }}">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn-reply-delete" title="Javobni o'chirish">
+                                    <button type="submit" class="btn-reply-delete" title="{{ __('site.feature_requests.reply_delete') }}">
                                       <i class="fa-solid fa-trash-can"></i>
                                     </button>
                                   </form>

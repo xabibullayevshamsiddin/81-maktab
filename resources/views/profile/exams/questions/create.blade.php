@@ -1,4 +1,4 @@
-<x-layouts.main title="Imtihonlar">
+<x-layouts.main :title="__('public.profile_exams.page_title')">
 @push('page_styles')
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/profile-exams.css') }}?v={{ app_asset_version('temp/css/profile-exams.css') }}">
 @endpush
@@ -6,7 +6,7 @@
 <div class="row">
   <div class="col-lg-12">
     <div class="exam-public-card mb-30">
-      <h6 class="mb-20">Savol qo'shish: {{ $exam->title }}</h6>
+      <h6 class="mb-20">{{ __('cabinet.questions.create_title') }}: {{ $exam->title }}</h6>
       <form method="POST" action="{{ route('profile.exams.questions.store', $exam) }}" enctype="multipart/form-data" novalidate>
         @csrf
         @include('profile.exams.questions.partials.form', ['question' => null])

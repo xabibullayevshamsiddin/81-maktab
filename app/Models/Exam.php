@@ -140,7 +140,7 @@ class Exam extends Model
         $allOptions = school_grade_options();
 
         if (count($grades) === count($allOptions)) {
-            return 'Barcha sinflar va o\'qituvchilar';
+            return __('cabinet.exam_labels.all_grades_teachers');
         }
 
         // Uzun ro'yxat chiqmasligi uchun: ruxsat berilmagan sinflar kam bo'lsa,
@@ -150,25 +150,23 @@ class Exam extends Model
         if ($excluded !== [] && count($excluded) < count($grades)) {
             $teacherExcluded = in_array('TEACHER', $excluded, true);
             $excludedClasses = array_values(array_diff($excluded, ['TEACHER']));
-            $base = in_array('TEACHER', $grades, true)
-                ? 'barcha sinflar va o\'qituvchilar'
-                : 'barcha sinflar';
+            $baseAll = in_array('TEACHER', $grades, true)
+                ? __('cabinet.exam_labels.base_all_grades_teachers')
+                : __('cabinet.exam_labels.base_all_grades');
 
             $excludedLabel = implode(', ', $excludedClasses);
 
             if ($teacherExcluded) {
-                $excludedLabel = $excludedLabel === ''
-                    ? "O'qituvchilardan"
-                    : $excludedLabel." va o'qituvchilardan";
-
-                return $excludedLabel.' tashqari '.$base;
+                return $excludedLabel === ''
+                    ? __('cabinet.exam_labels.except_teachers', ['base' => $baseAll])
+                    : __('cabinet.exam_labels.except_and_teachers', ['excluded' => $excludedLabel, 'base' => $baseAll]);
             }
 
-            return $excludedLabel.' dan tashqari '.$base;
+            return __('cabinet.exam_labels.except', ['excluded' => $excludedLabel, 'base' => $baseAll]);
         }
 
         $mapped = array_map(function($g) {
-            return $g === 'TEACHER' ? "O'qituvchilar" : $g;
+            return $g === 'TEACHER' ? __('cabinet.exam_labels.teachers') : $g;
         }, $grades);
 
         return implode(', ', $mapped);
@@ -320,7 +318,7 @@ class Exam extends Model
 
         $variantCount = count(array_filter($stats, static fn (array $item): bool => $item['variant'] !== null));
         if ($variantCount > 0) {
-            $label .= ' · '.$variantCount.' variant';
+            $label .= ' · '.$variantCount.__('cabinet.exam_labels.variant_suffix');
         }
 
         return $label;
@@ -506,12 +504,12 @@ class Exam extends Model
     public function participantLimitLabel(): string
     {
         if (! $this->hasParticipantLimit()) {
-            return 'Cheksiz';
+            return __('cabinet.exam_labels.unlimited');
         }
 
         $current = $this->currentParticipantCount();
         $max = $this->max_participants;
 
-        return "{$current}/{$max} ishtirokchi";
+        return __('cabinet.exam_labels.participants', ['current' => $current, 'max' => $max]);
     }
 }

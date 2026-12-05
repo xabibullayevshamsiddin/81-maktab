@@ -180,7 +180,7 @@
             </form>
           @else
             <p class="comment-hint" style="margin-bottom: 10px;">
-              <i class="fa-solid fa-lock"></i> Izoh yozish uchun avval tizimga kiring.
+              <i class="fa-solid fa-lock"></i> {{ __('public.comments.login_required') }}
             </p>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <a href="{{ route('login') }}" class="btn btn-outline">{{ __('public.common.login') }}</a>

@@ -135,8 +135,8 @@
                 <i class="fas fa-gavel"></i>
               </div>
               <div>
-                <h3 style="font-size: 1.2rem; color: var(--text-color); margin: 0;">Sayt intizomiy choralari va bloklash muddatlari</h3>
-                <p style="color: var(--text-secondary, #9ca3af); font-size: 0.85rem; margin: 0.2rem 0 0 0;">Sayt qoidalariga muvofiq tizimli jazo choralari</p>
+                <h3 style="font-size: 1.2rem; color: var(--text-color); margin: 0;">{{ __('site.terms_rules.title') }}</h3>
+                <p style="color: var(--text-secondary, #9ca3af); font-size: 0.85rem; margin: 0.2rem 0 0 0;">{{ __('site.terms_rules.subtitle') }}</p>
               </div>
             </div>
 
@@ -144,63 +144,63 @@
               <table class="terms-rules-table">
                 <thead>
                   <tr>
-                    <th style="border-radius: 10px 0 0 0;">Saytdagi qoidabuzarlik</th>
-                    <th>Birinchi marta</th>
-                    <th>Takrorlanganda</th>
-                    <th style="border-radius: 0 10px 0 0;">Og'ir holatda</th>
+                    <th style="border-radius: 10px 0 0 0;">{{ __('site.terms_rules.col_violation') }}</th>
+                    <th>{{ __('site.terms_rules.col_first') }}</th>
+                    <th>{{ __('site.terms_rules.col_repeat') }}</th>
+                    <th style="border-radius: 0 10px 0 0;">{{ __('site.terms_rules.col_severe') }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="col-violation">💬 So'kinish, haqorat va janjal (Chat va izohlarda)</td>
-                    <td><span class="badge-warn-1">1 soatlik bloklash</span></td>
-                    <td><span class="badge-warn-2">1 kunlik bloklash</span></td>
-                    <td><span class="badge-danger">1 haftalik bloklash</span></td>
+                    <td class="col-violation">{{ __('site.terms_rules.rule_1') }}</td>
+                    <td><span class="badge-warn-1">{{ __('site.terms_rules.badge_hour') }}</span></td>
+                    <td><span class="badge-warn-2">{{ __('site.terms_rules.badge_day') }}</span></td>
+                    <td><span class="badge-danger">{{ __('site.terms_rules.badge_week') }}</span></td>
                   </tr>
                   <tr class="row-even">
-                    <td class="col-violation">🚫 Spam, reklama va noo'rin/behayo kontent yuborish</td>
-                    <td><span class="badge-warn-1">1 soatlik bloklash</span> <small style="display:block; opacity:0.75;">+ xabar o'chiriladi</small></td>
-                    <td><span class="badge-warn-2">1 kunlik bloklash</span></td>
-                    <td><span class="badge-danger">1 oylik bloklash</span></td>
+                    <td class="col-violation">{{ __('site.terms_rules.rule_2') }}</td>
+                    <td><span class="badge-warn-1">{{ __('site.terms_rules.badge_hour') }}</span> <small style="display:block; opacity:0.75;">{{ __('site.terms_rules.note_msg_deleted') }}</small></td>
+                    <td><span class="badge-warn-2">{{ __('site.terms_rules.badge_day') }}</span></td>
+                    <td><span class="badge-danger">{{ __('site.terms_rules.badge_month') }}</span></td>
                   </tr>
                   <tr>
-                    <td class="col-violation">🗣️ Ustozlar, o'quvchilar yoki adminlarni kamsitish</td>
-                    <td><span class="badge-warn-2">1 kunlik bloklash</span></td>
-                    <td><span class="badge-danger">1 haftalik bloklash</span></td>
-                    <td><span class="badge-danger">1 oylik bloklash</span></td>
+                    <td class="col-violation">{{ __('site.terms_rules.rule_3') }}</td>
+                    <td><span class="badge-warn-2">{{ __('site.terms_rules.badge_day') }}</span></td>
+                    <td><span class="badge-danger">{{ __('site.terms_rules.badge_week') }}</span></td>
+                    <td><span class="badge-danger">{{ __('site.terms_rules.badge_month') }}</span></td>
                   </tr>
                   <tr class="row-even">
-                    <td class="col-violation">📢 Saytda yolg'on ma'lumot yoki tuhmat tarqatish</td>
-                    <td><span class="badge-warn-1">1 soatlik bloklash</span> <small style="display:block; opacity:0.75;">+ kontent o'chiriladi</small></td>
-                    <td><span class="badge-warn-2">1 kunlik bloklash</span></td>
-                    <td><span class="badge-danger">1 haftalik bloklash</span></td>
+                    <td class="col-violation">{{ __('site.terms_rules.rule_4') }}</td>
+                    <td><span class="badge-warn-1">{{ __('site.terms_rules.badge_hour') }}</span> <small style="display:block; opacity:0.75;">{{ __('site.terms_rules.note_content_deleted') }}</small></td>
+                    <td><span class="badge-warn-2">{{ __('site.terms_rules.badge_day') }}</span></td>
+                    <td><span class="badge-danger">{{ __('site.terms_rules.badge_week') }}</span></td>
                   </tr>
                   <tr>
-                    <td class="col-violation">📝 Imtihonlarda g'irromlik, javoblarni tarqatish yoki testni buzish</td>
-                    <td><span class="badge-warn-2">1 kunlik bloklash</span> <small style="display:block; opacity:0.75;">+ natija bekor</small></td>
-                    <td><span class="badge-danger">1 haftalik bloklash</span></td>
-                    <td><span class="badge-danger">1 oylik bloklash</span></td>
+                    <td class="col-violation">{{ __('site.terms_rules.rule_5') }}</td>
+                    <td><span class="badge-warn-2">{{ __('site.terms_rules.badge_day') }}</span> <small style="display:block; opacity:0.75;">{{ __('site.terms_rules.note_result_cancelled') }}</small></td>
+                    <td><span class="badge-danger">{{ __('site.terms_rules.badge_week') }}</span></td>
+                    <td><span class="badge-danger">{{ __('site.terms_rules.badge_month') }}</span></td>
                   </tr>
                   <tr class="row-even">
-                    <td class="col-violation">🔒 Boshqa birovning akkauntiga ruxsatsiz kirish (parol o'g'irlash)</td>
-                    <td><span class="badge-danger">1 haftalik bloklash</span></td>
-                    <td><span class="badge-danger">1 oylik bloklash</span></td>
-                    <td><span class="badge-permanent">Butun umrga bloklash</span></td>
+                    <td class="col-violation">{{ __('site.terms_rules.rule_6') }}</td>
+                    <td><span class="badge-danger">{{ __('site.terms_rules.badge_week') }}</span></td>
+                    <td><span class="badge-danger">{{ __('site.terms_rules.badge_month') }}</span></td>
+                    <td><span class="badge-permanent">{{ __('site.terms_rules.badge_life') }}</span></td>
                   </tr>
                   <tr>
-                    <td class="col-violation">🛡️ Sayt xavfsizligiga hujum, fishing yoki virusli havola tarqatish</td>
-                    <td><span class="badge-danger">1 oylik bloklash</span></td>
-                    <td><span class="badge-permanent">Butun umrga bloklash</span></td>
-                    <td><span class="badge-permanent">Butun umrga bloklash (IP)</span></td>
+                    <td class="col-violation">{{ __('site.terms_rules.rule_7') }}</td>
+                    <td><span class="badge-danger">{{ __('site.terms_rules.badge_month') }}</span></td>
+                    <td><span class="badge-permanent">{{ __('site.terms_rules.badge_life') }}</span></td>
+                    <td><span class="badge-permanent">{{ __('site.terms_rules.badge_life_ip') }}</span></td>
                   </tr>
                   <tr class="row-even">
                     <td class="col-violation">
-                      🖼️ Profilga yomon yoki noo'rin rasmlar qo'yish
-                      <small style="display:block; opacity:0.75;">Nomaqbul kontentli avatar yoki profil rasmi</small>
+                      {{ __('site.terms_rules.rule_8') }}
+                      <small style="display:block; opacity:0.75;">{{ __('site.terms_rules.rule_8_note') }}</small>
                     </td>
-                    <td><span class="badge-warn-2">1 kunlik bloklash</span></td>
-                    <td><span class="badge-danger">1 haftalik bloklash</span></td>
-                    <td><span class="badge-danger">1 oylik bloklash</span></td>
+                    <td><span class="badge-warn-2">{{ __('site.terms_rules.badge_day') }}</span></td>
+                    <td><span class="badge-danger">{{ __('site.terms_rules.badge_week') }}</span></td>
+                    <td><span class="badge-danger">{{ __('site.terms_rules.badge_month') }}</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -209,7 +209,7 @@
             <div class="terms-note-box" style="margin-top: 1rem; display: flex; align-items: flex-start; gap: 10px;">
               <span style="font-size: 1.1rem; margin-top: 1px;">⚠️</span>
               <p style="font-size: 0.85rem; line-height: 1.5; margin: 0;">
-                <strong>Eslatma:</strong> Saytda bloklash muddatlari tizim imkoniyatlariga muvofiq: <strong>1 soat, 1 kun, 1 hafta, 1 oy va Butun umr</strong> etib belgilangan. Qoidabuzarlik darajasiga qarab admin yoki moderator tomonidan chora qo'llaniladi.
+                <strong>{{ __('site.terms_rules.note_label') }}</strong> {{ __('site.terms_rules.note_before') }} <strong>{{ __('site.terms_rules.note_bold') }}</strong> {{ __('site.terms_rules.note_after') }}
               </p>
             </div>
           </article>

@@ -21,7 +21,7 @@
     <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 20px; margin-top: 20px;">
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
             <i class="fa-solid fa-users" style="color: #6366f1; font-size: 18px;"></i>
-            <h3 style="margin: 0; font-size: 16px; font-weight: 700;">Farzandni tanlang</h3>
+            <h3 style="margin: 0; font-size: 16px; font-weight: 700;">{{ __('cabinet.children.choose') }}</h3>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px;">
             @foreach($linkedStudents as $student)
@@ -30,7 +30,7 @@
                 <i class="fa-solid fa-user-graduate"></i>
                 {{ $student->buildNameFromParts() ?: $student->name }}
                 @if($student->grade)
-                <span style="font-size: 12px; opacity: 0.7;">{{ $student->grade }}-sinf</span>
+                <span style="font-size: 12px; opacity: 0.7;">{{ __('cabinet.common.grade_suffix', ['grade' => $student->grade]) }}</span>
                 @endif
             </a>
             @endforeach
@@ -43,17 +43,17 @@
     <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 20px;">
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
             <i class="fa-solid fa-graduation-cap" style="color: #059669; font-size: 18px;"></i>
-            <h3 style="margin: 0; font-size: 16px; font-weight: 700;">Farzandingiz kurslari</h3>
+            <h3 style="margin: 0; font-size: 16px; font-weight: 700;">{{ __('cabinet.children.courses') }}</h3>
         </div>
         @foreach($childCourses as $enrollment)
         <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border, #f1f5f9);">
-            <span style="font-weight: 600; font-size: 14px;">{{ $enrollment->course->title ?? 'Noma\'lum kurs' }}</span>
+            <span style="font-weight: 600; font-size: 14px;">{{ $enrollment->course->title ?? __('cabinet.children.unknown_course') }}</span>
             @if($enrollment->status === 'approved')
-                <span style="background: #d1fae5; color: #059669; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">Yozilgan</span>
+                <span style="background: #d1fae5; color: #059669; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">{{ __('cabinet.children.enrolled') }}</span>
             @elseif($enrollment->status === 'pending')
-                <span style="background: #fef3c7; color: #d97706; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">Kutilmoqda</span>
+                <span style="background: #fef3c7; color: #d97706; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">{{ __('cabinet.children.pending') }}</span>
             @else
-                <span style="background: #f1f5f9; color: #64748b; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">Rad etilgan</span>
+                <span style="background: #f1f5f9; color: #64748b; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">{{ __('cabinet.children.rejected') }}</span>
             @endif
         </div>
         @endforeach

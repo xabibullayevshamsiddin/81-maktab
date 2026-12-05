@@ -32,35 +32,35 @@
     <p class="profile-pending-email">
       <i class="fa-brands fa-telegram"></i>
       <span class="profile-alert-copy">
-        <span class="profile-alert-label">Yangi telefon (Telegram'ga yuborildi):</span>
+        <span class="profile-alert-label">{{ __('cabinet.phone.pending_label') }}</span>
         <strong class="profile-break-text">{{ $pendingPhone }}</strong>
       </span>
     </p>
 
     <div class="profile-email-telegram-notice" style="text-align:center; padding:1rem; background:rgba(42,171,238,0.08); border-radius:12px; border:1px solid rgba(42,171,238,0.2); margin-bottom:1rem;">
       <i class="fa-brands fa-telegram" style="font-size:1.5rem; color:#229ED9; margin-bottom:0.5rem; display:block;"></i>
-      <p style="font-size:0.9rem; color:var(--text); margin:0;">Telegram'da tasdiqlash xabarini tekshiring</p>
-      <p style="font-size:0.8rem; color:var(--muted); margin:0.25rem 0 0;">✅ yoki ❌ tugmasini bosing</p>
+      <p style="font-size:0.9rem; color:var(--text); margin:0;">{{ __('cabinet.phone.tg_check') }}</p>
+      <p style="font-size:0.8rem; color:var(--muted); margin:0.25rem 0 0;">{{ __('cabinet.phone.tg_press') }}</p>
     </div>
 
     <div class="profile-form-actions">
       <form action="{{ route('profile.phone.verify') }}" method="POST" class="profile-inline-form">
         @csrf
         <button class="btn" type="submit">
-          <i class="fa-solid fa-rotate"></i> Tekshirish
+          <i class="fa-solid fa-rotate"></i> {{ __('cabinet.phone.verify') }}
         </button>
       </form>
       <form action="{{ route('profile.phone.resend') }}" method="POST" class="profile-inline-form" data-profile-async="phone">
         @csrf
         <button class="btn btn-outline phone-resend-btn" type="submit" disabled style="opacity:0.5;cursor:not-allowed;">
-          <i class="fa-solid fa-paper-plane"></i> <span class="phone-resend-text">Qayta yuborish</span>
+          <i class="fa-solid fa-paper-plane"></i> <span class="phone-resend-text">{{ __('cabinet.phone.resend') }}</span>
         </button>
       </form>
       <div class="phone-resend-countdown"></div>
       <form action="{{ route('profile.phone.cancel') }}" method="POST" class="profile-inline-form" data-profile-async="phone">
         @csrf
         <button class="btn btn-outline" type="submit">
-          <i class="fa-solid fa-xmark"></i> Bekor qilish
+          <i class="fa-solid fa-xmark"></i> {{ __('cabinet.common.cancel') }}
         </button>
       </form>
     </div>
@@ -80,7 +80,7 @@
       <div class="profile-form-actions">
         <button class="btn" type="submit">
           <i class="fa-brands fa-telegram"></i>
-          Telegram'ga yuborish
+          {{ __('cabinet.phone.send_telegram') }}
         </button>
       </div>
     </form>
@@ -98,15 +98,15 @@
             btn.disabled = false;
             btn.style.opacity = '1';
             btn.style.cursor = 'pointer';
-            if (txt) txt.textContent = 'Qayta yuborish';
+            if (txt) txt.textContent = @json(__('cabinet.phone.resend'));
             if (cd) cd.textContent = '';
             return;
         }
         btn.disabled = true;
         btn.style.opacity = '0.5';
         btn.style.cursor = 'not-allowed';
-        if (txt) txt.textContent = 'Qayta yuborish';
-        if (cd) cd.textContent = remaining + ' soniyadan keyin';
+        if (txt) txt.textContent = @json(__('cabinet.phone.resend'));
+        if (cd) cd.textContent = @json(__('cabinet.phone.countdown')).replace(':seconds', remaining);
         remaining--;
         setTimeout(tick, 1000);
     }

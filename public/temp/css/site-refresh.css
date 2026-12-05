@@ -3179,7 +3179,7 @@ button.is-loading::after {
 :root:not([data-theme='dark']) .news-hero-v2 {
   background: linear-gradient(135deg, #c5cdd8 0%, #b8c2d0 30%, #a8b5c6 60%, #bcc8d6 100%);
   background-size: 400% 400%;
-  animation: heroBgMove 8s ease infinite;
+  animation: none;
 }
 
 :root:not([data-theme='dark']) .news-hero-text .badge {

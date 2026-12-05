@@ -226,16 +226,16 @@
           </div>
         </div>
         <div class="site-boot-loader__info">
-          <p class="site-boot-loader__hint" id="site-boot-loader-hint">Tizim tayyorlanmoqda...</p>
+          <p class="site-boot-loader__hint" id="site-boot-loader-hint">{{ __('public.layout.boot_loading') }}</p>
           <div class="site-boot-loader__bar">
             <div class="site-boot-loader__bar-fill"></div>
           </div>
           <div class="site-boot-loader__actions" id="site-boot-loader-actions" style="display: none;">
             <button type="button" class="site-boot-loader__btn site-boot-loader__btn--reload" onclick="window.location.reload()">
-              <i class="fa-solid fa-rotate-right"></i> Sahifani yangilash
+              <i class="fa-solid fa-rotate-right"></i> {{ __('public.layout.boot_reload') }}
             </button>
             <a href="{{ route('home') }}" class="site-boot-loader__btn site-boot-loader__btn--home">
-              <i class="fa-solid fa-house"></i> Bosh sahifa
+              <i class="fa-solid fa-house"></i> {{ __('public.layout.boot_home') }}
             </a>
           </div>
         </div>
@@ -338,7 +338,6 @@
               <summary class="nav-link nav-dropdown-toggle">
                 <span class="locale-current">
                   <span class="locale-flag">{!! $localeFlags[$currentLocale] ?? $localeFlagDefault !!}</span>
-                  <span class="locale-code">{{ strtoupper($currentLocale) }}</span>
                 </span>
               </summary>
               <div class="nav-dropdown-menu">
@@ -531,7 +530,6 @@
                   <summary class="nav-link nav-dropdown-toggle">
                     <span class="locale-current">
                       <span class="locale-flag">{!! $localeFlags[$currentLocale] ?? $localeFlagDefault !!}</span>
-                      <span class="locale-code">{{ strtoupper($currentLocale) }}</span>
                     </span>
                     <i class="fa-solid fa-chevron-down nav-dd-chevron"></i>
                   </summary>
@@ -581,13 +579,13 @@
            data-banner-id="{{ $activeAnnouncement->id ?? 'guest-register' }}">
         <div class="top-banner-inner container" role="status" aria-live="polite">
           <i class="fa-solid {{ $bannerToShow === 'announcement' ? 'fa-bullhorn' : 'fa-circle-info' }}"></i>
-          <span>{{ $activeAnnouncement->message ?? "Saytdan to'liq foydalanish uchun ro'yxatdan o'ting" }}</span>
+          <span>{{ $activeAnnouncement->message ?? __('public.layout.banner_guest_text') }}</span>
           @if($activeAnnouncement?->link_url)
-            <a href="{{ $activeAnnouncement->link_url }}" class="top-banner-btn">{{ $activeAnnouncement->link_label ?? "Batafsil" }}</a>
+            <a href="{{ $activeAnnouncement->link_url }}" class="top-banner-btn">{{ $activeAnnouncement->link_label ?? __('public.layout.banner_details') }}</a>
           @elseif($bannerToShow === 'register')
-            <a href="{{ route('register') }}" class="top-banner-btn">Ro'yxatdan o'tish</a>
+            <a href="{{ route('register') }}" class="top-banner-btn">{{ __('public.layout.banner_register_cta') }}</a>
           @endif
-          <button type="button" class="top-banner-close" id="top-banner-close" aria-label="Yopish">
+          <button type="button" class="top-banner-close" id="top-banner-close" aria-label="{{ __('public.layout.close') }}">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -977,19 +975,19 @@
               $isChatDonor = $chatStickerUser && $chatStickerUser->isDonor();
             @endphp
             <div class="chat-sticker-row chat-sticker-row--simple{{ $isChatDonor ? ' is-donor-hidden' : '' }}" id="chat-sticker-row-simple">
-              <button type="button" class="chat-sticker-btn" data-chat-sticker="🔥" title="Fire">🔥</button>
-              <button type="button" class="chat-sticker-btn" data-chat-sticker="👏" title="Clap">👏</button>
-              <button type="button" class="chat-sticker-btn" data-chat-sticker="😄" title="Smile">😄</button>
-              <button type="button" class="chat-sticker-btn" data-chat-sticker="👍" title="Like">👍</button>
-              <button type="button" class="chat-sticker-btn" data-chat-sticker="🎉" title="Party">🎉</button>
-              <button type="button" class="chat-sticker-btn" data-chat-sticker="❤️" title="Love">❤️</button>
-              <button type="button" class="chat-sticker-btn" data-chat-sticker="😢" title="Sad">😢</button>
-              <button type="button" class="chat-sticker-btn" data-chat-sticker="🙏" title="Thanks">🙏</button>
-              <button type="button" class="chat-sticker-btn" data-chat-sticker="💯" title="Score">💯</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="🔥" title="{{ __('site.layout.sticker_fire') }}">🔥</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="👏" title="{{ __('site.layout.sticker_clap') }}">👏</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="😄" title="{{ __('site.layout.sticker_smile') }}">😄</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="👍" title="{{ __('site.layout.sticker_like') }}">👍</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="🎉" title="{{ __('site.layout.sticker_party') }}">🎉</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="❤️" title="{{ __('site.layout.sticker_love') }}">❤️</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="😢" title="{{ __('site.layout.sticker_sad') }}">😢</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="🙏" title="{{ __('site.layout.sticker_thanks') }}">🙏</button>
+              <button type="button" class="chat-sticker-btn" data-chat-sticker="💯" title="{{ __('site.layout.sticker_score') }}">💯</button>
             </div>
             @if($isChatDonor)
             <div class="chat-sticker-panel" id="chat-sticker-panel">
-              <button type="button" class="chat-sticker-toggle" id="chat-sticker-toggle" title="Stikerlar">
+              <button type="button" class="chat-sticker-toggle" id="chat-sticker-toggle" title="{{ __('site.layout.sticker_toggle') }}">
                 <i class="fa-regular fa-face-smile"></i>
               </button>
               <div class="chat-sticker-popup" id="chat-sticker-popup" hidden>
@@ -1132,7 +1130,7 @@
               </div>
               <div class="chat-blocked-info">
                 <div class="chat-blocked-top-row">
-                  <span class="chat-blocked-label">Hisobingiz bloklangan</span>
+                  <span class="chat-blocked-label">{{ __('site.layout.chat_blocked') }}</span>
                   @if($chatAuthUser && $chatAuthUser->blocked_reason)
                     <span class="chat-blocked-dot">•</span>
                     <span class="chat-blocked-reason" title="{{ $chatAuthUser->blocked_reason }}">{{ \Illuminate\Support\Str::limit($chatAuthUser->blocked_reason, 22) }}</span>
@@ -1148,7 +1146,7 @@
                   </div>
                   <div class="chat-blocked-permanent" id="chat-blocked-permanent" hidden>
                     <i class="fa-solid fa-infinity"></i>
-                    <span>Doimiy blok</span>
+                    <span>{{ __('site.layout.chat_permanent') }}</span>
                   </div>
                 </div>
               </div>
@@ -1263,14 +1261,23 @@
           initProgressBar() {
             const bar = document.getElementById('prime-scroll-bar');
             if (!bar) return;
+            let scheduled = false;
             const updateBar = () => {
+              scheduled = false;
               const h = document.documentElement;
               const st = h.scrollTop || document.body.scrollTop;
               const sh = h.scrollHeight || document.body.scrollHeight;
-              const scrollPercent = (st / (sh - h.clientHeight)) * 100;
-              bar.style.width = scrollPercent + "%";
+              const maxScroll = Math.max(0, sh - h.clientHeight);
+              bar.style.transform = 'scaleX(' + (maxScroll ? Math.min(1, Math.max(0, st / maxScroll)) : 0) + ')';
             };
-            window.addEventListener('scroll', updateBar, { passive: true });
+            const scheduleBar = () => {
+              if (!scheduled) {
+                scheduled = true;
+                requestAnimationFrame(updateBar);
+              }
+            };
+            window.addEventListener('scroll', scheduleBar, { passive: true });
+            window.addEventListener('resize', scheduleBar);
             updateBar();
           },
           splitText(target) {
@@ -1403,7 +1410,7 @@
           }
           var hint = document.getElementById('site-boot-loader-hint');
           var actions = document.getElementById('site-boot-loader-actions');
-          if (hint) hint.innerText = "Tizim tayyorlanmoqda...";
+          if (hint) hint.innerText = @json(__('public.layout.boot_loading'));
           if (actions) actions.style.display = 'none';
         }
 
@@ -1557,13 +1564,13 @@
         </div>
         <div class="ai-quick-actions" id="ai-quick-actions" style="display:flex; flex-wrap:wrap; gap:8px; padding:0 12px 10px;" @if($aiUserBlocked) hidden @endif>
           @if(auth()->check() && auth()->user()->is_parent)
-            <button type="button" class="ai-action-btn" data-msg="Farzandimni qanday ulayman?" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">👨‍👩‍👧 Bog'lash</button>
-            <button type="button" class="ai-action-btn" data-msg="Bog'langandan keyin nima keladi?" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">📊 Natijalar</button>
-            <button type="button" class="ai-action-btn" data-msg="Nechta farzand bog'lasam bo'ladi?" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">💳 Limit</button>
+            <button type="button" class="ai-action-btn" data-msg="{{ __('cabinet.ai_chips.msg_link') }}" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">👨‍👩‍👧 {{ __('cabinet.ai_chips.link') }}</button>
+            <button type="button" class="ai-action-btn" data-msg="{{ __('cabinet.ai_chips.msg_results') }}" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">📊 {{ __('cabinet.ai_chips.results') }}</button>
+            <button type="button" class="ai-action-btn" data-msg="{{ __('cabinet.ai_chips.msg_limit') }}" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">💳 {{ __('cabinet.ai_chips.limit') }}</button>
           @else
-            <button type="button" class="ai-action-btn" data-msg="Qaysi kurslar bor?" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">{{ __('public.layout.quick_courses') }}</button>
-            <button type="button" class="ai-action-btn" data-msg="Mening imtihon natijalarimni ko'rsat" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">{{ __('public.layout.quick_results') }}</button>
-            <button type="button" class="ai-action-btn" data-msg="Maktab manzili va telefon raqami qanday?" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">{{ __('public.layout.quick_contact') }}</button>
+            <button type="button" class="ai-action-btn" data-msg="{{ __('cabinet.ai_chips.msg_courses') }}" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">{{ __('public.layout.quick_courses') }}</button>
+            <button type="button" class="ai-action-btn" data-msg="{{ __('cabinet.ai_chips.msg_results_query') }}" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">{{ __('public.layout.quick_results') }}</button>
+            <button type="button" class="ai-action-btn" data-msg="{{ __('cabinet.ai_chips.msg_contact') }}" style="white-space:nowrap; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; cursor:pointer">{{ __('public.layout.quick_contact') }}</button>
           @endif
         </div>
         <form class="chat-input-wrap" id="ai-chat-form" @if($aiUserBlocked) hidden @endif>
@@ -1586,7 +1593,7 @@
             </div>
             <div class="chat-blocked-info">
               <div class="chat-blocked-top-row">
-                <span class="chat-blocked-label">Hozircha yozish imkoniyati cheklangan</span>
+                <span class="chat-blocked-label">{{ __('site.layout.ai_blocked') }}</span>
                 @if($aiAuthUser && $aiAuthUser->blocked_reason)
                   <span class="chat-blocked-dot">•</span>
                   <span class="chat-blocked-reason" title="{{ $aiAuthUser->blocked_reason }}">{{ \Illuminate\Support\Str::limit($aiAuthUser->blocked_reason, 22) }}</span>
@@ -1602,7 +1609,7 @@
                 </div>
                 <div class="chat-blocked-permanent" id="ai-blocked-permanent" hidden>
                   <i class="fa-solid fa-infinity"></i>
-                  <span>Muddat belgilanmagan</span>
+                  <span>{{ __('site.layout.ai_no_deadline') }}</span>
                 </div>
               </div>
             </div>
@@ -1992,10 +1999,10 @@
             return res.json();
           })
           .then(function (data) {
-            holder.innerHTML = '<small style="opacity:.8;">' + escapeAiHtml((data && data.message) || 'Rahmat!') + '</small>';
+            holder.innerHTML = '<small style="opacity:.8;">' + escapeAiHtml((data && data.message) || {{ Illuminate\Support\Js::from(__('site.layout.ai_thanks')) }}) + '</small>';
           })
           .catch(function () {
-            holder.innerHTML = '<small style="opacity:.8;">Fikr yuborilmadi. Keyinroq qayta urinib ko\'ring.</small>';
+            holder.innerHTML = '<small style="opacity:.8;">' + {{ Illuminate\Support\Js::from(__('site.layout.ai_feedback_failed')) }} + '</small>';
           });
         }
         function renderUnhelpfulFeedbackPrompt(interactionId, holder) {
@@ -2407,7 +2414,7 @@
             <label for="locked-grade-select">{{ __('public.grade_lock.label_new_grade') }}</label>
             <div class="grade-lock-modal__select-shell">
               <select id="locked-grade-select" name="grade" required autofocus>
-                <option value="">Sinfni tanlang</option>
+                <option value="">{{ __('public.grade_lock.select_placeholder') }}</option>
                 @php
                   $fullGradesModal = full_school_grade_names();
                 @endphp
@@ -2431,7 +2438,7 @@
 
             <div class="grade-lock-modal__actions">
               <button type="submit" class="grade-lock-modal__submit">
-                <span>Sinfni saqlash</span>
+                <span>{{ __('site.layout.grade_lock_save') }}</span>
                 <i class="fa-solid fa-arrow-right"></i>
               </button>
             </div>
@@ -2439,7 +2446,7 @@
 
           <div class="grade-lock-modal__note">
             <i class="fa-solid fa-shield-halved"></i>
-            <span>Bu oynani sinf tanlamasdan yopib bo'lmaydi.</span>
+            <span>{{ __('site.layout.grade_lock_note') }}</span>
           </div>
         </div>
       </section>
@@ -2567,9 +2574,15 @@
       dot.style.cssText = style.dot;
       ring.style.cssText = style.ring;
 
+      var cursorFrame = 0;
+      function scheduleCursor() {
+        if (!cursorFrame && !document.hidden) cursorFrame = requestAnimationFrame(animate);
+      }
+
       document.addEventListener('mousemove', function(e) {
         mouseX = e.clientX;
         mouseY = e.clientY;
+        scheduleCursor();
       });
 
       document.addEventListener('mousedown', function() {
@@ -2614,6 +2627,8 @@
       var dotFollowRing = config.dotCenter;
 
       function animate() {
+        cursorFrame = 0;
+        if (document.hidden) return;
         // Halqa harakati
         ringX += (mouseX - ringX) * followSpeed;
         ringY += (mouseY - ringY) * followSpeed;
@@ -2634,10 +2649,21 @@
         ring.style.left = ringX + 'px';
         ring.style.top = ringY + 'px';
 
-        requestAnimationFrame(animate);
+        if (Math.abs(mouseX - ringX) > 0.2 || Math.abs(mouseY - ringY) > 0.2 ||
+            Math.abs(mouseX - dotX) > 0.2 || Math.abs(mouseY - dotY) > 0.2) {
+          scheduleCursor();
+        }
       }
 
-      animate();
+      document.addEventListener('visibilitychange', function() {
+        if (document.hidden && cursorFrame) {
+          cancelAnimationFrame(cursorFrame);
+          cursorFrame = 0;
+        } else if (!document.hidden) {
+          scheduleCursor();
+        }
+      });
+      scheduleCursor();
     })();
     </script>
     @endif

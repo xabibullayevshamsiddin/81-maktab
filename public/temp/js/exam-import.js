@@ -8,6 +8,13 @@
 
   var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
+  function readI18n() {
+    var host = document.querySelector('[data-exam-import-preview]');
+    var raw = host ? host.getAttribute('data-i18n') : null;
+    if (!raw) return {};
+    try { return JSON.parse(raw); } catch (e) { return {}; }
+  }
+
   /* ---------------- Yuklash sahifasi ---------------- */
   function initUpload(root) {
     var form = root.querySelector('[data-ei-upload-form]');
@@ -215,16 +222,18 @@
         var label = document.createElement('span');
         label.textContent = row.label;
         var value = document.createElement('strong');
-        value.textContent = row.count + ' ta · ' + row.points + ' ball' + (planUpdate ? '' : ' / ' + required + ' ta · ' + total + ' ball');
+        var t = readI18n();
+        value.textContent = t.row_meta.replace(':count', row.count).replace(':points', row.points) + (planUpdate ? '' : ' / ' + t.row_meta.replace(':count', required).replace(':points', total));
         li.appendChild(label);
         li.appendChild(value);
         statsList.appendChild(li);
       });
 
       var parts = [];
-      if (stats.missing > 0) parts.push(stats.missing + ' ta savolda to‘g‘ri javob belgilanmagan.');
-      if (planUpdate && !equalPoints) parts.push('Variantlar ballari yig‘indisi teng emas.');
-      if (!planUpdate) parts.push('Reja yangilanmasa, savollar soni va ballar rejaga teng bo‘lgandagina imtihon faollashadi.');
+      var tr = readI18n();
+      if (stats.missing > 0) parts.push(tr.missing_answer.replace(':count', stats.missing));
+      if (planUpdate && !equalPoints) parts.push(tr.points_unequal);
+      if (!planUpdate) parts.push(tr.plan_note);
       missingText.textContent = parts.join(' ');
     }
 
@@ -318,7 +327,7 @@
         });
         renderStats();
         markDirty();
-        applySuggestions.textContent = applied + ' ta taklif belgilandi — har birini tekshiring';
+        applySuggestions.textContent = readI18n().suggestions_applied.replace(':count', applied);
       });
     }
 

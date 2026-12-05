@@ -17,23 +17,23 @@
 
         @if($user->family_link_code)
             <div class="family-link-code-box">
-                <p class="family-link-code-label">Sizning bog'lanish kodingiz:</p>
+                <p class="family-link-code-label">{{ __('cabinet.family.code_label') }}</p>
                 <div class="family-link-code">{{ $user->family_link_code }}</div>
-                <p class="family-link-code-hint">Ushbu kodni farzandingizga bering — u profil bo'limida kiritsin.</p>
+                <p class="family-link-code-hint">{{ __('cabinet.family.code_hint') }}</p>
                 <form method="POST" action="{{ route('profile.family.generate-code') }}" style="margin-top: 10px;" id="regen-code-form">
                     @csrf
                     <button type="button" class="btn btn-sm btn-outline" onclick="openFamilyModal('regen')">
-                        <i class="fa-solid fa-rotate"></i> Qayta generatsiya qilish
+                        <i class="fa-solid fa-rotate"></i> {{ __('cabinet.family.regen') }}
                     </button>
                 </form>
             </div>
         @else
             <div class="family-link-empty">
-                <p>Hali bog'lanish kodi yaratilmagan.</p>
+                <p>{{ __('cabinet.family.no_code') }}</p>
                 <form method="POST" action="{{ route('profile.family.generate-code') }}">
                     @csrf
                     <button type="submit" class="btn btn-sm">
-                        <i class="fa-solid fa-plus"></i> Kod yaratish
+                        <i class="fa-solid fa-plus"></i> {{ __('cabinet.family.create_code') }}
                     </button>
                 </form>
             </div>
@@ -41,17 +41,17 @@
 
         @if($user->linkedStudents->count())
             <div class="family-link-list">
-                <p class="family-link-list-title">Bog'langan farzandlar:</p>
+                <p class="family-link-list-title">{{ __('cabinet.family.linked_children') }}</p>
                 @foreach($user->linkedStudents as $student)
                     <div class="family-link-item">
                         <div class="family-link-item-info">
                             <span class="family-link-item-name">{{ $student->name }}</span>
                             @if($student->grade)
-                                <span class="family-link-item-grade">{{ $student->grade }}-sinf</span>
+                                <span class="family-link-item-grade">{{ __('cabinet.common.grade_suffix', ['grade' => $student->grade]) }}</span>
                             @endif
                         </div>
                         <button type="button" class="family-link-unlink-btn" onclick="openFamilyModal('unlink', '{{ $student->name }}', '{{ route('profile.family.unlink', $student->id) }}')">
-                            <i class="fa-solid fa-xmark"></i> Uzish
+                            <i class="fa-solid fa-xmark"></i> {{ __('cabinet.family.unlink_short') }}
                         </button>
                     </div>
                 @endforeach
@@ -64,7 +64,7 @@
         <div class="profile-card-header">
             <h3 class="profile-card-title">
                 <i class="fa-solid fa-family"></i>
-                Ota-onamni bog'lash
+                {{ __('cabinet.family.link_title') }}
             </h3>
         </div>
 
@@ -75,20 +75,20 @@
                     type="text"
                     name="code"
                     class="form-control family-link-input"
-                    placeholder="Ota-ona kodi (8 ta harf)"
+                    placeholder="{{ __('cabinet.family.code_ph') }}"
                     maxlength="8"
                     required
                     style="text-transform: uppercase; letter-spacing: 2px;"
                 >
                 <button type="submit" class="btn btn-sm">
-                    <i class="fa-solid fa-link"></i> Bog'lash
+                    <i class="fa-solid fa-link"></i> {{ __('cabinet.family.link_btn') }}
                 </button>
             </div>
         </form>
 
         @if($user->linkedParents->count())
             <div class="family-link-list">
-                <p class="family-link-list-title">Bog'langan ota-onalar:</p>
+                <p class="family-link-list-title">{{ __('cabinet.family.linked_parents') }}</p>
                 @foreach($user->linkedParents as $parent)
                     <div class="family-link-item">
                         <div class="family-link-item-info">
@@ -98,7 +98,7 @@
                             </span>
                         </div>
                         <button type="button" class="family-link-unlink-btn" onclick="openFamilyModal('unlink', '{{ $parent->name }}', '{{ route('profile.family.unlink', $parent->id) }}')">
-                            <i class="fa-solid fa-xmark"></i> Uzish
+                            <i class="fa-solid fa-xmark"></i> {{ __('cabinet.family.unlink_short') }}
                         </button>
                     </div>
                 @endforeach
@@ -113,17 +113,17 @@
         <div class="fl-modal-icon" id="fl-modal-icon">
             <i class="fa-solid fa-link-slash"></i>
         </div>
-        <h3 class="fl-modal-title" id="fl-modal-title">Bog'lanishni uzish</h3>
-        <p class="fl-modal-text" id="fl-modal-text">Haqiqatan ham bog'lanishni uzmoqchimisiz?</p>
+        <h3 class="fl-modal-title" id="fl-modal-title">{{ __('cabinet.family.modal_unlink_title') }}</h3>
+        <p class="fl-modal-text" id="fl-modal-text">{{ __('cabinet.family.modal_unlink_text') }}</p>
         <div class="fl-modal-actions">
             <button type="button" class="fl-modal-btn fl-modal-btn-cancel" onclick="closeFamilyModal()">
-                <i class="fa-solid fa-xmark"></i> Bekor qilish
+                <i class="fa-solid fa-xmark"></i> {{ __('cabinet.common.cancel') }}
             </button>
             <form method="POST" id="fl-modal-form" style="display:inline;">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="fl-modal-btn fl-modal-btn-danger" id="fl-modal-submit">
-                    <i class="fa-solid fa-check"></i> Ha, uzish
+                    <i class="fa-solid fa-check"></i> {{ __('cabinet.family.modal_confirm_unlink') }}
                 </button>
             </form>
         </div>
@@ -373,6 +373,19 @@
     var modal = document.getElementById('family-confirm-modal');
     if (!modal) return;
 
+    var flI18n = {
+        unlink_title: @json(__('cabinet.family.modal_unlink_title')),
+        unlink_text: @json(__('cabinet.family.js_unlink_text')),
+        unlink_note: @json(__('cabinet.family.js_unlink_note')),
+        confirm_unlink: @json(__('cabinet.family.modal_confirm_unlink')),
+        regen_title: @json(__('cabinet.family.js_regen_title')),
+        regen_before: @json(__('cabinet.family.js_regen_before')),
+        regen_bold: @json(__('cabinet.family.js_regen_bold')),
+        regen_after: @json(__('cabinet.family.js_regen_after')),
+        regen_confirm: @json(__('cabinet.family.js_regen_confirm')),
+        confirm_regen: @json(__('cabinet.family.js_confirm_regen'))
+    };
+
     window.openFamilyModal = function(type, name, url) {
         var icon = document.getElementById('fl-modal-icon');
         var title = document.getElementById('fl-modal-title');
@@ -383,8 +396,8 @@
         if (type === 'unlink') {
             icon.innerHTML = '<i class="fa-solid fa-link-slash"></i>';
             icon.className = 'fl-modal-icon';
-            title.textContent = "Bog'lanishni uzish";
-            text.innerHTML = "<strong>" + name + "</strong> bilan bog'lanishni uzmoqchimisiz?<br><small style='color:#64748b;'>Bu amal bekor qilib bo'lmaydi.</small>";
+            title.textContent = flI18n.unlink_title;
+            text.innerHTML = flI18n.unlink_text.replace(':name', '<strong>' + name + '</strong>') + "<br><small style='color:#64748b;'>" + flI18n.unlink_note + "</small>";
             form.action = url;
             form.method = 'POST';
             // DELETE methodni qayta yozish
@@ -397,18 +410,18 @@
                 form.appendChild(methodInput);
             }
             submitBtn.className = 'fl-modal-btn fl-modal-btn-danger';
-            submitBtn.innerHTML = '<i class="fa-solid fa-check"></i> Ha, uzish';
+            submitBtn.innerHTML = '<i class="fa-solid fa-check"></i> {{ __('cabinet.family.modal_confirm_unlink') }}';
         } else if (type === 'regen') {
             icon.innerHTML = '<i class="fa-solid fa-rotate"></i>';
             icon.className = 'fl-modal-icon fl-icon-regen';
-            title.textContent = 'Kodni qayta generatsiya qilish';
-            text.innerHTML = "Eski kod <strong>bekor bo'ladi</strong> va yangi kod yaratiladi.<br><small style='color:#64748b;'>Davom etasizmi?</small>";
+            title.textContent = flI18n.regen_title;
+            text.innerHTML = flI18n.regen_before + ' <strong>' + flI18n.regen_bold + '</strong> ' + flI18n.regen_after + "<br><small style='color:#64748b;'>" + flI18n.regen_confirm + "</small>";
             form.action = '{{ route("profile.family.generate-code") }}';
             form.method = 'POST';
             var existingMethod2 = form.querySelector('input[name="_method"]');
             if (existingMethod2) existingMethod2.remove();
             submitBtn.className = 'fl-modal-btn fl-modal-btn-regen';
-            submitBtn.innerHTML = '<i class="fa-solid fa-check"></i> Ha, yangisini yaratish';
+            submitBtn.innerHTML = '<i class="fa-solid fa-check"></i> ' + flI18n.confirm_regen;
         }
 
         modal.style.display = 'flex';

@@ -323,9 +323,9 @@ class Donation extends Model
         $price = $config["price"];
 
         if ($price >= 1000) {
-            return number_format($price, 0, ".", " ") . " som/oy";
+            return number_format($price, 0, ".", " ") . " " . __('site.donation.per_month');
         }
 
-        return $price . " som/oy";
+        return $price . " " . __('site.donation.per_month');
     }
 }

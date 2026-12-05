@@ -170,7 +170,7 @@
               'sort' => $sort !== 'popular' ? $sort : null,
             ]);
           @endphp
-          <nav class="games-pagination" aria-label="Pagination">
+          <nav class="games-pagination" aria-label="{{ __('public.common.pagination') }}">
             @if($curPage > 1)
               <a href="{{ route('games.index', array_merge($baseQuery, ['page' => $curPage - 1])) }}" class="games-page-btn">
                 <i class="fa-solid fa-arrow-left"></i> {{ __('public.games.prev_page') }}

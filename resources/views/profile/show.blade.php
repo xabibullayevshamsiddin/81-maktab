@@ -614,19 +614,19 @@
             return { ok: false, _handled: true };
           });
         }
-        return r.json().catch(function() { return { ok: false, message: 'Server javobi noto\'g\'ri.' }; });
+        return r.json().catch(function() { return { ok: false, message: @json(__('cabinet.profile_js.server_response_bad')) }; });
       })
       .then(function(data) {
         if (!data || data._handled) return;
 
         if (!data.ok) {
           /* Show toast error, not alert */
-          if (window.showToast) window.showToast(data.message || 'Xato yuz berdi.', data.toast_type || 'error');
+          if (window.showToast) window.showToast(data.message || @json(__('cabinet.profile_js.generic_error')), data.toast_type || 'error');
           return;
         }
 
         /* SUCCESS — show toast, update section inline without reload */
-        if (window.showToast) window.showToast(data.message || 'So\'rovingiz yuborildi!', data.toast_type || 'success');
+        if (window.showToast) window.showToast(data.message || @json(__('cabinet.profile_js.request_sent')), data.toast_type || 'success');
 
         /* Replace form with "pending" message inline */
         var section = form.closest('section');

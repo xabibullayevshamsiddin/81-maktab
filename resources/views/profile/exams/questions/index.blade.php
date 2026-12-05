@@ -1,4 +1,4 @@
-<x-layouts.main title="Imtihon Savollari — {{ $exam->title }}">
+<x-layouts.main :title="__('cabinet.questions.page_title') . ' — ' . $exam->title">
 @push('page_styles')
 <link rel="stylesheet" href="{{ app_public_asset('temp/css/exam-rich-text.css') }}?v={{ app_asset_version('temp/css/exam-rich-text.css') }}">
 <link rel="stylesheet" href="{{ app_public_asset('temp/css/exam-import.css') }}?v={{ app_asset_version('temp/css/exam-import.css') }}">
@@ -196,9 +196,9 @@
   <section class="news-hero profile-hero">
     <div class="container">
       <div class="news-hero-content prime-reveal">
-        <span class="badge"><i class="fa-solid fa-layer-group me-1"></i> 2-bosqich: Savollar</span>
+        <span class="badge"><i class="fa-solid fa-layer-group me-1"></i> {{ __('cabinet.questions.badge') }}</span>
         <h1><strong>{{ $exam->title }}</strong></h1>
-        <p>Imtihon savollarini qo'shing, tahrirlang va ballarini boshqaring.</p>
+        <p>{{ __('cabinet.questions.intro') }}</p>
       </div>
     </div>
   </section>
@@ -216,20 +216,20 @@
       {{-- Top Actions Bar --}}
       <div class="questions-hero-bar">
         <a href="{{ route('profile.exams.index') }}" class="questions-back-btn">
-          <i class="fa-solid fa-arrow-left"></i> Imtihonlar ro'yxatiga qaytish
+          <i class="fa-solid fa-arrow-left"></i> {{ __('cabinet.questions.back_list') }}
         </a>
 
         <div class="exam-import__actions">
           <a href="{{ route('profile.exams.import.create', $exam) }}" class="btn btn-outline btn-sm">
-            <i class="fa-solid fa-file-import" aria-hidden="true"></i> Fayldan import (PDF, Word, rasm)
+            <i class="fa-solid fa-file-import" aria-hidden="true"></i> {{ __('cabinet.questions.import_btn') }}
           </a>
           @if(! $exam->isQuestionQuotaFilled())
             <a href="{{ route('profile.exams.questions.create', $exam) }}" class="btn-add-question">
-              <i class="fa-solid fa-plus-circle"></i> Yangi savol qo'shish
+              <i class="fa-solid fa-plus-circle"></i> {{ __('cabinet.questions.add_btn') }}
             </a>
           @else
             <span class="badge" style="background:#dcfce7; color:#166534; padding:8px 16px; border-radius:12px; font-weight:700;">
-              <i class="fa-solid fa-circle-check me-1"></i> Barcha savollar to'ldi
+              <i class="fa-solid fa-circle-check me-1"></i> {{ __('cabinet.questions.all_filled') }}
             </span>
           @endif
         </div>
@@ -237,16 +237,16 @@
 
       @if(count($variantStats) > 1 || ($variantStats[0]['variant'] ?? null) !== null)
         <div class="ei-card">
-          <h2 class="ei-card__title">Variantlar ({{ count($variantStats) }} ta) — har bir o'quvchiga bittasi tushadi</h2>
+          <h2 class="ei-card__title">{{ __('cabinet.questions.variants_title', ['count' => count($variantStats)]) }}</h2>
           <ul class="ei-stats">
             @foreach($variantStats as $stat)
               <li class="{{ $stat['count'] >= $need && $stat['points'] === (int) $exam->total_points ? 'is-ok' : 'is-bad' }}">
-                <span>{{ $stat['variant'] }}-variant</span>
-                <strong>{{ $stat['count'] }} / {{ $need }} ta · {{ $stat['points'] }} / {{ (int) $exam->total_points }} ball</strong>
+                <span>{{ __('cabinet.questions.variant_n', ['n' => $stat['variant']]) }}</span>
+                <strong>{{ __('cabinet.questions.variant_stat', ['count' => $stat['count'], 'need' => $need, 'points' => $stat['points'], 'total' => (int) $exam->total_points]) }}</strong>
               </li>
             @endforeach
           </ul>
-          <p class="ei-muted">Savollar {{ $exam->shuffle_questions ? 'aralashtiriladi' : 'tartib bilan beriladi' }}, javob variantlari {{ $exam->shuffle_options ? 'aralashtiriladi' : 'A–D tartibida' }}.</p>
+          <p class="ei-muted">{{ __('cabinet.questions.shuffle_both', ['questions' => $exam->shuffle_questions ? __('cabinet.questions.shuffle_q_random') : __('cabinet.questions.shuffle_q_ordered'), 'options' => $exam->shuffle_options ? __('cabinet.questions.shuffle_o_random') : __('cabinet.questions.shuffle_o_ordered')]) }}</p>
         </div>
       @endif
 
@@ -256,25 +256,25 @@
         {{-- Progress & Stats Bar --}}
         <div class="questions-stats-bar">
           <div style="font-size: 0.92rem; font-weight: 600;">
-            <span>Savollar: <strong>{{ $qCount }}</strong> / {{ $need }} ta</span> ·
-            <span>Ballar: <strong>{{ $pointsSum ?? 0 }}</strong> / {{ $exam->total_points }} ball</span>
+            <span>{{ __('cabinet.questions.stats_questions') }} <strong>{{ $qCount }}</strong> / {{ $need }}{{ __('cabinet.common.ta') }}</span> ·
+            <span>{{ __('cabinet.questions.stats_points') }} <strong>{{ $pointsSum ?? 0 }}</strong> / {{ __('cabinet.exams.points_value', ['count' => $exam->total_points]) }}</span>
             @if(count($variantStats) > 1 || ($variantStats[0]['variant'] ?? null) !== null)
-              <span class="ei-muted">(eng kichik variant bo'yicha)</span>
+              <span class="ei-muted">{{ __('cabinet.questions.smallest_variant') }}</span>
             @endif
           </div>
 
           <div>
             @if($qCount >= $need && ! $pointsOk)
               <span style="color:#b91c1c; font-weight:700; font-size:0.85rem;">
-                <i class="fa-solid fa-triangle-exclamation me-1"></i> Ballar umumiyga teng emas!
+                <i class="fa-solid fa-triangle-exclamation me-1"></i> {{ __('cabinet.questions.points_mismatch') }}
               </span>
             @elseif($ready)
               <span style="color:#16a34a; font-weight:700; font-size:0.85rem;">
-                <i class="fa-solid fa-circle-check me-1"></i> Imtihon to'liq faol
+                <i class="fa-solid fa-circle-check me-1"></i> {{ __('cabinet.questions.fully_active') }}
               </span>
             @else
               <span style="color:#d97706; font-weight:700; font-size:0.85rem;">
-                <i class="fa-solid fa-hourglass-half me-1"></i> Yana {{ max(0, $need - $qCount) }} ta savol kerak
+                <i class="fa-solid fa-hourglass-half me-1"></i> {{ __('cabinet.questions.need_more', ['count' => max(0, $need - $qCount)]) }}
               </span>
             @endif
           </div>
@@ -283,7 +283,7 @@
         {{-- Search Bar --}}
         <div class="mb-4">
           @include('admin.partials.search-bar', [
-            'placeholder' => 'Savol matni bo‘yicha izlash...',
+            'placeholder' => __('cabinet.questions.search_placeholder'),
             'action' => route('profile.exams.questions.index', $exam),
           ])
         </div>
@@ -293,10 +293,10 @@
           <div class="question-card-item">
             <div class="question-card-header">
               <span class="question-badge-points">
-                <i class="fa-solid fa-star"></i> {{ (int) $question->points }} ball
+                <i class="fa-solid fa-star"></i> {{ __('cabinet.questions.points_badge', ['count' => (int) $question->points]) }}
               </span>
               @if($question->variant)
-                <span class="ei-chip ei-chip--primary">{{ $question->variant }}-variant</span>
+                <span class="ei-chip ei-chip--primary">{{ __('cabinet.questions.variant_n', ['n' => $question->variant]) }}</span>
               @endif
               <span class="text-muted small">#{{ $loop->iteration }}</span>
             </div>
@@ -307,15 +307,15 @@
 
             @if($question->image_url)
               <div style="margin-top: 12px;">
-                <img src="{{ $question->image_url }}" alt="Savol rasmi" style="max-width: 100%; max-height: 280px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.2);" loading="lazy">
+                <img src="{{ $question->image_url }}" alt="{{ __('cabinet.common.image_alt') }}" style="max-width: 100%; max-height: 280px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.2);" loading="lazy">
               </div>
             @endif
 
             @if($question->isTextType())
               <div style="margin-top:14px; padding:14px; border-radius:12px; background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.25);">
-                <p style="margin:0 0 6px; font-size:0.8rem; font-weight:800; color:#b45309; text-transform:uppercase;">Matnli savol (Ochiq javob)</p>
-                <p style="margin:0; font-size:0.88rem; color:#475569;"><strong>Namunaviy javob:</strong></p>
-                <div style="margin-top:4px; white-space:pre-wrap; font-size:0.88rem;">{{ $question->model_answer ?: "Namunaviy javob kiritilmagan." }}</div>
+                <p style="margin:0 0 6px; font-size:0.8rem; font-weight:800; color:#b45309; text-transform:uppercase;">{{ __('cabinet.questions.text_type') }}</p>
+                <p style="margin:0; font-size:0.88rem; color:#475569;"><strong>{{ __('cabinet.questions.model_answer_label') }}</strong></p>
+                <div style="margin-top:4px; white-space:pre-wrap; font-size:0.88rem;">{{ $question->model_answer ?: __('cabinet.questions.no_model_answer') }}</div>
               </div>
             @else
               <ul class="question-options-list">
@@ -325,7 +325,7 @@
                     <span>{!! \App\Support\ExamRichText::render($option->body) !!}</span>
                     @if($option->is_correct)
                       <span class="ms-auto" style="font-size: 0.78rem; background: #10b981; color: #fff; padding: 2px 8px; border-radius: 6px;">
-                        <i class="fa-solid fa-check me-1"></i> To'g'ri
+                        <i class="fa-solid fa-check me-1"></i> {{ __('cabinet.questions.correct_tag') }}
                       </span>
                     @endif
                   </li>
@@ -335,13 +335,13 @@
 
             <div class="question-actions-bar">
               <a href="{{ route('profile.exams.questions.edit', [$exam, $question]) }}" class="btn btn-warning btn-sm" style="border-radius: 8px;">
-                <i class="fa-solid fa-pen-to-square me-1"></i> Tahrirlash
+                <i class="fa-solid fa-pen-to-square me-1"></i> {{ __('cabinet.common.edit') }}
               </a>
-              <form method="POST" action="{{ route('profile.exams.questions.destroy', [$exam, $question]) }}" style="margin:0;" data-confirm="Savolni o'chirmoqchimisiz?" data-confirm-title="Savolni o'chirish" data-confirm-variant="danger" data-confirm-ok="O'chirish">
+              <form method="POST" action="{{ route('profile.exams.questions.destroy', [$exam, $question]) }}" style="margin:0;" data-confirm="{{ __('cabinet.questions.delete_confirm') }}" data-confirm-title="{{ __('cabinet.questions.delete_title') }}" data-confirm-variant="danger" data-confirm-ok="{{ __('cabinet.common.delete') }}">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger btn-sm" style="border-radius: 8px;">
-                  <i class="fa-solid fa-trash-can me-1"></i> O'chirish
+                  <i class="fa-solid fa-trash-can me-1"></i> {{ __('cabinet.common.delete') }}
                 </button>
               </form>
             </div>
@@ -349,7 +349,7 @@
         @empty
           <div style="padding: 40px 20px; text-align: center; color: var(--muted-text, #64748b);">
             <i class="fa-solid fa-clipboard-question mb-2" style="font-size: 2.5rem; opacity: 0.4; display: block;"></i>
-            <span style="font-weight: 600; font-size: 1rem;">Savollar hali qo'shilmagan.</span>
+            <span style="font-weight: 600; font-size: 1rem;">{{ __('cabinet.questions.empty') }}</span>
           </div>
         @endforelse
 

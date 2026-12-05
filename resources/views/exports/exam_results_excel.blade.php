@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
 </head>
@@ -8,23 +8,23 @@
         <thead>
             <tr>
                 <th colspan="{{ (!isset($selectedExamId) || !$selectedExamId) ? 9 : 8 }}" style="background-color: #1e3a8a; color: #ffffff; font-size: 18px; font-weight: bold; text-align: center; padding: 15px; border: 1px solid #1e3a8a;">
-                    IMTIHON NATIJALARI HISOBOTI
+                    {{ __('site.exports.report_title') }}
                     <br>
-                    <span style="font-size: 12px; font-weight: normal; color: #bfdbfe;">Sana: {{ now()->format('d.m.Y H:i') }}</span>
+                    <span style="font-size: 12px; font-weight: normal; color: #bfdbfe;">{{ __('site.exports.date') }} {{ now()->format('d.m.Y H:i') }}</span>
                 </th>
             </tr>
             <tr>
                 <th width="40" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: center;">#</th>
-                <th width="250" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: left;">O'quvchi ismi</th>
-                <th width="180" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: left;">Telefon / Email</th>
-                <th width="110" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: center;">Sinf</th>
+                <th width="250" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: left;">{{ __('site.exports.student') }}</th>
+                <th width="180" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: left;">{{ __('site.exports.contact') }}</th>
+                <th width="110" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: center;">{{ __('site.exports.grade') }}</th>
                 @if(!isset($selectedExamId) || !$selectedExamId)
-                    <th width="250" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: left;">Imtihon</th>
+                    <th width="250" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: left;">{{ __('site.exports.exam') }}</th>
                 @endif
-                <th width="120" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: center;">To'plagan Ball</th>
-                <th width="120" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: center;">Max ball</th>
-                <th width="130" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: center;">Natija</th>
-                <th width="210" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: center;">Topshirgan Sana</th>
+                <th width="120" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: center;">{{ __('site.exports.score') }}</th>
+                <th width="120" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: center;">{{ __('site.exports.max_score') }}</th>
+                <th width="130" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: center;">{{ __('site.exports.result') }}</th>
+                <th width="210" style="background-color: #3b82f6; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #2563eb; text-align: center;">{{ __('site.exports.submitted_at') }}</th>
             </tr>
         </thead>
         <tbody>

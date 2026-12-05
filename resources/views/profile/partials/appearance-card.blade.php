@@ -704,7 +704,7 @@
           <option value="icon" {{ ($user->badge_style??"")=="icon"?"selected":"" }}>{{ __('profile.appearance.badge_style_icon') }}</option>
         </select>
       @else
-        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="Donater bo'lish orqali oching">
+        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="{{ __('cabinet.appearance.lock_title') }}">
           <i class="fa-solid fa-crown"></i> {{ __('profile.appearance.preview_donate_btn') }}
         </a>
       @endif
@@ -724,7 +724,7 @@
           <option value="filled" {{ ($user->comment_style??"")=="filled"?"selected":"" }}>{{ __('profile.appearance.comment_style_filled') }}</option>
         </select>
       @else
-        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="Donater bo'lish orqali oching">
+        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="{{ __('cabinet.appearance.lock_title') }}">
           <i class="fa-solid fa-crown"></i> {{ __('profile.appearance.preview_donate_btn') }}
         </a>
       @endif
@@ -744,7 +744,7 @@
           <option value="hide" {{ ($user->chat_style??"")=="hide"?"selected":"" }}>{{ __('profile.appearance.chat_badge_hide') }}</option>
         </select>
       @else
-        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="Donater bo'lish orqali oching">
+        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="{{ __('cabinet.appearance.lock_title') }}">
           <i class="fa-solid fa-crown"></i> {{ __('profile.appearance.preview_donate_btn') }}
         </a>
       @endif
@@ -764,7 +764,7 @@
           <option value="0" {{ ($user->show_expiry_badge??"")=="0"?"selected":"" }}>{{ __('profile.appearance.expiry_hide') }}</option>
         </select>
       @else
-        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="Donater bo'lish orqali oching">
+        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="{{ __('cabinet.appearance.lock_title') }}">
           <i class="fa-solid fa-crown"></i> {{ __('profile.appearance.preview_donate_btn') }}
         </a>
       @endif
@@ -785,7 +785,7 @@
           <option value="800" {{ ($user->name_font_weight??"")=="800"?"selected":"" }}>{{ __('profile.appearance.font_weight_bolder') }}</option>
         </select>
       @else
-        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="Donater bo'lish orqali oching">
+        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="{{ __('cabinet.appearance.lock_title') }}">
           <i class="fa-solid fa-crown"></i> {{ __('profile.appearance.preview_donate_btn') }}
         </a>
       @endif
@@ -794,24 +794,24 @@
     <div class="ap-setting-row {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
-          Shirft tanlash
+          {{ __('cabinet.appearance.font_label') }}
           @if(!$canCustomize) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>
-        <div class="asr-desc">Chatda ismingiz qanday shirftda ko'rinishini tanlang</div>
+        <div class="asr-desc">{{ __('cabinet.appearance.font_desc') }}</div>
       </div>
       @if($canCustomize)
         <select name="name_font_family">
-          <option value="" {{ empty($user->name_font_family)?"selected":"" }}>Standart</option>
-          <option value="orbitron" {{ ($user->name_font_family??"")=="orbitron"?"selected":"" }}> futuristic — Orbitron</option>
-          <option value="caveat" {{ ($user->name_font_family??"")=="caveat"?"selected":"" }}> qo'lyozma — Caveat</option>
-          <option value="press-start" {{ ($user->name_font_family??"")=="press-start"?"selected":"" }}> retro — Press Start 2P</option>
-          <option value="pacifico" {{ ($user->name_font_family??"")=="pacifico"?"selected":"" }}> zamonaviy — Pacifico</option>
-          <option value="righteous" {{ ($user->name_font_family??"")=="righteous"?"selected":"" }}> kuchli — Righteous</option>
-          <option value="bungee" {{ ($user->name_font_family??"")=="bungee"?"selected":"" }}> chiziqli — Bungee</option>
-          <option value="permanent-marker" {{ ($user->name_font_family??"")=="permanent-marker"?"selected":"" }}> marker — Permanent Marker</option>
+          <option value="" {{ empty($user->name_font_family)?"selected":"" }}>{{ __('cabinet.appearance.font_default') }}</option>
+          <option value="orbitron" {{ ($user->name_font_family??"")=="orbitron"?"selected":"" }}> {{ __('cabinet.appearance.font_futuristic') }} — Orbitron</option>
+          <option value="caveat" {{ ($user->name_font_family??"")=="caveat"?"selected":"" }}> {{ __('cabinet.appearance.font_handwritten') }} — Caveat</option>
+          <option value="press-start" {{ ($user->name_font_family??"")=="press-start"?"selected":"" }}> {{ __('cabinet.appearance.font_retro') }} — Press Start 2P</option>
+          <option value="pacifico" {{ ($user->name_font_family??"")=="pacifico"?"selected":"" }}> {{ __('cabinet.appearance.font_modern') }} — Pacifico</option>
+          <option value="righteous" {{ ($user->name_font_family??"")=="righteous"?"selected":"" }}> {{ __('cabinet.appearance.font_strong') }} — Righteous</option>
+          <option value="bungee" {{ ($user->name_font_family??"")=="bungee"?"selected":"" }}> {{ __('cabinet.appearance.font_line') }} — Bungee</option>
+          <option value="permanent-marker" {{ ($user->name_font_family??"")=="permanent-marker"?"selected":"" }}> {{ __('cabinet.appearance.font_marker') }} — Permanent Marker</option>
         </select>
       @else
-        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="Donater bo'lish orqali oching">
+        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="{{ __('cabinet.appearance.lock_title') }}">
           <i class="fa-solid fa-crown"></i> {{ __('profile.appearance.preview_donate_btn') }}
         </a>
       @endif
@@ -829,7 +829,7 @@
         @php $currentCursor = $user->donor_cursor_type ?? 'off'; @endphp
         <input type="hidden" name="donor_cursor_animation" id="cursor-animation-hidden" value="{{ ($currentCursor !== 'off') ? '1' : '0' }}">
         <select name="donor_cursor_type" id="cursor-type-select">
-          <option value="off" {{ $currentCursor === 'off' ? 'selected' : '' }}>O'chirilgan</option>
+          <option value="off" {{ $currentCursor === 'off' ? 'selected' : '' }}>{{ __('cabinet.appearance.cursor_off') }}</option>
           <option value="orbit" {{ $currentCursor === 'orbit' ? 'selected' : '' }}>Orbit</option>
           <option value="pulse" {{ $currentCursor === 'pulse' ? 'selected' : '' }}>Pulse</option>
           <option value="glass" {{ $currentCursor === 'glass' ? 'selected' : '' }}>Glass Lens</option>
@@ -838,7 +838,7 @@
           <option value="color_shifter" {{ $currentCursor === 'color_shifter' ? 'selected' : '' }}>Color Shift</option>
         </select>
       @else
-        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="Donater bo'lish orqali oching">
+        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="{{ __('cabinet.appearance.lock_title') }}">
           <i class="fa-solid fa-crown"></i> {{ __('profile.appearance.preview_donate_btn') }}
         </a>
       @endif
@@ -860,7 +860,7 @@
           <option value="aurora"   {{ ($user->profile_bg_style??'')=='aurora'       ?'selected':'' }}>{{ __('profile.appearance.bg_aurora') }}</option>
         </select>
       @else
-        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="Donater bo'lish orqali oching">
+        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="{{ __('cabinet.appearance.lock_title') }}">
           <i class="fa-solid fa-crown"></i> {{ __('profile.appearance.preview_donate_btn') }}
         </a>
       @endif
@@ -880,7 +880,7 @@
           <option value="before" {{ ($user->badge_position??'')=='before'     ?'selected':'' }}>{{ __('profile.appearance.badge_pos_before') }}</option>
         </select>
       @else
-        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="Donater bo'lish orqali oching">
+        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="{{ __('cabinet.appearance.lock_title') }}">
           <i class="fa-solid fa-crown"></i> {{ __('profile.appearance.preview_donate_btn') }}
         </a>
       @endif
@@ -902,7 +902,7 @@
           <option value="slide" {{ ($user->banner_animation??'')=='slide'     ?'selected':'' }}>{{ __('profile.appearance.banner_anim_slide') }}</option>
         </select>
       @else
-        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="Donater bo'lish orqali oching">
+        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="{{ __('cabinet.appearance.lock_title') }}">
           <i class="fa-solid fa-crown"></i> {{ __('profile.appearance.preview_donate_btn') }}
         </a>
       @endif
@@ -922,7 +922,7 @@
           maxlength="2"
           placeholder="🔥">
       @else
-        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="Donater bo'lish orqali oching">
+        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="{{ __('cabinet.appearance.lock_title') }}">
           <i class="fa-solid fa-crown"></i> {{ __('profile.appearance.preview_donate_btn') }}
         </a>
       @endif
@@ -932,23 +932,23 @@
       <div>
         <div class="asr-label">
           <i class="fa-solid fa-i-cursor" style="font-size:0.75rem; opacity:0.7;"></i>
-          Matn tanlash effekti
+          {{ __('cabinet.appearance.selection_label') }}
           @if(!$canCustomize) <span class="ap-lock-tag"><i class="fa-solid fa-lock"></i> Donater</span> @endif
         </div>
-        <div class="asr-desc">Saytdagi matnni belgilaganda rang effektini tanlang</div>
+        <div class="asr-desc">{{ __('cabinet.appearance.selection_desc') }}</div>
       </div>
       @if($canCustomize)
         <select name="donor_text_selection">
-          <option value="off"     {{ ($user->donor_text_selection ?? 'off') === 'off'     ? 'selected' : '' }}>O'chirilgan</option>
-          <option value="blue"    {{ ($user->donor_text_selection ?? '') === 'blue'    ? 'selected' : '' }}>Ko'k (Blue)</option>
-          <option value="purple"  {{ ($user->donor_text_selection ?? '') === 'purple'  ? 'selected' : '' }}>Binafsha (Purple)</option>
-          <option value="cyan"    {{ ($user->donor_text_selection ?? '') === 'cyan'    ? 'selected' : '' }}>Moviy (Cyan)</option>
-          <option value="gold"    {{ ($user->donor_text_selection ?? '') === 'gold'    ? 'selected' : '' }}>Oltin (Gold)</option>
-          <option value="rose"    {{ ($user->donor_text_selection ?? '') === 'rose'    ? 'selected' : '' }}>Qizil-pushti (Rose)</option>
-          <option value="emerald" {{ ($user->donor_text_selection ?? '') === 'emerald' ? 'selected' : '' }}>Yashil (Emerald)</option>
+          <option value="off"     {{ ($user->donor_text_selection ?? 'off') === 'off'     ? 'selected' : '' }}>{{ __('cabinet.appearance.cursor_off') }}</option>
+          <option value="blue"    {{ ($user->donor_text_selection ?? '') === 'blue'    ? 'selected' : '' }}>{{ __('cabinet.appearance.selection_blue') }}</option>
+          <option value="purple"  {{ ($user->donor_text_selection ?? '') === 'purple'  ? 'selected' : '' }}>{{ __('cabinet.appearance.selection_purple') }}</option>
+          <option value="cyan"    {{ ($user->donor_text_selection ?? '') === 'cyan'    ? 'selected' : '' }}>{{ __('cabinet.appearance.selection_cyan') }}</option>
+          <option value="gold"    {{ ($user->donor_text_selection ?? '') === 'gold'    ? 'selected' : '' }}>{{ __('cabinet.appearance.selection_gold') }}</option>
+          <option value="rose"    {{ ($user->donor_text_selection ?? '') === 'rose'    ? 'selected' : '' }}>{{ __('cabinet.appearance.selection_rose') }}</option>
+          <option value="emerald" {{ ($user->donor_text_selection ?? '') === 'emerald' ? 'selected' : '' }}>{{ __('cabinet.appearance.selection_emerald') }}</option>
         </select>
       @else
-        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="Donater bo'lish orqali oching">
+        <a href="{{ route('donation.index') }}" class="ap-lock-unlock-btn" title="{{ __('cabinet.appearance.lock_title') }}">
           <i class="fa-solid fa-crown"></i> {{ __('profile.appearance.preview_donate_btn') }}
         </a>
       @endif

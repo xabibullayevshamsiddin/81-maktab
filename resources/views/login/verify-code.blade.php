@@ -123,8 +123,8 @@
         <div class="tg-verify-card-icon">
           <i class="fa-brands fa-telegram"></i>
         </div>
-        <h2>{{ !empty($isDirectLogin) ? 'Telegram bilan tasdiqlang' : 'Tasdiqlash kerak' }}</h2>
-        <p class="tg-subtitle">Quyidagi tugmani bosib, Telegram'da tasdiqlang</p>
+        <h2>{{ !empty($isDirectLogin) ? __('site.login_verify.tg_title_direct') : __('site.login_verify.tg_title') }}</h2>
+        <p class="tg-subtitle">{{ __('site.login_verify.tg_subtitle') }}</p>
 
         @php
           $cleanBotUsername = ltrim((string) ($bot_username ?: config('telegram.bot_username', 'maktab81_verify_bot')), '@');
@@ -133,7 +133,7 @@
 
         {{-- Telegram ochish tugmasi --}}
         <a href="{{ $deepLink }}" target="_blank" rel="noopener noreferrer" class="tg-open-btn" id="tg-open-btn">
-          <i class="fa-brands fa-telegram"></i> Telegram'da ochish
+          <i class="fa-brands fa-telegram"></i> {{ __('site.login_verify.tg_open') }}
         </a>
 
         {{-- QR kod — faqat kompyuterda ko'rinadi --}}
@@ -141,29 +141,29 @@
           <div class="tg-qr-wrap" id="tg-qr"></div>
           <div class="tg-qr-note">
             <i class="fa-solid fa-circle-info"></i>
-            Telegram ilovasidagi <strong>Menu → Skaner</strong> bilan skanerlang
+            {!! __('site.login_verify.tg_scan') !!}
           </div>
         </div>
 
         {{-- Status --}}
         <div class="tg-status waiting" id="tg-status">
           <span class="spinner-dots"><span></span><span></span><span></span></span>
-          Kutilmoqda...
+          {{ __('site.login_verify.tg_waiting') }}
         </div>
 
         {{-- Qo'llanma --}}
         @if (!empty($isDirectLogin))
           <ol class="tg-steps">
-            <li><span class="step-num">1</span><span>Telegram'da ochish tugmasini bosing (yoki QR skanerlang)</span></li>
-            <li><span class="step-num">2</span><span>Botga <strong>/start</strong> yuboring</span></li>
-            <li><span class="step-num">3</span><span>Hisobingiz ulangan bo'lsa <strong>"✅ Ha, saytga kirish"</strong> tugmasini, aks holda <strong>"📱 Telefon raqamni ulashish"</strong> tugmasini bosing</span></li>
+            <li><span class="step-num">1</span><span>{{ __('site.login_verify.tg_step_1_full') }}</span></li>
+            <li><span class="step-num">2</span><span>{!! __('site.login_verify.tg_step_2') !!}</span></li>
+            <li><span class="step-num">3</span><span>{!! __('site.login_verify.tg_step_3_full') !!}</span></li>
           </ol>
         @else
           <ol class="tg-steps">
-            <li><span class="step-num">1</span><span>Telegram'da ochish tugmasini bosing</span></li>
-            <li><span class="step-num">2</span><span>Botga <strong>/start</strong> yuboring</span></li>
-            <li><span class="step-num">3</span><span><strong>"📱 Telefon raqamni ulashish"</strong> tugmasini bosing</span></li>
-            <li><span class="step-num">4</span><span>Raqamingizni ulang</span></li>
+            <li><span class="step-num">1</span><span>{{ __('site.login_verify.tg_step_1') }}</span></li>
+            <li><span class="step-num">2</span><span>{!! __('site.login_verify.tg_step_2') !!}</span></li>
+            <li><span class="step-num">3</span><span>{!! __('site.login_verify.tg_step_3') !!}</span></li>
+            <li><span class="step-num">4</span><span>{{ __('site.login_verify.tg_step_4') }}</span></li>
           </ol>
         @endif
 

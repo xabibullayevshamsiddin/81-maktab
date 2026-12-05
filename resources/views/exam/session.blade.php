@@ -6,7 +6,7 @@
   $progressPct = $totalQ > 0 ? min(100, (int) round($answeredCount / $totalQ * 100)) : 0;
   $examTitle = $result->exam->title ?? __('public.exam.default_title');
   $sessionI18n = trans('public.exam.session');
-  $watermarkLabel = trim((auth()->user()->name ?? 'Foydalanuvchi') . ' • #' . $result->id . ' • ' . $examTitle);
+  $watermarkLabel = trim((auth()->user()->name ?? __('cabinet.exam_session.watermark_user')) . ' • #' . $result->id . ' • ' . $examTitle);
   $violationLimit = 5;
   $initialViolationCount = (int) ($result->rule_violation_count ?? 0);
   $remainingViolationCount = max(0, $violationLimit - $initialViolationCount);
@@ -965,7 +965,7 @@
         return;
       }
 
-      setTextSaveState(questionId, 'Javob saqlanmoqda...', 'is-saving');
+      setTextSaveState(questionId, @json(__('cabinet.exam_session.save_saving')), 'is-saving');
 
       try {
         const response = await fetch(@json(route('exam.answer', $result)), {
@@ -983,14 +983,14 @@
 
         if (!response.ok) {
           const data = await response.json().catch(function () { return {}; });
-          throw new Error(data.message || "Javobni saqlab bo'lmadi.");
+          throw new Error(data.message || @json(__('cabinet.exam_session.save_failed')));
         }
 
         field.dataset.lastSavedValue = textAnswer;
         field.dataset.dirty = '0';
         setTextSaveState(
           questionId,
-          textAnswer.trim() === '' ? "Javob o'chirildi." : 'Javob saqlandi.',
+          textAnswer.trim() === '' ? @json(__('cabinet.exam_session.save_cleared')) : @json(__('cabinet.exam_session.save_saved')),
           'is-saved'
         );
         updateProgress();
@@ -1007,7 +1007,7 @@
       field.addEventListener('input', function () {
         field.dataset.dirty = '1';
         updateProgress();
-        setTextSaveState(field.dataset.textQuestionId, 'Javob saqlanmoqda...', 'is-saving');
+        setTextSaveState(field.dataset.textQuestionId, @json(__('cabinet.exam_session.save_saving')), 'is-saving');
 
         const key = field.dataset.textQuestionId;
         if (textSaveTimers.has(key)) {

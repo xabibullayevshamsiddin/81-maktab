@@ -465,9 +465,9 @@
   <section class="news-hero profile-hero">
     <div class="container">
       <div class="news-hero-content prime-reveal">
-        <span class="badge"><i class="fa-solid fa-file-signature me-1"></i> Imtihonlar Markazi</span>
+        <span class="badge"><i class="fa-solid fa-file-signature me-1"></i> {{ __('cabinet.exams.badge') }}</span>
         <h1><strong>{{ __('public.profile_exams.title') }}</strong></h1>
-        <p>O'z faningiz bo'yicha onlayn testlar va imtihonlarni yarating, savollar bankini boshqaring va o'quvchilar natijalarini kuzatib boring.</p>
+        <p>{{ __('cabinet.exams.intro') }}</p>
       </div>
     </div>
   </section>
@@ -478,7 +478,7 @@
       {{-- Top Hero Bar --}}
       <div class="exams-hero-bar">
         <a href="{{ route('profile.show') }}" class="exams-back-btn">
-          <i class="fa-solid fa-arrow-left"></i> Profilga qaytish
+          <i class="fa-solid fa-arrow-left"></i> {{ __('cabinet.exams.back_profile') }}
         </a>
 
         <div class="exams-action-buttons">
@@ -510,9 +510,9 @@
                 <th style="width: 38px;">#</th>
                 <th><i class="fa-solid fa-file-pen me-1"></i> {{ __('public.profile_exams.col_name') }}</th>
                 <th><i class="fa-solid fa-list-ol me-1"></i> {{ __('public.profile_exams.col_questions') }}</th>
-                <th><i class="fa-solid fa-star me-1"></i> Ball (O'tish)</th>
-                <th><i class="fa-solid fa-calendar-days me-1"></i> Boshlanish / Sinf</th>
-                <th><i class="fa-solid fa-users me-1"></i> Ishtirok</th>
+                <th><i class="fa-solid fa-star me-1"></i> {{ __('cabinet.exams.col_points') }}</th>
+                <th><i class="fa-solid fa-calendar-days me-1"></i> {{ __('cabinet.exams.col_start') }}</th>
+                <th><i class="fa-solid fa-users me-1"></i> {{ __('cabinet.exams.col_participants') }}</th>
                 <th class="text-end" style="width: 145px;"><i class="fa-solid fa-sliders me-1"></i> {{ __('public.profile_exams.col_actions') }}</th>
               </tr>
             </thead>
@@ -536,9 +536,9 @@
                         <div class="exam-meta-title">{{ $exam->title }}</div>
                         <div class="exam-meta-subtitle">
                           @if($exam->is_active)
-                            <span class="badge-status-active"><i class="fa-solid fa-circle-check"></i> Faol</span>
+                            <span class="badge-status-active"><i class="fa-solid fa-circle-check"></i> {{ __('cabinet.exams.status_active') }}</span>
                           @else
-                            <span class="badge-status-incomplete"><i class="fa-solid fa-clock"></i> Savollar to'lmagan</span>
+                            <span class="badge-status-incomplete"><i class="fa-solid fa-clock"></i> {{ __('cabinet.exams.status_incomplete') }}</span>
                           @endif
                         </div>
                       </div>
@@ -554,16 +554,16 @@
 
                   {{-- Jami ball & O'tish bali --}}
                   <td>
-                    <strong style="color: #4f46e5; font-size: 0.9rem;">{{ $exam->total_points }} ball</strong>
+                    <strong style="color: #4f46e5; font-size: 0.9rem;">{{ __('cabinet.exams.points_value', ['count' => $exam->total_points]) }}</strong>
                     <div style="font-size: 0.76rem; color: var(--muted-text, #64748b);">
-                      O'tish: {{ $exam->passing_points ?? '—' }}
+                      {{ __('cabinet.exams.passing_inline', ['points' => $exam->passing_points ?? '—']) }}
                     </div>
                   </td>
 
                   {{-- Boshlanish vaqti & Sinf --}}
                   <td>
                     <div style="font-size: 0.82rem; font-weight: 600;">
-                      {{ $exam->availableFromLabel() ?? 'Ixtiyoriy vaqt' }}
+                      {{ $exam->availableFromLabel() ?? __('cabinet.exams.optional_time') }}
                     </div>
                     <div style="margin-top: 2px;">
                       <span class="badge-pill-grade" title="{{ $exam->allowedGradesLabel() }}">
@@ -591,7 +591,7 @@
                       <a href="{{ route('profile.exams.edit', $exam) }}" class="btn-action-icon btn-action-icon--edit" title="{{ __('public.profile_exams.edit_btn') }}">
                         <i class="fa-solid fa-pen-to-square"></i>
                       </a>
-                      <form method="POST" action="{{ route('profile.exams.destroy', $exam) }}" style="display:inline; margin:0;" data-confirm="Imtihon va barcha savollari o'chirilsinmi?" data-confirm-title="Imtihonni o'chirish" data-confirm-variant="danger" data-confirm-ok="O'chirish">
+                      <form method="POST" action="{{ route('profile.exams.destroy', $exam) }}" style="display:inline; margin:0;" data-confirm="{{ __('cabinet.exams.delete_confirm') }}" data-confirm-title="{{ __('cabinet.exams.delete_title') }}" data-confirm-variant="danger" data-confirm-ok="{{ __('cabinet.exams.delete_ok') }}">
                         @csrf
                         @method('DELETE')
                         <button class="btn-action-icon btn-action-icon--delete" type="submit" title="{{ __('public.profile_exams.delete_btn') }}">
@@ -634,9 +634,9 @@
 
                 <div>
                   @if($exam->is_active)
-                    <span class="badge-status-active"><i class="fa-solid fa-circle-check"></i> Faol</span>
+                    <span class="badge-status-active"><i class="fa-solid fa-circle-check"></i> {{ __('cabinet.exams.status_active') }}</span>
                   @else
-                    <span class="badge-status-incomplete"><i class="fa-solid fa-clock"></i> Kutilmoqda</span>
+                    <span class="badge-status-incomplete"><i class="fa-solid fa-clock"></i> {{ __('cabinet.exams.status_waiting') }}</span>
                   @endif
                 </div>
               </div>
@@ -644,33 +644,33 @@
               {{-- Parametrlar gridi --}}
               <div class="exam-card-mobile__grid">
                 <div class="exam-card-mobile__item">
-                  <span class="exam-card-mobile__label">Savollar:</span>
+                  <span class="exam-card-mobile__label">{{ __('cabinet.exams.m_questions') }}</span>
                   <span class="exam-card-mobile__val" style="{{ $isQuestionsComplete ? 'color:#10b981;' : '' }}">
-                    {{ $exam->questionsProgressLabel() }} ta
+                    {{ $exam->questionsProgressLabel() }}{{ __('cabinet.common.ta') }}
                   </span>
                 </div>
 
                 <div class="exam-card-mobile__item">
-                  <span class="exam-card-mobile__label">Jami ball:</span>
+                  <span class="exam-card-mobile__label">{{ __('cabinet.exams.m_total') }}</span>
                   <span class="exam-card-mobile__val" style="color:#4f46e5;">
-                    {{ $exam->total_points }} ball
+                    {{ __('cabinet.exams.points_value', ['count' => $exam->total_points]) }}
                   </span>
                 </div>
 
                 <div class="exam-card-mobile__item">
-                  <span class="exam-card-mobile__label">O'tish bali:</span>
+                  <span class="exam-card-mobile__label">{{ __('cabinet.exams.m_passing') }}</span>
                   <span class="exam-card-mobile__val">{{ $exam->passing_points ?? '—' }}</span>
                 </div>
 
                 <div class="exam-card-mobile__item">
-                  <span class="exam-card-mobile__label">Sinflar:</span>
+                  <span class="exam-card-mobile__label">{{ __('cabinet.exams.m_grades') }}</span>
                   <span class="exam-card-mobile__val">{{ $exam->allowedGradesLabel() }}</span>
                 </div>
 
                 <div class="exam-card-mobile__item" style="grid-column: span 2;">
-                  <span class="exam-card-mobile__label">Boshlanish vaqti / Ishtirok:</span>
+                  <span class="exam-card-mobile__label">{{ __('cabinet.exams.m_start') }}</span>
                   <span class="exam-card-mobile__val" style="font-size:0.82rem;font-weight:500;">
-                    📅 {{ $exam->availableFromLabel() ?? 'Ixtiyoriy vaqt' }} · 👥 {{ $exam->participantLimitLabel() }}
+                    📅 {{ $exam->availableFromLabel() ?? __('cabinet.exams.optional_time') }} · 👥 {{ $exam->participantLimitLabel() }}
                   </span>
                 </div>
               </div>
@@ -678,21 +678,21 @@
               {{-- Footer amallari --}}
               <div class="exam-card-mobile__actions">
                 <div class="d-flex align-items-center gap-2">
-                  <a href="{{ route('profile.exams.results', ['exam_id' => $exam->id]) }}" class="btn-action-icon btn-action-icon--results" title="Natijalar">
+                  <a href="{{ route('profile.exams.results', ['exam_id' => $exam->id]) }}" class="btn-action-icon btn-action-icon--results" title="{{ __('public.profile_exams.results_btn') }}">
                     <i class="fa-solid fa-chart-pie"></i>
                   </a>
-                  <a href="{{ route('profile.exams.questions.index', $exam) }}" class="btn-action-icon btn-action-icon--questions" title="Savollar">
+                  <a href="{{ route('profile.exams.questions.index', $exam) }}" class="btn-action-icon btn-action-icon--questions" title="{{ __('public.profile_exams.questions_btn') }}">
                     <i class="fa-solid fa-list-check"></i>
                   </a>
-                  <a href="{{ route('profile.exams.edit', $exam) }}" class="btn-action-icon btn-action-icon--edit" title="Tahrirlash">
+                  <a href="{{ route('profile.exams.edit', $exam) }}" class="btn-action-icon btn-action-icon--edit" title="{{ __('public.profile_exams.edit_btn') }}">
                     <i class="fa-solid fa-pen-to-square"></i>
                   </a>
                 </div>
 
-                <form method="POST" action="{{ route('profile.exams.destroy', $exam) }}" style="margin:0;" data-confirm="Imtihon va barcha savollari o'chirilsinmi?" data-confirm-title="Imtihonni o'chirish" data-confirm-variant="danger" data-confirm-ok="O'chirish">
+                <form method="POST" action="{{ route('profile.exams.destroy', $exam) }}" style="margin:0;" data-confirm="{{ __('cabinet.exams.delete_confirm') }}" data-confirm-title="{{ __('cabinet.exams.delete_title') }}" data-confirm-variant="danger" data-confirm-ok="{{ __('cabinet.exams.delete_ok') }}">
                   @csrf
                   @method('DELETE')
-                  <button class="btn-action-icon btn-action-icon--delete" type="submit" title="O'chirish">
+                  <button class="btn-action-icon btn-action-icon--delete" type="submit" title="{{ __('public.profile_exams.delete_btn') }}">
                     <i class="fa-solid fa-trash-can"></i>
                   </button>
                 </form>

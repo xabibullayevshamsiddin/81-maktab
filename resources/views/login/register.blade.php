@@ -194,13 +194,13 @@
             @endif
             <div class="register-field-grid">
               <div class="register-field">
-                <label for="reg-first-name">Ism</label>
+                <label for="reg-first-name">{{ __('auth_pages.register.first_name') }}</label>
                 <input
                   type="text"
                   id="reg-first-name"
                   name="first_name"
                   value="{{ old('first_name') }}"
-                  placeholder="Ismingiz"
+                  placeholder="{{ __('auth_pages.register.first_name_placeholder') }}"
                   required
                   autocomplete="given-name"
                 />
@@ -209,13 +209,13 @@
                 @enderror
               </div>
               <div class="register-field">
-                <label for="reg-last-name">Familiya</label>
+                <label for="reg-last-name">{{ __('auth_pages.register.last_name') }}</label>
                 <input
                   type="text"
                   id="reg-last-name"
                   name="last_name"
                   value="{{ old('last_name') }}"
-                  placeholder="Familiyangiz"
+                  placeholder="{{ __('auth_pages.register.last_name_placeholder') }}"
                   required
                   autocomplete="family-name"
                 />
@@ -279,7 +279,7 @@
                                aria-selected="{{ old('grade') === $value ? 'true' : 'false' }}">
                             <span class="reg-cs-option-label">{{ $label }}</span>
                             @if ($isFull)
-                              <span class="reg-cs-full-badge" title="Sinf to'liq (limitga yetgan)">
+                              <span class="reg-cs-full-badge" title="{{ __('site.auth.grade_full') }}">
                                 <i class="fa-solid fa-lock"></i> {{ __('To\'liq') }}
                               </span>
                             @endif
@@ -300,10 +300,10 @@
                 <span class="register-parent-switch"></span>
                 <span class="register-parent-label">
                   <i class="fa-solid fa-user-shield"></i>
-                  Men ota-onaman
+                  {{ __('site.auth.parent_toggle') }}
                 </span>
               </label>
-              <p class="register-field-note">Agar siz ota-ona bo'lsangiz, sinf tanlash shart emas.</p>
+              <p class="register-field-note">{{ __('site.auth.parent_note') }}</p>
             </div>
             <script>
               (function() {

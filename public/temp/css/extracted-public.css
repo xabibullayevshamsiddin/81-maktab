@@ -976,3 +976,34 @@ nav.d-flex .small.text-muted {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
+
+/* Til tugmasi: faqat bayroq ko'rinadi (UZ/EN/RU kod yozuvi olib tashlandi) */
+.login.desktop-header-tools .nav-dropdown--bomba-locale .nav-dropdown-toggle,
+.mobile-header-locale.nav-dropdown--bomba-locale .nav-dropdown-toggle {
+  gap: 8px;
+  padding: 7px 11px;
+  align-items: center;
+}
+
+.login.desktop-header-tools .nav-dropdown--bomba-locale .locale-current .locale-flag,
+.mobile-header-locale.nav-dropdown--bomba-locale .locale-current .locale-flag {
+  opacity: 1;
+  display: inline-flex;
+  align-items: center;
+}
+
+.login.desktop-header-tools .nav-dropdown--bomba-locale .locale-current .locale-flag img,
+.mobile-header-locale.nav-dropdown--bomba-locale .locale-current .locale-flag img {
+  width: 24px;
+  height: 18px;
+  flex: 0 0 auto;
+  min-width: 24px;
+  border-radius: 3px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.login.desktop-header-tools .nav-dropdown--bomba-locale summary:hover .locale-flag img,
+.mobile-header-locale.nav-dropdown--bomba-locale summary:hover .locale-flag img {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.38);
+}

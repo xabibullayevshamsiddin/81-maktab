@@ -2151,23 +2151,7 @@
   }
 
   function initProMaxAnimations() {
-    // 1. Scroll progress bar
-    let scrollBar = document.getElementById('scroll-bar');
-    if (!scrollBar) {
-      scrollBar = document.createElement('div');
-      scrollBar.id = 'scroll-bar';
-      scrollBar.className = 'scroll-progress-bar';
-      document.body.appendChild(scrollBar);
-    }
-
-    window.addEventListener('scroll', () => {
-      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
-      scrollBar.style.width = scrolled + '%';
-    }, { passive: true });
-
-    // 2. CounterUp Animation
+    // CounterUp Animation
     const numElements = document.querySelectorAll('[data-count]');
     if (numElements.length > 0) {
       const observer = new IntersectionObserver((entries) => {
@@ -4255,7 +4239,7 @@ function refreshChatAvailability() {
   /** Advanced Parallax Scroll Engine for .news-hero & .profile-hero */
   function initHeroParallax() {
     const heroSections = document.querySelectorAll('.news-hero, .profile-hero');
-    if (!heroSections.length) return;
+    if (!heroSections.length || window.matchMedia('(prefers-reduced-motion: reduce), (hover: none)').matches) return;
 
     let ticking = false;
 

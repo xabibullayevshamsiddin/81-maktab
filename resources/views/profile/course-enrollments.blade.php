@@ -1,4 +1,4 @@
-<x-layouts.main title="81-IDUM | Kursga yozilish arizalari">
+<x-layouts.main title="{{ __('site.misc.course_enrollments_title') }}">
 @push('page_styles')
 <style>
 /* ====================================================================
@@ -507,9 +507,9 @@
   <section class="news-hero profile-hero">
     <div class="container">
       <div class="news-hero-content prime-reveal">
-        <span class="badge"><i class="fa-solid fa-graduation-cap me-1"></i> Ustoz Paneli</span>
-        <h1><strong>Kursga yozilish arizalari</strong></h1>
-        <p>O'z kursingizga yozilgan o'quvchilarni ko'ring, telefon va sinf bo'yicha bog'laning, tasdiqlang yoki rad eting.</p>
+        <span class="badge"><i class="fa-solid fa-graduation-cap me-1"></i> {{ __('cabinet.enrollments.badge') }}</span>
+        <h1><strong>{{ __('cabinet.enrollments.title') }}</strong></h1>
+        <p>{{ __('cabinet.enrollments.intro') }}</p>
       </div>
     </div>
   </section>
@@ -520,16 +520,16 @@
       {{-- Top Actions & Stats Bar --}}
       <div class="enrollments-hero-bar">
         <a href="{{ route('profile.show') }}" class="enrollments-back-btn">
-          <i class="fa-solid fa-arrow-left"></i> Profilga qaytish
+          <i class="fa-solid fa-arrow-left"></i> {{ __('cabinet.enrollments.back') }}
         </a>
 
         <div class="enrollments-stats-pills">
           <span class="enrollment-stat-pill enrollment-stat-pill--total">
-            <i class="fa-solid fa-list-check"></i> Jami arizalar: {{ $enrollments->total() }} ta
+            <i class="fa-solid fa-list-check"></i> {{ __('cabinet.enrollments.total', ['count' => $enrollments->total()]) }}
           </span>
           @if(($pendingCount ?? 0) > 0)
             <span class="enrollment-stat-pill enrollment-stat-pill--pending">
-              <i class="fa-solid fa-hourglass-half"></i> Kutilmoqda: {{ $pendingCount }} ta
+              <i class="fa-solid fa-hourglass-half"></i> {{ __('cabinet.enrollments.pending_count', ['count' => $pendingCount]) }}
             </span>
           @endif
         </div>
@@ -551,20 +551,20 @@
           <table class="enrollments-modern-table">
             <thead>
               <tr>
-                <th><i class="fa-solid fa-book-open me-1"></i> Kurs</th>
-                <th><i class="fa-solid fa-user me-1"></i> O'quvchi</th>
-                <th><i class="fa-solid fa-phone me-1"></i> Aloqa tel.</th>
-                <th><i class="fa-solid fa-school me-1"></i> Sinf</th>
-                <th><i class="fa-solid fa-chart-simple me-1"></i> Fan darajasi</th>
-                <th><i class="fa-solid fa-shield-halved me-1"></i> Holat</th>
-                <th><i class="fa-solid fa-sliders me-1"></i> Amallar</th>
-                <th class="text-end"><i class="fa-solid fa-trash-can me-1"></i> Olib tashlash</th>
+                <th><i class="fa-solid fa-book-open me-1"></i> {{ __('cabinet.enrollments.col_course') }}</th>
+                <th><i class="fa-solid fa-user me-1"></i> {{ __('cabinet.enrollments.col_student') }}</th>
+                <th><i class="fa-solid fa-phone me-1"></i> {{ __('cabinet.enrollments.col_phone') }}</th>
+                <th><i class="fa-solid fa-school me-1"></i> {{ __('cabinet.enrollments.col_grade') }}</th>
+                <th><i class="fa-solid fa-chart-simple me-1"></i> {{ __('cabinet.enrollments.col_level') }}</th>
+                <th><i class="fa-solid fa-shield-halved me-1"></i> {{ __('cabinet.enrollments.col_status') }}</th>
+                <th><i class="fa-solid fa-sliders me-1"></i> {{ __('cabinet.enrollments.col_actions') }}</th>
+                <th class="text-end"><i class="fa-solid fa-trash-can me-1"></i> {{ __('cabinet.enrollments.col_remove') }}</th>
               </tr>
             </thead>
             <tbody>
               @forelse($enrollments as $row)
                 @php
-                  $userName = $row->user?->name ?: 'Noma\'lum o\'quvchi';
+                  $userName = $row->user?->name ?: __('cabinet.enrollments.unknown_user');
                   $userInitial = mb_substr($userName, 0, 1);
                 @endphp
                 <tr>
@@ -572,7 +572,7 @@
                   <td>
                     <span class="course-title-pill">
                       <i class="fa-solid fa-graduation-cap"></i>
-                      {{ $row->course?->title ?: 'Noma\'lum kurs' }}
+                      {{ $row->course?->title ?: __('cabinet.enrollments.unknown_course') }}
                     </span>
                   </td>
 
@@ -627,15 +627,15 @@
                   <td>
                     @if($row->isPending())
                       <span class="status-badge status-badge--pending">
-                        <i class="fa-solid fa-hourglass-start"></i> Kutilmoqda
+                        <i class="fa-solid fa-hourglass-start"></i> {{ __('cabinet.enrollments.status_pending') }}
                       </span>
                     @elseif($row->isApproved())
                       <span class="status-badge status-badge--approved">
-                        <i class="fa-solid fa-circle-check"></i> Tasdiqlangan
+                        <i class="fa-solid fa-circle-check"></i> {{ __('cabinet.enrollments.status_approved') }}
                       </span>
                     @else
                       <span class="status-badge status-badge--rejected">
-                        <i class="fa-solid fa-circle-xmark"></i> Rad etilgan
+                        <i class="fa-solid fa-circle-xmark"></i> {{ __('cabinet.enrollments.status_rejected') }}
                       </span>
                     @endif
                   </td>
@@ -646,28 +646,28 @@
                       <div class="action-btn-group">
                         <form action="{{ route('teacher.enrollments.approve', $row) }}" method="POST" style="margin:0;">
                           @csrf
-                          <button type="submit" class="btn-approve-modern" title="Tasdiqlash">
-                            <i class="fa-solid fa-check"></i> Tasdiqlash
+                          <button type="submit" class="btn-approve-modern" title="{{ __('cabinet.enrollments.approve') }}">
+                            <i class="fa-solid fa-check"></i> {{ __('cabinet.enrollments.approve') }}
                           </button>
                         </form>
-                        <form action="{{ route('teacher.enrollments.reject', $row) }}" method="POST" style="margin:0;" data-confirm="Ushbu arizani rad etishni xohlaysizmi?" data-confirm-title="Arizani rad etish" data-confirm-variant="primary" data-confirm-ok="Rad etish">
+                        <form action="{{ route('teacher.enrollments.reject', $row) }}" method="POST" style="margin:0;" data-confirm="{{ __('cabinet.enrollments.reject_confirm') }}" data-confirm-title="{{ __('cabinet.enrollments.reject_title') }}" data-confirm-variant="primary" data-confirm-ok="{{ __('cabinet.enrollments.reject_ok') }}">
                           @csrf
-                          <button type="submit" class="btn-reject-modern" title="Rad etish">
-                            <i class="fa-solid fa-xmark"></i> Rad etish
+                          <button type="submit" class="btn-reject-modern" title="{{ __('cabinet.enrollments.reject') }}">
+                            <i class="fa-solid fa-xmark"></i> {{ __('cabinet.enrollments.reject') }}
                           </button>
                         </form>
                       </div>
                     @else
-                      <span class="text-muted small">Ko'rib chiqilgan</span>
+                      <span class="text-muted small">{{ __('cabinet.enrollments.reviewed') }}</span>
                     @endif
                   </td>
 
                   {{-- Olib tashlash --}}
                   <td class="text-end">
-                    <form action="{{ route('teacher.enrollments.destroy', $row) }}" method="POST" style="display:inline-block; margin:0;" data-confirm="Yozilish arizasini butunlay olib tashlamoqchimisiz?" data-confirm-title="Arizani o'chirish" data-confirm-variant="danger" data-confirm-ok="Olib tashlash">
+                    <form action="{{ route('teacher.enrollments.destroy', $row) }}" method="POST" style="display:inline-block; margin:0;" data-confirm="{{ __('cabinet.enrollments.delete_confirm') }}" data-confirm-title="{{ __('cabinet.enrollments.delete_title') }}" data-confirm-variant="danger" data-confirm-ok="{{ __('cabinet.enrollments.delete_ok') }}">
                       @csrf
                       @method('DELETE')
-                      <button type="submit" class="btn-delete-icon" title="Olib tashlash">
+                      <button type="submit" class="btn-delete-icon" title="{{ __('cabinet.enrollments.delete_ok') }}">
                         <i class="fa-solid fa-trash-can"></i>
                       </button>
                     </form>
@@ -677,7 +677,7 @@
                 <tr>
                   <td colspan="8" style="padding: 40px 20px; text-align: center; color: var(--muted-text, #64748b);">
                     <i class="fa-solid fa-inbox mb-2" style="font-size: 2.5rem; opacity: 0.4; display: block;"></i>
-                    <span style="font-weight: 600; font-size: 1rem;">Hozircha kurslaringizga yozilish arizalari yo'q.</span>
+                    <span style="font-weight: 600; font-size: 1rem;">{{ __('cabinet.enrollments.empty') }}</span>
                   </td>
                 </tr>
               @endforelse
@@ -689,7 +689,7 @@
         <div class="enrollments-mobile-list">
           @forelse($enrollments as $row)
             @php
-              $userName = $row->user?->name ?: 'Noma\'lum o\'quvchi';
+              $userName = $row->user?->name ?: __('cabinet.enrollments.unknown_user');
               $userInitial = mb_substr($userName, 0, 1);
             @endphp
             <div class="enrollment-card-mobile">
@@ -697,20 +697,20 @@
               <div class="enrollment-card-mobile__header">
                 <span class="course-title-pill">
                   <i class="fa-solid fa-graduation-cap"></i>
-                  {{ $row->course?->title ?: 'Kurs' }}
+                  {{ $row->course?->title ?: __('cabinet.enrollments.course_fallback') }}
                 </span>
 
                 @if($row->isPending())
                   <span class="status-badge status-badge--pending">
-                    <i class="fa-solid fa-hourglass-start"></i> Kutilmoqda
+                    <i class="fa-solid fa-hourglass-start"></i> {{ __('cabinet.enrollments.status_pending') }}
                   </span>
                 @elseif($row->isApproved())
                   <span class="status-badge status-badge--approved">
-                    <i class="fa-solid fa-circle-check"></i> Tasdiqlangan
+                    <i class="fa-solid fa-circle-check"></i> {{ __('cabinet.enrollments.status_approved') }}
                   </span>
                 @else
                   <span class="status-badge status-badge--rejected">
-                    <i class="fa-solid fa-circle-xmark"></i> Rad etilgan
+                    <i class="fa-solid fa-circle-xmark"></i> {{ __('cabinet.enrollments.status_rejected') }}
                   </span>
                 @endif
               </div>
@@ -733,7 +733,7 @@
               {{-- Parametrlar katagi --}}
               <div class="enrollment-card-mobile__grid">
                 <div class="enrollment-card-mobile__item">
-                  <span class="enrollment-card-mobile__label">Aloqa tel:</span>
+                  <span class="enrollment-card-mobile__label">{{ __('cabinet.enrollments.m_phone') }}</span>
                   <span class="enrollment-card-mobile__val">
                     @if($row->contact_phone)
                       <a href="tel:{{ preg_replace('/[^\d+]/', '', $row->contact_phone) }}" class="contact-phone-link">
@@ -746,7 +746,7 @@
                 </div>
 
                 <div class="enrollment-card-mobile__item">
-                  <span class="enrollment-card-mobile__label">Sinf:</span>
+                  <span class="enrollment-card-mobile__label">{{ __('cabinet.enrollments.m_grade') }}</span>
                   <span class="enrollment-card-mobile__val">
                     @if($row->grade)
                       <span class="grade-pill">{{ $row->grade }}</span>
@@ -757,12 +757,12 @@
                 </div>
 
                 <div class="enrollment-card-mobile__item">
-                  <span class="enrollment-card-mobile__label">Fan darajasi:</span>
+                  <span class="enrollment-card-mobile__label">{{ __('cabinet.enrollments.m_level') }}</span>
                   <span class="enrollment-card-mobile__val">{{ $row->subject_level ?: '—' }}</span>
                 </div>
 
                 <div class="enrollment-card-mobile__item">
-                  <span class="enrollment-card-mobile__label">Ariza vaqti:</span>
+                  <span class="enrollment-card-mobile__label">{{ __('cabinet.enrollments.m_time') }}</span>
                   <span class="enrollment-card-mobile__val" style="font-size: 0.8rem; font-weight: 500;">
                     {{ $row->created_at?->format('d.m.Y H:i') ?: '—' }}
                   </span>
@@ -772,7 +772,7 @@
               {{-- Izoh --}}
               @if($row->note)
                 <div class="enrollment-card-mobile__note">
-                  <strong>Izoh:</strong> {{ $row->note }}
+                  <strong>{{ __('cabinet.enrollments.note') }}</strong> {{ $row->note }}
                 </div>
               @endif
 
@@ -784,25 +784,25 @@
                       <form action="{{ route('teacher.enrollments.approve', $row) }}" method="POST" style="margin:0;">
                         @csrf
                         <button type="submit" class="btn-approve-modern">
-                          <i class="fa-solid fa-check"></i> Tasdiqlash
+                          <i class="fa-solid fa-check"></i> {{ __('cabinet.enrollments.approve') }}
                         </button>
                       </form>
-                      <form action="{{ route('teacher.enrollments.reject', $row) }}" method="POST" style="margin:0;" data-confirm="Ushbu arizani rad etishni xohlaysizmi?" data-confirm-title="Arizani rad etish" data-confirm-variant="primary" data-confirm-ok="Rad etish">
+                      <form action="{{ route('teacher.enrollments.reject', $row) }}" method="POST" style="margin:0;" data-confirm="{{ __('cabinet.enrollments.reject_confirm') }}" data-confirm-title="{{ __('cabinet.enrollments.reject_title') }}" data-confirm-variant="primary" data-confirm-ok="{{ __('cabinet.enrollments.reject_ok') }}">
                         @csrf
                         <button type="submit" class="btn-reject-modern">
-                          <i class="fa-solid fa-xmark"></i> Rad etish
+                          <i class="fa-solid fa-xmark"></i> {{ __('cabinet.enrollments.reject') }}
                         </button>
                       </form>
                     </div>
                   @else
-                    <span class="text-muted small">Ko'rib chiqilgan</span>
+                    <span class="text-muted small">{{ __('cabinet.enrollments.reviewed') }}</span>
                   @endif
                 </div>
 
-                <form action="{{ route('teacher.enrollments.destroy', $row) }}" method="POST" style="margin:0;" data-confirm="Yozilish arizasini butunlay olib tashlamoqchimisiz?" data-confirm-title="Arizani o'chirish" data-confirm-variant="danger" data-confirm-ok="Olib tashlash">
+                <form action="{{ route('teacher.enrollments.destroy', $row) }}" method="POST" style="margin:0;" data-confirm="{{ __('cabinet.enrollments.delete_confirm') }}" data-confirm-title="{{ __('cabinet.enrollments.delete_title') }}" data-confirm-variant="danger" data-confirm-ok="{{ __('cabinet.enrollments.delete_ok') }}">
                   @csrf
                   @method('DELETE')
-                  <button type="submit" class="btn-delete-icon" title="Olib tashlash">
+                  <button type="submit" class="btn-delete-icon" title="{{ __('cabinet.enrollments.delete_ok') }}">
                     <i class="fa-solid fa-trash-can"></i>
                   </button>
                 </form>
@@ -811,7 +811,7 @@
           @empty
             <div style="padding: 30px 16px; text-align: center; color: var(--muted-text, #64748b);">
               <i class="fa-solid fa-inbox mb-2" style="font-size: 2.2rem; opacity: 0.4; display: block;"></i>
-              <span style="font-weight: 600;">Hozircha kurslaringizga yozilish arizalari yo'q.</span>
+              <span style="font-weight: 600;">{{ __('cabinet.enrollments.empty') }}</span>
             </div>
           @endforelse
         </div>

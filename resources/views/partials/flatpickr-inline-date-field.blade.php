@@ -54,7 +54,7 @@
 
 @if($optional)
   <div class="fp-inline-date-toolbar">
-    <button type="button" class="fp-inline-clear-btn js-fp-inline-clear" data-fp-for="{{ $fieldId }}">Tozalash</button>
+    <button type="button" class="fp-inline-clear-btn js-fp-inline-clear" data-fp-for="{{ $fieldId }}">{{ __('site.misc.clear') }}</button>
   </div>
 @endif
 

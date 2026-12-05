@@ -19,9 +19,9 @@
         @if($exam->hasParticipantLimit())
           <p class="exam-hero-lead exam-hero-hint" style="font-size:0.9rem;margin-top:6px;{{ $exam->isParticipantLimitReached() ? 'color:#dc2626;' : '' }}">
             <i class="fa-solid fa-user-group"></i>
-            Ishtirokchilar: {{ $exam->participantLimitLabel() }}
+            {{ __('cabinet.start.participants') }} {{ $exam->participantLimitLabel() }}
             @if($exam->remainingSlots() !== null && $exam->remainingSlots() > 0 && ! $exam->isParticipantLimitReached())
-              <span style="opacity:0.7;">(qolgan: {{ $exam->remainingSlots() }} ta o'rin)</span>
+              <span style="opacity:0.7;">{{ __('cabinet.start.remaining', ['count' => $exam->remainingSlots()]) }}</span>
             @endif
           </p>
         @endif

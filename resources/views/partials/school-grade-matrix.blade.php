@@ -7,27 +7,27 @@
   <div class="grade-matrix-toolbar">
     <p class="grade-matrix-hint">
       <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-      <span><strong>Qator</strong> — shu sinfning barcha guruhlari; <strong>Ustun</strong> — shu harf (guruh) bo‘yicha barcha sinflar.</span>
+      <span>{!! __('cabinet.matrix.hint') !!}</span>
     </p>
     <div class="grade-matrix-actions">
       <button type="button" class="grade-matrix-btn grade-matrix-btn--primary" data-grade-action="all">
-        Barchasini tanlash
+        {{ __('cabinet.matrix.select_all') }}
       </button>
       <button type="button" class="grade-matrix-btn" data-grade-action="none">
-        Tozalash
+        {{ __('cabinet.matrix.clear') }}
       </button>
     </div>
   </div>
   <div class="grade-matrix-scroll">
-    <table class="grade-matrix" role="grid" aria-label="Ruxsat etilgan sinflar">
+    <table class="grade-matrix" role="grid" aria-label="{{ __('cabinet.matrix.aria') }}">
       <thead>
         <tr>
           <th class="grade-matrix-corner" scope="col">
-            <span class="grade-matrix-corner-inner">Sinf</span>
+            <span class="grade-matrix-corner-inner">{{ __('cabinet.matrix.grade') }}</span>
           </th>
           @foreach ($sections as $colIndex => $sec)
             <th scope="col">
-              <button type="button" class="grade-matrix-col-head" data-grade-col-toggle="{{ (int) $colIndex }}" title="{{ $sec }} harfi bo‘yicha barcha sinflar">
+              <button type="button" class="grade-matrix-col-head" data-grade-col-toggle="{{ (int) $colIndex }}" title="{{ __('cabinet.matrix.col_title', ['letter' => $sec]) }}">
                 {{ $sec }}
               </button>
             </th>
@@ -39,7 +39,7 @@
         @foreach (range(1, 11) as $g)
           <tr>
             <th scope="row">
-              <button type="button" class="grade-matrix-row-head" data-grade-row-toggle title="{{ $g }}-sinf — barcha guruhlar">
+              <button type="button" class="grade-matrix-row-head" data-grade-row-toggle title="{{ __('site.misc.grade_row_title', ['grade' => $g]) }}">
                 {{ $g }}
               </button>
             </th>

@@ -168,16 +168,16 @@
               
               <div class="contact-file-upload" style="margin-bottom: 20px;">
                 <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:8px; color:var(--text);">
-                  Rasm biriktirish (ixtiyoriy)
+                  {{ __('public.contact.image_label') }}
                 </label>
                 <div class="custom-file-upload-wrapper" style="position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:1.25rem 1rem; border:2px dashed var(--border); border-radius:12px; background:rgba(0,0,0,0.15); cursor:pointer; text-align:center; transition: border-color 0.2s, background-color 0.2s;">
                   <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.8rem; color:var(--primary); margin-bottom:8px;"></i>
-                  <span class="file-upload-text" style="font-size:0.82rem; font-weight:600; color:var(--text);">Rasm tanlash uchun bosing</span>
+                  <span class="file-upload-text" style="font-size:0.82rem; font-weight:600; color:var(--text);">{{ __('public.contact.image_choose') }}</span>
                   <span class="file-upload-hint" style="font-size:0.7rem; color:var(--muted); margin-top:4px;">
                     @if(auth()->check() && auth()->user()->isDonor())
-                      Siz <strong>{{ auth()->user()->donorRankLabel() }}</strong> bo'lganingiz uchun maksimal: <strong>{{ $maxMb }} MB</strong> rasm yuklay olasiz.
+                      {{ __('public.contact.image_hint_donor', ['rank' => auth()->user()->donorRankLabel(), 'max' => $maxMb]) }}
                     @else
-                      Maksimal ruxsat etilgan hajm: <strong>2 MB</strong>. Ko'proq yuklash uchun Donat qiling!
+                      {{ __('public.contact.image_hint_limit', ['max' => 2]) }} {{ __('public.contact.image_donate_cta') }}
                     @endif
                   </span>
                   <input type="file" id="contact-image" name="image" accept="image/*" style="position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer;" onchange="updateFileName(this)">

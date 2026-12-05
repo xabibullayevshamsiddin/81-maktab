@@ -2,70 +2,70 @@
 @php
   $presets = [
     'comment' => [
-      'button' => 'Izoh qoidalari',
+      'button' => __('public.comments.rules_button'),
       'button_icon' => 'fa-solid fa-list-check',
-      'kicker' => 'Madaniyatli muhit',
-      'title' => 'Izoh yozish qoidalari',
-      'description' => "Fikringiz foydali, hurmatli va tushunarli bo'lsa, moderator tasdiqlashi ancha tezlashadi.",
+      'kicker' => __('public.comments.rules_kicker'),
+      'title' => __('public.comments.rules_title'),
+      'description' => __('public.comments.rules_description'),
       'items' => [
         [
           'icon' => 'fa-solid fa-handshake-angle',
-          'title' => 'Hurmat bilan yozing',
-          'body' => "Boshqa foydalanuvchilar, ustozlar va adminlarga nisbatan hurmatli ohangni saqlang. Qo'pol yoki kamsituvchi gaplar qabul qilinmaydi.",
+          'title' => __('public.comments.rule_1_title'),
+          'body' => __('public.comments.rule_1_body'),
         ],
         [
           'icon' => 'fa-solid fa-lightbulb',
-          'title' => 'Mazmunli fikr qoldiring',
-          'body' => "Faqat bir so'zli yoki mavzuga aloqasiz izohlar o'rniga, aniq savol, taklif yoki foydali fikr yozing.",
+          'title' => __('public.comments.rule_2_title'),
+          'body' => __('public.comments.rule_2_body'),
         ],
         [
           'icon' => 'fa-solid fa-ban',
-          'title' => 'Spam va reklama taqiqlanadi',
-          'body' => "Bir xil izohni takrorlash, reklama linklari, kanal yoki xizmat targ'iboti joylash ruxsat etilmaydi.",
+          'title' => __('public.comments.rule_3_title'),
+          'body' => __('public.comments.rule_3_body'),
         ],
         [
           'icon' => 'fa-solid fa-user-shield',
-          'title' => "Shaxsiy ma'lumotni oshkor qilmang",
-          'body' => "Telefon raqam, parol, karta ma'lumoti yoki boshqa nozik ma'lumotlarni izoh ichida yozmang.",
+          'title' => __('public.comments.rule_4_title'),
+          'body' => __('public.comments.rule_4_body'),
         ],
         [
           'icon' => 'fa-solid fa-scale-balanced',
-          'title' => 'Moderator qarori amal qiladi',
-          'body' => "Qoidalarga zid izohlar o'chirib tashlanadi yoki tasdiqlanmaydi. Zarur holatda foydalanuvchi cheklanishi mumkin.",
+          'title' => __('public.comments.rule_5_title'),
+          'body' => __('public.comments.rule_5_body'),
         ],
       ],
     ],
     'contact' => [
-      'button' => 'Aloqa qoidalari',
+      'button' => __('public.comments.contact_rules_button'),
       'button_icon' => 'fa-solid fa-envelope-open-text',
-      'kicker' => 'Toza murojaat',
-      'title' => 'Xabar yuborish qoidalari',
-      'description' => "Murojaatingiz aniq va tartibli bo'lsa, javob berish jarayoni ancha qulay bo'ladi.",
+      'kicker' => __('public.comments.contact_rules_kicker'),
+      'title' => __('public.comments.contact_rules_title'),
+      'description' => __('public.comments.contact_rules_description'),
       'items' => [
         [
           'icon' => 'fa-solid fa-id-card',
-          'title' => "Ma'lumotlarni to'g'ri kiriting",
-          'body' => "Ism, email va telefon maydonlarini haqiqiy ma'lumotlar bilan to'ldiring, aks holda siz bilan bog'lana olmaymiz.",
+          'title' => __('public.comments.contact_rule_1_title'),
+          'body' => __('public.comments.contact_rule_1_body'),
         ],
         [
           'icon' => 'fa-solid fa-pen-ruler',
-          'title' => 'Murojaatni aniq yozing',
-          'body' => 'Muammoni yoki savolni qisqa, ravshan va bitta mavzu doirasida yozing. Noaniq matnlar javobni sekinlashtiradi.',
+          'title' => __('public.comments.contact_rule_2_title'),
+          'body' => __('public.comments.contact_rule_2_body'),
         ],
         [
           'icon' => 'fa-solid fa-clock-rotate-left',
-          'title' => 'Bir xabarni qayta yubormang',
-          'body' => 'Bir xil mazmundagi murojaatni ketma-ket yuborish tizimni ortiqcha band qiladi. Javobni kuting.',
+          'title' => __('public.comments.contact_rule_3_title'),
+          'body' => __('public.comments.contact_rule_3_body'),
         ],
         [
           'icon' => 'fa-solid fa-comments',
-          'title' => 'Hurmatli uslubni saqlang',
-          'body' => "Tahdid, haqorat yoki bosim ohangidagi xabarlar ko'rib chiqilmaydi. Rasmiy va odobli yozuv afzal.",
+          'title' => __('public.comments.contact_rule_4_title'),
+          'body' => __('public.comments.contact_rule_4_body'),
         ],
         [
           'icon' => 'fa-solid fa-triangle-exclamation',
-          'title' => 'Favqulodda holat emas',
-          'body' => "Bu forma tez yordam yoki zudlik bilan javob beriladigan kanal emas. Juda shoshilinch holatda telefon orqali bog'laning.",
+          'title' => __('public.comments.contact_rule_5_title'),
+          'body' => __('public.comments.contact_rule_5_body'),
         ],
       ],
     ],
@@ -100,7 +100,7 @@
               {{ $config['description'] }}
             </p>
           </div>
-          <button type="button" class="site-rules-close" aria-label="Yopish">
+          <button type="button" class="site-rules-close" aria-label="{{ __('public.layout.close') }}">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -130,7 +130,7 @@
           @endforeach
         </div>
         <div class="site-rules-dialog-foot">
-          <button type="button" class="btn btn-sm site-rules-close site-rules-close-btn">Tushunarli</button>
+          <button type="button" class="btn btn-sm site-rules-close site-rules-close-btn">{{ __('public.comments.rules_ok') }}</button>
         </div>
       </div>
     </div>

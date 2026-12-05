@@ -15,7 +15,7 @@
       <div class="teacher-photo-wrap">
         <img
           src="{{ $rt->image ? app_storage_asset($rt->image) : app_public_asset('temp/img/teacher-default.webp') }}"
-          alt="{{ $rt->full_name }} profil rasmi"
+          alt="{{ __('public.common.avatar_alt', ['name' => $rt->full_name]) }}"
           class="teacher-photo"
           width="1200"
           height="900"

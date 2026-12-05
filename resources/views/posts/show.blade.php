@@ -230,12 +230,12 @@
 
         @if($canEdit)
           <div class="post-admin-actions">
-            <a href="{{ route('posts.edit', $post->id) }}" class="btn btn-sm post-admin-btn post-admin-btn-edit">Tahrirlash</a>
-            <form action="{{ route('posts.destroy', $post->id) }}" method="POST" data-confirm="Postni o'chirmoqchimisiz?" data-confirm-title="Postni o'chirish" data-confirm-variant="danger" data-confirm-ok="O'chirish">
+            <a href="{{ route('posts.edit', $post->id) }}" class="btn btn-sm post-admin-btn post-admin-btn-edit">{{ __('site.misc.edit') }}</a>
+            <form action="{{ route('posts.destroy', $post->id) }}" method="POST" data-confirm="{{ __('site.misc.delete_post_confirm') }}" data-confirm-title="{{ __('site.misc.delete_post_title') }}" data-confirm-variant="danger" data-confirm-ok="{{ __('site.misc.delete') }}">
               @csrf
               @method('DELETE')
               <input type="hidden" name="return_to" value="public">
-              <button type="submit" class="btn btn-sm post-admin-btn post-admin-btn-delete">O'chirish</button>
+              <button type="submit" class="btn btn-sm post-admin-btn post-admin-btn-delete">{{ __('site.misc.delete') }}</button>
             </form>
           </div>
         @endif
@@ -276,7 +276,7 @@
             </form>
           @else
             <p class="comment-hint" style="margin-bottom: 10px;">
-              <i class="fa-solid fa-lock"></i> Izoh yozish uchun avval tizimga kiring.
+              <i class="fa-solid fa-lock"></i> {{ __('public.comments.login_required') }}
             </p>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <a href="{{ route('login') }}" class="btn btn-outline">{{ __('public.common.login') }}</a>

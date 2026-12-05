@@ -25,12 +25,12 @@
 @endphp
 
 <div class="exam-field exam-field--date exam-field--schedule-calendar {{ $wrapperClass ?? '' }}">
-  <label for="exam-available-from">{{ $label ?? 'Sana va vaqt' }}</label>
+  <label for="exam-available-from">{{ $label ?? __('cabinet.schedule.label') }}</label>
   <p class="exam-form-hint exam-form-hint--schedule-calendar">
     @isset($hintTop)
       {!! $hintTop !!}
     @else
-      Kalendar va pastdagi <strong>soat · daqiqa</strong> bilan tanlang. Vaqt <strong>O‘zbekiston (Toshkent)</strong> bo‘yicha saqlanadi (<code class="exam-tz-code">Asia/Tashkent</code>).
+      {{ __('cabinet.schedule.hint_before') }} <strong>{{ __('cabinet.schedule.hint_clock') }}</strong> {{ __('cabinet.schedule.hint_middle') }} <strong>{{ __('cabinet.schedule.hint_zone') }}</strong> {{ __('cabinet.schedule.hint_after') }}<code class="exam-tz-code">Asia/Tashkent</code>).
     @endisset
   </p>
   <div
@@ -41,7 +41,7 @@
   >
     <div class="exam-calendar-actions">
       <button type="button" class="btn btn-sm btn-outline exam-clear-date" id="exam-clear-available-from">
-        Sanani va vaqtni olib tashlash
+        {{ __('cabinet.schedule.clear') }}
       </button>
     </div>
     <input
@@ -51,11 +51,11 @@
       value="{{ $availableFromValue }}"
       autocomplete="off"
       readonly
-      placeholder="Sana va vaqtni tanlang"
+      placeholder="{{ __('cabinet.schedule.placeholder') }}"
     >
   </div>
   <p class="exam-form-hint exam-form-hint--compact">
-    <strong>Ixtiyoriy.</strong> «Olib tashlash» yoki boshlang‘ichda tanlanmasa — imtihon faol bo‘lishi bilan darhol boshlash mumkin.
+    <strong>{{ __('cabinet.schedule.optional') }}</strong> {{ __('cabinet.schedule.optional_hint') }}
   </p>
   @error('available_from')
     <p class="exam-form-error">{{ $message }}</p>
