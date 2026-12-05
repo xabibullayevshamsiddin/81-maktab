@@ -194,16 +194,6 @@
     </script>
   </section>
 
-    <div class="site-section-nav-wrap">
-      <div class="container">
-        <nav class="site-section-nav" data-section-nav aria-label="{{ __('public.home.section_nav_aria') }}">
-          <a href="#about" class="site-section-nav-link is-active">{{ __('public.home.section_nav_about') }}</a>
-          <a href="#news" class="site-section-nav-link">{{ __('public.home.section_nav_news') }}</a>
-          <a href="#teachers" class="site-section-nav-link">{{ __('public.home.section_nav_teachers') }}</a>
-        </nav>
-      </div>
-    </div>
-	
 	  <main>
     <section class="container prime-reveal glass-section home-about-section" id="about">
       <div class="section-head">
