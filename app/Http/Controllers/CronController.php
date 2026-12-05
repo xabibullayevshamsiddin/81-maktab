@@ -46,6 +46,30 @@ class CronController extends Controller
         ], $status);
     }
 
+    /** Katta kanal videolarini yuklash (qo'lda yoki tashqi cron). Javob darhol qaytadi, ish javobdan keyin bajariladi. */
+    public function largeVideos(string $secret, \App\Services\TelegramChannel\LargeVideoDownloader $downloader): JsonResponse
+    {
+        if (! $this->isValidSecret($secret)) {
+            return response()->json(['ok' => false, 'error' => 'Forbidden'], 403);
+        }
+
+        app()->terminating(static function (): void {
+            ignore_user_abort(true);
+            if ((int) ini_get('max_execution_time') !== 0) {
+                @set_time_limit(900);
+            }
+            Artisan::call('telegram:fetch-large-videos');
+            Log::info('telegram_channel.large_videos_run', ['output' => trim(Artisan::output())]);
+        });
+
+        return response()->json([
+            'ok' => true,
+            'configured' => $downloader->configured(),
+            'proc_open' => function_exists('proc_open'),
+            'set_time_limit' => function_exists('set_time_limit'),
+        ]);
+    }
+
     public function tick(Request $request, string $secret): JsonResponse
     {
         if (! $this->isValidSecret($secret)) {
@@ -88,7 +112,9 @@ class CronController extends Controller
 
         // 3. Yangi o'quv yili (1-sentabr): o'quvchilarni keyingi sinfga o'tkazish, 11-sinflar ota-ona rejimiga.
         try {
-            @set_time_limit(300);
+            if ((int) ini_get('max_execution_time') !== 0) {
+                @set_time_limit(300);
+            }
             $promotion = app(SchoolClassLifecycleService::class)->runAutomaticPromotionIfDue($now);
             if ($promotion !== null) {
                 $ran[] = 'grades:promote';

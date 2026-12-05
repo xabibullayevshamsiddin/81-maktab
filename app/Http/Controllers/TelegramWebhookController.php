@@ -57,9 +57,11 @@ class TelegramWebhookController extends Controller
             $importer = app(ChannelImporter::class);
             app()->terminating(static function () use ($importer, $update): void {
                 if ((int) ini_get('max_execution_time') !== 0) { // cheksiz (CLI/test) bo'lsa — cheklamaymiz
-                    @set_time_limit(300);
+                    @set_time_limit(900); // 20 MB+ videoni MTProto orqali yuklash uchun
                 }
                 $importer->handleUpdate($update);
+                // Hostingda CLI jadval yo'q — katta videolar shu yerning o'zida, javobdan keyin yuklanadi.
+                \Illuminate\Support\Facades\Artisan::call('telegram:fetch-large-videos');
             });
 
             return response()->json(['ok' => true]);

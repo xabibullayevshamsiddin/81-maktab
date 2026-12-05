@@ -13,6 +13,9 @@ Route::match(['get', 'post'], 'cron/backup/{secret}', [CronController::class, 'b
 Route::match(['get', 'post'], 'cron/tick/{secret}', [CronController::class, 'tick'])
     ->name('cron.tick');
 
+Route::match(['get', 'post'], 'cron/large-videos/{secret}', [CronController::class, 'largeVideos'])
+    ->name('cron.large-videos');
+
 Route::post('cron/migrate/{secret}', [CronController::class, 'migrate'])
     ->name('cron.migrate');
 

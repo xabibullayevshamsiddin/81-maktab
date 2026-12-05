@@ -65,7 +65,9 @@ class FetchLargeChannelVideos extends Command
                     TelegramChannelPost::query()->where('post_id', $post->id)->where('error', 'like', '%20 MB%')->update(['error' => null]);
                     $this->info("#{$post->id}: video yuklandi ({$path}).");
                 } catch (\Throwable $e) {
-                    @unlink($tmp);
+                    if (is_file($tmp)) { // MadelineProto @ ni ham istisnoga aylantiradi
+                        unlink($tmp);
+                    }
                     Cache::put("large-video-fails:{$post->id}", (int) Cache::get("large-video-fails:{$post->id}", 0) + 1, now()->addDays(7));
                     Log::warning('telegram_channel.large_video_failed', ['post_id' => $post->id, 'error' => $e->getMessage()]);
                     $this->error("#{$post->id}: ".$e->getMessage());

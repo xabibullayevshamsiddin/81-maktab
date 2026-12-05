@@ -331,6 +331,32 @@ class TelegramChannelImportTest extends TestCase
         $this->assertSame('https://t.me/maktab81kanal/73', Post::query()->where('title', 'O‘chirilgan video')->value('video_url'));
     }
 
+    public function test_webhook_downloads_large_video_right_after_import(): void
+    {
+        // Hostingda CLI jadval yo'q: video shu webhook so'rovining o'zida (javobdan keyin) yuklanadi.
+        $this->link();
+        config(['telegram.api_id' => 12345, 'telegram.api_hash' => 'hash']);
+        $this->app->instance(\App\Services\TelegramChannel\LargeVideoDownloader::class, new class extends \App\Services\TelegramChannel\LargeVideoDownloader {
+            public function download(string $channelUsername, int $messageId, string $absolutePath): void
+            {
+                file_put_contents($absolutePath, str_repeat('v', 2048));
+            }
+        });
+
+        $this->channelPost(74, ['video' => ['file_id' => 'bigvid4', 'file_size' => 80 * 1024 * 1024, 'mime_type' => 'video/mp4'], 'caption' => 'Darhol yuklanadigan video']);
+
+        $post = Post::query()->where('title', 'Darhol yuklanadigan video')->sole();
+        $this->assertNull($post->video_url);
+        Storage::disk('public')->assertExists($post->video_path);
+    }
+
+    public function test_cron_url_requires_secret_and_reports_status(): void
+    {
+        config(['telegram.cron_secret' => 'cron-secret']);
+        $this->get('/cron/large-videos/wrong')->assertForbidden();
+        $this->get('/cron/large-videos/cron-secret')->assertOk()->assertJson(['ok' => true, 'configured' => false]);
+    }
+
     public function test_large_video_inside_album_uses_telegram_player(): void
     {
         $this->link();
