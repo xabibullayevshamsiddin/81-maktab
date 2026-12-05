@@ -294,11 +294,13 @@
       $supportedLocales = supported_locales();
       // SVG bayroqlar — Windows da emoji ishlamaydi, shuning uchun CDN rasmlar
       $localeFlags = [
-        'uz' => '<img src="https://flagcdn.com/24x18/uz.png" srcset="https://flagcdn.com/48x36/uz.png 2x" width="24" height="18" alt="UZ" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;">',
-        'ru' => '<img src="https://flagcdn.com/24x18/ru.png" srcset="https://flagcdn.com/48x36/ru.png 2x" width="24" height="18" alt="RU" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;">',
-        'en' => '<img src="https://flagcdn.com/24x18/gb.png" srcset="https://flagcdn.com/48x36/gb.png 2x" width="24" height="18" alt="EN" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;">',
+        'uz' => '<img src="' . app_public_asset('temp/img/flags/uz.svg') . '" width="24" height="18" alt="" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;">',
+        'ru' => '<img src="' . app_public_asset('temp/img/flags/ru.svg') . '" width="24" height="18" alt="" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;">',
+        'en' => '<img src="' . app_public_asset('temp/img/flags/gb.svg') . '" width="24" height="18" alt="" style="display:inline-block;vertical-align:middle;border-radius:2px;object-fit:cover;">',
       ];
-      $localeFlagDefault = '<img src="https://flagcdn.com/24x18/un.png" width="24" height="18" alt="" style="display:inline-block;vertical-align:middle;border-radius:2px;">';
+      $localeFlagDefault = '<img src="' . app_public_asset('temp/img/flags/un.svg') . '" width="24" height="18" alt="" style="display:inline-block;vertical-align:middle;border-radius:2px;">';
+      // Dropdown ichida kod emas, til nomi ko'rsatiladi
+      $localeNames = ['uz' => 'O‘zbekcha', 'en' => 'English', 'ru' => 'Русский'];
       $gradeSelectionLocked = $authUser && $authUser->needsGradeSelection();
       $gradeSelectionGroups = $gradeSelectionLocked ? school_grade_grouped_options() : [];
       $isExamSessionRoute = request()->routeIs('exam.session');
@@ -350,7 +352,7 @@
                       @if(isset($localeFlags[$localeKey]))
                         <span class="locale-flag">{!! $localeFlags[$localeKey] !!}</span>
                       @endif
-                      <span class="locale-name">{{ $localeLabel }}</span>
+                      <span class="locale-name">{{ $localeNames[$localeKey] ?? $localeLabel }}</span>
                       @if($currentLocale === $localeKey)
                         <i class="fa-solid fa-check-circle active-indicator"></i>
                       @endif
@@ -544,7 +546,7 @@
                           @if(isset($localeFlags[$localeKey]))
                             <span class="locale-flag">{!! $localeFlags[$localeKey] !!}</span>
                           @endif
-                          <span class="locale-name">{{ $localeLabel }}</span>
+                          <span class="locale-name">{{ $localeNames[$localeKey] ?? $localeLabel }}</span>
                           @if($currentLocale === $localeKey)
                             <i class="fa-solid fa-check-circle active-indicator"></i>
                           @endif
