@@ -72,6 +72,7 @@ class FetchLargeChannelVideos extends Command
                 }
             }
         } finally {
+            $downloader->shutdown();
             $lock->release();
         }
 
