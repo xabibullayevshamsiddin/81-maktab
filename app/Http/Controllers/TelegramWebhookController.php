@@ -56,7 +56,9 @@ class TelegramWebhookController extends Controller
         if (ChannelImporter::isChannelUpdate($update)) {
             $importer = app(ChannelImporter::class);
             app()->terminating(static function () use ($importer, $update): void {
-                @set_time_limit(300);
+                if ((int) ini_get('max_execution_time') !== 0) { // cheksiz (CLI/test) bo'lsa — cheklamaymiz
+                    @set_time_limit(300);
+                }
                 $importer->handleUpdate($update);
             });
 

@@ -92,10 +92,13 @@ class ChannelMediaImporter
         }
 
         $tmp = $this->telegram->downloadFile($fileId);
-        if ($tmp === null) {
-            return null;
-        }
 
+        return $tmp === null ? null : $this->saveVideoFile($tmp, $mime);
+    }
+
+    /** Vaqtinchalik video faylni posts/videos ga ko'chiradi (fayl har holda o'chiriladi). */
+    public function saveVideoFile(string $tmp, ?string $mime): ?string
+    {
         try {
             $extension = match (true) {
                 str_contains((string) $mime, 'webm') => 'webm',
