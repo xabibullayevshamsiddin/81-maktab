@@ -51,6 +51,42 @@ class MultiMethodAuthTest extends TestCase
         $response->assertSee(route('login.telegram.start'), false);
     }
 
+    public function test_register_uses_one_contact_field_for_phone_and_email(): void
+    {
+        Mail::fake();
+
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('name="contact"', false)
+            ->assertDontSee('name="phone"', false)
+            ->assertDontSee('name="email"', false)
+            ->assertDontSee('data-reg-method=', false);
+
+        $details = [
+            'grade' => '8-A',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ];
+
+        $phoneResponse = $this->post(route('register.store'), array_merge($details, [
+            'first_name' => 'Sardor',
+            'last_name' => 'Aliyev',
+            'contact' => '90 222 33 44',
+        ]));
+        $this->assertStringContainsString('telegram-verify/', $phoneResponse->getTargetUrl());
+        $this->assertDatabaseHas('telegram_verifications', [
+            'phone' => '+998902223344',
+            'email' => '',
+        ]);
+
+        $this->post(route('register.store'), array_merge($details, [
+            'first_name' => 'Dilnoza',
+            'last_name' => 'Nazarova',
+            'contact' => 'Dilnoza@Gmail.com',
+        ]))->assertRedirect(route('register.verify-email.form'));
+        $this->assertDatabaseHas('one_time_codes', ['email' => 'dilnoza@gmail.com']);
+    }
+
     public function test_email_code_option_is_hidden_when_mail_delivery_is_disabled(): void
     {
         config([

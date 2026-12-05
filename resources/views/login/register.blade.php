@@ -1,121 +1,81 @@
 <x-layouts.main :title="__('auth_pages.register.page_title')">
     @push('page_styles')
       <style>
-        .phone-input-wrap {
+        .register-contact-wrap {
           display: flex;
           align-items: stretch;
           border: 1.5px solid var(--border, #e2e8f0);
-          border-radius: 12px;
+          border-radius: 14px;
           overflow: hidden;
           background: var(--surface, #fff);
           transition: border-color 0.2s ease, box-shadow 0.2s ease;
           min-height: 52px;
-          height: auto;
           width: 100%;
           box-sizing: border-box;
         }
-        .phone-input-wrap:focus-within {
+        .register-contact-wrap:focus-within {
           border-color: var(--primary, #3b82f6);
-          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
         }
-        .phone-prefix {
+        .register-contact-prefix {
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 0 10px 0 12px;
+          gap: 6px;
+          padding: 0 12px;
           margin: 0;
           font-size: 14px;
           font-weight: 800;
           color: var(--primary, #3b82f6);
           background: rgba(59, 130, 246, 0.08);
+          border-right: 1px solid var(--border, #e2e8f0);
           user-select: none;
           white-space: nowrap;
-          letter-spacing: 0.3px;
           min-height: 52px;
           box-sizing: border-box;
         }
-        :root[data-theme='dark'] .phone-prefix {
-          background: rgba(99, 102, 241, 0.15);
-          color: #a5b4fc;
+        .register-contact-wrap.is-email .register-contact-prefix {
+          color: #0284c7;
+          background: rgba(14, 165, 233, 0.1);
         }
-        .phone-input-wrap .phone-input {
+        .register-contact-wrap.is-email .register-contact-code {
+          display: none;
+        }
+        .register-contact-wrap .register-contact-input {
           flex: 1;
           border: none !important;
           outline: none !important;
           background: transparent !important;
           border-radius: 0 !important;
-          padding: 14px !important;
+          padding: 14px 16px !important;
           box-shadow: none !important;
           color: var(--text, #1e293b);
           min-width: 0;
-          height: 100%;
           font-size: 15px;
           min-height: 52px;
           box-sizing: border-box;
         }
-        .phone-input-wrap .phone-input::placeholder {
+        .register-contact-wrap .register-contact-input::placeholder {
           color: var(--muted, #94a3b8);
-          opacity: 0.6;
+          opacity: 0.72;
         }
-        .phone-input-wrap .phone-prefix {
-          border-radius: 0 !important;
-          border: none !important;
-          box-shadow: none !important;
+        :root[data-theme='dark'] .register-contact-wrap {
+          background: rgba(15, 23, 42, 0.65);
+          border-color: rgba(148, 163, 184, 0.22);
         }
-        :root[data-theme='dark'] .phone-input-wrap {
-          background: rgba(30, 41, 59, 0.6);
-          border-color: rgba(99, 102, 241, 0.25);
+        :root[data-theme='dark'] .register-contact-wrap:focus-within {
+          border-color: #38bdf8;
+          box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
         }
-        :root[data-theme='dark'] .phone-input-wrap:focus-within {
-          border-color: #6366f1;
-          box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        :root[data-theme='dark'] .register-contact-prefix {
+          color: #e2e8f0;
+          border-right-color: rgba(148, 163, 184, 0.18);
         }
-        :root[data-theme='dark'] .phone-input {
-          color: #f1f5f9;
+        :root[data-theme='dark'] .register-contact-wrap.is-email .register-contact-prefix {
+          color: #38bdf8;
         }
-        .reg-method-tabs {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 8px;
-          padding: 5px;
-          border-radius: 14px;
-          background: rgba(148, 163, 184, 0.14);
-          border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
-          margin-bottom: 18px;
-        }
-        .reg-method-tab {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 7px;
-          padding: 10px 12px;
-          border-radius: 10px;
-          border: none;
-          background: transparent;
-          color: var(--muted, #64748b);
-          font-size: 13.5px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-        .reg-method-tab.is-active {
-          background: var(--surface, #ffffff);
-          color: var(--primary, #2563eb);
-          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-        }
-        :root[data-theme='dark'] .reg-method-tabs {
-          background: rgba(15, 23, 42, 0.55);
-          border-color: rgba(148, 163, 184, 0.2);
-        }
-        :root[data-theme='dark'] .reg-method-tab.is-active {
-          background: rgba(37, 99, 235, 0.24);
-          color: #93c5fd;
-        }
-        .reg-optional-tag {
-          font-size: 12px;
-          font-weight: 500;
-          color: var(--muted, #94a3b8);
-          margin-left: 4px;
+        :root[data-theme='dark'] .register-contact-input {
+          color: #f8fafc;
         }
         .signin-divider {
           display: flex;
@@ -225,27 +185,6 @@
 
           <form action="{{ route('register.store') }}" method="POST" class="register-form" id="register-form-server">
             @csrf
-            @php
-              $canUseEmailRegister = !empty($emailOtpConfigured);
-              $initialAuthMethod = $canUseEmailRegister ? old('auth_method', 'phone') : 'phone';
-              if (!in_array($initialAuthMethod, ['phone', 'email'], true)) {
-                $initialAuthMethod = 'phone';
-              }
-            @endphp
-            <input type="hidden" name="auth_method" id="reg-auth-method" value="{{ $initialAuthMethod }}">
-
-            @if ($canUseEmailRegister)
-              <div class="reg-method-tabs" role="tablist" aria-label="{{ __('auth_pages.register.method_label') }}">
-                <button type="button" class="reg-method-tab {{ $initialAuthMethod === 'phone' ? 'is-active' : '' }}" data-reg-method="phone" role="tab" aria-selected="{{ $initialAuthMethod === 'phone' ? 'true' : 'false' }}">
-                  <i class="fa-solid fa-phone"></i>
-                  <span>{{ __('auth_pages.register.method_phone') }}</span>
-                </button>
-                <button type="button" class="reg-method-tab {{ $initialAuthMethod === 'email' ? 'is-active' : '' }}" data-reg-method="email" role="tab" aria-selected="{{ $initialAuthMethod === 'email' ? 'true' : 'false' }}">
-                  <i class="fa-regular fa-envelope"></i>
-                  <span>{{ __('auth_pages.register.method_email') }}</span>
-                </button>
-              </div>
-            @endif
 
             @if ($errors->any())
               <div class="register-alert">
@@ -285,96 +224,26 @@
                 @enderror
               </div>
             </div>
-            <div class="register-field" id="reg-email-field">
-              <label for="reg-email">
-                {{ __('auth_pages.register.email') }}
-                <span class="reg-optional-tag" id="reg-email-optional" style="{{ $initialAuthMethod === 'email' ? 'display:none;' : '' }}">({{ __('auth_pages.common.optional') }})</span>
-              </label>
-              <input
-                type="email"
-                id="reg-email"
-                name="email"
-                value="{{ old('email') }}"
-                placeholder="{{ __('auth_pages.register.email_placeholder') }}"
-                {{ $initialAuthMethod === 'email' ? 'required' : '' }}
-                autocomplete="email"
-              />
-              @error('email')
-                <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
-              @enderror
+            <div class="register-field">
+              <label for="reg-contact">{{ __('auth_pages.register.contact') }}</label>
+              <div class="register-contact-wrap" id="reg-contact-wrap">
+                <span class="register-contact-prefix" aria-hidden="true">
+                  <i class="fa-solid fa-phone" id="reg-contact-icon"></i>
+                  <span class="register-contact-code">+998</span>
+                </span>
+                <input
+                  type="text"
+                  id="reg-contact"
+                  name="contact"
+                  value="{{ old('contact', old('email', old('phone'))) }}"
+                  placeholder="{{ __('auth_pages.register.contact_placeholder') }}"
+                  required
+                  autocomplete="username"
+                  class="register-contact-input"
+                />
+              </div>
             </div>
             <div class="register-field-grid">
-              <div class="register-field" id="reg-phone-field">
-                <label for="reg-phone">
-                  {{ __('auth_pages.register.phone') }}
-                  <span class="reg-optional-tag" id="reg-phone-optional" style="{{ $initialAuthMethod === 'phone' ? 'display:none;' : '' }}">({{ __('auth_pages.common.optional') }})</span>
-                </label>
-                <div class="phone-input-wrap">
-                  <span class="phone-prefix">+998</span>
-                  <input
-                    type="tel"
-                    id="reg-phone"
-                    name="phone"
-                    value="{{ old('phone') }}"
-                    placeholder="90 123 45 67"
-                    {{ $initialAuthMethod === 'phone' ? 'required' : '' }}
-                    autocomplete="tel"
-                    inputmode="tel"
-                    maxlength="17"
-                    class="phone-input"
-                    oninput="this.value=this.value.replace(/^\+?998/,'').replace(/[^\d\s\-]/g,'').trim()"
-                  />
-                </div>
-                <script>
-                  (function() {
-                    var phoneInput = document.getElementById('reg-phone');
-                    var emailInput = document.getElementById('reg-email');
-                    var methodHidden = document.getElementById('reg-auth-method');
-                    var emailOpt = document.getElementById('reg-email-optional');
-                    var phoneOpt = document.getElementById('reg-phone-optional');
-                    var tabs = document.querySelectorAll('[data-reg-method]');
-
-                    function applyMethod(method) {
-                      if (methodHidden) methodHidden.value = method;
-                      tabs.forEach(function(btn) {
-                        var active = btn.dataset.regMethod === method;
-                        btn.classList.toggle('is-active', active);
-                        btn.setAttribute('aria-selected', active ? 'true' : 'false');
-                      });
-                      if (method === 'email') {
-                        if (emailInput) emailInput.setAttribute('required', '');
-                        if (phoneInput) phoneInput.removeAttribute('required');
-                        if (emailOpt) emailOpt.style.display = 'none';
-                        if (phoneOpt) phoneOpt.style.display = '';
-                      } else {
-                        if (phoneInput) phoneInput.setAttribute('required', '');
-                        if (emailInput) emailInput.removeAttribute('required');
-                        if (phoneOpt) phoneOpt.style.display = 'none';
-                        if (emailOpt) emailOpt.style.display = '';
-                      }
-                    }
-
-                    tabs.forEach(function(btn) {
-                      btn.addEventListener('click', function() { applyMethod(btn.dataset.regMethod); });
-                    });
-                    if (methodHidden) applyMethod(methodHidden.value || 'phone');
-
-                    if (!phoneInput) return;
-                    var form = phoneInput.closest('form');
-                    if (form) {
-                      form.addEventListener('submit', function() {
-                        var v = phoneInput.value.replace(/[^\d]/g, '');
-                        if (v.length === 9 && !v.startsWith('998')) {
-                          phoneInput.value = '+998' + v;
-                        }
-                      });
-                    }
-                  })();
-                </script>
-                @error('phone')
-                  <p class="form-message" style="color:#b91c1c;">{{ $message }}</p>
-                @enderror
-              </div>
               <div class="register-field" id="reg-grade-field">
                 <label>{{ __('auth_pages.register.grade') }}</label>
                 {{-- Hidden input for form submission --}}
@@ -588,5 +457,35 @@
         </div>
       </div>
     </main>
+
+    <script>
+      (function() {
+        var input = document.getElementById('reg-contact');
+        var wrap = document.getElementById('reg-contact-wrap');
+        var icon = document.getElementById('reg-contact-icon');
+        if (!input || !wrap) return;
+
+        function syncMode() {
+          var value = input.value.trim();
+          var isEmail = /[a-zA-Z@]/.test(value);
+          wrap.classList.toggle('is-email', isEmail);
+          icon.className = isEmail ? 'fa-regular fa-envelope' : 'fa-solid fa-phone';
+          if (!isEmail && /^\+?998/.test(value)) {
+            input.value = value.replace(/^\+?998\s*/, '');
+          }
+        }
+
+        input.addEventListener('input', syncMode);
+        syncMode();
+
+        input.closest('form').addEventListener('submit', function() {
+          var value = input.value.trim();
+          if (!/[a-zA-Z@]/.test(value)) {
+            var digits = value.replace(/[^\d]/g, '');
+            if (digits.length === 9) input.value = '+998' + digits;
+          }
+        });
+      })();
+    </script>
 
 </x-layouts.main>
