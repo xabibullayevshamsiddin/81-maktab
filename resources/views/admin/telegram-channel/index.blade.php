@@ -176,7 +176,7 @@
           <div class="tgc-log-head">
             <h6>Import jurnali</h6>
             <div class="tgc-filters">
-              @foreach (['' => 'Hammasi', 'imported' => 'Qo‘shilgan', 'skipped' => 'O‘tkazilgan', 'failed' => 'Xato', 'awaiting_link' => 'Kutmoqda'] as $value => $label)
+              @foreach (['' => 'Hammasi', 'imported' => 'Qo‘shilgan', 'skipped' => 'O‘tkazilgan', 'failed' => 'Xato', 'awaiting_link' => 'Kutmoqda', 'awaiting_approval' => 'Tasdiq kutmoqda'] as $value => $label)
                 <a href="{{ route('admin.telegram-channel.index', array_filter(['status' => $value])) }}" class="tgc-chip {{ $filter === $value ? 'is-active' : '' }}">
                   {{ $label }}@if ($value !== '' && ($counts[$value] ?? 0) > 0) <span>{{ $counts[$value] }}</span>@endif
                 </a>
@@ -193,7 +193,7 @@
                   <div class="tgc-row__main">
                     <div class="tgc-row__meta">
                       <span class="tgc-badge tgc-badge--{{ $record->status }}">
-                        {{ ['imported' => 'Qo‘shildi', 'skipped' => 'O‘tkazildi', 'failed' => 'Xato', 'awaiting_link' => 'Ulanishni kutmoqda'][$record->status] ?? $record->status }}
+                        {{ ['imported' => 'Qo‘shildi', 'skipped' => 'O‘tkazildi', 'failed' => 'Xato', 'awaiting_link' => 'Ulanishni kutmoqda', 'awaiting_approval' => 'Tasdiq kutmoqda'][$record->status] ?? $record->status }}
                       </span>
                       @if ($record->kind === 'calendar') <span class="tgc-kind"><i class="lni lni-calendar"></i> Taqvim</span>
                       @elseif ($record->kind === 'news') <span class="tgc-kind"><i class="lni lni-files"></i> Yangilik</span> @endif

@@ -16,6 +16,7 @@ class TelegramChannelPost extends Model
     public const KIND_SKIP = 'skip';
 
     public const STATUS_AWAITING_LINK = 'awaiting_link';
+    public const STATUS_AWAITING_APPROVAL = 'awaiting_approval';
     public const STATUS_IMPORTED = 'imported';
     public const STATUS_SKIPPED = 'skipped';
     public const STATUS_FAILED = 'failed';

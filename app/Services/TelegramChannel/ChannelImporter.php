@@ -27,6 +27,8 @@ use Illuminate\Support\Str;
  */
 class ChannelImporter
 {
+    private const REJECTED = 'Admin rad etdi';
+
     public function __construct(
         private readonly ChannelSettings $settings,
         private readonly ChannelPostClassifier $classifier,
@@ -126,6 +128,10 @@ class ChannelImporter
     /** Telegram'dagi "Ulash" / "Yo'q" tugmasi. Faqat super admin bosa oladi. */
     public function handleLinkCallback(string $data, int $fromChatId, string $callbackId, array $callbackQuery): bool
     {
+        if (preg_match('/^tgch_(ok|no):(\d+)$/', $data, $m)) {
+            return $this->handleApprovalCallback($m[1], (int) $m[2], $fromChatId, $callbackId, $callbackQuery);
+        }
+
         if (! preg_match('/^tgch_(link|ignore):(-?\d+)$/', $data, $m)) {
             return false;
         }
@@ -259,8 +265,9 @@ class ChannelImporter
             return;
         }
 
-        if ($record->exists && $record->status === TelegramChannelPost::STATUS_IMPORTED) {
-            return; // Telegram webhookni qayta yuborgan — allaqachon qo'shilgan.
+        if ($record->exists && (in_array($record->status, [TelegramChannelPost::STATUS_IMPORTED, TelegramChannelPost::STATUS_AWAITING_APPROVAL], true)
+            || $record->error === self::REJECTED)) {
+            return; // Telegram webhookni qayta yuborgan — allaqachon qo'shilgan, tasdiq kutmoqda yoki rad etilgan.
         }
 
         if (! $this->settings->enabled()) {
@@ -272,7 +279,107 @@ class ChannelImporter
             return;
         }
 
+        if ($this->askApproval($record, $message)) {
+            return;
+        }
+
         $this->import($record, $message);
+    }
+
+    /**
+     * Yangi post saytga super admin Telegram'da tasdiqlagandan keyin chiqadi. Albom uchun bitta so'rov.
+     * Telegram'i ulangan super admin bo'lmasa — avvalgidek darhol qo'shiladi.
+     */
+    private function askApproval(TelegramChannelPost $record, array $message): bool
+    {
+        $admins = $this->notifier->staffChatIds([User::ROLE_SUPER_ADMIN]);
+        $this->fill($record, $message);
+        if ($admins === [] || ChannelText::controlTag((string) $record->text) === 'skip'
+            || ($record->media_group_id && $this->groupLeader($record))) {
+            return false; // #saytga_emas yoki tasdiqlangan albomning kech kelgan rasmi
+        }
+
+        $record->fill(['status' => TelegramChannelPost::STATUS_AWAITING_APPROVAL, 'error' => null])->save();
+
+        // Albom rasmlari alohida xabar bo'lib keladi — so'rov faqat birinchisiga yuboriladi.
+        if ($record->media_group_id && ! Cache::add('tgch-ask:'.$record->chat_id.':'.$record->media_group_id, $record->id, now()->addDays(7))) {
+            return true;
+        }
+
+        $media = $this->media->describe($message);
+        $preview = trim(ChannelText::withoutControlTags((string) $record->text));
+        $text = "📝 <b>Kanalga yangi post qo'yildi.</b>\nSaytga qo'shilsinmi?\n\n"
+            .($preview !== '' ? TelegramNotifier::e(Str::limit($preview, 600)) : '<i>(matnsiz '.($media['type'] ?? 'post').')</i>')
+            ."\n\n".'<a href="'.e($record->telegramUrl($this->settings->username())).'">Postni Telegram\'da ko\'rish</a>';
+
+        $markup = ['inline_keyboard' => [[
+            ['text' => '✅ Tasdiqlash', 'callback_data' => 'tgch_ok:'.$record->id],
+            ['text' => '❌ Rad etish', 'callback_data' => 'tgch_no:'.$record->id],
+        ]]];
+
+        foreach ($admins as $adminChatId) {
+            $this->telegram->sendMessage($adminChatId, $text, $markup);
+        }
+
+        return true;
+    }
+
+    /** "Tasdiqlash" / "Rad etish" tugmasi. Faqat super admin bosa oladi. */
+    private function handleApprovalCallback(string $action, int $recordId, int $fromChatId, string $callbackId, array $callbackQuery): bool
+    {
+        if (! $this->telegram->isAdminChat($fromChatId)) {
+            $this->telegram->answerCallbackQuery($callbackId, 'Faqat super admin tasdiqlay oladi.');
+
+            return true;
+        }
+
+        $record = TelegramChannelPost::query()->find($recordId);
+        $group = $record ? $this->groupRecords($record)->where('status', TelegramChannelPost::STATUS_AWAITING_APPROVAL) : collect();
+        $messageId = (int) ($callbackQuery['message']['message_id'] ?? 0);
+
+        // Bir nechta super admin bir vaqtda bossa — faqat birinchisi hisoblanadi.
+        if ($group->isEmpty() || ! Cache::add('tgch-decided:'.$recordId, 1, now()->addDays(7))) {
+            $this->telegram->answerCallbackQuery($callbackId, 'Bu post allaqachon ko‘rib chiqilgan.');
+            if ($messageId) {
+                $this->telegram->editMessageText($fromChatId, $messageId, 'ℹ️ Bu post allaqachon ko‘rib chiqilgan.');
+            }
+
+            return true;
+        }
+
+        if ($action === 'no') {
+            foreach ($group as $item) {
+                $item->fill(['status' => TelegramChannelPost::STATUS_SKIPPED, 'kind' => TelegramChannelPost::KIND_SKIP, 'error' => self::REJECTED])->save();
+            }
+            $this->telegram->answerCallbackQuery($callbackId, 'Rad etildi.');
+            if ($messageId) {
+                $this->telegram->editMessageText($fromChatId, $messageId, "❌ Post rad etildi — saytga chiqmaydi.");
+            }
+
+            return true;
+        }
+
+        $this->telegram->answerCallbackQuery($callbackId, 'Saytga qo‘shilmoqda…');
+        // Matnli xabar birinchi bo'lsin — sarlavha shundan olinadi.
+        foreach ($group->sortBy(fn ($r) => [blank($r->text) ? 1 : 0, $r->message_id]) as $item) {
+            $this->import($item, (array) $item->message);
+        }
+
+        $post = $record->fresh()->post;
+        if ($messageId) {
+            $this->telegram->editMessageText($fromChatId, $messageId, '✅ <b>Post saytga qo‘shildi.</b>'
+                .($post ? "\n".'<a href="'.e(route('post.show', $post)).'">Saytda ko‘rish</a>' : ''));
+        }
+
+        // 20 MB+ video bo'lsa — javobdan keyin MTProto orqali yuklanadi.
+        app()->terminating(static function (): void {
+            if ((int) ini_get('max_execution_time') !== 0) {
+                @set_time_limit(900);
+            }
+            \Illuminate\Support\Facades\Artisan::call('telegram:fetch-large-videos');
+        });
+
+        return true;
     }
 
     /** Ulanmagan kanal: faqat kutilayotgan (pending) kanal postlarini saqlab qo'yamiz, boshqalarini e'tiborsiz qoldiramiz. */

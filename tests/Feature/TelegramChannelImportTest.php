@@ -96,6 +96,78 @@ class TelegramChannelImportTest extends TestCase
         ])->assertOk();
 
         SiteSetting::clearRuntimeCache();
+
+        if ($this->autoApprove) { // eski testlar: super admin har bir postni darhol tasdiqlaydi
+            foreach (TelegramChannelPost::query()->where('status', TelegramChannelPost::STATUS_AWAITING_APPROVAL)->pluck('id') as $id) {
+                $this->approvalClick('tgch_ok:'.$id);
+            }
+        }
+    }
+
+    private bool $autoApprove = true;
+
+    private function approvalClick(string $data, int $fromChat = self::ADMIN_CHAT): void
+    {
+        $this->postJson('/telegram/webhook/test-secret', [
+            'update_id' => $this->nextUpdate++,
+            'callback_query' => ['id' => 'cb'.$this->nextUpdate, 'data' => $data, 'message' => ['message_id' => 70, 'chat' => ['id' => $fromChat]]],
+        ])->assertOk();
+        SiteSetting::clearRuntimeCache();
+    }
+
+    public function test_new_post_waits_for_super_admin_approval(): void
+    {
+        $this->autoApprove = false;
+        $this->link();
+        $this->channelPost(30, ['text' => "Sport musobaqasi\nO'quvchilarimiz g'olib bo'lishdi"]);
+
+        $record = TelegramChannelPost::query()->sole();
+        $this->assertSame(TelegramChannelPost::STATUS_AWAITING_APPROVAL, $record->status);
+        $this->assertSame(0, Post::query()->count());
+        $ask = collect($this->sentMessages())->firstWhere('chat_id', self::ADMIN_CHAT);
+        $this->assertStringContainsString('Sport musobaqasi', $ask['text']);
+        $this->assertStringContainsString('tgch_ok:'.$record->id, json_encode($ask['reply_markup']));
+
+        $this->approvalClick('tgch_ok:'.$record->id, 12345); // begona odam
+        $this->assertSame(0, Post::query()->count());
+
+        $this->approvalClick('tgch_ok:'.$record->id);
+        $this->assertSame('Sport musobaqasi', Post::query()->sole()->title);
+        $this->assertSame(TelegramChannelPost::STATUS_IMPORTED, $record->fresh()->status);
+
+        $this->approvalClick('tgch_ok:'.$record->id); // qayta bosish — ikkinchi post yaratilmaydi
+        $this->assertSame(1, Post::query()->count());
+    }
+
+    public function test_rejected_post_stays_off_the_site(): void
+    {
+        $this->autoApprove = false;
+        $this->link();
+        $this->channelPost(31, ['text' => "Keraksiz post\nMatn"]);
+        $record = TelegramChannelPost::query()->sole();
+
+        $this->approvalClick('tgch_no:'.$record->id);
+
+        $this->assertSame(0, Post::query()->count());
+        $this->assertSame(TelegramChannelPost::STATUS_SKIPPED, $record->fresh()->status);
+    }
+
+    public function test_album_asks_approval_once_and_imports_all_photos(): void
+    {
+        $this->autoApprove = false;
+        $this->link();
+        $this->channelPost(40, ['media_group_id' => 'grp9', 'photo' => $this->photo('b1'), 'caption' => "Bayram\nLavhalar"]);
+        $this->channelPost(41, ['media_group_id' => 'grp9', 'photo' => $this->photo('b2')]);
+
+        $asks = collect($this->sentMessages())->filter(fn ($m) => str_contains(json_encode($m['reply_markup']), 'tgch_ok:'));
+        $this->assertCount(1, $asks);
+
+        $this->approvalClick('tgch_ok:'.TelegramChannelPost::query()->where('message_id', 40)->value('id'));
+        $this->channelPost(42, ['media_group_id' => 'grp9', 'photo' => $this->photo('b3')]); // tasdiqdan keyin kelgan rasm
+
+        $post = Post::query()->sole();
+        $this->assertSame('Bayram', $post->title);
+        $this->assertCount(2, $post->gallery);
     }
 
     private function photo(string $id): array
