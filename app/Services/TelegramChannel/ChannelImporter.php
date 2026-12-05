@@ -461,7 +461,10 @@ class ChannelImporter
                 }
             } elseif ($media && $media['type'] === 'video' && ! $post->video_path && ! $post->video_url) {
                 $post->video_path = $this->media->storeVideo($media['file_id'], $media['mime'], $media['size']);
-                if ($post->video_path) {
+                if (! $post->video_path && $this->settings->username()) {
+                    $post->video_url = $record->telegramUrl($this->settings->username()); // 20 MB+ — Telegram pleyeri
+                }
+                if ($post->video_path || $post->video_url) {
                     $post->post_kind = 'video_news';
                 }
             }

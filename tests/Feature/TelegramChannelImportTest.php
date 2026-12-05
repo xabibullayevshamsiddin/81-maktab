@@ -288,6 +288,22 @@ class TelegramChannelImportTest extends TestCase
         $this->assertNull($big->video_path);
         $this->assertSame('https://t.me/maktab81kanal/71', $big->video_url);
         $this->assertStringContainsString('20 MB', (string) TelegramChannelPost::query()->where('message_id', 71)->value('error'));
+
+        // Sahifada havola tugmasi emas, Telegram pleyeri chiqadi.
+        $this->get(route('post.show', $big))
+            ->assertOk()
+            ->assertSee('https://t.me/maktab81kanal/71?embed=1&amp;mode=tme', false);
+    }
+
+    public function test_large_video_inside_album_uses_telegram_player(): void
+    {
+        $this->link();
+        $this->channelPost(80, ['media_group_id' => 'grp3', 'photo' => $this->photo('c1'), 'caption' => "Konsert\nLavhalar"]);
+        $this->channelPost(81, ['media_group_id' => 'grp3', 'video' => ['file_id' => 'bigvid2', 'file_size' => 90 * 1024 * 1024, 'mime_type' => 'video/mp4']]);
+
+        $post = Post::query()->sole();
+        $this->assertSame('https://t.me/maktab81kanal/81', $post->video_url);
+        $this->assertSame('video_news', $post->post_kind);
     }
 
     public function test_disabled_import_keeps_post_in_log_only(): void
