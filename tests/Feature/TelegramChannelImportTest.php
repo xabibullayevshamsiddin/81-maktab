@@ -295,6 +295,42 @@ class TelegramChannelImportTest extends TestCase
             ->assertSee('https://t.me/maktab81kanal/71?embed=1&amp;mode=tme', false);
     }
 
+    public function test_large_video_is_later_downloaded_to_the_site_via_mtproto(): void
+    {
+        $this->link();
+        $this->channelPost(72, ['video' => ['file_id' => 'bigvid', 'file_size' => 60 * 1024 * 1024, 'mime_type' => 'video/mp4'], 'caption' => 'Katta video']);
+        $this->channelPost(73, ['video' => ['file_id' => 'bigvid3', 'file_size' => 70 * 1024 * 1024, 'mime_type' => 'video/mp4'], 'caption' => 'O‘chirilgan video']);
+
+        config(['telegram.api_id' => 12345, 'telegram.api_hash' => 'hash']);
+        $calls = [];
+        $this->app->instance(\App\Services\TelegramChannel\LargeVideoDownloader::class, new class($calls) extends \App\Services\TelegramChannel\LargeVideoDownloader {
+            public function __construct(private array &$calls) {}
+
+            public function download(string $channelUsername, int $messageId, string $absolutePath): void
+            {
+                $this->calls[] = $channelUsername.'/'.$messageId;
+                if ($messageId === 73) {
+                    throw new \RuntimeException('Xabar topilmadi');
+                }
+                file_put_contents($absolutePath, str_repeat('v', 1024));
+            }
+        });
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->artisan('telegram:fetch-large-videos')->assertSuccessful();
+        }
+
+        $post = Post::query()->where('title', 'Katta video')->sole();
+        $this->assertNull($post->video_url);
+        $this->assertNotNull($post->video_path);
+        Storage::disk('public')->assertExists($post->video_path);
+        $this->assertNull(TelegramChannelPost::query()->where('message_id', 72)->value('error'));
+
+        // Muvaffaqiyatli yuklangani qayta yuklanmaydi; doim xato beradigani 3 urinishdan keyin to'xtatiladi.
+        $this->assertSame(['maktab81kanal/72', 'maktab81kanal/73', 'maktab81kanal/73', 'maktab81kanal/73'], $calls);
+        $this->assertSame('https://t.me/maktab81kanal/73', Post::query()->where('title', 'O‘chirilgan video')->value('video_url'));
+    }
+
     public function test_large_video_inside_album_uses_telegram_player(): void
     {
         $this->link();

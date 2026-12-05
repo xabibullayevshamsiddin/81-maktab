@@ -16,6 +16,9 @@ return [
     'bot_token' => env('TELEGRAM_BOT_TOKEN', ''),
     'bot_username' => ltrim((string) env('TELEGRAM_BOT_USERNAME', ''), '@'),
     'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET', ''),
+    // MTProto (my.telegram.org → API development tools): 20 MB dan katta kanal videolarini yuklab olish uchun.
+    'api_id' => (int) env('TELEGRAM_API_ID', 0),
+    'api_hash' => (string) env('TELEGRAM_API_HASH', ''),
     'admin_chat_id' => (string) env('TELEGRAM_ADMIN_CHAT_ID', ''),
     // Xatolik ogohlantirishlari va baza zaxirasi faqat PRODUCTION serverdan (va faqat super adminga) yuboriladi.
     // Lokal/test muhitda avtomatik o'chiq. Majburan yoqish/o'chirish: TELEGRAM_ADMIN_NOTIFICATIONS=true|false

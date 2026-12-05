@@ -39,6 +39,9 @@ class Kernel extends ConsoleKernel
         // Haftalik statistika hisoboti — har dushanba ertalab 8:00
         $schedule->command('stats:send-report --period=weekly')->weeklyOn(1, '08:00')->timezone('Asia/Tashkent');
 
+        // Kanaldagi 20 MB+ videolar (Elite Host'da panel jadvali orqali ham ishga tushiriladi).
+        $schedule->command('telegram:fetch-large-videos')->everyFiveMinutes()->withoutOverlapping();
+
         // Telegram getUpdates polling — webhook faol bo'lsa ishlamaydi
         // Agar webhook o'chirilgan bo'lsa, quyidagini yoqing:
         // if (app()->environment('local')) {
