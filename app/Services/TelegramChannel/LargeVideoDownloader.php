@@ -37,6 +37,19 @@ class LargeVideoDownloader
         $this->api()->downloadToFile($message, $absolutePath);
     }
 
+    /** MadelineProto orqa fonda IPC jarayon ochadi — har ishga tushishdan keyin yopamiz, hostingda qolib ketmasin. */
+    public function shutdown(): void
+    {
+        if ($this->api) {
+            try {
+                $this->api->restart(); // event handler'siz IPC jarayonini tugatadi (keyingi ulanishda o'zi ochiladi)
+            } catch (\Throwable) {
+                // allaqachon to'xtagan
+            }
+            $this->api = null;
+        }
+    }
+
     private ?API $api = null;
 
     private function api(): API
