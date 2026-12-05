@@ -44,6 +44,7 @@ class RegisterRequest extends FormRequest
         ]);
 
         return [
+            'contact' => ['sometimes', 'required', 'string', 'max:255'],
             'auth_method' => ['nullable', Rule::in(['phone', 'email'])],
             'first_name' => User::nameValidationRules(),
             'last_name' => User::nameValidationRules(),
@@ -57,6 +58,11 @@ class RegisterRequest extends FormRequest
 
     public function resolvedAuthMethod(): string
     {
+        $contact = trim((string) $this->input('contact', ''));
+        if ($contact !== '') {
+            return preg_match('/[a-z@]/i', $contact) ? 'email' : 'phone';
+        }
+
         $method = strtolower(trim((string) $this->input('auth_method', '')));
         if (in_array($method, ['phone', 'email'], true)) {
             return $method;
@@ -74,15 +80,23 @@ class RegisterRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $phoneRaw = trim((string) $this->input('phone', ''));
-        $emailRaw = trim((string) $this->input('email', ''));
+        $contactProvided = $this->exists('contact');
+        $contact = trim((string) $this->input('contact', ''));
+        $method = $this->resolvedAuthMethod();
+        $phoneRaw = $contactProvided ? ($method === 'phone' ? $contact : '') : trim((string) $this->input('phone', ''));
+        $emailRaw = $contactProvided ? ($method === 'email' ? $contact : '') : trim((string) $this->input('email', ''));
         $normalizedPhone = $phoneRaw !== '' ? uz_phone_normalize($phoneRaw) : null;
 
         $this->merge([
+            'auth_method' => $contactProvided && $contact !== '' ? $method : $this->input('auth_method'),
             'grade' => $this->input('is_parent') ? null : normalize_school_grade($this->input('grade')),
             'phone' => $phoneRaw === '' ? null : ($normalizedPhone ?? $phoneRaw),
             'email' => $emailRaw === '' ? null : strtolower($emailRaw),
         ]);
+
+        if ($contactProvided) {
+            $this->merge(['contact' => $contact]);
+        }
     }
 
     public function withValidator(Validator $validator): void
@@ -130,6 +144,7 @@ class RegisterRequest extends FormRequest
         $nameMsg = User::nameValidationMessage();
 
         return [
+            'contact.required' => 'Telefon raqam yoki email kiriting.',
             'first_name.required' => 'Ism kiritilishi shart.',
             'first_name.max' => 'Ism 120 belgidan oshmasligi kerak.',
             'first_name.regex' => $nameMsg,
