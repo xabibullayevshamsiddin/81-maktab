@@ -92,7 +92,8 @@
       @endif
 
       @php
-        $videoData = \App\Support\VideoEmbed::parse($post->video_url);
+        // Telegram kanaldan kelgan 20 MB+ video saytga yuklanmaydi — Telegramning o'z pleyeri ko'rsatiladi.
+        $videoData = \App\Support\VideoEmbed::parse($post->video_url) ?? \App\Support\VideoEmbed::parseTelegram($post->video_url);
         $videoExt = filled($post->video_path) ? strtolower(pathinfo($post->video_path, PATHINFO_EXTENSION)) : '';
       @endphp
       <article class="news-card post-detail-card">

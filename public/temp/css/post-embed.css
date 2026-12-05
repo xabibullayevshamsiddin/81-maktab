@@ -43,11 +43,13 @@
 }
 
 /* Instagram Style (Portrait/9:16) */
-.post-video-embed--instagram {
+.post-video-embed--instagram,
+.post-video-embed--telegram {
   max-width: 450px; /* Standard IG Reel width on desktop */
 }
 
-.post-video-embed--instagram .post-video-embed-inner {
+.post-video-embed--instagram .post-video-embed-inner,
+.post-video-embed--telegram .post-video-embed-inner {
   width: 100%;
   height: 70vh; /* Viewport-aware height */
   max-height: 750px;
@@ -58,7 +60,8 @@
   position: relative;
 }
 
-.post-video-embed--instagram .post-video-embed-inner iframe {
+.post-video-embed--instagram .post-video-embed-inner iframe,
+.post-video-embed--telegram .post-video-embed-inner iframe {
   width: 100% !important;
   height: 100% !important;
   border: none !important;
@@ -72,14 +75,16 @@
     margin: 20px auto;
   }
   
-  .post-video-embed--instagram .post-video-embed-inner {
+  .post-video-embed--instagram .post-video-embed-inner,
+  .post-video-embed--telegram .post-video-embed-inner {
     height: 65vh;
     min-height: 400px;
   }
 }
 
 @media (max-width: 480px) {
-  .post-video-embed--instagram .post-video-embed-inner {
+  .post-video-embed--instagram .post-video-embed-inner,
+  .post-video-embed--telegram .post-video-embed-inner {
     height: 60vh;
   }
 }
