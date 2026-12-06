@@ -113,15 +113,6 @@ class GamesController extends Controller
                 ->all();
         }
 
-        if ($request->user()) {
-            app(\App\Services\DailyTaskService::class)->recordAutoProgress(
-                $request->user(),
-                \App\Models\DailyTask::TYPE_PLAY_GAME,
-                null,
-                (string) ($game['slug'] ?? $slug)
-            );
-        }
-
         return view('games.show', [
             'game' => $game,
             'embedUrl' => $embedUrl,

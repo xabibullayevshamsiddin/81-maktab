@@ -150,15 +150,6 @@ class PublicPostController extends Controller
         // Increment views on each open.
         $post->increment('views');
 
-        if (request()->user()) {
-            app(\App\Services\DailyTaskService::class)->recordAutoProgress(
-                request()->user(),
-                \App\Models\DailyTask::TYPE_READ_NEWS,
-                (int) $post->id,
-                (string) $post->slug
-            );
-        }
-
         $post->load('category');
         $post->loadCount(['comments', 'likes']);
 

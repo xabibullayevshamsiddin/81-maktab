@@ -10,7 +10,6 @@ use App\Http\Controllers\AdminContactMessageController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminCourseController;
 use App\Http\Controllers\AdminCourseEnrollmentController;
-use App\Http\Controllers\AdminDailyTaskController;
 use App\Http\Controllers\AdminExamController;
 use App\Http\Controllers\AdminMaintenanceController;
 use App\Http\Controllers\AdminQuestionController;
@@ -136,16 +135,6 @@ Route::prefix('admin')->middleware(['auth', 'active', 'role:super_admin,admin,ed
         Route::delete('exam-results/{result}', [AdminExamController::class, 'destroyResult'])
             ->whereNumber('result')
             ->name('admin.exams.results.destroy');
-
-        Route::prefix('daily-tasks')->name('admin.daily-tasks.')->group(function () {
-            Route::get('/', [AdminDailyTaskController::class, 'index'])->name('index');
-            Route::get('create', [AdminDailyTaskController::class, 'create'])->name('create');
-            Route::post('/', [AdminDailyTaskController::class, 'store'])->name('store');
-            Route::get('{dailyTask}/edit', [AdminDailyTaskController::class, 'edit'])->whereNumber('dailyTask')->name('edit');
-            Route::put('{dailyTask}', [AdminDailyTaskController::class, 'update'])->whereNumber('dailyTask')->name('update');
-            Route::patch('{dailyTask}/toggle', [AdminDailyTaskController::class, 'toggle'])->whereNumber('dailyTask')->name('toggle');
-            Route::delete('{dailyTask}', [AdminDailyTaskController::class, 'destroy'])->whereNumber('dailyTask')->name('destroy');
-        });
     });
 
     Route::middleware('role:super_admin,admin')->prefix('telegram-channel')->name('admin.telegram-channel.')->group(function () {

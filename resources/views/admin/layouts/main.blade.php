@@ -79,7 +79,6 @@
         $isEducationGroupActive = request()->routeIs('teachers.*')
             || request()->routeIs('admin.courses.*')
             || request()->routeIs('admin.course-enrollments.*')
-            || request()->routeIs('admin.daily-tasks.*')
             || $examsIndexActive
             || request()->routeIs('admin.exams.results*')
             || request()->routeIs('teacher.enrollments.*')
@@ -120,15 +119,6 @@
               <span class="text">Dashboard</span>
             </a>
           </li>
-
-          @if($canManageSystem)
-            <li class="nav-item {{ request()->routeIs('admin.daily-tasks.*') ? 'active' : '' }}">
-              <a href="{{ route('admin.daily-tasks.index') }}">
-                <span class="icon"><i class="mdi mdi-star-circle-outline" style="color:#fbbf24;"></i></span>
-                <span class="text">Kunlik vazifalar</span>
-              </a>
-            </li>
-          @endif
 
           @if($canManageContent || $canManageInbox)
             <li class="sidebar-group {{ ($isContentGroupActive || $autoOpenSingle) ? 'is-open' : '' }}" data-sidebar-group="kontent">

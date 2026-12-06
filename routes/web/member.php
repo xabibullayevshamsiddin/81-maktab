@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\BookmarkController;
 use App\Http\Controllers\ChatController;
-use App\Http\Controllers\DailyTaskController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\ExamImportController;
 use App\Http\Controllers\FamilyLinkController;
@@ -131,19 +130,6 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('answer')
             ->name('profile.exams.grade');
     });
-
-    Route::post('kunlik-vazifalar/{dailyTask}/step', [DailyTaskController::class, 'step'])
-        ->middleware(['active', 'throttle:60,1'])
-        ->whereNumber('dailyTask')
-        ->name('daily-tasks.step');
-    Route::post('kunlik-vazifalar/{dailyTask}/tick', [DailyTaskController::class, 'tick'])
-        ->middleware(['active', 'throttle:120,1'])
-        ->whereNumber('dailyTask')
-        ->name('daily-tasks.tick');
-    Route::post('kunlik-vazifalar/{dailyTask}/claim', [DailyTaskController::class, 'claim'])
-        ->middleware(['active', 'throttle:30,1'])
-        ->whereNumber('dailyTask')
-        ->name('daily-tasks.claim');
 
     Route::get('profile/kurs-arizalari', [TeacherEnrollmentController::class, 'index'])->middleware('active')->name('teacher.enrollments.index');
     Route::post('profile/kurs-arizalari/{enrollment}/tasdiqlash', [TeacherEnrollmentController::class, 'approve'])->middleware('active')->name('teacher.enrollments.approve');

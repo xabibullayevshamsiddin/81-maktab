@@ -626,9 +626,6 @@
             <span class="badge rounded-pill bg-danger">{{ $stats['unresolved_critical_errors'] }}</span>
           @endif
         </a>
-        <a href="{{ route('admin.daily-tasks.index') }}" class="quick-action-btn">
-          <i class="mdi mdi-star-circle-outline" style="color:#f59e0b;"></i> Kunlik vazifalar
-        </a>
         <a href="{{ route('user') }}" class="quick-action-btn">
           <i class="mdi mdi-account-group-outline" style="color:#6366f1;"></i> Foydalanuvchilar
         </a>
