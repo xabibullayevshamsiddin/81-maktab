@@ -143,7 +143,7 @@
 
     <div class="au-header">
       <div>
-        <h2><i class="mdi mdi-shield-eye-outline text-primary me-1"></i> Admin Xatti-Harakatlari (Audit Jurnali)</h2>
+        <h2><i class="mdi mdi-shield-account-outline text-primary me-1"></i> Admin Xatti-Harakatlari (Audit Jurnali)</h2>
         <p>Faqat Super Admin ko‘rishi mumkin: barcha admin, muharrir va moderatorlarning bloklash, donat tasdiqlash/bekor qilish, rol berish, imtihon/yangilik qo‘shish va boshqa barcha amallari.</p>
       </div>
       <div class="d-flex gap-2 flex-wrap">

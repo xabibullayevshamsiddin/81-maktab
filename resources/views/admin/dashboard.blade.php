@@ -645,7 +645,7 @@
 
       @if($isSuperAdmin)
         <a href="{{ route('admin.audit-logs.index') }}" class="quick-action-btn">
-          <i class="mdi mdi-shield-eye-outline" style="color:#4f46e5;"></i> Admin harakatlari
+          <i class="mdi mdi-shield-account-outline" style="color:#4f46e5;"></i> Admin harakatlari
         </a>
         <a href="{{ route('admin.settings.index') }}" class="quick-action-btn">
           <i class="mdi mdi-cog-outline" style="color:#4f46e5;"></i> Sozlamalar
@@ -1431,7 +1431,7 @@
         @if($isSuperAdmin)
         <div class="list-card dashboard-card-item">
           <h5>
-            <span><i class="mdi mdi-shield-eye-outline me-1" style="color:#4f46e5;"></i> Oxirgi Admin Harakatlari</span>
+            <span><i class="mdi mdi-shield-account-outline me-1" style="color:#4f46e5;"></i> Oxirgi Admin Harakatlari</span>
             <a href="{{ route('admin.audit-logs.index') }}" class="btn btn-sm btn-outline-primary rounded-pill">Barchasi</a>
           </h5>
           @forelse($recentAuditLogs as $alog)
