@@ -443,6 +443,10 @@
                       </a>
                       <div class="nav-dropdown-divider"></div>
                       {{-- ─── Menu items ─── --}}
+                      <a class="nav-dropdown-item {{ request()->routeIs('daily-tasks.*') ? 'active' : '' }}" href="{{ route('daily-tasks.index') }}">
+                        <i class="fa-solid fa-star" style="color: #f59e0b;"></i>
+                        Kunlik vazifalar
+                      </a>
                       <a class="nav-dropdown-item {{ request()->routeIs('exam.*') ? 'active' : '' }}" href="{{ route('exam.index') }}">
                         <i class="fa-solid fa-graduation-cap"></i>
                         {{ __('public.layout.menu.exams') }}
@@ -512,6 +516,7 @@
                   <span class="mobile-nav-user-role">{{ $authUser->role_label }}</span>
                 </div>
 			                <div class="mobile-nav-actions mobile-nav-actions--auth">
+			                  <a href="{{ route('daily-tasks.index') }}" class="btn btn-outline">⭐ Kunlik vazifalar</a>
 			                  <a href="{{ route('exam.index') }}" class="btn btn-outline">{{ __('public.layout.menu.exams') }}</a>
 			                  <a href="{{ route('profile.show') }}" class="btn btn-outline">{{ __('public.layout.menu.profile') }}</a>
 	                    <a href="{{ route('feature-requests.index') }}" class="btn btn-outline">{{ __('public.layout.feature_requests') }}</a>

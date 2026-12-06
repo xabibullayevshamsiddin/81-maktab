@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookmarkController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CourseEnrollmentController;
+use App\Http\Controllers\DailyTaskController;
 use App\Http\Controllers\FeatureRequestController;
 use App\Http\Controllers\GamesController;
 use App\Http\Controllers\GuideController;
@@ -28,6 +29,7 @@ Route::get('media/{path}', [MediaController::class, 'show'])
 Route::middleware('page.lock')->group(function () {
 
 Route::get('about', [HomeController::class, 'about'])->name('about');
+Route::get('kunlik-vazifalar', [DailyTaskController::class, 'index'])->name('daily-tasks.index');
 Route::get('search', [HomeController::class, 'globalSearch'])->name('search');
 Route::get('privacy-policy', [HomeController::class, 'privacyPolicy'])->name('privacy-policy');
 Route::get('terms', [HomeController::class, 'terms'])->name('terms');

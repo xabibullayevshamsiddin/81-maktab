@@ -79,6 +79,7 @@
         $isEducationGroupActive = request()->routeIs('teachers.*')
             || request()->routeIs('admin.courses.*')
             || request()->routeIs('admin.course-enrollments.*')
+            || request()->routeIs('admin.daily-tasks.*')
             || $examsIndexActive
             || request()->routeIs('admin.exams.results*')
             || request()->routeIs('teacher.enrollments.*')
@@ -249,6 +250,13 @@
                     <a href="{{ route('admin.exams.results') }}">
                       <span class="icon"><i class="mdi mdi-chart-box-outline"></i></span>
                       <span class="text">Imtihon natijalari</span>
+                    </a>
+                  </li>
+
+                  <li class="nav-item {{ request()->routeIs('admin.daily-tasks.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.daily-tasks.index') }}">
+                      <span class="icon"><i class="mdi mdi-star-circle-outline"></i></span>
+                      <span class="text">Kunlik vazifalar</span>
                     </a>
                   </li>
                 @elseif($sidebarUser->hasRole('teacher'))

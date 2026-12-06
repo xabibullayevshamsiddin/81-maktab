@@ -97,6 +97,15 @@ class GuideController extends Controller
             }
         }
 
+        if ($guide->is_published && $user instanceof User) {
+            app(\App\Services\DailyTaskService::class)->recordAutoProgress(
+                $user,
+                \App\Models\DailyTask::TYPE_WATCH_GUIDE,
+                (int) $guide->id,
+                (string) $guide->slug
+            );
+        }
+
         $guide->loadMissing('category');
 
         $ordered = Guide::publishedInOrder();

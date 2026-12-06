@@ -447,6 +447,14 @@ class ExamController extends Controller
         // Telegram'ga natija xabarini yuborish — JSON yoki redirect har ikkala holatda ham
         $this->sendExamResultNotification($fresh);
 
+        if ($request->user()) {
+            app(\App\Services\DailyTaskService::class)->recordAutoProgress(
+                $request->user(),
+                \App\Models\DailyTask::TYPE_TAKE_EXAM,
+                (int) $fresh->exam_id
+            );
+        }
+
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'ok' => true,
