@@ -334,12 +334,16 @@
                     <li>
                       <a href="{{ route('profile.show') }}"><i class="lni lni-user"></i> View Profile</a>
                     </li>
+                    @if($canManageInbox)
                     <li>
                       <a href="{{ route('admin.contact-messages.index') }}"><i class="lni lni-inbox"></i> Messages</a>
                     </li>
+                    @endif
+                    @if($sidebarUser->isSuperAdmin())
                     <li>
                       <a href="{{ route('admin.settings.index') }}"><i class="lni lni-cog"></i> Settings</a>
                     </li>
+                    @endif
                     <li class="divider"></li>
                     <li>
                       @auth

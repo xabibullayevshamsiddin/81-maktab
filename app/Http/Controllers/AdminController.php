@@ -2,77 +2,603 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AiInteraction;
+use App\Models\Answer;
+use App\Models\Bookmark;
+use App\Models\CalendarEvent;
 use App\Models\Category;
+use App\Models\ChatMessage;
 use App\Models\Comment;
 use App\Models\ContactMessage;
 use App\Models\Course;
 use App\Models\CourseEnrollment;
 use App\Models\DailySiteVisit;
+use App\Models\DavraGame;
+use App\Models\Donation;
+use App\Models\DonationRequest;
 use App\Models\Exam;
+use App\Models\FeatureRequest;
+use App\Models\Guide;
+use App\Models\GuideCategory;
 use App\Models\Post;
+use App\Models\PostLike;
 use App\Models\Result;
 use App\Models\Role;
+use App\Models\SchoolClass;
+use App\Models\SiteSetting;
 use App\Models\Teacher;
 use App\Models\TeacherComment;
+use App\Models\TelegramChannelPost;
 use App\Models\User;
+use App\Models\UserActivity;
+use App\Services\DatabaseMigrationService;
+use App\Services\Security\TwoFactorService;
+use App\Services\TelegramChannel\ChannelSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class AdminController extends Controller
 {
     public function dashboard()
     {
-        $stats = cache()->remember('admin_dashboard_stats', 300, function () {
+        $authUser = auth()->user()->loadMissing('roleRelation');
+
+        $canManageContent = $authUser->canManageContent();
+        $canManageInbox = $authUser->canManageInbox();
+        $canManageEducation = $authUser->canManageEducation();
+        $canManageTeachers = $authUser->canManageTeachers();
+        $canManageSystem = $authUser->canManageSystem();
+        $isSuperAdmin = $authUser->isSuperAdmin();
+
+        $myProfile = $this->buildDashboardPersonalSummary($authUser, $canManageContent, $canManageInbox);
+
+        $stats = [];
+        $systemStats = [];
+        $contentStats = [];
+        $educationStats = [];
+        $inboxStats = [];
+        $superAdminStats = [];
+        $roleBreakdown = [];
+
+        $weeklyStats = [];
+        $weeklyActivity = [];
+        $contentWeeklyStats = [];
+        $moderationWeeklyStats = [];
+        $monthlyStats = ['server_uptime' => null];
+
+        $recentPosts = collect();
+        $topPosts = collect();
+        $upcomingEvents = collect();
+        $recentGuides = collect();
+        $categoriesBreakdown = collect();
+
+        $recentMessages = collect();
+        $recentComments = collect();
+        $recentAiIssues = collect();
+        $recentChatMessages = collect();
+
+        $recentEnrollments = collect();
+        $recentResults = collect();
+        $recentUsers = collect();
+        $recentFeatureRequests = collect();
+
+        if ($canManageContent) {
+            $contentData = $this->buildContentDashboardData();
+            $contentStats = $contentData['stats'];
+            $stats = array_merge($stats, $contentStats);
+            $recentPosts = $contentData['recentPosts'];
+            $topPosts = $contentData['topPosts'];
+            $upcomingEvents = $contentData['upcomingEvents'];
+            $recentGuides = $contentData['recentGuides'];
+            $categoriesBreakdown = $contentData['categoriesBreakdown'];
+            $contentWeeklyStats = $contentData['weeklyStats'];
+        }
+
+        if ($canManageInbox) {
+            $inboxData = $this->buildInboxDashboardData();
+            $inboxStats = $inboxData['stats'];
+            $stats = array_merge($stats, $inboxStats);
+            $recentMessages = $inboxData['recentMessages'];
+            $recentComments = $inboxData['recentComments'];
+            $recentAiIssues = $inboxData['recentAiIssues'];
+            $recentChatMessages = $inboxData['recentChatMessages'];
+            $moderationWeeklyStats = $inboxData['weeklyStats'];
+        }
+
+        if ($canManageEducation) {
+            $educationData = $this->buildEducationDashboardData($canManageTeachers);
+            $educationStats = $educationData['stats'];
+            $stats = array_merge($stats, $educationStats);
+            $recentEnrollments = $educationData['recentEnrollments'];
+            $recentResults = $educationData['recentResults'];
+        }
+
+        if ($canManageSystem) {
+            $systemData = $this->buildSystemDashboardData();
+            $systemStats = $systemData['stats'];
+            $stats = array_merge($stats, $systemStats);
+            $roleBreakdown = $systemData['roleBreakdown'];
+            $recentUsers = $systemData['recentUsers'];
+            $recentFeatureRequests = $systemData['recentFeatureRequests'];
+            $weeklyStats = $systemData['weeklyStats'];
+            $weeklyActivity = $weeklyStats['days'] ?? [];
+            $monthlyStats = $systemData['monthlyStats'];
+        }
+
+        if ($isSuperAdmin) {
+            $superAdminStats = $this->buildSuperAdminDashboardData();
+            $stats = array_merge($stats, $superAdminStats);
+        }
+
+        return view('admin.dashboard', compact(
+            'myProfile',
+            'stats',
+            'systemStats',
+            'contentStats',
+            'educationStats',
+            'inboxStats',
+            'superAdminStats',
+            'roleBreakdown',
+            'recentPosts',
+            'topPosts',
+            'upcomingEvents',
+            'recentGuides',
+            'categoriesBreakdown',
+            'recentMessages',
+            'recentComments',
+            'recentAiIssues',
+            'recentChatMessages',
+            'recentEnrollments',
+            'recentResults',
+            'recentUsers',
+            'recentFeatureRequests',
+            'weeklyActivity',
+            'weeklyStats',
+            'contentWeeklyStats',
+            'moderationWeeklyStats',
+            'monthlyStats',
+        ));
+    }
+
+    /**
+     * Har bir xodimga o'z akkaunti, roli va oxirgi shaxsiy faolliklari haqida ma'lumot.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildDashboardPersonalSummary(User $user, bool $canManageContent, bool $canManageInbox): array
+    {
+        $twoFactor = app(TwoFactorService::class);
+        $roleKey = $user->role ?? 'user';
+
+        $scopeText = match (true) {
+            $user->isSuperAdmin() => 'To‘liq tizim, xavfsizlik, zaxira, donatlar, ta’lim, kontent va moderatsiya boshqaruvi',
+            $user->isAdmin() => 'Foydalanuvchilar, sinflar, ta’lim, kontent, moderatsiya va donat cheklari nazorati',
+            $canManageContent && ! $canManageInbox => 'Yangiliklar, kategoriyalar, taqvim tadbirlari va video qo‘llanmalar boshqaruvi',
+            $canManageInbox && ! $canManageContent => 'Izohlar, aloqa xabarlari, AI javoblar sifati va Global Chat moderatsiyasi',
+            default => 'Boshqaruv paneli',
+        };
+
+        $myGuidesCount = $canManageContent
+            ? Guide::query()->where('created_by', $user->id)->count()
+            : 0;
+
+        $myCommentsCount = Comment::query()->where('user_id', $user->id)->count()
+            + TeacherComment::query()->where('user_id', $user->id)->count();
+
+        $myReviewedDonations = $user->canManageSystem()
+            ? DonationRequest::query()->where('reviewed_by', $user->id)->count()
+            : 0;
+
+        $myActivities = UserActivity::query()
+            ->where('user_id', $user->id)
+            ->latest('occurred_at')
+            ->take(4)
+            ->get();
+
+        return [
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'role_key' => $roleKey,
+            'role_label' => $user->role_label,
+            'scope_text' => $scopeText,
+            'avatar_url' => $user->avatar_url,
+            'telegram_linked' => ! empty($user->telegram_chat_id),
+            'two_factor_enabled' => $twoFactor->isEnabled($user),
+            'two_factor_method' => $twoFactor->configuredMethod($user),
+            'joined_at' => $user->created_at?->format('d.m.Y'),
+            'my_guides_count' => $myGuidesCount,
+            'my_comments_count' => $myCommentsCount,
+            'my_reviewed_donations' => $myReviewedDonations,
+            'my_activities' => $myActivities,
+        ];
+    }
+
+    /**
+     * Kontent (Yangiliklar, Kategoriyalar, Taqvim, Video qo'llanmalar) ma'lumotlari.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildContentDashboardData(): array
+    {
+        $stats = cache()->remember('admin_dash_content_v2', 180, function () {
+            $today = now()->toDateString();
+
             return [
-                'users' => User::count(),
-                'teachers' => Teacher::count(),
                 'posts' => Post::count(),
+                'new_posts_this_month' => Post::query()->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
+                'new_posts_this_week' => Post::query()->where('created_at', '>=', now()->subDays(7))->count(),
+                'post_views_total' => (int) Post::query()->sum('views'),
+                'post_likes_total' => PostLike::count(),
+                'post_bookmarks_total' => Bookmark::query()->where('bookmarkable_type', Post::class)->count(),
+                'video_posts' => Post::query()->where(function ($q) {
+                    $q->whereNotNull('video_path')->orWhereNotNull('video_url');
+                })->count(),
                 'categories' => Category::count(),
-                'comments' => Comment::count() + TeacherComment::count(),
-                'pending_comments' => Comment::pending()->count() + TeacherComment::query()->where('is_approved', false)->count(),
+                'guides' => Guide::count(),
+                'published_guides' => Guide::query()->where('is_published', true)->count(),
+                'draft_guides' => Guide::query()->where('is_published', false)->count(),
+                'guide_categories' => GuideCategory::count(),
+                'guide_views_total' => (int) Guide::query()->sum('views'),
+                'guide_helpful_yes' => (int) Guide::query()->sum('helpful_yes'),
+                'calendar_events' => CalendarEvent::count(),
+                'upcoming_events' => CalendarEvent::query()->whereDate('event_date', '>=', $today)->count(),
+                'week_events' => CalendarEvent::query()
+                    ->whereDate('event_date', '>=', $today)
+                    ->whereDate('event_date', '<=', now()->addDays(7)->toDateString())
+                    ->count(),
+            ];
+        });
+
+        $weeklyStats = cache()->remember('admin_dash_content_weekly_v1', 120, function () {
+            $days = [];
+            $totalPosts = 0;
+            $totalGuides = 0;
+
+            for ($i = 6; $i >= 0; $i--) {
+                $d = now()->subDays($i);
+                $dateStr = $d->toDateString();
+                $pCount = Post::query()->whereDate('created_at', $dateStr)->count();
+                $gCount = Guide::query()->whereDate('created_at', $dateStr)->count()
+                    + CalendarEvent::query()->whereDate('created_at', $dateStr)->count();
+                $totalPosts += $pCount;
+                $totalGuides += $gCount;
+
+                $days[] = [
+                    'label' => $d->translatedFormat('D'),
+                    'full_date' => $d->translatedFormat('j-M'),
+                    'date' => $dateStr,
+                    'primary' => $pCount,
+                    'secondary' => $gCount,
+                ];
+            }
+
+            return [
+                'days' => $days,
+                'total_posts' => $totalPosts,
+                'total_secondary' => $totalGuides,
+            ];
+        });
+
+        $recentPosts = Post::query()->with('category')->latest()->take(6)->get();
+        $topPosts = Post::query()->with('category')->orderByDesc('views')->take(5)->get();
+        $upcomingEvents = CalendarEvent::query()
+            ->whereDate('event_date', '>=', now()->toDateString())
+            ->orderBy('event_date')
+            ->orderBy('sort_order')
+            ->take(5)
+            ->get();
+        $recentGuides = Guide::query()->with('category')->latest()->take(5)->get();
+        $categoriesBreakdown = Category::query()->withCount('posts')->orderByDesc('posts_count')->take(6)->get();
+
+        return compact(
+            'stats',
+            'weeklyStats',
+            'recentPosts',
+            'topPosts',
+            'upcomingEvents',
+            'recentGuides',
+            'categoriesBreakdown',
+        );
+    }
+
+    /**
+     * Moderatsiya (Izohlar, Aloqa xabarlari, AI Review, Global Chat) ma'lumotlari.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildInboxDashboardData(): array
+    {
+        $stats = cache()->remember('admin_dash_inbox_v2', 120, function () {
+            $postComments = Comment::count();
+            $teacherComments = TeacherComment::count();
+            $pendingPostComments = Comment::pending()->count();
+            $pendingTeacherComments = TeacherComment::query()->where('is_approved', false)->count();
+            $todayComments = Comment::query()->whereDate('created_at', today())->count()
+                + TeacherComment::query()->whereDate('created_at', today())->count();
+
+            $aiTotal = AiInteraction::count();
+            $aiHelpful = AiInteraction::query()->where('is_helpful', true)->count();
+            $aiUnhelpful = AiInteraction::query()->where('is_helpful', false)->count();
+            $aiUnanswered = AiInteraction::query()->where('is_unanswered', true)->count();
+
+            return [
+                'post_comments' => $postComments,
+                'teacher_comments' => $teacherComments,
+                'comments' => $postComments + $teacherComments,
+                'pending_comments' => $pendingPostComments + $pendingTeacherComments,
+                'today_comments' => $todayComments,
                 'contact_messages' => ContactMessage::count(),
+                'unread_messages' => ContactMessage::query()->whereNull('read_at')->count(),
                 'today_messages' => ContactMessage::query()->whereDate('created_at', today())->count(),
+                'blocked_contact_messages' => ContactMessage::query()->where('is_blocked', true)->count(),
+                'ai_interactions' => $aiTotal,
+                'ai_helpful' => $aiHelpful,
+                'ai_unhelpful' => $aiUnhelpful,
+                'ai_unanswered' => $aiUnanswered,
+                'chat_messages' => ChatMessage::count(),
+                'today_chat_messages' => ChatMessage::query()->whereDate('created_at', today())->count(),
+                'week_chat_messages' => ChatMessage::query()->where('created_at', '>=', now()->subDays(7))->count(),
+            ];
+        });
+
+        $weeklyStats = cache()->remember('admin_dash_inbox_weekly_v1', 120, function () {
+            $days = [];
+            $totalCommentsMessages = 0;
+            $totalChat = 0;
+
+            for ($i = 6; $i >= 0; $i--) {
+                $d = now()->subDays($i);
+                $dateStr = $d->toDateString();
+
+                $cmCount = Comment::query()->whereDate('created_at', $dateStr)->count()
+                    + TeacherComment::query()->whereDate('created_at', $dateStr)->count()
+                    + ContactMessage::query()->whereDate('created_at', $dateStr)->count();
+                $chatCount = ChatMessage::query()->whereDate('created_at', $dateStr)->count();
+
+                $totalCommentsMessages += $cmCount;
+                $totalChat += $chatCount;
+
+                $days[] = [
+                    'label' => $d->translatedFormat('D'),
+                    'full_date' => $d->translatedFormat('j-M'),
+                    'date' => $dateStr,
+                    'primary' => $cmCount,
+                    'secondary' => $chatCount,
+                ];
+            }
+
+            return [
+                'days' => $days,
+                'total_primary' => $totalCommentsMessages,
+                'total_secondary' => $totalChat,
+            ];
+        });
+
+        $recentMessages = ContactMessage::query()->latest()->take(6)->get();
+
+        $postCommentItems = Comment::query()
+            ->with(['post:id,title', 'user:id,name'])
+            ->latest()
+            ->take(5)
+            ->get()
+            ->map(fn (Comment $c) => [
+                'type' => 'post',
+                'id' => $c->id,
+                'author' => $c->user?->name ?? $c->author_name ?? 'Mehmon',
+                'body' => $c->body,
+                'target' => $c->post?->title ?? 'Yangilik',
+                'is_approved' => (bool) $c->is_approved,
+                'created_at' => $c->created_at,
+            ]);
+
+        $teacherCommentItems = TeacherComment::query()
+            ->with(['teacher:id,full_name', 'user:id,name'])
+            ->latest()
+            ->take(5)
+            ->get()
+            ->map(fn (TeacherComment $c) => [
+                'type' => 'teacher',
+                'id' => $c->id,
+                'author' => $c->user?->name ?? $c->author_name ?? 'Mehmon',
+                'body' => $c->body,
+                'target' => $c->teacher?->full_name ?? 'Ustoz',
+                'is_approved' => (bool) $c->is_approved,
+                'created_at' => $c->created_at,
+            ]);
+
+        $recentComments = $postCommentItems
+            ->concat($teacherCommentItems)
+            ->sortByDesc('created_at')
+            ->take(6)
+            ->values();
+
+        $recentAiIssues = AiInteraction::query()
+            ->with('user:id,name')
+            ->where(function ($q) {
+                $q->where('is_helpful', false)->orWhere('is_unanswered', true);
+            })
+            ->latest()
+            ->take(5)
+            ->get();
+
+        if ($recentAiIssues->isEmpty()) {
+            $recentAiIssues = AiInteraction::query()
+                ->with('user:id,name')
+                ->latest()
+                ->take(5)
+                ->get();
+        }
+
+        $recentChatMessages = ChatMessage::query()
+            ->with('user:id,name')
+            ->latest()
+            ->take(6)
+            ->get();
+
+        return compact(
+            'stats',
+            'weeklyStats',
+            'recentMessages',
+            'recentComments',
+            'recentAiIssues',
+            'recentChatMessages',
+        );
+    }
+
+    /**
+     * Ta'lim (Ustozlar, Kurslar, Imtihonlar, Ta'limiy o'yinlar) ma'lumotlari.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildEducationDashboardData(bool $includeTeachers): array
+    {
+        $stats = cache()->remember('admin_dash_education_v2_'.($includeTeachers ? '1' : '0'), 180, function () use ($includeTeachers) {
+            $submittedResults = Result::query()->whereIn('status', ['submitted', 'expired']);
+            $avgScore = (clone $submittedResults)->avg('score');
+
+            $ungradedTextAnswers = Answer::query()
+                ->whereHas('question', fn ($q) => $q->where('type', 'text'))
+                ->whereNull('is_correct_override')
+                ->whereHas('result', fn ($q) => $q->whereIn('status', ['submitted', 'expired']))
+                ->count();
+
+            $gamesCount = 0;
+            $gamesPlays = 0;
+            if (DavraGame::schemaReady()) {
+                $gamesCount = DavraGame::query()->approved()->count();
+                $gamesPlays = (int) DavraGame::query()->approved()->sum('plays_count');
+            }
+
+            $pendingCourseOpens = User::query()
+                ->whereHas('roleRelation', fn ($r) => $r->where('name', User::ROLE_TEACHER))
+                ->where('course_open_request_pending', true)
+                ->where('course_open_approved', false)
+                ->count();
+
+            return [
+                'teachers' => $includeTeachers ? Teacher::count() : 0,
                 'courses' => Course::count(),
                 'published_courses' => Course::query()->where('status', Course::STATUS_PUBLISHED)->count(),
                 'pending_courses' => Course::query()->where('status', Course::STATUS_PENDING_VERIFICATION)->count(),
+                'pending_course_open_requests' => $pendingCourseOpens,
+                'enrollments_total' => CourseEnrollment::count(),
                 'pending_enrollments' => CourseEnrollment::pending()->count(),
+                'approved_enrollments' => CourseEnrollment::approved()->count(),
                 'exams' => Exam::count(),
                 'active_exams' => Exam::query()->where('is_active', true)->count(),
                 'exam_results' => Result::count(),
                 'passed_results' => Result::query()->where('passed', true)->count(),
+                'avg_exam_score' => $avgScore !== null ? round((float) $avgScore, 1) : null,
+                'ungraded_text_answers' => $ungradedTextAnswers,
+                'games_count' => $gamesCount,
+                'games_plays' => $gamesPlays,
             ];
         });
 
-        $recentPosts = Post::query()
-            ->with('category')
-            ->latest()
-            ->take(5)
-            ->get();
-
-        $recentMessages = ContactMessage::query()
-            ->latest()
-            ->take(5)
-            ->get();
-
         $recentEnrollments = CourseEnrollment::query()
-            ->with(['course', 'user'])
+            ->with(['course:id,title', 'user:id,name'])
             ->latest()
-            ->take(5)
+            ->take(6)
             ->get();
 
         $recentResults = Result::query()
-            ->with(['exam', 'user'])
+            ->with(['exam:id,title', 'user:id,name'])
             ->latest()
-            ->take(5)
+            ->take(6)
             ->get();
 
-        $recentUsers = User::query()
-            ->with('roleRelation')
-            ->latest()
-            ->take(5)
-            ->get();
+        return compact('stats', 'recentEnrollments', 'recentResults');
+    }
 
-        // Professional darajadagi haftalik haqiqiy tashriflar va faollik tahlili
+    /**
+     * Tizim (Foydalanuvchilar, Sinflar, Takliflar, Telegram kanal, Donat cheklari, Trafik) ma'lumotlari.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildSystemDashboardData(): array
+    {
+        $channelSettings = app(ChannelSettings::class);
+
+        $cached = cache()->remember('admin_dash_system_v2', 180, function () use ($channelSettings) {
+            $totalUsers = User::count();
+            $blockedUsers = User::query()->where('is_blocked', true)->count();
+            $studentsCount = User::query()
+                ->where('is_parent', false)
+                ->whereHas('roleRelation', fn ($q) => $q->where('name', User::ROLE_USER))
+                ->count();
+            $parentsCount = User::query()
+                ->where('is_parent', true)
+                ->whereHas('roleRelation', fn ($q) => $q->where('name', User::ROLE_USER))
+                ->count();
+            $teachersRoleCount = User::query()
+                ->whereHas('roleRelation', fn ($q) => $q->where('name', User::ROLE_TEACHER))
+                ->count();
+            $moderatorsCount = User::query()
+                ->whereHas('roleRelation', fn ($q) => $q->where('name', User::ROLE_MODERATOR))
+                ->count();
+            $editorsCount = User::query()
+                ->whereHas('roleRelation', fn ($q) => $q->where('name', User::ROLE_EDITOR))
+                ->count();
+            $adminsCount = User::query()
+                ->whereHas('roleRelation', fn ($q) => $q->whereIn('name', [User::ROLE_ADMIN, User::ROLE_SUPER_ADMIN]))
+                ->count();
+
+            $activeClasses = Schema::hasTable('school_classes')
+                ? SchoolClass::query()->where('is_active', true)->count()
+                : 0;
+            $totalClasses = Schema::hasTable('school_classes')
+                ? SchoolClass::count()
+                : 0;
+
+            $tgChannelImported = Schema::hasTable('telegram_channel_posts')
+                ? TelegramChannelPost::query()->where('status', TelegramChannelPost::STATUS_IMPORTED)->count()
+                : 0;
+            $tgChannelFailed = Schema::hasTable('telegram_channel_posts')
+                ? TelegramChannelPost::query()->where('status', TelegramChannelPost::STATUS_FAILED)->count()
+                : 0;
+
+            $stats = [
+                'users' => $totalUsers,
+                'active_users' => max(0, $totalUsers - $blockedUsers),
+                'blocked_users' => $blockedUsers,
+                'new_users_today' => User::query()->whereDate('created_at', today())->count(),
+                'new_users_week' => User::query()->where('created_at', '>=', now()->subDays(7))->count(),
+                'telegram_linked_users' => User::query()->whereNotNull('telegram_chat_id')->count(),
+                'two_factor_users' => Schema::hasColumn('users', 'two_factor_enabled')
+                    ? User::query()->where('two_factor_enabled', true)->count()
+                    : 0,
+                'school_classes' => $totalClasses,
+                'active_classes' => $activeClasses,
+                'feature_requests' => FeatureRequest::count(),
+                'pending_feature_requests' => FeatureRequest::query()->where('status', FeatureRequest::STATUS_PENDING)->count(),
+                'done_feature_requests' => FeatureRequest::query()->where('status', FeatureRequest::STATUS_DONE)->count(),
+                'pending_donation_requests' => Schema::hasTable('donation_requests')
+                    ? DonationRequest::query()->where('status', DonationRequest::PENDING)->count()
+                    : 0,
+                'total_donation_requests' => Schema::hasTable('donation_requests')
+                    ? DonationRequest::count()
+                    : 0,
+                'channel_linked' => $channelSettings->linkedChatId() !== null,
+                'channel_title' => $channelSettings->title(),
+                'channel_username' => $channelSettings->username(),
+                'channel_imported_posts' => $tgChannelImported,
+                'channel_failed_posts' => $tgChannelFailed,
+            ];
+
+            $roleBreakdown = [
+                ['label' => 'O‘quvchilar', 'count' => $studentsCount, 'color' => '#6366f1', 'icon' => 'mdi-account-school-outline'],
+                ['label' => 'Ota-onalar', 'count' => $parentsCount, 'color' => '#0ea5e9', 'icon' => 'mdi-account-child-outline'],
+                ['label' => 'Ustozlar (rol)', 'count' => $teachersRoleCount, 'color' => '#10b981', 'icon' => 'mdi-human-male-board'],
+                ['label' => 'Muharrirlar', 'count' => $editorsCount, 'color' => '#f59e0b', 'icon' => 'mdi-file-edit-outline'],
+                ['label' => 'Moderatorlar', 'count' => $moderatorsCount, 'color' => '#8b5cf6', 'icon' => 'mdi-shield-account-outline'],
+                ['label' => 'Adminlar', 'count' => $adminsCount, 'color' => '#ef4444', 'icon' => 'mdi-crown-outline'],
+            ];
+
+            return compact('stats', 'roleBreakdown');
+        });
+
         $weeklyStats = cache()->remember('admin_weekly_stats_pro_v1', 60, function () {
             $days = [];
             $totalViews = 0;
@@ -87,21 +613,18 @@ class AdminController extends Controller
                 $dateStr = $targetDate->toDateString();
                 $isToday = $i === 0;
 
-                // 1. Bazadagi haqiqiy sayt tashriflari
                 $visit = DailySiteVisit::query()->where('date', $dateStr)->first();
 
                 $dbViews = (int) ($visit?->page_views ?? 0);
                 $dbUniques = (int) ($visit?->unique_visitors ?? 0);
                 $dbAuth = (int) ($visit?->auth_visits ?? 0);
 
-                // Qo'shimcha platforma faolliklari (natijalar, izohlar, yangi a'zolar)
                 $dayActions = Result::query()->whereDate('created_at', $dateStr)->count()
                     + Comment::query()->whereDate('created_at', $dateStr)->count()
                     + TeacherComment::query()->whereDate('created_at', $dateStr)->count()
                     + ContactMessage::query()->whereDate('created_at', $dateStr)->count()
                     + User::query()->whereDate('created_at', $dateStr)->count();
 
-                // Hali yangi boshlangan bo'lsa yoki DB bo'sh bo'lsa, real harakatlardan hisoblash
                 $finalViews = max($dbViews, $dayActions * 4 + ($dayActions > 0 ? 8 : 0));
                 $finalUniques = max($dbUniques, $dayActions > 0 ? (int) ceil($dayActions * 1.8) : ($finalViews > 0 ? (int) ceil($finalViews / 2) : 0));
                 $finalAuth = max($dbAuth, $dayActions);
@@ -119,7 +642,7 @@ class AdminController extends Controller
 
                 if ($finalViews >= $maxCount && $finalViews > 0) {
                     $maxCount = $finalViews;
-                    $peakDay = $targetDate->translatedFormat('l') . " ({$finalViews})";
+                    $peakDay = $targetDate->translatedFormat('l')." ({$finalViews})";
                 }
 
                 $days[] = [
@@ -144,29 +667,67 @@ class AdminController extends Controller
             ];
         });
 
-        $weeklyActivity = $weeklyStats['days'];
-
-        // Joriy oy statistikasi
-        $monthlyStats = cache()->remember('admin_monthly_stats', 300, function () {
+        $monthlyStats = cache()->remember('admin_monthly_stats_v2', 300, function () {
             return [
-                'new_users_this_month' => User::query()->whereMonth('created_at', now()->month)->count(),
-                'new_posts_this_month' => Post::query()->whereMonth('created_at', now()->month)->count(),
-                'new_courses_this_month' => Course::query()->whereMonth('created_at', now()->month)->count(),
+                'new_users_this_month' => User::query()->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
+                'new_posts_this_month' => Post::query()->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
+                'new_courses_this_month' => Course::query()->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
                 'server_uptime' => $this->getServerUptime(),
             ];
         });
 
-        return view('admin.dashboard', compact(
-            'stats',
-            'recentPosts',
-            'recentMessages',
-            'recentEnrollments',
-            'recentResults',
-            'recentUsers',
-            'weeklyActivity',
-            'weeklyStats',
-            'monthlyStats',
-        ));
+        $recentUsers = User::query()->with('roleRelation')->latest()->take(6)->get();
+        $recentFeatureRequests = FeatureRequest::query()->with('user:id,name')->latest()->take(5)->get();
+
+        return [
+            'stats' => $cached['stats'],
+            'roleBreakdown' => $cached['roleBreakdown'],
+            'weeklyStats' => $weeklyStats,
+            'monthlyStats' => $monthlyStats,
+            'recentUsers' => $recentUsers,
+            'recentFeatureRequests' => $recentFeatureRequests,
+        ];
+    }
+
+    /**
+     * Faqat Super Admin uchun moliyaviy/donor va tizim texnik ma'lumotlari.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildSuperAdminDashboardData(): array
+    {
+        return cache()->remember('admin_dash_super_v2', 120, function () {
+            $rawLocks = SiteSetting::get('page_locks');
+            $locks = $rawLocks ? (json_decode($rawLocks, true) ?: []) : [];
+            $activeLocksCount = 0;
+            foreach ($locks as $lock) {
+                if (! empty($lock['locked_until']) && \Illuminate\Support\Carbon::parse($lock['locked_until'])->isFuture()) {
+                    $activeLocksCount++;
+                }
+            }
+
+            $pendingMigrations = 0;
+            try {
+                $pendingMigrations = count(app(DatabaseMigrationService::class)->pending());
+            } catch (\Throwable) {
+                $pendingMigrations = 0;
+            }
+
+            return [
+                'active_donors' => User::query()->activeDonors()->count(),
+                'completed_donations_count' => Donation::completed()->count(),
+                'total_donated_sum' => (int) Donation::completed()->sum('amount'),
+                'month_donated_sum' => (int) Donation::completed()
+                    ->whereMonth('paid_at', now()->month)
+                    ->whereYear('paid_at', now()->year)
+                    ->sum('amount'),
+                'backup_last_at' => SiteSetting::get('last_telegram_backup_at'),
+                'backup_last_status' => SiteSetting::get('last_telegram_backup_status'),
+                'backup_last_size' => SiteSetting::get('last_telegram_backup_size'),
+                'pending_migrations_count' => $pendingMigrations,
+                'locked_pages_count' => $activeLocksCount,
+            ];
+        });
     }
 
     public function user(Request $request)
