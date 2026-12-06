@@ -53,19 +53,7 @@ class CronController extends Controller
             return response()->json(['ok' => false, 'error' => 'Forbidden'], 403);
         }
 
-        app()->terminating(static function (): void {
-            ignore_user_abort(true);
-            if ((int) ini_get('max_execution_time') !== 0) {
-                @set_time_limit(900);
-            }
-            try {
-                Artisan::call('telegram:fetch-large-videos');
-                $output = trim(Artisan::output());
-            } catch (\Throwable $e) {
-                $output = 'XATO: '.$e->getMessage();
-            }
-            Cache::put('telegram:large-videos:last-run', ['at' => now()->toDateTimeString(), 'output' => $output], now()->addDay());
-        });
+        \App\Console\Commands\FetchLargeChannelVideos::runAfterResponse('cron');
 
         return response()->json([
             'ok' => true,

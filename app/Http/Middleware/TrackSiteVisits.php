@@ -32,6 +32,8 @@ class TrackSiteVisits
 
         try {
             $this->recordVisit($request);
+            // Kanaldan kelgan katta video yuklanmay qolgan bo'lsa — javobdan keyin qayta urinish.
+            \App\Console\Commands\FetchLargeChannelVideos::kickIfPending();
         } catch (\Throwable $e) {
             // Tashriflar hisobi asosiy sayt ishlashiga xalal bermasligi kerak
         }

@@ -372,12 +372,7 @@ class ChannelImporter
         }
 
         // 20 MB+ video bo'lsa — javobdan keyin MTProto orqali yuklanadi.
-        app()->terminating(static function (): void {
-            if ((int) ini_get('max_execution_time') !== 0) {
-                @set_time_limit(900);
-            }
-            \Illuminate\Support\Facades\Artisan::call('telegram:fetch-large-videos');
-        });
+        \App\Console\Commands\FetchLargeChannelVideos::runAfterResponse('approve');
 
         return true;
     }
@@ -546,7 +541,7 @@ class ChannelImporter
             'post_id' => $post->id,
             'calendar_event_id' => null,
             'error' => $media && $media['type'] === 'video' && ! $videoPath
-                ? ($videoUrl ? 'Video 20 MB dan katta — Telegram pleyeri orqali ko‘rsatiladi' : 'Video 20 MB dan katta va kanal yopiq — video saytga yuklanmadi')
+                ? ($videoUrl ? 'Video 20 MB dan katta — bir necha daqiqada saytga yuklanadi' : 'Video 20 MB dan katta va kanal yopiq — video saytga yuklanmadi')
                 : null,
         ])->save();
 

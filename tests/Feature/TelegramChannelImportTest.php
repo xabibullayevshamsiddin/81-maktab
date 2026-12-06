@@ -422,6 +422,30 @@ class TelegramChannelImportTest extends TestCase
         Storage::disk('public')->assertExists($post->video_path);
     }
 
+    public function test_site_visit_retries_a_large_video_left_undownloaded(): void
+    {
+        $this->link();
+        $this->channelPost(75, ['video' => ['file_id' => 'bigvid5', 'file_size' => 80 * 1024 * 1024, 'mime_type' => 'video/mp4'], 'caption' => 'Keyin yuklangan video']);
+        $post = Post::query()->where('title', 'Keyin yuklangan video')->sole();
+        $this->assertNotNull($post->video_url); // MTProto sozlanmagan — video hali yuklanmagan
+
+        config(['telegram.api_id' => 12345, 'telegram.api_hash' => 'hash']);
+        $this->app->instance(\App\Services\TelegramChannel\LargeVideoDownloader::class, new class extends \App\Services\TelegramChannel\LargeVideoDownloader {
+            public function download(string $channelUsername, int $messageId, string $absolutePath): void
+            {
+                file_put_contents($absolutePath, str_repeat('v', 2048));
+            }
+        });
+
+        // Testda oldingi so'rovlarning "javobdan keyin" ishlari qayta ishlaydi — faqat tashrifning o'zini tekshiramiz.
+        (fn () => $this->terminatingCallbacks = [])->call($this->app);
+        $this->get('/')->assertOk();
+
+        $post->refresh();
+        $this->assertNull($post->video_url);
+        Storage::disk('public')->assertExists($post->video_path);
+    }
+
     public function test_cron_url_requires_secret_and_reports_status(): void
     {
         config(['telegram.cron_secret' => 'cron-secret']);

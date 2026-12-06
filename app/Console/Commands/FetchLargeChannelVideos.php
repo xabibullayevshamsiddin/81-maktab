@@ -81,4 +81,36 @@ class FetchLargeChannelVideos extends Command
 
         return self::SUCCESS;
     }
+
+    /**
+     * Hostingda CLI jadval yo'q — yuklash HTTP javobidan keyin shu jarayonning o'zida ishlaydi.
+     * Natija cron/large-videos manzilida ko'rinadi.
+     */
+    public static function runAfterResponse(string $source): void
+    {
+        app()->terminating(static function () use ($source): void {
+            ignore_user_abort(true); // Telegram ulanishni yopsa ham yuklash to'xtamasin
+            if ((int) ini_get('max_execution_time') !== 0) { // cheksiz (CLI/test) bo'lsa — cheklamaymiz
+                @set_time_limit(900);
+            }
+            try {
+                \Illuminate\Support\Facades\Artisan::call('telegram:fetch-large-videos');
+                $output = trim(\Illuminate\Support\Facades\Artisan::output());
+            } catch (\Throwable $e) {
+                $output = 'XATO: '.$e->getMessage();
+            }
+            if ($output !== '' || $source === 'cron') {
+                Cache::put('telegram:large-videos:last-run', ['at' => now()->toDateTimeString(), 'source' => $source, 'output' => $output], now()->addDays(3));
+            }
+        });
+    }
+
+    /** Saytga tashrif: yuklanmagan katta video qolgan bo'lsa — 5 daqiqada bir marta qayta urinadi. */
+    public static function kickIfPending(): void
+    {
+        if (Cache::add('telegram:large-videos:kick', 1, now()->addMinutes(5))
+            && Post::query()->whereNull('video_path')->where('video_url', 'like', 'https://t.me/%')->exists()) {
+            self::runAfterResponse('visit');
+        }
+    }
 }
