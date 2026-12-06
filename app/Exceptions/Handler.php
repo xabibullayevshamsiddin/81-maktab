@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use App\Services\SystemErrorTracker;
 use App\Services\TelegramAdminToolkit;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -48,6 +49,12 @@ class Handler extends ExceptionHandler
             }
 
             try {
+                app(SystemErrorTracker::class)->record($e);
+            } catch (Throwable) {
+                // Never cascade errors from analytics tracking
+            }
+
+            try {
                 app(TelegramAdminToolkit::class)->notifyCriticalException($e);
             } catch (Throwable) {
                 // Never cascade errors from Telegram alerting
@@ -90,6 +97,20 @@ class Handler extends ExceptionHandler
 
     public function render($request, Throwable $e)
     {
+        if (
+            $e instanceof AuthorizationException
+            || $e instanceof ModelNotFoundException
+            || $e instanceof TokenMismatchException
+            || $e instanceof \Illuminate\Http\Exceptions\ThrottleRequestsException
+            || ($e instanceof HttpExceptionInterface && in_array($e->getStatusCode(), [403, 404, 419, 429], true))
+        ) {
+            try {
+                app(SystemErrorTracker::class)->record($e, $request);
+            } catch (Throwable) {
+                // Never cascade errors from analytics tracking
+            }
+        }
+
         if ($e instanceof \Illuminate\Http\Exceptions\ThrottleRequestsException && $request->is('ai-chat', 'ai-chat/*')) {
             if ($request->is('ai-chat/feedback')) {
                 return response()->json([

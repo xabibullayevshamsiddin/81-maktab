@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminAiReviewController;
+use App\Http\Controllers\AdminAnalyticsController;
 use App\Http\Controllers\AdminCalendarEventController;
 use App\Http\Controllers\AdminCommentController;
 use App\Http\Controllers\AdminTelegramChannelController;
@@ -161,6 +162,13 @@ Route::prefix('admin')->middleware(['auth', 'active', 'role:super_admin,admin,ed
 
     Route::middleware('role:super_admin,admin')->group(function () {
         Route::get('course-enrollments', [AdminCourseEnrollmentController::class, 'indexAll'])->name('admin.course-enrollments.index');
+    });
+
+    Route::middleware('role:super_admin,admin')->prefix('analytics')->name('admin.analytics.')->group(function () {
+        Route::get('/', [AdminAnalyticsController::class, 'index'])->name('index');
+        Route::patch('errors/{errorLog}/resolve', [AdminAnalyticsController::class, 'toggleResolve'])->whereNumber('errorLog')->name('errors.resolve');
+        Route::delete('errors/clear-resolved', [AdminAnalyticsController::class, 'clearResolved'])->name('errors.clear-resolved');
+        Route::delete('errors/{errorLog}', [AdminAnalyticsController::class, 'destroyError'])->whereNumber('errorLog')->name('errors.destroy');
     });
 
     Route::middleware('role:super_admin')->group(function () {

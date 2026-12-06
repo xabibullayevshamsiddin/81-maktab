@@ -213,6 +213,21 @@
           @if($canManageSystem)
             <li class="sidebar-section">Tizim</li>
 
+            <li class="nav-item {{ request()->routeIs('admin.analytics.*') ? 'active' : '' }}">
+              <a href="{{ route('admin.analytics.index') }}">
+                <span class="icon"><i class="mdi mdi-chart-box-outline"></i></span>
+                <span class="text">Analitika</span>
+                @php
+                  $sidebarCriticalErrors = \App\Models\SystemErrorLog::schemaReady()
+                      ? \App\Models\SystemErrorLog::query()->unresolved()->serverErrors()->count()
+                      : 0;
+                @endphp
+                @if($sidebarCriticalErrors > 0)
+                  <span class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.65rem;">{{ $sidebarCriticalErrors }}</span>
+                @endif
+              </a>
+            </li>
+
             <li class="nav-item {{ request()->routeIs('user') ? 'active' : '' }}">
               <a href="{{ route('user') }}">
                 <span class="icon"><i class="mdi mdi-account-group-outline"></i></span>

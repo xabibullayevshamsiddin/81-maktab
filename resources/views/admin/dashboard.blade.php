@@ -620,6 +620,12 @@
       @endif
 
       @if($canManageSystem)
+        <a href="{{ route('admin.analytics.index') }}" class="quick-action-btn">
+          <i class="mdi mdi-chart-box-outline" style="color:#ef4444;"></i> Analitika &amp; Xatoliklar
+          @if(($stats['unresolved_critical_errors'] ?? 0) > 0)
+            <span class="badge rounded-pill bg-danger">{{ $stats['unresolved_critical_errors'] }}</span>
+          @endif
+        </a>
         <a href="{{ route('user') }}" class="quick-action-btn">
           <i class="mdi mdi-account-group-outline" style="color:#6366f1;"></i> Foydalanuvchilar
         </a>
@@ -992,6 +998,16 @@
           @endif
 
           @if($canManageSystem)
+            <a href="{{ route('admin.analytics.index') }}" class="kpi-row">
+              <div>
+                <div class="kpi-label">Hal qilinmagan tizim xatoliklari (Analitika)</div>
+                <div class="kpi-desc">Kritik (500): {{ $stats['unresolved_critical_errors'] ?? 0 }} • Oxirgi 24 soat: {{ $stats['errors_last_24h'] ?? 0 }} marta</div>
+              </div>
+              <span class="kpi-badge {{ ($stats['unresolved_critical_errors'] ?? 0) > 0 ? 'kpi-badge--danger' : (($stats['unresolved_errors'] ?? 0) > 0 ? 'kpi-badge--warning' : 'kpi-badge--success') }}">
+                {{ $stats['unresolved_errors'] ?? 0 }}
+              </span>
+            </a>
+
             <a href="{{ route('admin.donation-requests.index') }}" class="kpi-row">
               <div>
                 <div class="kpi-label">Tekshiruv kutayotgan donat cheklari</div>
@@ -1409,6 +1425,32 @@
 
         {{-- TIZIM & FOYDALANUVCHILAR (FAQAT canManageSystem: Admin & Super Admin) --}}
         @if($canManageSystem)
+        <div class="list-card dashboard-card-item">
+          <h5>
+            <span><i class="mdi mdi-alert-octagon-outline me-1" style="color:#ef4444;"></i> Oxirgi Tizim Xatoliklari</span>
+            <a href="{{ route('admin.analytics.index') }}" class="btn btn-sm btn-outline-danger rounded-pill">Analitika</a>
+          </h5>
+          @forelse($recentSystemErrors as $sysErr)
+          <a href="{{ route('admin.analytics.index', ['q' => $sysErr->shortClass()]) }}" class="list-item">
+            <div class="list-item-icon" style="color:{{ $sysErr->status_code >= 500 ? '#ef4444' : '#f59e0b' }}; background:{{ $sysErr->status_code >= 500 ? 'rgba(239,68,68,0.12)' : 'rgba(245,158,11,0.12)' }}; font-size:0.75rem; font-weight:800;">
+              {{ $sysErr->status_code }}
+            </div>
+            <div class="list-item-content">
+              <div class="list-item-title">{{ $sysErr->shortClass() }}: {{ \Illuminate\Support\Str::limit($sysErr->message, 44) }}</div>
+              <div class="list-item-meta">
+                {{ $sysErr->user?->name ?? 'Mehmon / CLI' }} • ×{{ $sysErr->occurrences_count }} • {{ $sysErr->shortFile() }}
+              </div>
+            </div>
+            <div class="list-item-time">{{ $sysErr->last_seen_at?->diffForHumans() }}</div>
+          </a>
+          @empty
+          <div class="empty-state" style="padding:18px 12px;">
+            <i class="mdi mdi-check-circle-outline" style="color:#10b981; opacity:0.85;"></i>
+            <p class="mb-0">Hal qilinmagan xatoliklar yo‘q</p>
+          </div>
+          @endforelse
+        </div>
+
         <div class="system-card dashboard-card-item">
           <h5>
             <span><i class="mdi mdi-server-security me-1"></i> Tizim &amp; Ekosistema</span>

@@ -27,6 +27,7 @@ use App\Models\Result;
 use App\Models\Role;
 use App\Models\SchoolClass;
 use App\Models\SiteSetting;
+use App\Models\SystemErrorLog;
 use App\Models\Teacher;
 use App\Models\TeacherComment;
 use App\Models\TelegramChannelPost;
@@ -83,6 +84,7 @@ class AdminController extends Controller
         $recentResults = collect();
         $recentUsers = collect();
         $recentFeatureRequests = collect();
+        $recentSystemErrors = collect();
 
         if ($canManageContent) {
             $contentData = $this->buildContentDashboardData();
@@ -122,6 +124,7 @@ class AdminController extends Controller
             $roleBreakdown = $systemData['roleBreakdown'];
             $recentUsers = $systemData['recentUsers'];
             $recentFeatureRequests = $systemData['recentFeatureRequests'];
+            $recentSystemErrors = $systemData['recentSystemErrors'];
             $weeklyStats = $systemData['weeklyStats'];
             $weeklyActivity = $weeklyStats['days'] ?? [];
             $monthlyStats = $systemData['monthlyStats'];
@@ -154,6 +157,7 @@ class AdminController extends Controller
             'recentResults',
             'recentUsers',
             'recentFeatureRequests',
+            'recentSystemErrors',
             'weeklyActivity',
             'weeklyStats',
             'contentWeeklyStats',
@@ -586,6 +590,15 @@ class AdminController extends Controller
                 'channel_username' => $channelSettings->username(),
                 'channel_imported_posts' => $tgChannelImported,
                 'channel_failed_posts' => $tgChannelFailed,
+                'unresolved_errors' => SystemErrorLog::schemaReady()
+                    ? SystemErrorLog::query()->unresolved()->count()
+                    : 0,
+                'unresolved_critical_errors' => SystemErrorLog::schemaReady()
+                    ? SystemErrorLog::query()->unresolved()->serverErrors()->count()
+                    : 0,
+                'errors_last_24h' => SystemErrorLog::schemaReady()
+                    ? (int) SystemErrorLog::query()->where('last_seen_at', '>=', now()->subDay())->sum('occurrences_count')
+                    : 0,
             ];
 
             $roleBreakdown = [
@@ -679,6 +692,9 @@ class AdminController extends Controller
 
         $recentUsers = User::query()->with('roleRelation')->latest()->take(6)->get();
         $recentFeatureRequests = FeatureRequest::query()->with('user:id,name')->latest()->take(5)->get();
+        $recentSystemErrors = SystemErrorLog::schemaReady()
+            ? SystemErrorLog::query()->with('user:id,name')->unresolved()->orderByDesc('last_seen_at')->take(5)->get()
+            : collect();
 
         return [
             'stats' => $cached['stats'],
@@ -687,6 +703,7 @@ class AdminController extends Controller
             'monthlyStats' => $monthlyStats,
             'recentUsers' => $recentUsers,
             'recentFeatureRequests' => $recentFeatureRequests,
+            'recentSystemErrors' => $recentSystemErrors,
         ];
     }
 
