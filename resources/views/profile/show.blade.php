@@ -250,7 +250,28 @@
             </div>
           @endif
           @if($profilePanel === 'activity')
-            @if(auth()->user()->canManageExams())
+            @if($user->isTeacher())
+              <section class="profile-activity-block reveal" style="border-color: rgba(79, 70, 229, 0.35); background: linear-gradient(135deg, rgba(79, 70, 229, 0.08), rgba(14, 165, 233, 0.06));">
+                <div class="profile-block-head">
+                  <div class="profile-block-copy">
+                    <h3><i class="fa-solid fa-chalkboard-user" style="color:#4f46e5;"></i> Ustoz Dashboardi</h3>
+                    <p>Imtihon ochish, kurs ochish so‘rovlari, kursga yozilgan o‘quvchilar va natijalar alohida Ustoz Dashboardida jamlangan.</p>
+                  </div>
+                </div>
+                <div class="profile-inline-meta" style="margin-bottom: 14px;">
+                  <span><i class="fa-solid fa-file-signature"></i> Imtihonlar: <strong>{{ $createdExamsCount ?? 0 }}</strong></span>
+                  <span><i class="fa-solid fa-book-open"></i> Kurslar: <strong>{{ $createdCourseCount ?? 0 }}</strong></span>
+                  <span><i class="fa-solid fa-user-check"></i> Kutilayotgan arizalar: <strong>{{ $pendingTeacherEnrollmentCount ?? 0 }}</strong></span>
+                </div>
+                <div class="profile-actions-row">
+                  <a href="{{ route('teacher.dashboard') }}" class="btn btn-sm">
+                    <i class="fa-solid fa-arrow-right"></i> Ustoz Dashboardiga o‘tish
+                  </a>
+                </div>
+              </section>
+            @endif
+
+            @if(auth()->user()->canManageExams() && ! $user->isTeacher())
               <section class="profile-activity-block reveal">
                 <div class="profile-block-head">
                   <div class="profile-block-copy">
@@ -327,51 +348,7 @@
               @include('profile.partials.family-link-card')
             </section>
 
-            @if($user->isTeacher())
-              <section class="profile-activity-block reveal" id="course-open-request">
-                <div class="profile-block-head">
-                  <div class="profile-block-copy">
-                    <h3><i class="fa-solid fa-book-open"></i> {{ __('profile.course_open.title') }}</h3>
-                    <p>{!! __('profile.course_open.intro') !!}</p>
-                    @if($user->isDonor())
-                      <p style="font-size:0.85rem; color:var(--muted); margin-top:4px;">
-                        <i class="fa-solid fa-gem" style="color:{{ $user->donorUsernameColor() ?? '#6366f1' }};"></i>
-                        {{ __('profile.donor_course_limit', ['count' => $user->donorCourseLimit(), 'rank' => $user->donorRankLabel()]) }}
-                      </p>
-                    @endif
-                  </div>
-                </div>
-                @if($user->hasReachedCourseOpenLimit())
-                  <p class="profile-empty" style="margin:0;">
-                    @if($user->isDonor())
-                      {{ __('profile.donor_course_limit_reached', ['count' => $user->donorCourseLimit()]) }}
-                    @else
-                      {{ __('profile.course_open.limit_reached') }}
-                    @endif
-                  </p>
-                @elseif($user->hasCourseOpenApproval())
-                  <p style="margin:0 0 12px;">{{ __('profile.course_open.approved') }}</p>
-                  <a href="{{ route('teacher.courses.create') }}" class="btn btn-sm">{{ __('profile.course_open.goto_create') }}</a>
-                @elseif($user->hasPendingCourseOpenRequest())
-                  <div class="course-req-sent">
-                    <p class="profile-empty" style="margin:0;"><i class="fa-solid fa-clock" style="color:var(--primary-2);"></i> {{ __('profile.course_open.pending') }}</p>
-                    @if($user->course_open_request_reason)
-                      <p class="profile-request-note">{{ __('profile.course_open.reason_sent', ['reason' => $user->course_open_request_reason]) }}</p>
-                    @endif
-                  </div>
-                @else
-                  <form method="POST" action="{{ route('teacher.courses.request') }}" id="course-request-form">
-                    @csrf
-                    <input type="hidden" name="reason" value="" />
-                    <button type="button" class="btn btn-sm" id="course-req-btn" onclick="submitCourseRequest(this)">
-                      {{ __('profile.course_open.request_button') }}
-                    </button>
-                  </form>
-                @endif
-              </section>
-            @endif
-
-            @if($canViewCourseEnrollments ?? false)
+            @if(($canViewCourseEnrollments ?? false) && ! $user->isTeacher())
               <section class="profile-activity-block reveal">
                 <div class="profile-block-head">
                   <div class="profile-block-copy">
@@ -489,7 +466,7 @@
               </ul>
             </section>
 
-            @if($createdCourses->isNotEmpty())
+            @if($createdCourses->isNotEmpty() && ! $user->isTeacher())
               <section class="profile-activity-block reveal" id="profile-created-courses">
                 <div class="profile-block-head">
                   <div class="profile-block-copy">

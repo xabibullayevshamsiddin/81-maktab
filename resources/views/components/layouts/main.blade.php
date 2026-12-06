@@ -443,24 +443,16 @@
 		                        <i class="fa-solid fa-lightbulb"></i>
 		                        {{ __('public.layout.feature_requests') }}
 	                      </a>
-                      @if($canCreateCourse)
+                      @if($authUser->isTeacher())
+                        <a class="nav-dropdown-item {{ request()->routeIs('teacher.dashboard') ? 'active' : '' }}" href="{{ route('teacher.dashboard') }}">
+                          <i class="fa-solid fa-chalkboard-user" style="color: #6366f1;"></i>
+                          Ustoz Dashboardi
+                        </a>
+                      @elseif($canCreateCourse)
                         <a class="nav-dropdown-item {{ request()->routeIs('teacher.courses.*') ? 'active' : '' }}" href="{{ route('teacher.courses.create') }}">
                           <i class="fa-solid fa-book-open"></i>
                           {{ __('public.layout.menu.course_open') }}
                         </a>
-                      @elseif($teacherCourseOpenPending)
-                        <span class="nav-dropdown-item nav-dropdown-item-disabled">
-                          <i class="fa-solid fa-hourglass-half"></i>
-                          <span>{{ __('public.layout.menu.course_open') }} <small class="nav-dropdown-item-note">{{ __('public.layout.wait_admin_approval_profile') }}</small></span>
-                        </span>
-                      @elseif($teacherNeedsCourseOpenRequest)
-                        <form class="nav-dropdown-form" action="{{ route('teacher.courses.request') }}" method="POST">
-                          @csrf
-                          <button type="submit" class="nav-dropdown-item">
-                            <i class="fa-solid fa-paper-plane"></i>
-                            {{ __('public.layout.course_request_action') }}
-                          </button>
-                        </form>
                       @endif
                       @if($canAccessDashboard)
                         <a class="nav-dropdown-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
@@ -503,16 +495,11 @@
 			                  <a href="{{ route('exam.index') }}" class="btn btn-outline">{{ __('public.layout.menu.exams') }}</a>
 			                  <a href="{{ route('profile.show') }}" class="btn btn-outline">{{ __('public.layout.menu.profile') }}</a>
 	                    <a href="{{ route('feature-requests.index') }}" class="btn btn-outline">{{ __('public.layout.feature_requests') }}</a>
-	                  @if($canCreateCourse)
-	                    <a href="{{ route('teacher.courses.create') }}" class="btn btn-outline">{{ __('public.layout.menu.course_open') }}</a>
-	                  @elseif($teacherNeedsCourseOpenRequest)
-	                    <form action="{{ route('teacher.courses.request') }}" method="POST" class="mobile-nav-form">
-	                      @csrf
-	                      <button type="submit" class="btn btn-outline">{{ __('public.layout.course_request_short') }}</button>
-	                    </form>
-	                  @elseif($teacherCourseOpenPending)
-	                    <span class="btn btn-outline" style="opacity:.75;pointer-events:none;">{{ __('public.layout.course_pending_short') }}</span>
-	                  @endif
+			                  @if($authUser->isTeacher())
+			                    <a href="{{ route('teacher.dashboard') }}" class="btn btn-outline">Ustoz Dashboardi</a>
+			                  @elseif($canCreateCourse)
+			                    <a href="{{ route('teacher.courses.create') }}" class="btn btn-outline">{{ __('public.layout.menu.course_open') }}</a>
+			                  @endif
 	                  @if($canAccessDashboard)
 	                    <a href="{{ route('dashboard') }}" class="btn btn-outline">{{ __('public.layout.menu.dashboard') }}</a>
 	                  @endif

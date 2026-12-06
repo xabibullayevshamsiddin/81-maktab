@@ -234,6 +234,15 @@
         <i class="fa-solid fa-palette" style="color: #8b5cf6;"></i>
         <span>{{ __('profile.appearance_tab') }}</span>
       </a>
+      @if($user->isTeacher())
+        <a href="{{ route('teacher.dashboard') }}" class="profile-panel-tab" style="border-color: rgba(79, 70, 229, 0.45); background: rgba(79, 70, 229, 0.08);">
+          <i class="fa-solid fa-chalkboard-user" style="color: #4f46e5;"></i>
+          <span>Ustoz Dashboardi</span>
+          @if(($pendingTeacherEnrollmentCount ?? 0) > 0)
+            <span style="margin-left:4px;padding:1px 7px;border-radius:999px;background:#ef4444;color:#fff;font-size:0.72rem;font-weight:800;">{{ $pendingTeacherEnrollmentCount }}</span>
+          @endif
+        </a>
+      @endif
     </nav>
   </section>
   </div>

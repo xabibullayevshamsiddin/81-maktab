@@ -519,8 +519,8 @@
 
       {{-- Top Actions & Stats Bar --}}
       <div class="enrollments-hero-bar">
-        <a href="{{ route('profile.show') }}" class="enrollments-back-btn">
-          <i class="fa-solid fa-arrow-left"></i> {{ __('cabinet.enrollments.back') }}
+        <a href="{{ auth()->user()?->isTeacher() ? route('teacher.dashboard') : route('profile.show') }}" class="enrollments-back-btn">
+          <i class="fa-solid fa-arrow-left"></i> {{ auth()->user()?->isTeacher() ? 'Ustoz Dashboardi' : __('cabinet.enrollments.back') }}
         </a>
 
         <div class="enrollments-stats-pills">

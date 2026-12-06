@@ -477,8 +477,8 @@
 
       {{-- Top Hero Bar --}}
       <div class="exams-hero-bar">
-        <a href="{{ route('profile.show') }}" class="exams-back-btn">
-          <i class="fa-solid fa-arrow-left"></i> {{ __('cabinet.exams.back_profile') }}
+        <a href="{{ auth()->user()?->isTeacher() ? route('teacher.dashboard') : route('profile.show') }}" class="exams-back-btn">
+          <i class="fa-solid fa-arrow-left"></i> {{ auth()->user()?->isTeacher() ? 'Ustoz Dashboardi' : __('cabinet.exams.back_profile') }}
         </a>
 
         <div class="exams-action-buttons">
