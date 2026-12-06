@@ -121,6 +121,15 @@
             </a>
           </li>
 
+          @if($canManageSystem)
+            <li class="nav-item {{ request()->routeIs('admin.daily-tasks.*') ? 'active' : '' }}">
+              <a href="{{ route('admin.daily-tasks.index') }}">
+                <span class="icon"><i class="mdi mdi-star-circle-outline" style="color:#fbbf24;"></i></span>
+                <span class="text">Kunlik vazifalar</span>
+              </a>
+            </li>
+          @endif
+
           @if($canManageContent || $canManageInbox)
             <li class="sidebar-group {{ ($isContentGroupActive || $autoOpenSingle) ? 'is-open' : '' }}" data-sidebar-group="kontent">
               <button type="button" class="sidebar-group-toggle" aria-expanded="{{ ($isContentGroupActive || $autoOpenSingle) ? 'true' : 'false' }}">
@@ -250,13 +259,6 @@
                     <a href="{{ route('admin.exams.results') }}">
                       <span class="icon"><i class="mdi mdi-chart-box-outline"></i></span>
                       <span class="text">Imtihon natijalari</span>
-                    </a>
-                  </li>
-
-                  <li class="nav-item {{ request()->routeIs('admin.daily-tasks.*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.daily-tasks.index') }}">
-                      <span class="icon"><i class="mdi mdi-star-circle-outline"></i></span>
-                      <span class="text">Kunlik vazifalar</span>
                     </a>
                   </li>
                 @elseif($sidebarUser->hasRole('teacher'))

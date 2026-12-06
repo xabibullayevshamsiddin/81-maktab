@@ -31,6 +31,10 @@
               <i class="fa-regular fa-newspaper"></i>
               <span>{{ __('public.home.hero_news_action') }}</span>
             </a>
+            <a href="{{ route('daily-tasks.index') }}" class="btn-hero-secondary" style="border-color: rgba(251, 191, 36, 0.55); background: rgba(245, 158, 11, 0.16);">
+              <i class="fa-solid fa-star" style="color: #fbbf24;"></i>
+              <span>Kunlik vazifalar</span>
+            </a>
           </div>
         </div>
 
