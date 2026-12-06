@@ -119,11 +119,25 @@ class TeacherChatTest extends TestCase
         $msgId = (int) $voiceRes->json('message.id');
 
         foreach ([$student, $editor, $moderator] as $blocked) {
+            $this->actingAs($blocked)->get(route('teacher.chat.index'))->assertForbidden();
             $this->actingAs($blocked)->getJson(route('teacher.chat.messages'))->assertForbidden();
             $this->actingAs($blocked)->postJson(route('teacher.chat.store'), ['body' => 'Salom'])->assertForbidden();
             $this->actingAs($blocked)->get(route('teacher.chat.voice', $msgId))->assertForbidden();
             $this->actingAs($blocked)->deleteJson(route('teacher.chat.destroy', $msgId))->assertForbidden();
         }
+
+        // Ustoz alohida chat sahifasini ochadi, dashboard esa chat sahifasiga havola beradi
+        $this->actingAs($teacher)
+            ->get(route('teacher.chat.index'))
+            ->assertOk()
+            ->assertSee('Ustozlar Chati (Matn va Ovozli xabar)')
+            ->assertSee('Ustoz Dashboardiga qaytish');
+
+        $this->actingAs($teacher)
+            ->get(route('teacher.dashboard'))
+            ->assertOk()
+            ->assertSee(route('teacher.chat.index'))
+            ->assertDontSee('id="tc-messages-box"', false);
     }
 
     public function test_delete_permissions_and_voice_file_cleanup_and_validation(): void

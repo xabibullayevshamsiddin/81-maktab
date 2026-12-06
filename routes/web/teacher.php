@@ -11,6 +11,7 @@ Route::middleware(['auth', 'active', 'role:teacher'])->group(function () {
 
 Route::middleware(['auth', 'active', 'role:teacher,super_admin,admin'])->group(function () {
     Route::get('teacher-dashboard', [TeacherDashboardController::class, 'index'])->name('teacher.dashboard');
+    Route::get('teacher-dashboard/chat', [TeacherChatController::class, 'index'])->name('teacher.chat.index');
     Route::get('teacher-dashboard/chat/messages', [TeacherChatController::class, 'messages'])->name('teacher.chat.messages');
     Route::post('teacher-dashboard/chat/messages', [TeacherChatController::class, 'store'])->middleware('throttle:30,1')->name('teacher.chat.store');
     Route::get('teacher-dashboard/chat/messages/{message}/voice', [TeacherChatController::class, 'voice'])->whereNumber('message')->name('teacher.chat.voice');

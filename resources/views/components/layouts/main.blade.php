@@ -448,6 +448,10 @@
                           <i class="fa-solid fa-chalkboard-user" style="color: #6366f1;"></i>
                           Ustoz Dashboardi
                         </a>
+                        <a class="nav-dropdown-item {{ request()->routeIs('teacher.chat.*') ? 'active' : '' }}" href="{{ route('teacher.chat.index') }}">
+                          <i class="fa-solid fa-comments" style="color: #0ea5e9;"></i>
+                          Ustozlar chati
+                        </a>
                       @elseif($canCreateCourse)
                         <a class="nav-dropdown-item {{ request()->routeIs('teacher.courses.*') ? 'active' : '' }}" href="{{ route('teacher.courses.create') }}">
                           <i class="fa-solid fa-book-open"></i>
@@ -497,6 +501,7 @@
 	                    <a href="{{ route('feature-requests.index') }}" class="btn btn-outline">{{ __('public.layout.feature_requests') }}</a>
 			                  @if($authUser->isTeacher())
 			                    <a href="{{ route('teacher.dashboard') }}" class="btn btn-outline">Ustoz Dashboardi</a>
+			                    <a href="{{ route('teacher.chat.index') }}" class="btn btn-outline">Ustozlar chati</a>
 			                  @elseif($canCreateCourse)
 			                    <a href="{{ route('teacher.courses.create') }}" class="btn btn-outline">{{ __('public.layout.menu.course_open') }}</a>
 			                  @endif

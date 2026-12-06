@@ -30,6 +30,35 @@ class TeacherChatController extends Controller
         'aac' => 'audio/aac',
     ];
 
+    public function index(Request $request)
+    {
+        $user = $request->user()->loadMissing('roleRelation');
+        $teacherChatReady = TeacherChatMessage::schemaReady();
+        $teacherChatCount = $teacherChatReady ? TeacherChatMessage::query()->count() : 0;
+
+        $colleagues = User::query()
+            ->where('is_active', true)
+            ->whereHas('roleRelation', fn ($q) => $q->whereIn('name', [
+                Role::NAME_TEACHER,
+                Role::NAME_ADMIN,
+                Role::NAME_SUPER_ADMIN,
+            ]))
+            ->with('roleRelation:id,name,label')
+            ->orderBy('name')
+            ->limit(60)
+            ->get(['id', 'name', 'first_name', 'last_name', 'avatar', 'role_id']);
+
+        $teacherColleaguesCount = $colleagues->count();
+
+        return view('teacher.chat', compact(
+            'user',
+            'teacherChatReady',
+            'teacherChatCount',
+            'teacherColleaguesCount',
+            'colleagues'
+        ));
+    }
+
     public function messages(Request $request): JsonResponse
     {
         if (! TeacherChatMessage::schemaReady()) {

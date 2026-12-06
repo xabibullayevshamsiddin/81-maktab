@@ -381,6 +381,9 @@
       </div>
 
       <div class="td-hero-actions">
+        <a href="{{ route('teacher.chat.index') }}" class="btn btn-sm" style="background:linear-gradient(135deg,#0ea5e9,#4f46e5);border:none;">
+          <i class="fa-solid fa-comments"></i> Ustozlar chati
+        </a>
         <a href="{{ route('profile.exams.create') }}" class="btn btn-sm">
           <i class="fa-solid fa-plus"></i> Yangi imtihon
         </a>
@@ -404,7 +407,7 @@
 
     {{-- QUICK JUMP NAV --}}
     <nav class="td-subnav" aria-label="Ustoz dashboard bo‘limlari">
-      <a href="#td-chat" style="border-color:rgba(79,70,229,0.4);">
+      <a href="{{ route('teacher.chat.index') }}" style="border-color:rgba(79,70,229,0.45);background:rgba(79,70,229,0.08);">
         <i class="fa-solid fa-comments" style="color:#4f46e5;"></i> Ustozlar chati
         <span class="td-pill-count">{{ $teacherChatCount ?? 0 }}</span>
       </a>
@@ -472,9 +475,6 @@
         <div class="td-kpi-sub">Jami arizalar: {{ $enrollmentStats['total'] }}</div>
       </a>
     </div>
-
-    {{-- USTOZLAR CHATI (MATN + OVOZLI XABAR) --}}
-    @include('teacher.partials.chat-box')
 
     {{-- ROW 1: KURS OCHISH RUXSATI + KUTILAYOTGAN ARIZALAR --}}
     <div class="td-grid-2">
