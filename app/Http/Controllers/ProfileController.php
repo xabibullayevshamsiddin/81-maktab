@@ -836,15 +836,19 @@ class ProfileController extends Controller
 
         $callback = function () use ($results) {
             $out = fopen('php://output', 'w');
+            // BOM only: a "sep=" line makes Excel ignore the BOM and garble o‘/ʼ and Cyrillic text.
             fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fwrite($out, "sep=;\r\n");
-            fputcsv($out, ['Imtihon', 'Ball', 'Max ball', 'Natija', "To'g'ri javoblar", 'Jami savollar', 'Holat', 'Sana'], ';', '"', '\\');
+            fputcsv($out, ['№', 'Imtihon', 'Ball', 'Max ball', 'Foiz', 'Natija', "To'g'ri javoblar", 'Jami savollar', 'Holat', 'Sana'], ';', '"', '\\');
 
-            foreach ($results as $r) {
+            foreach ($results->values() as $i => $r) {
+                $title = (string) ($r->exam->title ?? '-');
                 fputcsv($out, [
-                    $r->exam->title ?? '-',
+                    $i + 1,
+                    // Teacher-written title: stop Excel from running it as a formula.
+                    preg_match('/^[=+\-@\t\r]/', $title) ? "'" . $title : $title,
                     $r->points_earned ?? '-',
                     $r->points_max ?? '-',
+                    $r->points_max ? round($r->points_earned / $r->points_max * 100) . '%' : '-',
                     $r->passed ? "O'tdi" : 'Yiqildi',
                     $r->score,
                     $r->total_questions,
