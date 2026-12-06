@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\DB;
 class AdminSettingsController extends Controller
 {
     private const KEYS = [
-        'school_name',
         'school_phone',
         'school_email',
         'school_address',
@@ -135,7 +134,6 @@ class AdminSettingsController extends Controller
     public function update(Request $request)
     {
         $validated = $request->validate([
-            'school_name' => ['nullable', 'string', 'max:255'],
             'school_phone' => ['nullable', 'string', 'max:60'],
             'school_email' => ['nullable', 'email', 'max:255'],
             'school_address' => ['nullable', 'string', 'max:500'],

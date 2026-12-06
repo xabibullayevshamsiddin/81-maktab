@@ -139,12 +139,6 @@
         <h6 class="mb-10" style="font-size:14px;margin-top:20px;">Maktab ma'lumotlari</h6>
 
         <div class="input-style-1 mb-20">
-          <label>Maktab nomi</label>
-          <input type="text" name="school_name" value="{{ old('school_name', $settings['school_name']) }}" placeholder="81-IDUM" />
-          @error('school_name') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
-        </div>
-
-        <div class="input-style-1 mb-20">
           <label>Telefon</label>
           <input type="text" name="school_phone" value="{{ old('school_phone', $settings['school_phone']) }}" placeholder="+998 ..." />
           @error('school_phone') <p class="text-danger" style="font-size:13px;">{{ $message }}</p> @enderror
