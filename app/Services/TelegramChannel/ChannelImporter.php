@@ -511,11 +511,6 @@ class ChannelImporter
             }
         }
 
-        $image ??= $this->media->storeDefaultCover();
-        if ($image === null) {
-            throw new \RuntimeException('Post muqovasini saqlab bo‘lmadi (storage yozilmayapti).');
-        }
-
         if ($title === '') {
             $title = ($videoPath || $videoUrl ? 'Video' : 'Yangilik').' — '.$postedAt->format('d.m.Y');
         }

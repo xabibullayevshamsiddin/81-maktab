@@ -1218,6 +1218,47 @@ section {
   margin-bottom: 18px;
 }
 
+/* Rasmsiz (matnli) yangilik kartochkasi — toza editorial ko'rinish */
+.news-card.post-card--text-only {
+  position: relative;
+  background: linear-gradient(160deg, rgba(37, 99, 235, 0.06), rgba(99, 102, 241, 0.03) 55%, var(--card-bg));
+}
+
+:root[data-theme='dark'] .news-card.post-card--text-only {
+  background: linear-gradient(160deg, rgba(59, 130, 246, 0.14), rgba(15, 23, 42, 0.65) 55%, rgba(15, 23, 42, 0.5));
+  border-color: rgba(99, 102, 241, 0.22);
+}
+
+.news-card.post-card--text-only::before {
+  content: "";
+  display: block;
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, #3b82f6, #6366f1, #0ea5e9);
+  flex-shrink: 0;
+}
+
+.news-card.post-card--text-only h3 {
+  font-size: 22px;
+  line-height: 1.32;
+  margin: 16px 0 12px;
+  letter-spacing: -0.01em;
+}
+
+.news-card.post-card--text-only p {
+  font-size: 15.5px;
+  line-height: 1.68;
+  margin-bottom: 22px;
+}
+
+.post-card-text-date {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  opacity: 0.85;
+}
+
 .icon-links {
   margin-top: auto;
   display: flex;

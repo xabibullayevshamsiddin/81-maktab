@@ -83,6 +83,11 @@ class Post extends Model
         });
     }
 
+    public function hasImage(): bool
+    {
+        return filled($this->image);
+    }
+
     public function hasVideo(): bool
     {
         return filled($this->video_path) || filled($this->video_url);

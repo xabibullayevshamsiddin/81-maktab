@@ -76,7 +76,7 @@ class PostController extends Controller
             'short_content_en' => ['nullable', 'string'],
             'content' => ['required', 'string'],
             'content_en' => ['nullable', 'string'],
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'video_url' => ['nullable', 'string', 'max:500'],
             'video_file' => array_merge(
                 ['nullable', 'file'],
@@ -84,8 +84,12 @@ class PostController extends Controller
             ),
         ]);
 
-        StorageHelper::ensureStoragePath('posts');
-        $validated['image'] = app(ImageService::class)->storeStandardCardImage($request->file('image'), 'posts');
+        if ($request->hasFile('image')) {
+            StorageHelper::ensureStoragePath('posts');
+            $validated['image'] = app(ImageService::class)->storeStandardCardImage($request->file('image'), 'posts');
+        } else {
+            $validated['image'] = null;
+        }
         $validated['slug'] = $this->makeUniqueSlug($validated['title']);
         $validated['video_url'] = $this->normalizeVideoUrl($request->input('video_url'));
         unset($validated['video_file']);
@@ -146,13 +150,20 @@ class PostController extends Controller
             ),
         ]);
 
-        if ($request->hasFile('image')) {
+        if ($request->boolean('remove_image') && ! $request->hasFile('image')) {
+            if (! empty($post->image)) {
+                Storage::disk('public')->delete($post->image);
+            }
+            $validated['image'] = null;
+        } elseif ($request->hasFile('image')) {
             if (!empty($post->image)) {
                 Storage::disk('public')->delete($post->image);
             }
 
             StorageHelper::ensureStoragePath('posts');
             $validated['image'] = app(ImageService::class)->storeStandardCardImage($request->file('image'), 'posts');
+        } else {
+            unset($validated['image']);
         }
 
         if ($post->title !== $validated['title']) {

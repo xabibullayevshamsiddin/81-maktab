@@ -114,6 +114,10 @@
               <div class="mb-3">
                 <label class="form-label d-block">Joriy rasm</label>
                 <img src="{{ app_storage_asset($post->image) }}" alt="{{ $post->title }}" style="width:160px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;">
+                <label class="form-check-label d-block mt-2">
+                  <input type="checkbox" name="remove_image" value="1" class="form-check-input">
+                  Rasmni olib tashlash (faqat matnli yangilik qilish)
+                </label>
               </div>
             @endif
 

@@ -3,6 +3,11 @@
   $bookmarkedPostIds = $bookmarkedPostIds ?? collect();
   $postTitle = localized_model_value($post, 'title');
   $postShort = localized_model_value($post, 'short_content');
+  $postFullContent = trim(strip_tags((string) localized_model_value($post, 'content')));
+  $hasPostImage = $post->hasImage();
+  $cardExcerpt = $hasPostImage
+      ? $postShort
+      : \Illuminate\Support\Str::limit($postFullContent !== '' ? $postFullContent : $postShort, 360);
   $postCategory = localized_model_value($post->category, 'name');
   $kindLabel = localized_post_kind_label($post->post_kind ?? 'general');
   $detailsBtnClass = $detailsBtnClass ?? 'btn btn-sm btn-prime';
@@ -10,23 +15,25 @@
   $shareTextFinal = $shareText ?? __('public.posts.share_text');
   $shareSuccessFinal = $shareSuccess ?? __('public.posts.share_success');
 @endphp
-<article class="news-card post-card prime-glow-hover">
-  <img
-    src="{{ app_storage_asset($post->image) }}"
-    alt="{{ $postTitle }}"
-    class="js-image-zoom-trigger zoomable-image"
-    data-zoom-src="{{ app_storage_asset($post->image) }}"
-    onerror="this.onerror=null; this.src='{{ app_public_asset('temp/img/post-placeholder.webp') }}'; this.removeAttribute('data-zoom-src');"
-    loading="lazy"
-    decoding="async"
-    width="1200"
-    height="900"
-    role="button"
-    tabindex="0"
-  />
+<article class="news-card post-card {{ $hasPostImage ? '' : 'post-card--text-only' }} prime-glow-hover">
+  @if($hasPostImage)
+    <img
+      src="{{ app_storage_asset($post->image) }}"
+      alt="{{ $postTitle }}"
+      class="js-image-zoom-trigger zoomable-image"
+      data-zoom-src="{{ app_storage_asset($post->image) }}"
+      onerror="this.onerror=null; this.remove();"
+      loading="lazy"
+      decoding="async"
+      width="1200"
+      height="900"
+      role="button"
+      tabindex="0"
+    />
+  @endif
 
-  @if($post->category || $post->hasVideo() || $kindLabel)
-    <div style="padding: 0 16px; margin-top: 10px; display:flex; flex-wrap:wrap; gap:8px;">
+  @if($post->category || $post->hasVideo() || $kindLabel || ! $hasPostImage)
+    <div class="post-card-badges" style="padding: 0 16px; margin-top: {{ $hasPostImage ? '10px' : '22px' }}; display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
       @if($post->category)
         <span class="badge" style="margin-bottom: 0;">{{ $postCategory }}</span>
       @endif
@@ -36,11 +43,14 @@
       @if($post->hasVideo())
         <span class="badge" style="margin-bottom: 0; background: rgba(220, 38, 38, 0.12); color: #b91c1c;">{{ __('public.common.video') }}</span>
       @endif
+      @if(! $hasPostImage && $post->created_at)
+        <span class="post-card-text-date">{{ $post->created_at->format('d.m.Y') }}</span>
+      @endif
     </div>
   @endif
 
   <h3>{{ $postTitle }}</h3>
-  <p>{!! highlight_entities(linkify_text(e($postShort))) !!}</p>
+  <p>{!! highlight_entities(linkify_text(e($cardExcerpt))) !!}</p>
 
   <div class="icon-links">
     <div class="icon-link">

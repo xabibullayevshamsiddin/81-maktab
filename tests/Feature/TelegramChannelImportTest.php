@@ -254,13 +254,24 @@ class TelegramChannelImportTest extends TestCase
         Http::assertSent(fn (HttpRequest $r) => str_ends_with($r->url(), '/getFile') && $r['file_id'] === 'ph1');
     }
 
-    public function test_text_only_post_gets_default_cover(): void
+    public function test_text_only_post_stays_without_image_and_renders_text_card(): void
     {
         $this->link();
         $this->channelPost(12, ['text' => "Dars jadvali o'zgardi\nErtadan yangi jadval amal qiladi."]);
 
         $post = Post::query()->sole();
-        Storage::disk('public')->assertExists($post->image);
+        $this->assertNull($post->image);
+        $this->assertFalse($post->hasImage());
+
+        $this->get(route('post'))
+            ->assertOk()
+            ->assertSee('post-card--text-only', false)
+            ->assertSee("Dars jadvali o'zgardi");
+
+        $this->get(route('post.show', $post))
+            ->assertOk()
+            ->assertSee('post-card--text-only', false)
+            ->assertDontSee('class="post-detail-media"', false);
     }
 
     public function test_event_post_goes_to_calendar_not_news(): void

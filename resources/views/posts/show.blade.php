@@ -96,7 +96,8 @@
         $videoData = \App\Support\VideoEmbed::parse($post->video_url) ?? \App\Support\VideoEmbed::parseTelegram($post->video_url);
         $videoExt = filled($post->video_path) ? strtolower(pathinfo($post->video_path, PATHINFO_EXTENSION)) : '';
       @endphp
-      <article class="news-card post-detail-card">
+      <article class="news-card post-detail-card {{ (! $post->hasVideo() && ! $post->hasImage()) ? 'post-card--text-only' : '' }}">
+        @if($post->hasVideo() || $post->hasImage())
         <div class="post-detail-media">
           @if($post->hasVideo())
             @if(filled($post->video_path))
@@ -128,13 +129,13 @@
                 </a>
               </div>
             @endif
-          @else
+          @elseif($post->hasImage())
             <img
               src="{{ app_storage_asset($post->image) }}"
               alt="{{ $postTitle }}"
               class="js-image-zoom-trigger zoomable-image"
               data-zoom-src="{{ app_storage_asset($post->image) }}"
-              onerror="this.onerror=null; this.src='{{ app_public_asset('temp/img/post-placeholder.webp') }}'; this.removeAttribute('data-zoom-src');"
+              onerror="this.onerror=null; this.closest('.post-detail-media')?.remove();"
               loading="lazy"
               decoding="async"
               width="1200"
@@ -144,6 +145,7 @@
             />
           @endif
         </div>
+        @endif
 
         @if($post->category)
           <div style="padding: 12px 16px 0;">

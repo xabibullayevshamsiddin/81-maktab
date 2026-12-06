@@ -111,9 +111,9 @@
             </div>
 
             <div class="mb-3">
-              <label class="form-label">Rasm</label>
-              <input type="file" class="form-control" name="image" accept="image/*" required>
-              <small class="text-muted">Istalgan o'lchamdagi rasm yuklashingiz mumkin — sayt uni buzmasdan va yaqinlashtirmasdan avtomatik 4:3 (1200×900) standart o'lchamga keltirib saqlaydi.</small>
+              <label class="form-label">Rasm (ixtiyoriy)</label>
+              <input type="file" class="form-control" name="image" accept="image/*">
+              <small class="text-muted">Rasm yuklamasangiz, yangilik saytda toza matnli kartochka ko‘rinishida chiqadi. Yuklasangiz avtomatik 4:3 (1200×900) standart o‘lchamga keltiriladi.</small>
             </div>
 
             <div class="mb-3">
