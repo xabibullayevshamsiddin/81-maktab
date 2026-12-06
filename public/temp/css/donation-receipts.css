@@ -67,6 +67,11 @@ body:has(.top-banner) .dr-page { padding-top: 210px; }
 .dr-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 20px !important; }
 .dr-price strong { font-size: clamp(26px, 3vw, 34px); letter-spacing: -.04em; }
 .dr-price span { font-size: 13px; color: var(--dr-muted); }
+.dr-saving { display: inline-block; margin: -8px 0 16px !important; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #047857; background: rgba(16, 185, 129, .14); }
+.dr-saving[hidden] { display: none; }
+[data-theme="dark"] .dr-saving { color: #6ee7b7; }
+.dr-max-discount { margin: -6px 0 16px !important; font-size: 13px; font-weight: 600; color: var(--rank); }
+.dr-saving:not([hidden]) + .dr-max-discount { display: none; }
 .dr-label { display: block; font-size: 13px; font-weight: 650; margin-bottom: 8px; color: var(--dr-ink); }
 .dr-input { width: 100%; max-width: 100%; min-height: 46px; padding: 11px 12px; background: var(--dr-surface); color: var(--dr-ink); border: 1px solid var(--dr-line); border-radius: 9px; font: inherit; font-size: 14px; }
 textarea.dr-input { min-height: 100px; resize: vertical; }

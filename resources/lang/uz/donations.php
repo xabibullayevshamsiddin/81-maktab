@@ -32,6 +32,8 @@ return [
     'all_appearance' => 'Profil ko‘rinishini sozlash: shrift, fon, kursor',
     'all_stickers' => 'Chatda qo‘shimcha stikerlar',
     'all_export' => 'Test natijalarini CSV faylga yuklab olish',
+    'max_discount' => 'Uzoq muddatga −:percent% gacha chegirma',
+    'saving' => '−:percent% chegirma · :amount UZS tejaysiz',
     'free_note' => 'Donatsiz: AI chat kuniga 30 so‘rov, avatar 4 MB gacha, 2 ta farzand, 1 ta kurs, murojaatga 2 MB rasm.',
     'donors' => 'Hamjamiyatimiz donorlari',
     'no_donors' => 'Hozircha faol donorlar yo‘q.',

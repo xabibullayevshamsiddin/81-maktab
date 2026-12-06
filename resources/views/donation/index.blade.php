@@ -40,6 +40,8 @@
                     @foreach(['badge' => 'fa-id-badge', 'appearance' => 'fa-wand-magic-sparkles', 'stickers' => 'fa-face-smile', 'export' => 'fa-file-csv'] as $perk => $icon)
                         <li><i class="fa-solid {{ $icon }}" aria-hidden="true"></i> {{ __('donations.all_'.$perk) }}</li>
                     @endforeach
+                    {{-- Same for every rank: avatars are stored at 320px, so a bigger upload limit adds nothing. --}}
+                    <li><i class="fa-solid fa-image" aria-hidden="true"></i> {{ __('donations.avatar', ['size' => $ranks[\App\Models\Donation::RANK_SUPPORTER]['max_avatar_size_kb'] / 1024]) }}</li>
                 </ul>
             </div>
             <div class="dr-plans">
@@ -47,18 +49,23 @@
                     <article class="dr-plan dr-plan-{{ $key }}" style="--rank: {{ $config['badge_color'] }}">
                         @if($key === \App\Models\Donation::RANK_PREMIUM)<span class="dr-plan-badge">{{ __('donations.recommended') }}</span>@endif
                         <div class="dr-plan-heading"><span class="dr-plan-icon"><i class="{{ $config['badge_icon'] }}" aria-hidden="true"></i></span><h3>{{ $config['label'] }}</h3></div>
+                        @php($maxDiscount = max(array_map(fn ($d) => \App\Models\Donation::discountForDuration($key, $d), array_keys(\App\Models\Donation::DURATIONS()))))
                         <p class="dr-price"><strong data-plan-price="{{ $key }}">{{ number_format($config['price'], 0, '.', ' ') }}</strong> <span>UZS</span></p>
+                        <p class="dr-saving" data-plan-saving="{{ $key }}" hidden></p>
+                        @if($maxDiscount > 0)<p class="dr-max-discount"><i class="fa-solid fa-tag" aria-hidden="true"></i> {{ __('donations.max_discount', ['percent' => $maxDiscount]) }}</p>@endif
                         <form action="{{ route('donation.checkout', $key) }}" method="GET">
                             <label class="dr-label" for="duration-{{ $key }}">{{ __('donations.duration') }}</label>
                             <select id="duration-{{ $key }}" name="duration" class="dr-input" data-plan-select="{{ $key }}">
                                 @foreach(\App\Models\Donation::DURATIONS() as $duration => $durationConfig)
-                                    <option value="{{ $duration }}" data-price="{{ number_format(\App\Models\Donation::priceForDuration($key, $duration), 0, '.', ' ') }}">{{ __('donations.'.$duration) }} — {{ number_format(\App\Models\Donation::priceForDuration($key, $duration), 0, '.', ' ') }} UZS</option>
+                                    @php($durationPrice = \App\Models\Donation::priceForDuration($key, $duration))
+                                    @php($discount = \App\Models\Donation::discountForDuration($key, $duration))
+                                    @php($saving = $config['price'] * $durationConfig['months'] - $durationPrice)
+                                    <option value="{{ $duration }}" data-price="{{ number_format($durationPrice, 0, '.', ' ') }}" data-saving="{{ $discount > 0 ? __('donations.saving', ['percent' => $discount, 'amount' => number_format($saving, 0, '.', ' ')]) : '' }}">{{ __('donations.'.$duration) }} — {{ number_format($durationPrice, 0, '.', ' ') }} UZS{{ $discount > 0 ? ' (−'.$discount.'%)' : '' }}</option>
                                 @endforeach
                             </select>
                             <ul class="dr-perks">
                                 <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ $config['ai_chat_limit'] < 0 ? __('donations.ai_unlimited') : __('donations.ai_limit', ['count' => $config['ai_chat_limit']]) }}</li>
                                 <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ __('donations.themes_perk', ['count' => $config['priority']]) }}</li>
-                                <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ __('donations.avatar', ['size' => $config['max_avatar_size_kb'] / 1024]) }}</li>
                                 {{-- 2 + priority: same rule as User::familyLinkLimit() --}}
                                 <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ __('donations.children', ['count' => $config['priority'] + 2]) }}</li>
                                 <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ __('donations.courses', ['count' => $config['course_limit']]) }}</li>

@@ -63,7 +63,7 @@ class Donation extends Model
                 "price" => (int) \App\Models\SiteSetting::get("donation_supporter_price", "15000"),
                 "max_avatar_size_kb" => 10240,
                 "ai_chat_limit" => 100,
-                "ban_reduction_percent" => 10,
+                "ban_reduction_percent" => 3,
                 "course_limit" => 2,
                 "contact_image_kb" => 5120,
                 "priority" => 1,
@@ -74,9 +74,9 @@ class Donation extends Model
                 "badge_icon" => "fa-solid fa-gem",
                 "comment_color" => "#a78bfa",
                 "price" => (int) \App\Models\SiteSetting::get("donation_premium_price", "35000"),
-                "max_avatar_size_kb" => 25600,
-                "ai_chat_limit" => 300,
-                "ban_reduction_percent" => 25,
+                "max_avatar_size_kb" => 10240,
+                "ai_chat_limit" => 500,
+                "ban_reduction_percent" => 6,
                 "course_limit" => 3,
                 "contact_image_kb" => 10240,
                 "priority" => 2,
@@ -87,9 +87,9 @@ class Donation extends Model
                 "badge_icon" => "fa-solid fa-crown",
                 "comment_color" => "#fbbf24",
                 "price" => (int) \App\Models\SiteSetting::get("donation_vip_price", "75000"),
-                "max_avatar_size_kb" => 51200,
-                "ai_chat_limit" => -1,
-                "ban_reduction_percent" => 45,
+                "max_avatar_size_kb" => 10240,
+                "ai_chat_limit" => 1000,
+                "ban_reduction_percent" => 10,
                 "course_limit" => 5,
                 "contact_image_kb" => 20480,
                 "priority" => 3,
@@ -100,16 +100,11 @@ class Donation extends Model
 
     /**
      * Donor ranki bo'yicha blok (ban) muddatining qisqarish foizi.
-     * Supporter: 10%, Premium: 25%, VIP: 45%.
+     * Qiymati RANK_CONFIG dagi ban_reduction_percent dan olinadi.
      */
     public static function banReductionPercent(?string $rank): int
     {
-        return match ($rank) {
-            self::RANK_SUPPORTER => 10,
-            self::RANK_PREMIUM   => 25,
-            self::RANK_VIP       => 45,
-            default              => 0,
-        };
+        return self::configForRank($rank)["ban_reduction_percent"] ?? 0;
     }
 
     /**

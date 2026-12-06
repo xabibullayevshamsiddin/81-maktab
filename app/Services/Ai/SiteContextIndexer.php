@@ -297,6 +297,8 @@ class SiteContextIndexer
         $supporterPrice = number_format((int) $this->setting('donation_supporter_price', '15000'), 0, '.', ' ');
         $premiumPrice = number_format((int) $this->setting('donation_premium_price', '35000'), 0, '.', ' ');
         $vipPrice = number_format((int) $this->setting('donation_vip_price', '75000'), 0, '.', ' ');
+        $ranks = \App\Models\Donation::RANK_CONFIG();
+        $perks = fn (string $rank) => "kuniga {$ranks[$rank]['ai_chat_limit']} ta AI so'rov, {$ranks[$rank]['priority']} ta donor mavzusi, ota-onaga ".($ranks[$rank]['priority'] + 2)." ta farzand, o'qituvchiga {$ranks[$rank]['course_limit']} ta kurs, blok muddati {$ranks[$rank]['ban_reduction_percent']}% qisqaroq";
 
         $lines = [
             '=== 2-BOB: SAYT XARITASI (BO\'LIMLAR VA ISHLASH QOIDALARI) ===',
@@ -317,7 +319,7 @@ class SiteContextIndexer
             '- Donat qilish: tarifni tanlash, saytdagi karta rekvizitlariga to‘lov qilish va rasm/PDF chekni yuklash. Aktivatsiya kodi yoki Telegramga yozish talab qilinmaydi. Chek yuborilganda Gemini AI avtomatik tahlil qiladi; foydalanuvchi AI tekshiruvini o‘chira olmaydi. Tahlil tugagach admin bank tushumini tekshiradi va qaror beradi. AI donor huquqini o‘zi bermaydi. Arizalar: '.$this->safeRoute('donation.requests.index', '/donation/requests'),
             '- Tizimga kirish va ro\'yxatdan o\'tish: email/telefon va parol yoki Google orqali amalga oshiriladi, Telegram bot (@maktab81_verify_bot) orqali telefon tasdiqlanadi va parolni tiklash mumkin.',
             '- Ota-ona va farzand bog\'lash: O\'quvchi o\'z profilidan 6 xonali maxsus oilaviy kod oladi, ota-ona esa o\'z profilidan shu kodni kiritib farzandini bog\'laydi (natijalar va bildirishnomalarni kuzatib boradi).',
-            "- Donorlik darajalari: Supporter ({$supporterPrice} so'm — kuniga 100 ta AI so'rov, maxsus nishon), Premium ({$premiumPrice} so'm — kuniga 300 ta AI so'rov, profil temalari), VIP ({$vipPrice} so'm — cheksiz AI so'rov, eksklyuziv effektlar va maksimal imtiyozlar). Oddiy foydalanuvchilar uchun kunlik AI limiti 30 ta so'rov.",
+            "- Donorlik darajalari (oylik narx): Supporter ({$supporterPrice} so'm — {$perks('supporter')}), Premium ({$premiumPrice} so'm — {$perks('premium')}), VIP ({$vipPrice} so'm — {$perks('vip')}). Har bir donorga: donor nishoni va rangli ism, profil ko'rinishini sozlash, chatda qo'shimcha stikerlar, natijalarni CSV yuklab olish, avatar 10 MB gacha. 3 oy va 1 yillik to'lovda chegirma bo'lishi mumkin. Oddiy foydalanuvchilar uchun kunlik AI limiti 30 ta so'rov.",
             '- Rasmiy murojaat (texnik muammo): Foydalanuvchi chatda "Muammo bor" deb yozsa yoki Aloqa sahifasidan yuborsa, maktab adminlariga rasmiy murojaat tushadi.',
         ];
 

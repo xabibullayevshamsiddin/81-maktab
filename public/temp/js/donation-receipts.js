@@ -4,6 +4,11 @@
       const update = () => {
         const price = document.querySelector('[data-plan-price="' + select.dataset.planSelect + '"]');
         if (price) price.textContent = select.selectedOptions[0].dataset.price;
+        const saving = document.querySelector('[data-plan-saving="' + select.dataset.planSelect + '"]');
+        if (saving) {
+          saving.textContent = select.selectedOptions[0].dataset.saving || '';
+          saving.hidden = !saving.textContent;
+        }
       };
       select.addEventListener('change', update);
       update();

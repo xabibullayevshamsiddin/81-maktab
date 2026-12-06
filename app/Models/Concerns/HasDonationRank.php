@@ -133,7 +133,7 @@ trait HasDonationRank
 
     /**
      * Foydalanuvchining donor imtiyozi bo'yicha blok (ban) muddati qisqarish foizi.
-     * Supporter: 10%, Premium: 25%, VIP: 45%, Oddiy foydalanuvchi: 0%.
+     * Foiz Donation::RANK_CONFIG dagi ban_reduction_percent dan; oddiy foydalanuvchi: 0%.
      */
     public function getBanReductionPercent(): int
     {

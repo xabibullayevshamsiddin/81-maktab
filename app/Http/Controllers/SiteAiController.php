@@ -46,7 +46,7 @@ class SiteAiController extends Controller
             ], 403);
         }
 
-        // Donor AI chat limiti — donor ranki bo'yicha (supporter=100, premium=300, vip=cheksiz).
+        // Donor AI chat limiti — Donation::RANK_CONFIG dagi ai_chat_limit (kunlik).
         // Oddiy foydalanuvchilar uchun default limit.
         $limitCheck = $this->enforceAiChatLimit($user);
         if ($limitCheck !== null) {
@@ -502,14 +502,8 @@ class SiteAiController extends Controller
     }
 
     /**
-     * Donor AI chat limitini tekshirish.
-     * - VIP donor: cheksiz (-1)
-     * - Premium donor: 300/oy
-     * - Supporter donor: 100/oy
-     * - Oddiy foydalanuvchi: 30/kun (default)
-     * - Supporter donor: 100/kun
-     * - Premium donor: 300/kun
-     * - VIP donor: cheksiz (-1)
+     * Donor AI chat limitini tekshirish (kunlik).
+     * - Oddiy foydalanuvchi: 30/kun; donorlar: Donation::RANK_CONFIG dagi ai_chat_limit.
      *
      * @return JsonResponse|null — null=OK, JsonResponse=limit oshdi
      */

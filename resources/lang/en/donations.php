@@ -32,6 +32,8 @@ return [
     'all_appearance' => 'Profile customisation: font, background, cursor',
     'all_stickers' => 'Extra stickers in chat',
     'all_export' => 'Download test results as CSV',
+    'max_discount' => 'Up to −:percent% off for longer plans',
+    'saving' => '−:percent% off · you save :amount UZS',
     'free_note' => 'Without a donation: 30 AI chat requests a day, 4 MB avatar, 2 children, 1 course, 2 MB image in messages.',
     'donors' => 'Our community donors',
     'no_donors' => 'No active donors yet.',
