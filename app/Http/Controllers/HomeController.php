@@ -156,14 +156,7 @@ class HomeController extends Controller
 
         $maxKb = 2048; // default 2MB
         if ($user && method_exists($user, 'isDonor') && $user->isDonor()) {
-            $rank = $user->donation_rank;
-            if ($rank === \App\Models\Donation::RANK_SUPPORTER) {
-                $maxKb = 5120; // 5MB
-            } elseif ($rank === \App\Models\Donation::RANK_PREMIUM) {
-                $maxKb = 10240; // 10MB
-            } elseif ($rank === \App\Models\Donation::RANK_VIP) {
-                $maxKb = 20480; // 20MB
-            }
+            $maxKb = \App\Models\Donation::configForRank($user->donation_rank)['contact_image_kb'] ?? $maxKb;
         }
 
         $rules = [

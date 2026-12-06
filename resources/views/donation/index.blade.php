@@ -34,6 +34,14 @@
         </section>
         <section aria-labelledby="plans-title">
             <h2 id="plans-title" class="dr-section-title">{{ __('donations.choose') }}</h2>
+            <div class="dr-all-perks">
+                <strong>{{ __('donations.all_perks') }}:</strong>
+                <ul>
+                    @foreach(['badge' => 'fa-id-badge', 'appearance' => 'fa-wand-magic-sparkles', 'stickers' => 'fa-face-smile', 'export' => 'fa-file-csv'] as $perk => $icon)
+                        <li><i class="fa-solid {{ $icon }}" aria-hidden="true"></i> {{ __('donations.all_'.$perk) }}</li>
+                    @endforeach
+                </ul>
+            </div>
             <div class="dr-plans">
                 @foreach($ranks as $key => $config)
                     <article class="dr-plan dr-plan-{{ $key }}" style="--rank: {{ $config['badge_color'] }}">
@@ -48,16 +56,21 @@
                                 @endforeach
                             </select>
                             <ul class="dr-perks">
-                                <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ __('donations.profile_perk') }}</li>
                                 <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ $config['ai_chat_limit'] < 0 ? __('donations.ai_unlimited') : __('donations.ai_limit', ['count' => $config['ai_chat_limit']]) }}</li>
+                                <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ __('donations.themes_perk', ['count' => $config['priority']]) }}</li>
                                 <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ __('donations.avatar', ['size' => $config['max_avatar_size_kb'] / 1024]) }}</li>
+                                {{-- 2 + priority: same rule as User::familyLinkLimit() --}}
                                 <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ __('donations.children', ['count' => $config['priority'] + 2]) }}</li>
+                                <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ __('donations.courses', ['count' => $config['course_limit']]) }}</li>
+                                <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ __('donations.contact', ['size' => $config['contact_image_kb'] / 1024]) }}</li>
+                                <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ __('donations.ban', ['percent' => $config['ban_reduction_percent']]) }}</li>
                             </ul>
                             <button class="dr-button" type="submit">{{ __('donations.continue') }} <span aria-hidden="true">→</span></button>
                         </form>
                     </article>
                 @endforeach
             </div>
+            <p class="dr-muted dr-footnote"><i class="fa-solid fa-user" aria-hidden="true"></i> {{ __('donations.free_note') }}</p>
             <p class="dr-muted dr-footnote"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ __('donations.renewal') }}</p>
         </section>
         <section class="dr-donors" aria-labelledby="donors-title">

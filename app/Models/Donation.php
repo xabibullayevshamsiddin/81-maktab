@@ -64,6 +64,8 @@ class Donation extends Model
                 "max_avatar_size_kb" => 10240,
                 "ai_chat_limit" => 100,
                 "ban_reduction_percent" => 10,
+                "course_limit" => 2,
+                "contact_image_kb" => 5120,
                 "priority" => 1,
             ],
             self::RANK_PREMIUM => [
@@ -75,6 +77,8 @@ class Donation extends Model
                 "max_avatar_size_kb" => 25600,
                 "ai_chat_limit" => 300,
                 "ban_reduction_percent" => 25,
+                "course_limit" => 3,
+                "contact_image_kb" => 10240,
                 "priority" => 2,
             ],
             self::RANK_VIP => [
@@ -86,6 +90,8 @@ class Donation extends Model
                 "max_avatar_size_kb" => 51200,
                 "ai_chat_limit" => -1,
                 "ban_reduction_percent" => 45,
+                "course_limit" => 5,
+                "contact_image_kb" => 20480,
                 "priority" => 3,
             ],
         ];

@@ -886,6 +886,8 @@
       @endif
     </div>
 
+    {{-- No banner upload exists, so only show this for users who already have a banner. --}}
+    @if($user->donorBannerUrl())
     <div class="ap-setting-row {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>
         <div class="asr-label">
@@ -907,6 +909,7 @@
         </a>
       @endif
     </div>
+    @endif
 
     <div class="ap-setting-row {{ !$canCustomize ? 'ap-setting-row--locked' : '' }}">
       <div>

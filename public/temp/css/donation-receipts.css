@@ -86,6 +86,11 @@ textarea.dr-input { min-height: 100px; resize: vertical; }
 .dr-muted { color: var(--dr-muted); }
 .dr-footnote { margin: 20px 0 0 !important; font-size: 13px; }
 .dr-footnote i { color: var(--dr-accent); margin-right: 4px; }
+.dr-footnote + .dr-footnote { margin-top: 8px !important; }
+.dr-all-perks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 18px; margin-bottom: 20px; border: 1px solid var(--dr-line); border-radius: 16px; background: var(--dr-soft); font-size: 14px; }
+.dr-all-perks ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.dr-all-perks li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--dr-surface); border: 1px solid var(--dr-line); color: var(--dr-ink); font-size: 13px; }
+.dr-all-perks i { color: var(--dr-accent); }
 .dr-donors { margin-top: 64px; }
 .dr-donor-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 150px; align-items: center; gap: 16px; padding: 12px 18px; margin-bottom: 10px; border: 1px solid var(--dr-line); border-radius: 16px; background: var(--dr-surface); font-size: 14px; }
 .dr-donor-row > :last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }

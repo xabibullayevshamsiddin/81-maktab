@@ -96,12 +96,7 @@ trait ManagesCourses
             return 1;
         }
 
-        return match ($this->donation_rank) {
-            \App\Models\Donation::RANK_SUPPORTER => 2,
-            \App\Models\Donation::RANK_PREMIUM => 3,
-            \App\Models\Donation::RANK_VIP => 5,
-            default => 1,
-        };
+        return \App\Models\Donation::configForRank($this->donation_rank)['course_limit'] ?? 1;
     }
 
     /**
