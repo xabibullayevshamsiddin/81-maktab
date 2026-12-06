@@ -39,28 +39,80 @@
 
         <!-- ======== sidebar-nav start =========== -->
     <aside class="sidebar-nav-wrapper">
+      @php
+        $sidebarUser = auth()->user();
+        $canManageContent = $sidebarUser->canManageContent();
+        $canManageInbox = $sidebarUser->canManageInbox();
+        $canManageEducation = $sidebarUser->canManageEducation();
+        $canManageTeachers = $sidebarUser->canManageTeachers();
+        $canManageSystem = $sidebarUser->canManageSystem();
+        $adminAvatarUrl = $sidebarUser->avatar_url;
+        $examsIndexActive = request()->routeIs('admin.exams.index')
+            || request()->routeIs('admin.exams.create')
+            || request()->routeIs('admin.exams.edit')
+            || request()->routeIs('admin.exams.questions.*');
+
+        $pendingRequestsTotal = 0;
+        if ($canManageSystem) {
+            $pendingCoursesCount = \App\Models\Course::where('status', \App\Models\Course::STATUS_PENDING_VERIFICATION)->count();
+            $pendingCourseOpenCount = \App\Models\User::query()
+                ->whereHas('roleRelation', fn ($r) => $r->where('name', \App\Models\User::ROLE_TEACHER))
+                ->where('course_open_request_pending', true)
+                ->where('course_open_approved', false)
+                ->count();
+            $pendingRequestsTotal = $pendingCoursesCount + $pendingCourseOpenCount;
+        }
+
+        $sidebarCriticalErrors = ($canManageSystem && \App\Models\SystemErrorLog::schemaReady())
+            ? \App\Models\SystemErrorLog::query()->unresolved()->serverErrors()->count()
+            : 0;
+
+        $isContentGroupActive = request()->routeIs('posts.*')
+            || request()->routeIs('categories.*')
+            || request()->routeIs('calendar-events.*')
+            || request()->routeIs('admin.guides.*')
+            || request()->routeIs('admin.telegram-channel.*')
+            || request()->routeIs('admin.comments.*')
+            || request()->routeIs('admin.contact-messages.*')
+            || request()->routeIs('admin.ai-reviews.*');
+
+        $isEducationGroupActive = request()->routeIs('teachers.*')
+            || request()->routeIs('admin.courses.*')
+            || request()->routeIs('admin.course-enrollments.*')
+            || $examsIndexActive
+            || request()->routeIs('admin.exams.results*')
+            || request()->routeIs('teacher.enrollments.*')
+            || request()->routeIs('profile.exams.*');
+
+        $isSystemGroupActive = request()->routeIs('admin.analytics.*')
+            || request()->routeIs('user')
+            || request()->routeIs('admin.school-classes.*')
+            || request()->routeIs('admin.audit-logs.*')
+            || request()->routeIs('admin.settings.*');
+
+        $isDonationGroupActive = request()->routeIs('admin.donation-requests.*')
+            || request()->routeIs('admin.donation-settings*')
+            || request()->routeIs('admin.donors*');
+
+        // Agar foydalanuvchi kichik rolda (masalan faqat 1 ta guruh ko'rinsa) uni ochiq qoldiramiz
+        $visibleGroupCount = ($canManageContent || $canManageInbox ? 1 : 0)
+            + ($canManageTeachers || $canManageEducation ? 1 : 0)
+            + ($canManageSystem ? 1 : 0)
+            + ($canManageSystem || $sidebarUser->isSuperAdmin() ? 1 : 0);
+        $autoOpenSingle = $visibleGroupCount <= 1;
+      @endphp
+
       <div class="navbar-logo">
         <a href="{{ route('dashboard') }}">
-          <img src="{{ app_public_asset('temp/img/photo_2026-02-06_11-05-24-2.jpg') }}" alt="logo" style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover;" />
+          <img src="{{ app_public_asset('temp/img/photo_2026-02-06_11-05-24-2.jpg') }}" alt="logo" />
+          <span class="sidebar-brand-meta">
+            <span class="sidebar-brand-title">81-IDUM Panel</span>
+            <span class="sidebar-brand-role">{{ $sidebarUser->role_label }}</span>
+          </span>
         </a>
       </div>
       <nav class="sidebar-nav">
-	        @php
-	          $sidebarUser = auth()->user();
-	          $canManageContent = $sidebarUser->canManageContent();
-	          $canManageInbox = $sidebarUser->canManageInbox();
-	          $canManageEducation = $sidebarUser->canManageEducation();
-	          $canManageTeachers = $sidebarUser->canManageTeachers();
-	          $canManageSystem = $sidebarUser->canManageSystem();
-		          $adminAvatarUrl = $sidebarUser->avatar_url;
-	          $examsIndexActive = request()->routeIs('admin.exams.index')
-	              || request()->routeIs('admin.exams.create')
-	              || request()->routeIs('admin.exams.edit')
-	              || request()->routeIs('admin.exams.questions.*');
-	        @endphp
-
         <ul>
-          <li class="sidebar-section">Asosiy</li>
           <li class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
             <a href="{{ route('dashboard') }}">
               <span class="icon"><i class="mdi mdi-view-dashboard-outline"></i></span>
@@ -69,230 +121,248 @@
           </li>
 
           @if($canManageContent || $canManageInbox)
-            <li class="sidebar-section">Kontent</li>
+            <li class="sidebar-group {{ ($isContentGroupActive || $autoOpenSingle) ? 'is-open' : '' }}" data-sidebar-group="kontent">
+              <button type="button" class="sidebar-group-toggle" aria-expanded="{{ ($isContentGroupActive || $autoOpenSingle) ? 'true' : 'false' }}">
+                <span class="group-icon"><i class="mdi mdi-newspaper-variant-outline"></i></span>
+                <span>Kontent</span>
+                <i class="mdi mdi-chevron-down group-chevron"></i>
+              </button>
+              <ul class="sidebar-group-items">
+                @if($canManageContent)
+                  <li class="nav-item {{ request()->routeIs('posts.*') ? 'active' : '' }}">
+                    <a href="{{ route('posts.index') }}">
+                      <span class="icon"><i class="mdi mdi-newspaper-variant-outline"></i></span>
+                      <span class="text">Yangiliklar</span>
+                    </a>
+                  </li>
 
-            @if($canManageContent)
-              <li class="nav-item {{ request()->routeIs('posts.*') ? 'active' : '' }}">
-                <a href="{{ route('posts.index') }}">
-                  <span class="icon"><i class="mdi mdi-newspaper-variant-outline"></i></span>
-                  <span class="text">Yangiliklar</span>
-                </a>
-              </li>
+                  <li class="nav-item {{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                    <a href="{{ route('categories.index') }}">
+                      <span class="icon"><i class="mdi mdi-shape-outline"></i></span>
+                      <span class="text">Kategoriyalar</span>
+                    </a>
+                  </li>
 
-              <li class="nav-item {{ request()->routeIs('categories.*') ? 'active' : '' }}">
-                <a href="{{ route('categories.index') }}">
-                  <span class="icon"><i class="mdi mdi-shape-outline"></i></span>
-                  <span class="text">Kategoriyalar</span>
-                </a>
-              </li>
+                  <li class="nav-item {{ request()->routeIs('calendar-events.*') ? 'active' : '' }}">
+                    <a href="{{ route('calendar-events.index') }}">
+                      <span class="icon"><i class="mdi mdi-calendar-month-outline"></i></span>
+                      <span class="text">Taqvim</span>
+                    </a>
+                  </li>
 
-              <li class="nav-item {{ request()->routeIs('calendar-events.*') ? 'active' : '' }}">
-                <a href="{{ route('calendar-events.index') }}">
-                  <span class="icon"><i class="mdi mdi-calendar-month-outline"></i></span>
-                  <span class="text">Taqvim</span>
-                </a>
-              </li>
+                  <li class="nav-item {{ request()->routeIs('admin.guides.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.guides.index') }}">
+                      <span class="icon"><i class="mdi mdi-play-box-multiple-outline"></i></span>
+                      <span class="text">Qo'llanmalar</span>
+                    </a>
+                  </li>
 
-              <li class="nav-item {{ request()->routeIs('admin.guides.*') ? 'active' : '' }}">
-                <a href="{{ route('admin.guides.index') }}">
-                  <span class="icon"><i class="mdi mdi-play-box-multiple-outline"></i></span>
-                  <span class="text">Qo'llanmalar</span>
-                </a>
-              </li>
+                  @if(auth()->user()?->isAdmin())
+                    <li class="nav-item {{ request()->routeIs('admin.telegram-channel.*') ? 'active' : '' }}">
+                      <a href="{{ route('admin.telegram-channel.index') }}">
+                        <span class="icon"><i class="mdi mdi-send-circle-outline"></i></span>
+                        <span class="text">Telegram kanal</span>
+                      </a>
+                    </li>
+                  @endif
+                @endif
 
-              @if(auth()->user()?->isAdmin())
-                <li class="nav-item {{ request()->routeIs('admin.telegram-channel.*') ? 'active' : '' }}">
-                  <a href="{{ route('admin.telegram-channel.index') }}">
-                    <span class="icon"><i class="mdi mdi-send-circle-outline"></i></span>
-                    <span class="text">Telegram kanal</span>
-                  </a>
-                </li>
-              @endif
+                @if($canManageInbox)
+                  <li class="nav-item {{ request()->routeIs('admin.comments.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.comments.index') }}">
+                      <span class="icon"><i class="mdi mdi-comment-text-multiple-outline"></i></span>
+                      <span class="text">Izohlar</span>
+                    </a>
+                  </li>
 
-            @endif
+                  <li class="nav-item {{ request()->routeIs('admin.contact-messages.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.contact-messages.index') }}">
+                      <span class="icon"><i class="mdi mdi-email-outline"></i></span>
+                      <span class="text">Aloqa xabarlari</span>
+                    </a>
+                  </li>
 
-            @if($canManageInbox)
-              <li class="nav-item {{ request()->routeIs('admin.comments.*') ? 'active' : '' }}">
-                <a href="{{ route('admin.comments.index') }}">
-                  <span class="icon"><i class="mdi mdi-comment-text-multiple-outline"></i></span>
-                  <span class="text">Izohlar</span>
-                </a>
-              </li>
-
-              <li class="nav-item {{ request()->routeIs('admin.contact-messages.*') ? 'active' : '' }}">
-                <a href="{{ route('admin.contact-messages.index') }}">
-                  <span class="icon"><i class="mdi mdi-email-outline"></i></span>
-                  <span class="text">Aloqa xabarlari</span>
-                </a>
-              </li>
-
-              <li class="nav-item {{ request()->routeIs('admin.ai-reviews.*') ? 'active' : '' }}">
-                <a href="{{ route('admin.ai-reviews.index') }}">
-                  <span class="icon"><i class="mdi mdi-robot-outline"></i></span>
-                  <span class="text">AI Review</span>
-                </a>
-              </li>
-            @endif
+                  <li class="nav-item {{ request()->routeIs('admin.ai-reviews.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.ai-reviews.index') }}">
+                      <span class="icon"><i class="mdi mdi-robot-outline"></i></span>
+                      <span class="text">AI Review</span>
+                    </a>
+                  </li>
+                @endif
+              </ul>
+            </li>
           @endif
 
           @if($canManageTeachers || $canManageEducation)
-            <li class="sidebar-section">Ta'lim</li>
+            <li class="sidebar-group {{ ($isEducationGroupActive || $autoOpenSingle) ? 'is-open' : '' }}" data-sidebar-group="talim">
+              <button type="button" class="sidebar-group-toggle" aria-expanded="{{ ($isEducationGroupActive || $autoOpenSingle) ? 'true' : 'false' }}">
+                <span class="group-icon"><i class="mdi mdi-school-outline"></i></span>
+                <span>Ta'lim</span>
+                @if($pendingRequestsTotal > 0)
+                  <span class="badge bg-danger group-badge">{{ $pendingRequestsTotal }}</span>
+                @endif
+                <i class="mdi mdi-chevron-down group-chevron"></i>
+              </button>
+              <ul class="sidebar-group-items">
+                @if($canManageTeachers)
+                  <li class="nav-item {{ request()->routeIs('teachers.*') ? 'active' : '' }}">
+                    <a href="{{ route('teachers.index') }}">
+                      <span class="icon"><i class="mdi mdi-school-outline"></i></span>
+                      <span class="text">Ustozlar</span>
+                    </a>
+                  </li>
+                @endif
 
-            @if($canManageTeachers)
-              <li class="nav-item {{ request()->routeIs('teachers.*') ? 'active' : '' }}">
-                <a href="{{ route('teachers.index') }}">
-                  <span class="icon"><i class="mdi mdi-school-outline"></i></span>
-                  <span class="text">Ustozlar</span>
-                </a>
-              </li>
-            @endif
+                @if($sidebarUser->canManageSystem())
+                  <li class="nav-item {{ request()->routeIs('admin.courses.index') ? 'active' : '' }}">
+                    <a href="{{ route('admin.courses.index') }}">
+                      <span class="icon"><i class="mdi mdi-book-open-page-variant-outline"></i></span>
+                      <span class="text">Kurslar</span>
+                    </a>
+                  </li>
 
-            @if($sidebarUser->canManageSystem())
-              <li class="nav-item {{ request()->routeIs('admin.courses.index') ? 'active' : '' }}">
-                <a href="{{ route('admin.courses.index') }}">
-                  <span class="icon"><i class="mdi mdi-book-open-page-variant-outline"></i></span>
-                  <span class="text">Kurslar</span>
-                </a>
-              </li>
+                  <li class="nav-item {{ request()->routeIs('admin.courses.requests') ? 'active' : '' }}">
+                    <a href="{{ route('admin.courses.requests') }}">
+                      <span class="icon"><i class="mdi mdi-book-open-outline"></i></span>
+                      <span class="text">Kurs so'rovlari</span>
+                      @if($pendingRequestsTotal > 0)
+                        <span class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.65rem;">{{ $pendingRequestsTotal }}</span>
+                      @endif
+                    </a>
+                  </li>
 
-              <li class="nav-item {{ request()->routeIs('admin.courses.requests') ? 'active' : '' }}">
-  <a href="{{ route('admin.courses.requests') }}">
-    <span class="icon"><i class="mdi mdi-book-open-outline"></i></span>
-    <span class="text">Kurs so'rovlari</span>
-    @php
-      $pendingCoursesCount = \App\Models\Course::where('status', \App\Models\Course::STATUS_PENDING_VERIFICATION)->count();
-      $pendingCourseOpenCount = \App\Models\User::query()
-          ->whereHas('roleRelation', fn ($r) => $r->where('name', \App\Models\User::ROLE_TEACHER))
-          ->where('course_open_request_pending', true)
-          ->where('course_open_approved', false)
-          ->count();
-      $pendingRequestsTotal = $pendingCoursesCount + $pendingCourseOpenCount;
-    @endphp
-    @if($pendingRequestsTotal > 0)
-      <span class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.65rem;">{{ $pendingRequestsTotal }}</span>
-    @endif
-  </a>
-</li>
+                  <li class="nav-item {{ request()->routeIs('admin.course-enrollments.index') ? 'active' : '' }}">
+                    <a href="{{ route('admin.course-enrollments.index') }}">
+                      <span class="icon"><i class="mdi mdi-clipboard-text-outline"></i></span>
+                      <span class="text">Kurs yozilishlari</span>
+                    </a>
+                  </li>
 
-<li class="nav-item {{ request()->routeIs('admin.course-enrollments.index') ? 'active' : '' }}">
-  <a href="{{ route('admin.course-enrollments.index') }}">
-    <span class="icon"><i class="mdi mdi-clipboard-text-outline"></i></span>
-    <span class="text">Kurs yozilishlari</span>
-                </a>
-              </li>
+                  <li class="nav-item {{ $examsIndexActive ? 'active' : '' }}">
+                    <a href="{{ route('admin.exams.index') }}">
+                      <span class="icon"><i class="mdi mdi-file-document-edit-outline"></i></span>
+                      <span class="text">Imtihonlar</span>
+                    </a>
+                  </li>
 
-              <li class="nav-item {{ $examsIndexActive ? 'active' : '' }}">
-                <a href="{{ route('admin.exams.index') }}">
-                  <span class="icon"><i class="mdi mdi-file-document-edit-outline"></i></span>
-                  <span class="text">Imtihonlar</span>
-                </a>
-              </li>
-
-              <li class="nav-item {{ request()->routeIs('admin.exams.results') ? 'active' : '' }}">
-                <a href="{{ route('admin.exams.results') }}">
-                  <span class="icon"><i class="mdi mdi-chart-box-outline"></i></span>
-                  <span class="text">Imtihon natijalari</span>
-                </a>
-              </li>
-            @elseif($sidebarUser->hasRole('teacher'))
-              <li class="nav-item {{ request()->routeIs('teacher.enrollments.*') ? 'active' : '' }}">
-                <a href="{{ route('teacher.enrollments.index') }}">
-                  <span class="icon"><i class="mdi mdi-clipboard-text-outline"></i></span>
-                  <span class="text">Kurs arizalari</span>
-                </a>
-              </li>
-              <li class="nav-item {{ request()->routeIs('profile.exams.*') ? 'active' : '' }}">
-                <a href="{{ route('profile.exams.index') }}">
-                  <span class="icon"><i class="mdi mdi-pen"></i></span>
-                  <span class="text">Mening imtihonlarim</span>
-                </a>
-              </li>
-            @endif
+                  <li class="nav-item {{ request()->routeIs('admin.exams.results') ? 'active' : '' }}">
+                    <a href="{{ route('admin.exams.results') }}">
+                      <span class="icon"><i class="mdi mdi-chart-box-outline"></i></span>
+                      <span class="text">Imtihon natijalari</span>
+                    </a>
+                  </li>
+                @elseif($sidebarUser->hasRole('teacher'))
+                  <li class="nav-item {{ request()->routeIs('teacher.enrollments.*') ? 'active' : '' }}">
+                    <a href="{{ route('teacher.enrollments.index') }}">
+                      <span class="icon"><i class="mdi mdi-clipboard-text-outline"></i></span>
+                      <span class="text">Kurs arizalari</span>
+                    </a>
+                  </li>
+                  <li class="nav-item {{ request()->routeIs('profile.exams.*') ? 'active' : '' }}">
+                    <a href="{{ route('profile.exams.index') }}">
+                      <span class="icon"><i class="mdi mdi-pen"></i></span>
+                      <span class="text">Mening imtihonlarim</span>
+                    </a>
+                  </li>
+                @endif
+              </ul>
+            </li>
           @endif
 
           @if($canManageSystem)
-            <li class="sidebar-section">Tizim</li>
-
-            <li class="nav-item {{ request()->routeIs('admin.analytics.*') ? 'active' : '' }}">
-              <a href="{{ route('admin.analytics.index') }}">
-                <span class="icon"><i class="mdi mdi-chart-box-outline"></i></span>
-                <span class="text">Analitika</span>
-                @php
-                  $sidebarCriticalErrors = \App\Models\SystemErrorLog::schemaReady()
-                      ? \App\Models\SystemErrorLog::query()->unresolved()->serverErrors()->count()
-                      : 0;
-                @endphp
+            <li class="sidebar-group {{ ($isSystemGroupActive || $autoOpenSingle) ? 'is-open' : '' }}" data-sidebar-group="tizim">
+              <button type="button" class="sidebar-group-toggle" aria-expanded="{{ ($isSystemGroupActive || $autoOpenSingle) ? 'true' : 'false' }}">
+                <span class="group-icon"><i class="mdi mdi-cog-outline"></i></span>
+                <span>Tizim</span>
                 @if($sidebarCriticalErrors > 0)
-                  <span class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.65rem;">{{ $sidebarCriticalErrors }}</span>
+                  <span class="badge bg-danger group-badge">{{ $sidebarCriticalErrors }}</span>
                 @endif
-              </a>
+                <i class="mdi mdi-chevron-down group-chevron"></i>
+              </button>
+              <ul class="sidebar-group-items">
+                <li class="nav-item {{ request()->routeIs('admin.analytics.*') ? 'active' : '' }}">
+                  <a href="{{ route('admin.analytics.index') }}">
+                    <span class="icon"><i class="mdi mdi-chart-box-outline"></i></span>
+                    <span class="text">Analitika</span>
+                    @if($sidebarCriticalErrors > 0)
+                      <span class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.65rem;">{{ $sidebarCriticalErrors }}</span>
+                    @endif
+                  </a>
+                </li>
+
+                <li class="nav-item {{ request()->routeIs('user') ? 'active' : '' }}">
+                  <a href="{{ route('user') }}">
+                    <span class="icon"><i class="mdi mdi-account-group-outline"></i></span>
+                    <span class="text">Foydalanuvchilar</span>
+                  </a>
+                </li>
+
+                <li class="nav-item {{ request()->routeIs('admin.school-classes.*') ? 'active' : '' }}">
+                  <a href="{{ route('admin.school-classes.index') }}">
+                    <span class="icon"><i class="mdi mdi-school-outline"></i></span>
+                    <span class="text">Sinflar boshqaruvi</span>
+                  </a>
+                </li>
+
+                @if($sidebarUser->isSuperAdmin())
+                  <li class="nav-item {{ request()->routeIs('admin.audit-logs.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.audit-logs.index') }}">
+                      <span class="icon"><i class="mdi mdi-shield-account-outline"></i></span>
+                      <span class="text">Admin harakatlari</span>
+                    </a>
+                  </li>
+
+                  <li class="nav-item {{ request()->routeIs('admin.settings.index') ? 'active' : '' }}">
+                    <a href="{{ route('admin.settings.index') }}">
+                      <span class="icon"><i class="mdi mdi-cog-outline"></i></span>
+                      <span class="text">Sozlamalar</span>
+                    </a>
+                  </li>
+
+                  <li class="nav-item {{ request()->routeIs('admin.settings.page-locks') ? 'active' : '' }}">
+                    <a href="{{ route('admin.settings.page-locks') }}">
+                      <span class="icon"><i class="mdi mdi-lock-outline"></i></span>
+                      <span class="text">Sahifalar boshqaruvi</span>
+                    </a>
+                  </li>
+                @endif
+              </ul>
             </li>
-
-            <li class="nav-item {{ request()->routeIs('user') ? 'active' : '' }}">
-              <a href="{{ route('user') }}">
-                <span class="icon"><i class="mdi mdi-account-group-outline"></i></span>
-                <span class="text">Foydalanuvchilar</span>
-              </a>
-            </li>
-
-            <li class="nav-item {{ request()->routeIs('admin.school-classes.*') ? 'active' : '' }}">
-              <a href="{{ route('admin.school-classes.index') }}">
-                <span class="icon"><i class="mdi mdi-school-outline"></i></span>
-                <span class="text">Sinflar boshqaruvi</span>
-              </a>
-            </li>
-
-            @if($sidebarUser->isSuperAdmin())
-              <li class="nav-item {{ request()->routeIs('admin.audit-logs.*') ? 'active' : '' }}">
-                <a href="{{ route('admin.audit-logs.index') }}">
-                  <span class="icon"><i class="mdi mdi-shield-account-outline"></i></span>
-                  <span class="text">Admin harakatlari</span>
-                </a>
-              </li>
-
-              <li class="nav-item {{ request()->routeIs('admin.settings.index') ? 'active' : '' }}">
-                <a href="{{ route('admin.settings.index') }}">
-                  <span class="icon"><i class="mdi mdi-cog-outline"></i></span>
-                  <span class="text">Sozlamalar</span>
-                </a>
-              </li>
-
-              <li class="nav-item {{ request()->routeIs('admin.settings.page-locks') ? 'active' : '' }}">
-                <a href="{{ route('admin.settings.page-locks') }}">
-                  <span class="icon"><i class="mdi mdi-lock-outline"></i></span>
-                  <span class="text">Sahifalar boshqaruvi</span>
-                </a>
-              </li>
-            @endif
           @endif
 
           @if($canManageSystem || $sidebarUser->isSuperAdmin())
-          <li class="divider section-divider"><hr></li>
-          <li class="sidebar-section">Donation</li>
-          @endif
+            <li class="sidebar-group {{ ($isDonationGroupActive || $autoOpenSingle) ? 'is-open' : '' }}" data-sidebar-group="donation">
+              <button type="button" class="sidebar-group-toggle" aria-expanded="{{ ($isDonationGroupActive || $autoOpenSingle) ? 'true' : 'false' }}">
+                <span class="group-icon"><i class="mdi mdi-hand-heart-outline"></i></span>
+                <span>Donation</span>
+                <i class="mdi mdi-chevron-down group-chevron"></i>
+              </button>
+              <ul class="sidebar-group-items">
+                @if($canManageSystem)
+                  <li class="nav-item {{ request()->routeIs('admin.donation-requests.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.donation-requests.index') }}">
+                      <span class="icon"><i class="mdi mdi-receipt"></i></span>
+                      <span class="text">Donat cheklari</span>
+                    </a>
+                  </li>
+                @endif
 
-          @if($canManageSystem)
-          <li class="nav-item {{ request()->routeIs('admin.donation-requests.*') ? 'active' : '' }}">
-            <a href="{{ route('admin.donation-requests.index') }}">
-              <span class="icon"><i class="mdi mdi-receipt"></i></span>
-              <span class="text">Donat cheklari</span>
-            </a>
-          </li>
-          @endif
-
-          @if($sidebarUser->isSuperAdmin())
-          <li class="nav-item {{ request()->routeIs('admin.donation-settings*') ? 'active' : '' }}">
-            <a href="{{ route('admin.donation-settings') }}">
-              <span class="icon"><i class="mdi mdi-currency-usd"></i></span>
-              <span class="text">Donat sozlamalari</span>
-            </a>
-          </li>
-          <li class="nav-item {{ request()->routeIs('admin.donors*') ? 'active' : '' }}">
-            <a href="{{ route('admin.donors.index') }}">
-              <span class="icon"><i class="mdi mdi-hand-heart-outline"></i></span>
-              <span class="text">Donorlar</span>
-            </a>
-          </li>
+                @if($sidebarUser->isSuperAdmin())
+                  <li class="nav-item {{ request()->routeIs('admin.donation-settings*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.donation-settings') }}">
+                      <span class="icon"><i class="mdi mdi-currency-usd"></i></span>
+                      <span class="text">Donat sozlamalari</span>
+                    </a>
+                  </li>
+                  <li class="nav-item {{ request()->routeIs('admin.donors*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.donors.index') }}">
+                      <span class="icon"><i class="mdi mdi-hand-heart-outline"></i></span>
+                      <span class="text">Donorlar</span>
+                    </a>
+                  </li>
+                @endif
+              </ul>
+            </li>
           @endif
 
           <li class="divider section-divider"><hr></li>
@@ -516,6 +586,34 @@
       var modal = new bootstrap.Modal(document.getElementById('blockModal'));
       modal.show();
     }
+
+    (function () {
+      var groups = document.querySelectorAll('.sidebar-group[data-sidebar-group]');
+      if (!groups.length) return;
+
+      groups.forEach(function (group) {
+        var btn = group.querySelector('.sidebar-group-toggle');
+        if (!btn) return;
+
+        btn.addEventListener('click', function () {
+          var willOpen = !group.classList.contains('is-open');
+
+          // Akkordeon: yangi bo'lim ochilganda boshqalari yopiladi — menyu ekrandan chiqib ketmaydi
+          if (willOpen) {
+            groups.forEach(function (other) {
+              if (other !== group) {
+                other.classList.remove('is-open');
+                var otherBtn = other.querySelector('.sidebar-group-toggle');
+                if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+              }
+            });
+          }
+
+          group.classList.toggle('is-open', willOpen);
+          btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+      });
+    })();
     </script>
 
   </body>
