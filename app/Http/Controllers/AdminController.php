@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdminAuditLog;
 use App\Models\AiInteraction;
 use App\Models\Answer;
 use App\Models\Bookmark;
@@ -85,6 +86,7 @@ class AdminController extends Controller
         $recentUsers = collect();
         $recentFeatureRequests = collect();
         $recentSystemErrors = collect();
+        $recentAuditLogs = collect();
 
         if ($canManageContent) {
             $contentData = $this->buildContentDashboardData();
@@ -133,6 +135,9 @@ class AdminController extends Controller
         if ($isSuperAdmin) {
             $superAdminStats = $this->buildSuperAdminDashboardData();
             $stats = array_merge($stats, $superAdminStats);
+            $recentAuditLogs = AdminAuditLog::schemaReady()
+                ? AdminAuditLog::query()->latest()->take(6)->get()
+                : collect();
         }
 
         return view('admin.dashboard', compact(
@@ -158,6 +163,7 @@ class AdminController extends Controller
             'recentUsers',
             'recentFeatureRequests',
             'recentSystemErrors',
+            'recentAuditLogs',
             'weeklyActivity',
             'weeklyStats',
             'contentWeeklyStats',

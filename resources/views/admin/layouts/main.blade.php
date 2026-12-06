@@ -243,6 +243,13 @@
             </li>
 
             @if($sidebarUser->isSuperAdmin())
+              <li class="nav-item {{ request()->routeIs('admin.audit-logs.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.audit-logs.index') }}">
+                  <span class="icon"><i class="mdi mdi-shield-eye-outline"></i></span>
+                  <span class="text">Admin harakatlari</span>
+                </a>
+              </li>
+
               <li class="nav-item {{ request()->routeIs('admin.settings.index') ? 'active' : '' }}">
                 <a href="{{ route('admin.settings.index') }}">
                   <span class="icon"><i class="mdi mdi-cog-outline"></i></span>

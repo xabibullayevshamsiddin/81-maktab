@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminAiReviewController;
 use App\Http\Controllers\AdminAnalyticsController;
+use App\Http\Controllers\AdminAuditLogController;
 use App\Http\Controllers\AdminCalendarEventController;
 use App\Http\Controllers\AdminCommentController;
 use App\Http\Controllers\AdminTelegramChannelController;
@@ -172,6 +173,8 @@ Route::prefix('admin')->middleware(['auth', 'active', 'role:super_admin,admin,ed
     });
 
     Route::middleware('role:super_admin')->group(function () {
+        Route::get('audit-logs', [AdminAuditLogController::class, 'index'])->name('admin.audit-logs.index');
+        Route::delete('audit-logs/prune', [AdminAuditLogController::class, 'prune'])->name('admin.audit-logs.prune');
         Route::get('settings', [AdminSettingsController::class, 'index'])->name('admin.settings.index');
         Route::put('settings', [AdminSettingsController::class, 'update'])->name('admin.settings.update');
         Route::post('settings/migrate', [AdminMaintenanceController::class, 'migrate'])->middleware('throttle:5,10')->name('admin.settings.migrate');

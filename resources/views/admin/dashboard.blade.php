@@ -644,6 +644,9 @@
       @endif
 
       @if($isSuperAdmin)
+        <a href="{{ route('admin.audit-logs.index') }}" class="quick-action-btn">
+          <i class="mdi mdi-shield-eye-outline" style="color:#4f46e5;"></i> Admin harakatlari
+        </a>
         <a href="{{ route('admin.settings.index') }}" class="quick-action-btn">
           <i class="mdi mdi-cog-outline" style="color:#4f46e5;"></i> Sozlamalar
         </a>
@@ -1425,6 +1428,32 @@
 
         {{-- TIZIM & FOYDALANUVCHILAR (FAQAT canManageSystem: Admin & Super Admin) --}}
         @if($canManageSystem)
+        @if($isSuperAdmin)
+        <div class="list-card dashboard-card-item">
+          <h5>
+            <span><i class="mdi mdi-shield-eye-outline me-1" style="color:#4f46e5;"></i> Oxirgi Admin Harakatlari</span>
+            <a href="{{ route('admin.audit-logs.index') }}" class="btn btn-sm btn-outline-primary rounded-pill">Barchasi</a>
+          </h5>
+          @forelse($recentAuditLogs as $alog)
+          <a href="{{ route('admin.audit-logs.index', ['actor_id' => $alog->actor_id]) }}" class="list-item">
+            <div class="list-item-icon" style="color:{{ $alog->severity === 'danger' ? '#ef4444' : ($alog->severity === 'warning' ? '#f59e0b' : '#4f46e5') }}; background:{{ $alog->severity === 'danger' ? 'rgba(239,68,68,0.12)' : ($alog->severity === 'warning' ? 'rgba(245,158,11,0.12)' : 'rgba(79,70,229,0.12)') }};">
+              <i class="mdi {{ $alog->categoryMeta()['icon'] }}"></i>
+            </div>
+            <div class="list-item-content">
+              <div class="list-item-title">{{ $alog->actor_name }} ({{ $alog->actor_role }})</div>
+              <div class="list-item-meta">{{ \Illuminate\Support\Str::limit($alog->summary, 62) }}</div>
+            </div>
+            <div class="list-item-time">{{ $alog->created_at?->diffForHumans() }}</div>
+          </a>
+          @empty
+          <div class="empty-state" style="padding:18px 12px;">
+            <i class="mdi mdi-shield-check-outline" style="opacity:0.7;"></i>
+            <p class="mb-0">Hozircha qayd etilgan admin harakatlari yo‘q</p>
+          </div>
+          @endforelse
+        </div>
+        @endif
+
         <div class="list-card dashboard-card-item">
           <h5>
             <span><i class="mdi mdi-alert-octagon-outline me-1" style="color:#ef4444;"></i> Oxirgi Tizim Xatoliklari</span>
