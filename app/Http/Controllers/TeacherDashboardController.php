@@ -7,8 +7,11 @@ use App\Models\Course;
 use App\Models\CourseEnrollment;
 use App\Models\Exam;
 use App\Models\Result;
+use App\Models\Role;
 use App\Models\Teacher;
+use App\Models\TeacherChatMessage;
 use App\Models\TeacherComment;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class TeacherDashboardController extends Controller
@@ -155,6 +158,18 @@ class TeacherDashboardController extends Controller
             ? TeacherComment::query()->where('teacher_id', $linkedTeacherProfile->id)->count()
             : 0;
 
+        // 6. Ustozlar chati statistikasi
+        $teacherChatReady = TeacherChatMessage::schemaReady();
+        $teacherChatCount = $teacherChatReady ? TeacherChatMessage::query()->count() : 0;
+        $teacherColleaguesCount = User::query()
+            ->where('is_active', true)
+            ->whereHas('roleRelation', fn ($q) => $q->whereIn('name', [
+                Role::NAME_TEACHER,
+                Role::NAME_ADMIN,
+                Role::NAME_SUPER_ADMIN,
+            ]))
+            ->count();
+
         return view('teacher.dashboard', compact(
             'user',
             'exams',
@@ -167,7 +182,10 @@ class TeacherDashboardController extends Controller
             'pendingEnrollments',
             'recentEnrollments',
             'linkedTeacherProfile',
-            'linkedTeacherCommentsCount'
+            'linkedTeacherCommentsCount',
+            'teacherChatReady',
+            'teacherChatCount',
+            'teacherColleaguesCount'
         ));
     }
 }

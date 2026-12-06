@@ -404,6 +404,10 @@
 
     {{-- QUICK JUMP NAV --}}
     <nav class="td-subnav" aria-label="Ustoz dashboard bo‘limlari">
+      <a href="#td-chat" style="border-color:rgba(79,70,229,0.4);">
+        <i class="fa-solid fa-comments" style="color:#4f46e5;"></i> Ustozlar chati
+        <span class="td-pill-count">{{ $teacherChatCount ?? 0 }}</span>
+      </a>
       <a href="#td-enrollments">
         <i class="fa-solid fa-user-check"></i> Kurs arizalari
         <span class="td-pill-count {{ $enrollmentStats['pending'] > 0 ? 'td-pill-count--alert' : '' }}">{{ $enrollmentStats['pending'] }}</span>
@@ -468,6 +472,9 @@
         <div class="td-kpi-sub">Jami arizalar: {{ $enrollmentStats['total'] }}</div>
       </a>
     </div>
+
+    {{-- USTOZLAR CHATI (MATN + OVOZLI XABAR) --}}
+    @include('teacher.partials.chat-box')
 
     {{-- ROW 1: KURS OCHISH RUXSATI + KUTILAYOTGAN ARIZALAR --}}
     <div class="td-grid-2">
