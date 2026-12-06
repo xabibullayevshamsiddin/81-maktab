@@ -289,7 +289,14 @@
 		      $teacherNeedsCourseOpenRequest = $teacherCourseCandidate && ! $teacherAtCourseLimit && ! $authUser->hasCourseOpenApproval() && ! $authUser->hasPendingCourseOpenRequest();
 		      $teacherCourseOpenPending = $teacherCourseCandidate && ! $teacherAtCourseLimit && $authUser->hasPendingCourseOpenRequest();
 	      $canCreateCourse = $canOpenCourseForm;
-	      $canAccessDashboard = $authUser && $authUser->canAccessDashboard();
+      $canAccessDashboard = $authUser && $authUser->canAccessDashboard();
+      $panelShortcutUrl = $canAccessDashboard
+          ? route('dashboard')
+          : (($authUser && $authUser->isTeacher()) ? route('teacher.dashboard') : null);
+      $panelShortcutIcon = $canAccessDashboard ? 'fa-table-columns' : 'fa-chalkboard-user';
+      $panelShortcutActive = $canAccessDashboard
+          ? request()->routeIs('dashboard')
+          : request()->routeIs('teacher.dashboard');
       $currentLocale = current_locale();
       $supportedLocales = supported_locales();
       // SVG bayroqlar — Windows da emoji ishlamaydi, shuning uchun CDN rasmlar
@@ -309,7 +316,7 @@
 	      $accountMenuActive = $authUser && (
 	        request()->routeIs('exam.*')
 	        || request()->routeIs('teacher.courses.*')
-	        || request()->routeIs('dashboard')
+	        || request()->routeIs('teacher.chat.*')
 	      );
 	    @endphp
 	    @unless($isExamSessionRoute)
@@ -330,6 +337,11 @@
             </picture>
           </a>
           <div class="mobile-header-actions">
+            @if($panelShortcutUrl)
+              <a class="theme-toggle mobile-panel-btn {{ $panelShortcutActive ? 'active' : '' }}" href="{{ $panelShortcutUrl }}" aria-label="{{ __('public.layout.menu.dashboard') }}" title="{{ __('public.layout.menu.dashboard') }}">
+                <i class="fa-solid {{ $panelShortcutIcon }}"></i>
+              </a>
+            @endif
             <button class="theme-toggle mobile-search-btn" type="button" data-global-search-open aria-label="{{ __('public.common.search') }}" title="{{ __('public.common.search') }}">
               <i class="fa-solid fa-magnifying-glass"></i>
             </button>
@@ -444,10 +456,6 @@
 		                        {{ __('public.layout.feature_requests') }}
 	                      </a>
                       @if($authUser->isTeacher())
-                        <a class="nav-dropdown-item {{ request()->routeIs('teacher.dashboard') ? 'active' : '' }}" href="{{ route('teacher.dashboard') }}">
-                          <i class="fa-solid fa-chalkboard-user" style="color: #6366f1;"></i>
-                          Ustoz Dashboardi
-                        </a>
                         <a class="nav-dropdown-item {{ request()->routeIs('teacher.chat.*') ? 'active' : '' }}" href="{{ route('teacher.chat.index') }}">
                           <i class="fa-solid fa-comments" style="color: #0ea5e9;"></i>
                           Ustozlar chati
@@ -456,12 +464,6 @@
                         <a class="nav-dropdown-item {{ request()->routeIs('teacher.courses.*') ? 'active' : '' }}" href="{{ route('teacher.courses.create') }}">
                           <i class="fa-solid fa-book-open"></i>
                           {{ __('public.layout.menu.course_open') }}
-                        </a>
-                      @endif
-                      @if($canAccessDashboard)
-                        <a class="nav-dropdown-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
-                          <i class="fa-solid fa-table-columns"></i>
-                          {{ __('public.layout.menu.dashboard') }}
                         </a>
                       @endif
                       <a class="nav-dropdown-item {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">
@@ -482,6 +484,19 @@
                     </div>
                   </details>
                 </li>
+                @if($panelShortcutUrl)
+                  <li class="nav-panel-shortcut">
+                    <a
+                      class="nav-link nav-link--panel {{ $panelShortcutActive ? 'active' : '' }}"
+                      @if($panelShortcutActive) aria-current="page" @endif
+                      href="{{ $panelShortcutUrl }}"
+                      title="{{ __('public.layout.menu.dashboard') }}"
+                    >
+                      <i class="fa-solid {{ $panelShortcutIcon }}"></i>
+                      <span>{{ __('public.layout.menu.dashboard') }}</span>
+                    </a>
+                  </li>
+                @endif
               @endauth
             </ul>
             <div class="mobile-nav-extras">	              @guest
