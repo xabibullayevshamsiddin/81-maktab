@@ -20,19 +20,20 @@
   $existingQuestionCount = (int) ($exam->questions_count ?? 0);
   $defaultUpdatePlan = old('update_plan', $existingQuestionCount === 0 ? '1' : '');
   $defaultMode = old('mode', 'append');
+  $i18n = [
+      'missing_answer' => __('cabinet.preview.js_missing_answer'),
+      'points_unequal' => __('cabinet.preview.js_points_unequal'),
+      'plan_note' => __('cabinet.preview.js_plan_note'),
+      'suggestions_applied' => __('cabinet.preview.js_suggestions_applied'),
+      'row_meta' => __('cabinet.preview.js_row_meta'),
+  ];
 @endphp
 
 <div class="exam-import" data-exam-import-preview
      data-required="{{ (int) $exam->required_questions }}"
      data-total="{{ (int) $exam->total_points }}"
      data-existing='@json($existingStats)'
-     data-i18n='@json([
-        'missing_answer' => __('cabinet.preview.js_missing_answer'),
-        'points_unequal' => __('cabinet.preview.js_points_unequal'),
-        'plan_note' => __('cabinet.preview.js_plan_note'),
-        'suggestions_applied' => __('cabinet.preview.js_suggestions_applied'),
-        'row_meta' => __('cabinet.preview.js_row_meta'),
-     ])'>
+     data-i18n='@json($i18n)'>
 
   <div class="exam-import__head">
     <div>
