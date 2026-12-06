@@ -1,23 +1,43 @@
 <x-layouts.main :title="__('donations.title').' — 81-IDUM'">
     @include('donation.partials.assets')
-    <main class="dr-page">
+    <main class="dr-page dr-landing">
         <div class="dr-topline"><span class="dr-eyebrow">{{ __('donations.eyebrow') }}</span><a class="dr-text-link" href="{{ route('donation.requests.index') }}">{{ __('donations.history') }} <span aria-hidden="true">↗</span></a></div>
         <header class="dr-hero">
-            <h1>{{ __('donations.hero') }}</h1>
-            <p>{{ __('donations.intro') }}</p>
-            <a class="dr-text-link" href="{{ route('donation.themes') }}"><i class="fa-solid fa-palette" aria-hidden="true"></i> {{ __('donations.themes') }}</a>
+            <div class="dr-hero-text">
+                <h1>{{ __('donations.hero') }}</h1>
+                <p>{{ __('donations.intro') }}</p>
+                <div class="dr-hero-actions">
+                    <a class="dr-button" href="#plans-title">{{ __('donations.see_plans') }} <span aria-hidden="true">↓</span></a>
+                    <a class="dr-button dr-button-secondary" href="{{ route('donation.themes') }}"><i class="fa-solid fa-palette" aria-hidden="true"></i> {{ __('donations.themes') }}</a>
+                </div>
+                @if($topDonors->total() > 0)
+                    <p class="dr-hero-stat"><i class="fa-solid fa-heart" aria-hidden="true"></i> <strong>{{ $topDonors->total() }}</strong> {{ __('donations.active_donors') }}</p>
+                @endif
+            </div>
+            <aside class="dr-why" aria-labelledby="why-title">
+                <h2 id="why-title">{{ __('donations.why_title') }}</h2>
+                <ul>
+                    @foreach(['server' => 'fa-server', 'ai' => 'fa-robot', 'new' => 'fa-rocket'] as $why => $icon)
+                        <li><span class="dr-why-icon"><i class="fa-solid {{ $icon }}" aria-hidden="true"></i></span><div><h3>{{ __('donations.why_'.$why) }}</h3><p>{{ __('donations.why_'.$why.'_text') }}</p></div></li>
+                    @endforeach
+                </ul>
+            </aside>
         </header>
         @include('donation.partials.messages')
-        <ol class="dr-steps">
-            @foreach(['pay', 'upload', 'review'] as $step)
-                <li><span class="dr-step-number">0{{ $loop->iteration }}</span><div><h2>{{ __('donations.step_'.$step) }}</h2><p>{{ __('donations.step_'.$step.'_text') }}</p></div></li>
-            @endforeach
-        </ol>
+        <section aria-labelledby="how-title">
+            <h2 id="how-title" class="dr-section-title">{{ __('donations.how') }}</h2>
+            <ol class="dr-steps">
+                @foreach(['pay' => 'fa-credit-card', 'upload' => 'fa-receipt', 'review' => 'fa-circle-check'] as $step => $icon)
+                    <li><span class="dr-step-number"><i class="fa-solid {{ $icon }}" aria-hidden="true"></i></span><div><span class="dr-step-index">0{{ $loop->iteration }}</span><h3>{{ __('donations.step_'.$step) }}</h3><p>{{ __('donations.step_'.$step.'_text') }}</p></div></li>
+                @endforeach
+            </ol>
+        </section>
         <section aria-labelledby="plans-title">
             <h2 id="plans-title" class="dr-section-title">{{ __('donations.choose') }}</h2>
             <div class="dr-plans">
                 @foreach($ranks as $key => $config)
-                    <article class="dr-plan dr-plan-{{ $key }}">
+                    <article class="dr-plan dr-plan-{{ $key }}" style="--rank: {{ $config['badge_color'] }}">
+                        @if($key === \App\Models\Donation::RANK_PREMIUM)<span class="dr-plan-badge">{{ __('donations.recommended') }}</span>@endif
                         <div class="dr-plan-heading"><span class="dr-plan-icon"><i class="{{ $config['badge_icon'] }}" aria-hidden="true"></i></span><h3>{{ $config['label'] }}</h3></div>
                         <p class="dr-price"><strong data-plan-price="{{ $key }}">{{ number_format($config['price'], 0, '.', ' ') }}</strong> <span>UZS</span></p>
                         <form action="{{ route('donation.checkout', $key) }}" method="GET">
@@ -38,19 +58,29 @@
                     </article>
                 @endforeach
             </div>
-            <p class="dr-muted dr-footnote">{{ __('donations.renewal') }}</p>
+            <p class="dr-muted dr-footnote"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ __('donations.renewal') }}</p>
         </section>
         <section class="dr-donors" aria-labelledby="donors-title">
             <h2 id="donors-title" class="dr-section-title">{{ __('donations.donors') }}</h2>
             @forelse($topDonors as $donor)
-                <div class="dr-donor-row">
-                    <span class="dr-muted">{{ $topDonors->firstItem() + $loop->index }}</span>
-                    <strong>{{ $donor->name ?: $donor->buildNameFromParts() }}</strong>
-                    <span>{{ \App\Models\Donation::configForRank($donor->donation_rank)['label'] ?? '' }}</span>
+                @php($place = $topDonors->firstItem() + $loop->index)
+                @php($rank = \App\Models\Donation::configForRank($donor->donation_rank))
+                @php($donorName = $donor->name ?: $donor->buildNameFromParts())
+                <div class="dr-donor-row {{ $place <= 3 ? 'dr-donor-top dr-donor-top-'.$place : '' }}">
+                    <span class="dr-donor-place">{{ $place }}</span>
+                    <span class="dr-donor-who">
+                        @if($donor->avatarUrl())
+                            <img class="dr-donor-avatar" src="{{ $donor->avatarUrl() }}" alt="" loading="lazy" width="40" height="40">
+                        @else
+                            <span class="dr-donor-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($donorName, 0, 1)) }}</span>
+                        @endif
+                        <strong>{{ $donorName }}</strong>
+                    </span>
+                    <span class="dr-donor-rank" style="--rank: {{ $rank['badge_color'] ?? '#64748b' }}">@if(!empty($rank['badge_icon']))<i class="{{ $rank['badge_icon'] }}" aria-hidden="true"></i> @endif{{ $rank['label'] ?? '' }}</span>
                     <span>{{ number_format($donor->calculated_donated ?? 0, 0, '.', ' ') }} UZS</span>
                 </div>
             @empty
-                <p class="dr-muted">{{ __('donations.no_donors') }}</p>
+                <div class="dr-empty-donors"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i><p class="dr-muted">{{ __('donations.no_donors') }}</p></div>
             @endforelse
             {{ $topDonors->links() }}
         </section>
