@@ -84,8 +84,11 @@ class AdminAnalyticsTest extends TestCase
     {
         $student = $this->makeUser(Role::NAME_USER, ['name' => 'Madina']);
 
-        // Bot skaneri -> yozilmaydi
+        // Bot skanerlari -> yozilmaydi
         $this->get('/wp-login.php')->assertStatus(404);
+        $this->get('/package.json')->assertStatus(404);
+        $this->get('/config.json')->assertStatus(404);
+        $this->get('/administrator')->assertStatus(404);
         $this->assertDatabaseCount('system_error_logs', 0);
 
         // Haqiqiy sahifa 404 -> warning sifatida yoziladi

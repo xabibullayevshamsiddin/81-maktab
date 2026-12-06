@@ -30,10 +30,36 @@ class SystemErrorTracker
         'xmlrpc.php',
         '.env',
         '.git',
+        '.svn',
+        '.htaccess',
+        '.ds_store',
+        '.well-known/',
         'phpmyadmin',
         'cgi-bin',
         'vendor/phpunit',
         'favicon.ico',
+        'apple-touch-icon',
+        'package.json',
+        'package-lock.json',
+        'composer.json',
+        'composer.lock',
+        'config.json',
+        'yarn.lock',
+        '/administrator',
+        '/admin.php',
+        '/config.php',
+        '/phpinfo',
+        '/actuator',
+        '/server-status',
+        '/autodiscover',
+        '/boaform',
+        '/wlwmanifest',
+    ];
+
+    /** Bot/skanerlar qidiradigan kengaytmalar (saytimizda bunday ochiq marshrutlar yo'q). */
+    private const IGNORED_404_EXTENSIONS = [
+        '.php', '.asp', '.aspx', '.jsp', '.sql', '.bak', '.old', '.orig',
+        '.ini', '.yml', '.yaml', '.env', '.log', '.sh', '.tar', '.gz', '.rar', '.7z',
     ];
 
     public function record(Throwable $e, ?\Illuminate\Http\Request $explicitRequest = null): ?SystemErrorLog
@@ -179,6 +205,13 @@ class SystemErrorTracker
         $lower = strtolower($url);
         foreach (self::IGNORED_404_FRAGMENTS as $fragment) {
             if (str_contains($lower, $fragment)) {
+                return true;
+            }
+        }
+
+        $path = strtolower((string) (parse_url($url, PHP_URL_PATH) ?? ''));
+        foreach (self::IGNORED_404_EXTENSIONS as $ext) {
+            if (str_ends_with($path, $ext)) {
                 return true;
             }
         }

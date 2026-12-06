@@ -70,7 +70,7 @@
   <style>
     .page-header .header-main {
       width: calc(100% - 40px) !important;
-      max-width: 1140px !important;
+      max-width: 1260px !important;
       top: 18px !important;
     }
 

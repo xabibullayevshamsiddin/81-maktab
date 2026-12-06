@@ -491,9 +491,10 @@
                       @if($panelShortcutActive) aria-current="page" @endif
                       href="{{ $panelShortcutUrl }}"
                       title="{{ __('public.layout.menu.dashboard') }}"
+                      aria-label="{{ __('public.layout.menu.dashboard') }}"
                     >
                       <i class="fa-solid {{ $panelShortcutIcon }}"></i>
-                      <span>{{ __('public.layout.menu.dashboard') }}</span>
+                      <span>Panel</span>
                     </a>
                   </li>
                 @endif
