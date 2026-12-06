@@ -54,7 +54,7 @@
                 <span class="stat-lbl">{{ __('public.home.hero_stat_teachers') }}</span>
               </div>
               <div class="hero-mini-stat">
-                <span class="stat-val js-counter" data-counter="1963">1963</span>
+                <span class="stat-val js-counter" data-counter="1963" data-plain="1">1963</span>
                 <span class="stat-lbl">{{ __('public.home.hero_stat_since') }}</span>
               </div>
             </div>
@@ -83,8 +83,13 @@
           function animateCounter(el, delay) {
             var target = parseInt(el.getAttribute('data-counter'), 10) || 0;
             var suffix = el.getAttribute('data-suffix') || '';
+            // Yil kabi qiymatlarda mingliklar ajratgichi chiqmasligi uchun
+            var plain = el.getAttribute('data-plain') === '1';
+            function formatNum(n) {
+              return plain ? String(n) : n.toLocaleString();
+            }
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-              el.textContent = target.toLocaleString() + suffix;
+              el.textContent = formatNum(target) + suffix;
               return;
             }
 
@@ -110,13 +115,13 @@
 
                 var value = Math.round(target * (1 - Math.pow(1 - progress, 3)));
 
-                el.textContent = value.toLocaleString() + suffix;
+                el.textContent = formatNum(value) + suffix;
 
                 if (progress < 1) {
                   requestAnimationFrame(animateCount);
                 } else {
                   // Land on final value with a satisfying pulse
-                  el.textContent = target.toLocaleString() + suffix;
+                  el.textContent = formatNum(target) + suffix;
                   el.style.transition = 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), text-shadow 0.4s ease';
                   el.style.transform = 'scale(1.15)';
                   el.style.textShadow = '0 0 20px rgba(96, 165, 250, 0.8), 0 0 40px rgba(96, 165, 250, 0.4)';
