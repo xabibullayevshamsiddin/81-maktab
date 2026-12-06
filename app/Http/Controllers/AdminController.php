@@ -22,6 +22,7 @@ use App\Models\Guide;
 use App\Models\GuideCategory;
 use App\Models\Post;
 use App\Models\PostLike;
+use App\Models\Question;
 use App\Models\Result;
 use App\Models\Role;
 use App\Models\SchoolClass;
@@ -459,7 +460,7 @@ class AdminController extends Controller
             $avgScore = (clone $submittedResults)->avg('score');
 
             $ungradedTextAnswers = Answer::query()
-                ->whereHas('question', fn ($q) => $q->where('type', 'text'))
+                ->whereHas('question', fn ($q) => $q->where('question_type', Question::TYPE_TEXT))
                 ->whereNull('is_correct_override')
                 ->whereHas('result', fn ($q) => $q->whereIn('status', ['submitted', 'expired']))
                 ->count();

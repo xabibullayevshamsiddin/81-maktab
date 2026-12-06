@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AiInteraction;
+use App\Models\Answer;
 use App\Models\CalendarEvent;
 use App\Models\Category;
 use App\Models\ChatMessage;
@@ -12,9 +13,12 @@ use App\Models\Course;
 use App\Models\Exam;
 use App\Models\Guide;
 use App\Models\Post;
+use App\Models\Question;
+use App\Models\Result;
 use App\Models\Role;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Models\UserActivity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -130,7 +134,7 @@ class AdminDashboardRoleScopeTest extends TestCase
             'status' => Course::STATUS_PUBLISHED,
         ]);
 
-        Exam::create([
+        $exam = Exam::create([
             'created_by' => $author->id,
             'title' => 'Choraklik imtihon',
             'duration_minutes' => 30,
@@ -138,6 +142,40 @@ class AdminDashboardRoleScopeTest extends TestCase
             'total_points' => 10,
             'passing_points' => 6,
             'is_active' => true,
+        ]);
+
+        $question = Question::create([
+            'exam_id' => $exam->id,
+            'body' => 'Ozbeksiton poytaxti?',
+            'points' => 2,
+            'question_type' => Question::TYPE_TEXT,
+            'sort_order' => 1,
+        ]);
+
+        $result = Result::create([
+            'exam_id' => $exam->id,
+            'user_id' => $author->id,
+            'score' => 80,
+            'points_earned' => 8,
+            'points_max' => 10,
+            'passed' => true,
+            'total_questions' => 1,
+            'status' => 'submitted',
+            'submitted_at' => now(),
+        ]);
+
+        Answer::create([
+            'result_id' => $result->id,
+            'question_id' => $question->id,
+            'text_answer' => 'Toshkent',
+            'answered_at' => now(),
+        ]);
+
+        UserActivity::create([
+            'user_id' => $author->id,
+            'type' => UserActivity::TYPE_LOGIN,
+            'description' => 'Tizimga muvaffaqiyatli kirdi',
+            'occurred_at' => now(),
         ]);
     }
 

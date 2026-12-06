@@ -557,7 +557,7 @@
         </div>
         @forelse($myProfile['my_activities'] as $act)
           <div class="self-activity-item">
-            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ $act->title ?: $act->type }}</span>
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ $act->description ?: $act->type }}</span>
             <span>{{ $act->occurred_at?->diffForHumans() }}</span>
           </div>
         @empty
