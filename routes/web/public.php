@@ -44,12 +44,16 @@ Route::get('courses/{course}', [PublicCourseController::class, 'show'])
 Route::post('courses/{course}/enroll', [CourseEnrollmentController::class, 'store'])
     ->middleware(['auth', 'active'])
     ->name('courses.enroll');
+Route::get('courses/{course}/enroll', fn (int $course) => redirect()->route('courses.show', $course))
+    ->whereNumber('course');
 Route::delete('courses/{course}/enroll', [CourseEnrollmentController::class, 'destroy'])
     ->middleware(['auth', 'active'])
     ->name('courses.enroll.cancel');
 Route::post('courses/{course}/bookmark', [BookmarkController::class, 'toggleCourse'])
     ->middleware(['auth', 'active', 'throttle:60,1'])
     ->name('course.bookmark.toggle');
+Route::get('courses/{course}/bookmark', fn (int $course) => redirect()->route('courses.show', $course))
+    ->whereNumber('course');
 
 Route::get('taqvim', [CalendarController::class, 'index'])->name('calendar');
 
@@ -91,6 +95,7 @@ Route::get('post/{post:slug}/stats', [PublicPostController::class, 'stats'])
 Route::post('post/{post:slug}/comments', [PublicPostController::class, 'storeComment'])
     ->middleware(['throttle:comments', 'active'])
     ->name('post.comments.store');
+Route::get('post/{slug}/comments', fn (string $slug) => redirect()->route('post.show', $slug));
 Route::put('post/{post:slug}/comments/{comment}', [PublicPostController::class, 'updateComment'])
     ->middleware(['throttle:comments', 'active'])
     ->name('post.comments.update');
@@ -103,13 +108,16 @@ Route::post('post/{post:slug}/comments/{comment}/like', [PublicPostController::c
 Route::post('post/{post:slug}/like', [PublicPostController::class, 'toggleLike'])
     ->middleware(['active'])
     ->name('post.like');
+Route::get('post/{slug}/like', fn (string $slug) => redirect()->route('post.show', $slug));
 Route::post('post/{post:slug}/bookmark', [BookmarkController::class, 'togglePost'])
     ->middleware(['auth', 'active', 'throttle:60,1'])
     ->name('post.bookmark.toggle');
+Route::get('post/{slug}/bookmark', fn (string $slug) => redirect()->route('post.show', $slug));
 
 Route::post('teacher/{teacher:slug}/comments', [TeacherCommentController::class, 'store'])
     ->middleware(['throttle:comments', 'active'])
     ->name('teacher.comments.store');
+Route::get('teacher/{slug}/comments', fn (string $slug) => redirect()->route('teacher.show', $slug));
 Route::put('teacher/comments/{comment}', [TeacherCommentController::class, 'update'])
     ->middleware(['throttle:comments', 'active'])
     ->name('teacher.comments.update');
@@ -125,9 +133,11 @@ Route::get('teacher/{teacher:slug}/stats', [PublicTeacherController::class, 'sta
 Route::post('teacher/{teacher:slug}/like', [PublicTeacherController::class, 'toggleLike'])
     ->middleware(['active'])
     ->name('teacher.like');
+Route::get('teacher/{slug}/like', fn (string $slug) => redirect()->route('teacher.show', $slug));
 Route::post('teacher/{teacher:slug}/bookmark', [BookmarkController::class, 'toggleTeacher'])
     ->middleware(['auth', 'active', 'throttle:60,1'])
     ->name('teacher.bookmark.toggle');
+Route::get('teacher/{slug}/bookmark', fn (string $slug) => redirect()->route('teacher.show', $slug));
 
 Route::get('contact', [HomeController::class, 'contact'])->name('contact');
 Route::get('feature-requests', [FeatureRequestController::class, 'index'])->name('feature-requests.index');

@@ -62,6 +62,36 @@ class SystemErrorTracker
         '.ini', '.yml', '.yaml', '.env', '.log', '.sh', '.tar', '.gz', '.rar', '.7z',
     ];
 
+    /** Qidiruv va skaner botlari (404 analitikani to'ldirib yubormasligi uchun). */
+    private const BOT_USER_AGENT_FRAGMENTS = [
+        'googlebot',
+        'bingbot',
+        'yandex',
+        'baiduspider',
+        'duckduckbot',
+        'slurp',
+        'ahrefsbot',
+        'semrushbot',
+        'mj12bot',
+        'dotbot',
+        'bytespider',
+        'petalbot',
+        'gptbot',
+        'claudebot',
+        'applebot',
+        'facebookexternalhit',
+        'telegrambot',
+        'twitterbot',
+        'linkedinbot',
+        'whatsapp',
+        'python-requests',
+        'go-http-client',
+        'scrapy',
+        'curl/',
+        'wget/',
+        'headlesschrome',
+    ];
+
     public function record(Throwable $e, ?\Illuminate\Http\Request $explicitRequest = null): ?SystemErrorLog
     {
         if (self::$recording) {
@@ -79,7 +109,7 @@ class SystemErrorTracker
         }
         $url = $request ? mb_substr($request->fullUrl(), 0, 500) : 'CLI';
 
-        if ($statusCode === 404 && $this->isBotProbeUrl($url)) {
+        if ($statusCode === 404 && ($this->isBotProbeUrl($url) || $this->isCrawlerRequest($request))) {
             return null;
         }
 
@@ -212,6 +242,26 @@ class SystemErrorTracker
         $path = strtolower((string) (parse_url($url, PHP_URL_PATH) ?? ''));
         foreach (self::IGNORED_404_EXTENSIONS as $ext) {
             if (str_ends_with($path, $ext)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function isCrawlerRequest(?\Illuminate\Http\Request $request): bool
+    {
+        if (! $request) {
+            return false;
+        }
+
+        $ua = strtolower((string) $request->userAgent());
+        if ($ua === '') {
+            return false;
+        }
+
+        foreach (self::BOT_USER_AGENT_FRAGMENTS as $bot) {
+            if (str_contains($ua, $bot)) {
                 return true;
             }
         }

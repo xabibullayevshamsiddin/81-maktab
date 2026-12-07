@@ -89,10 +89,17 @@ class AdminAnalyticsTest extends TestCase
         $this->get('/package.json')->assertStatus(404);
         $this->get('/config.json')->assertStatus(404);
         $this->get('/administrator')->assertStatus(404);
+        $this->get('/eskirgan-crawler-sahifa', [
+            'User-Agent' => 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+        ])->assertStatus(404);
+        $this->get('/post/demo-yangilik/like')->assertRedirect(route('post.show', 'demo-yangilik'));
         $this->assertDatabaseCount('system_error_logs', 0);
 
         // Haqiqiy sahifa 404 -> warning sifatida yoziladi
-        $this->actingAs($student)->get('/mavjud-bolmagan-sahifa-123')->assertStatus(404);
+        $this->actingAs($student)
+            ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
+            ->get('/mavjud-bolmagan-sahifa-123')
+            ->assertStatus(404);
         $this->assertDatabaseCount('system_error_logs', 1);
 
         $log = SystemErrorLog::query()->firstOrFail();
