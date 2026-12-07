@@ -38,6 +38,10 @@ class User extends Authenticatable
 
     protected static ?bool $legacyRoleColumnExists = null;
 
+    protected static ?bool $lastSeenColumnExists = null;
+
+    public const ONLINE_WINDOW_MINUTES = 5;
+
     public const UNIVERSAL_GRADE_LABEL = 'Barcha sinflar';
 
     // Role name constants (mirrored from Role model for convenience)
@@ -143,6 +147,7 @@ class User extends Authenticatable
         'blocked_reason',
         'blocked_by',
         'block_count',
+        'last_seen_at',
     ];
 
     public static function nameValidationRules(bool $required = true): array
@@ -206,6 +211,7 @@ class User extends Authenticatable
         'is_blocked' => 'boolean',
         'blocked_until' => 'datetime',
         'block_count' => 'integer',
+        'last_seen_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -852,5 +858,53 @@ class User extends Authenticatable
         }
 
         $this->roles()->sync([$this->role_id]);
+    }
+
+    public static function lastSeenSchemaReady(): bool
+    {
+        if (self::$lastSeenColumnExists !== null) {
+            return self::$lastSeenColumnExists;
+        }
+
+        try {
+            return self::$lastSeenColumnExists = Schema::hasTable('users') && Schema::hasColumn('users', 'last_seen_at');
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    public static function flushLastSeenSchemaCache(): void
+    {
+        self::$lastSeenColumnExists = null;
+    }
+
+    public function isOnlineNow(int $minutes = self::ONLINE_WINDOW_MINUTES): bool
+    {
+        return $this->last_seen_at !== null
+            && $this->last_seen_at->greaterThanOrEqualTo(now()->subMinutes($minutes));
+    }
+
+    public function lastSeenHuman(string $fallback = 'Hali kirmagan'): string
+    {
+        if ($this->isOnlineNow()) {
+            return 'Hozir onlayn';
+        }
+
+        if ($this->last_seen_at) {
+            return $this->last_seen_at->timezone('Asia/Tashkent')->diffForHumans();
+        }
+
+        return $fallback;
+    }
+
+    /**
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function scopeOnlineNow(Builder $query, int $minutes = self::ONLINE_WINDOW_MINUTES): Builder
+    {
+        return $query
+            ->whereNotNull('last_seen_at')
+            ->where('last_seen_at', '>=', now()->subMinutes($minutes));
     }
 }

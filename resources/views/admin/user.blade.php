@@ -3,6 +3,16 @@
 @section('title', 'Foydalanuvchilar')
 
 @section('content')
+<style>
+  .presence-pill { display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:999px; font-size:12px; font-weight:700; text-decoration:none; transition:all .18s ease; white-space:nowrap; }
+  .presence-pill--online { background:rgba(16,185,129,.14); color:#059669; border:1px solid rgba(16,185,129,.35); }
+  .presence-pill--online:hover { background:rgba(16,185,129,.24); color:#047857; }
+  .presence-pill--today { background:rgba(59,130,246,.12); color:#2563eb; border:1px solid rgba(59,130,246,.3); }
+  .presence-pill--today:hover { background:rgba(59,130,246,.2); color:#1d4ed8; }
+  .presence-pill--offline { background:rgba(148,163,184,.14); color:#64748b; border:1px solid rgba(148,163,184,.28); }
+  .online-dot-pulse { width:8px; height:8px; border-radius:50%; background:#10b981; display:inline-block; box-shadow:0 0 0 0 rgba(16,185,129,.65); animation:adminOnlinePulse 1.8s infinite; }
+  @keyframes adminOnlinePulse { 0% { box-shadow:0 0 0 0 rgba(16,185,129,.65); } 70% { box-shadow:0 0 0 7px rgba(16,185,129,0); } 100% { box-shadow:0 0 0 0 rgba(16,185,129,0); } }
+</style>
 <section class="table-components">
   <div class="container-fluid">
     <div class="title-wrapper pt-30">
@@ -46,7 +56,15 @@
                   Foydalanuvchi qatorini bossangiz, u haqidagi barcha ma'lumotlar oynada ochiladi.
                 </p>
               </div>
-              <div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <a href="{{ route('user', ['presence' => 'online', 'sort' => 'last_seen']) }}" class="presence-pill presence-pill--online" title="So'nggi 5 daqiqada faol foydalanuvchilarni filtrlash">
+                  <span class="online-dot-pulse"></span>
+                  Hozir onlayn: {{ number_format($presenceSummary['online'] ?? 0) }}
+                </a>
+                <a href="{{ route('user', ['presence' => 'today', 'sort' => 'last_seen']) }}" class="presence-pill presence-pill--today" title="Bugun saytga kirganlarni filtrlash">
+                  <i class="mdi mdi-clock-outline"></i>
+                  Bugun kirgan: {{ number_format($presenceSummary['today'] ?? 0) }}
+                </a>
                 <button type="button" class="main-btn info-btn btn-hover btn-sm" data-bs-toggle="modal" data-bs-target="#rulesGuideModal" style="display:inline-flex;align-items:center;gap:8px;border-radius:10px;font-weight:700;padding:9px 18px;box-shadow:0 4px 12px rgba(13,110,253,0.18);">
                   <i class="fa-solid fa-scale-balanced"></i> Bloklash mezonlari & qoidalari
                 </button>
@@ -54,7 +72,7 @@
             </div>
             
             @php
-              $hasUserFilters = filled($q ?? '') || filled($selectedGrade ?? '') || filled($selectedStatus ?? '') || ((int) ($selectedRoleId ?? 0) > 0);
+              $hasUserFilters = filled($q ?? '') || filled($selectedGrade ?? '') || filled($selectedStatus ?? '') || ((int) ($selectedRoleId ?? 0) > 0) || filled($selectedPresence ?? '') || (($selectedSort ?? 'latest') !== 'latest');
             @endphp
 
             <form method="get" action="{{ route('user') }}" class="admin-search-bar mb-20" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
@@ -92,6 +110,16 @@
                   </option>
                 @endforeach
               </select>
+              <select name="presence" class="form-select" style="min-width:160px;max-width:190px;">
+                <option value="">Barcha faolliklar</option>
+                <option value="online" {{ ($selectedPresence ?? '') === 'online' ? 'selected' : '' }}>Hozir onlayn</option>
+                <option value="today" {{ ($selectedPresence ?? '') === 'today' ? 'selected' : '' }}>Bugun kirganlar</option>
+                <option value="never" {{ ($selectedPresence ?? '') === 'never' ? 'selected' : '' }}>Hali kirmaganlar</option>
+              </select>
+              <select name="sort" class="form-select" style="min-width:160px;max-width:190px;">
+                <option value="latest" {{ ($selectedSort ?? 'latest') === 'latest' ? 'selected' : '' }}>Yangi qo'shilganlar</option>
+                <option value="last_seen" {{ ($selectedSort ?? 'latest') === 'last_seen' ? 'selected' : '' }}>Oxirgi kirganlar</option>
+              </select>
               <button type="submit" class="main-btn primary-btn btn-hover btn-sm">Filtrlash</button>
               @if ($hasUserFilters)
                 <a href="{{ route('user') }}" class="main-btn dark-btn btn-hover btn-sm">Tozalash</a>
@@ -121,7 +149,8 @@
                     <th><h6>Sinf</h6></th>
                     <th><h6>Rol</h6></th>
                     <th><h6>Status</h6></th>
-                    <th><h6>Sana</h6></th>
+                    <th><h6>Onlayn / Oxirgi kirish</h6></th>
+                    <th><h6>Ro'yxatdan</h6></th>
                     <th><h6>Amallar</h6></th>
                   </tr>
                 </thead>
@@ -220,6 +249,22 @@
                         @endif
                       </td>
 
+                      <td class="text-nowrap">
+                        @if ($user->isOnlineNow())
+                          <span class="presence-pill presence-pill--online" title="Oxirgi faollik: {{ $user->last_seen_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }}">
+                            <span class="online-dot-pulse"></span>
+                            Hozir onlayn
+                          </span>
+                          <div style="font-size:11px;color:var(--muted);margin-top:3px;">{{ $user->last_seen_at->timezone('Asia/Tashkent')->format('H:i') }}</div>
+                        @elseif ($user->last_seen_at)
+                          <span class="presence-pill presence-pill--offline" title="{{ $user->last_seen_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }}">
+                            {{ $user->last_seen_at->timezone('Asia/Tashkent')->diffForHumans() }}
+                          </span>
+                          <div style="font-size:11px;color:var(--muted);margin-top:3px;">{{ $user->last_seen_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }}</div>
+                        @else
+                          <span class="text-muted" style="font-size:12px;">Hali kirmagan</span>
+                        @endif
+                      </td>
                       <td class="text-nowrap"><p>{{ $user->created_at?->format('Y-m-d H:i') }}</p></td>
                       <td>
                         <div class="action">
@@ -278,7 +323,7 @@
                     </tr>
                   @empty
                     <tr>
-                      <td colspan="9"><p>Hozircha foydalanuvchilar yo'q.</p></td>
+                      <td colspan="10"><p>Hozircha foydalanuvchilar yo'q.</p></td>
                     </tr>
                   @endforelse
                 </tbody>

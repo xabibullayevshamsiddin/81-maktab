@@ -38,6 +38,7 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \App\Http\Middleware\TrackUserLastSeen::class,
             \App\Http\Middleware\LogAdminActions::class,
             \App\Http\Middleware\EnsureStudentGradeSelectionIsResolved::class,
             \App\Http\Middleware\TrackSiteVisits::class,

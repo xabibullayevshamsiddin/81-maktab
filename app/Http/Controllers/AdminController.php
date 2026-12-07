@@ -572,6 +572,7 @@ class AdminController extends Controller
 
             $stats = [
                 'users' => $totalUsers,
+                'online_users' => User::lastSeenSchemaReady() ? User::onlineNow()->count() : 0,
                 'active_users' => max(0, $totalUsers - $blockedUsers),
                 'blocked_users' => $blockedUsers,
                 'new_users_today' => User::query()->whereDate('created_at', today())->count(),
@@ -760,6 +761,8 @@ class AdminController extends Controller
         $selectedGrade = normalize_school_grade($request->query('grade'));
         $selectedStatus = (string) $request->query('status', '');
         $selectedRoleId = (int) $request->query('role_id', 0);
+        $selectedPresence = (string) $request->query('presence', '');
+        $selectedSort = (string) $request->query('sort', 'latest');
 
         if (! in_array($selectedGrade, school_student_grade_options(), true)) {
             $selectedGrade = '';
@@ -769,13 +772,36 @@ class AdminController extends Controller
             $selectedStatus = '';
         }
 
+        if (! in_array($selectedPresence, ['online', 'today', 'never'], true)) {
+            $selectedPresence = '';
+        }
+
+        if (! in_array($selectedSort, ['latest', 'last_seen'], true)) {
+            $selectedSort = 'latest';
+        }
+
         if ($selectedRoleId < 1) {
             $selectedRoleId = 0;
         }
 
+        $presenceReady = User::lastSeenSchemaReady();
+        $presenceSummary = [
+            'online' => $presenceReady ? User::onlineNow()->count() : 0,
+            'today' => $presenceReady
+                ? User::query()->whereNotNull('last_seen_at')->where('last_seen_at', '>=', today())->count()
+                : 0,
+        ];
+
         $query = User::with('roleRelation')
-            ->withCount('createdCourses')
-            ->latest();
+            ->withCount('createdCourses');
+
+        if ($presenceReady && $selectedSort === 'last_seen') {
+            $query->orderByRaw('CASE WHEN last_seen_at IS NULL THEN 1 ELSE 0 END ASC')
+                ->orderByDesc('last_seen_at')
+                ->latest();
+        } else {
+            $query->latest();
+        }
 
         if ($q !== '') {
             $query->where(function ($w) use ($q): void {
@@ -797,6 +823,16 @@ class AdminController extends Controller
                 $query->where(function ($q) {
                     $q->where('is_blocked', false)->orWhereNull('is_blocked');
                 });
+            }
+        }
+
+        if ($presenceReady && $selectedPresence !== '') {
+            if ($selectedPresence === 'online') {
+                $query->onlineNow();
+            } elseif ($selectedPresence === 'today') {
+                $query->whereNotNull('last_seen_at')->where('last_seen_at', '>=', today());
+            } elseif ($selectedPresence === 'never') {
+                $query->whereNull('last_seen_at');
             }
         }
 
@@ -826,6 +862,9 @@ class AdminController extends Controller
             'selectedGrade',
             'selectedStatus',
             'selectedRoleId',
+            'selectedPresence',
+            'selectedSort',
+            'presenceSummary',
             'q',
         ));
     }

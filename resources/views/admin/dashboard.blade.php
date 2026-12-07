@@ -672,7 +672,7 @@
           <div class="value">{{ number_format($stats['users'] ?? 0) }}</div>
           <div class="label">Foydalanuvchilar &amp; Sinflar</div>
           <div class="meta">
-            Faol: <strong>{{ number_format($stats['active_users'] ?? 0) }}</strong> • Blok: <strong>{{ number_format($stats['blocked_users'] ?? 0) }}</strong><br>
+            Faol: <strong>{{ number_format($stats['active_users'] ?? 0) }}</strong> • Onlayn: <strong style="color:#10b981;">{{ number_format($stats['online_users'] ?? 0) }}</strong> • Blok: <strong>{{ number_format($stats['blocked_users'] ?? 0) }}</strong><br>
             Bugun: <strong>+{{ $stats['new_users_today'] ?? 0 }}</strong> • Bu oy: <strong>+{{ $monthlyStats['new_users_this_month'] ?? 0 }}</strong><br>
             Sinflar: <strong>{{ $stats['active_classes'] ?? 0 }}/{{ $stats['school_classes'] ?? 0 }}</strong> ta faol
           </div>

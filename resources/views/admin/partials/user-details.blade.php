@@ -14,6 +14,10 @@
         'Sinf' => $user->displayGrade('Kiritilmagan'),
         'Rol' => $user->role_label,
         'Holat' => $isBlocked ? 'Bloklangan' : 'Faol',
+        'Onlayn holati' => $user->isOnlineNow() ? '🟢 Hozir onlayn' : 'Oflayn',
+        'Oxirgi kirgan vaqti' => $user->last_seen_at
+            ? $user->last_seen_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') . ' (' . $user->last_seen_at->timezone('Asia/Tashkent')->diffForHumans() . ')'
+            : 'Hali kirmagan',
         "Ota-ona hisobi" => $user->is_parent ? 'Ha' : "Yo'q",
         'Telegram' => $user->telegram_chat_id ? "Bog'langan" : "Bog'lanmagan",
         'Google hisob' => $user->google_id ? "Bog'langan" : "Bog'lanmagan",
@@ -82,6 +86,13 @@
         <span style="background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px;">ID: {{ $user->id }}</span>
         <span style="background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px;">{{ $user->role_label }}</span>
         <span style="background:{{ $isBlocked ? '#dc2626' : '#16a34a' }};padding:3px 10px;border-radius:999px;">{{ $isBlocked ? 'Bloklangan' : 'Faol' }}</span>
+        @if ($user->isOnlineNow())
+          <span style="background:#10b981;padding:3px 10px;border-radius:999px;">Hozir onlayn</span>
+        @elseif ($user->last_seen_at)
+          <span style="background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px;">Oxirgi faollik: {{ $user->last_seen_at->timezone('Asia/Tashkent')->diffForHumans() }}</span>
+        @else
+          <span style="background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px;">Hali kirmagan</span>
+        @endif
         <span style="background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px;">{{ $user->displayGrade('Sinf kiritilmagan') }}</span>
         @if ($user->is_parent)
           <span style="background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px;">Ota-ona</span>
