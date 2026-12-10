@@ -54,12 +54,25 @@ class SystemErrorTracker
         '/autodiscover',
         '/boaform',
         '/wlwmanifest',
+        'firebase',
+        'credentials',
+        'terraform',
+        'tfstate',
+        'secret',
+        'config.',
+        'docker',
+        'kube',
+        'swagger',
+        'graphql',
+        'debug',
     ];
 
     /** Bot/skanerlar qidiradigan kengaytmalar (saytimizda bunday ochiq marshrutlar yo'q). */
     private const IGNORED_404_EXTENSIONS = [
-        '.php', '.asp', '.aspx', '.jsp', '.sql', '.bak', '.old', '.orig',
+        '.php', '.asp', '.aspx', '.jsp', '.sql', '.bak', '.backup', '.old', '.orig',
         '.ini', '.yml', '.yaml', '.env', '.log', '.sh', '.tar', '.gz', '.rar', '.7z',
+        '.json', '.tfstate', '.key', '.pem', '.crt', '.conf', '.cfg', '.toml', '.lock',
+        '.map', '.dist', '.example', '.db', '.sqlite', '.zip', '.xml', '.txt',
     ];
 
     /** Qidiruv va skaner botlari (404 analitikani to'ldirib yubormasligi uchun). */
@@ -109,7 +122,7 @@ class SystemErrorTracker
         }
         $url = $request ? mb_substr($request->fullUrl(), 0, 500) : 'CLI';
 
-        if ($statusCode === 404 && ($this->isBotProbeUrl($url) || $this->isCrawlerRequest($request))) {
+        if ($statusCode === 404 && $this->shouldIgnore404($url, $request)) {
             return null;
         }
 
@@ -228,6 +241,31 @@ class SystemErrorTracker
         }
 
         return 500;
+    }
+
+    private function shouldIgnore404(string $url, ?\Illuminate\Http\Request $request): bool
+    {
+        if ($this->isBotProbeUrl($url) || $this->isCrawlerRequest($request)) {
+            return true;
+        }
+
+        // Kirgan foydalanuvchilar duch kelgan real 404 sahifalar har doim yoziladi.
+        if (! $request || $request->user() !== null) {
+            return false;
+        }
+
+        // Mehmonlar (avtorizatsiyasiz) uchun fayl kengaytmali so'rovlar (.json, .backup va h.k.)
+        // hamda sayt ichidan kelmagan (same-site Referer'siz) to'g'ridan-to'g'ri 404 skanerlar o'tkazib yuboriladi.
+        $path = (string) (parse_url($url, PHP_URL_PATH) ?? '');
+        if ($path !== '' && preg_match('/\.[a-z0-9]{1,12}$/i', $path) === 1) {
+            return true;
+        }
+
+        $referer = trim((string) $request->headers->get('referer', ''));
+        $refererHost = $referer !== '' ? strtolower((string) (parse_url($referer, PHP_URL_HOST) ?? '')) : '';
+        $currentHost = strtolower((string) $request->getHost());
+
+        return $refererHost === '' || $refererHost !== $currentHost;
     }
 
     private function isBotProbeUrl(string $url): bool

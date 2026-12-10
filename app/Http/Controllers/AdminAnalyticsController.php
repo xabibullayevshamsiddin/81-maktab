@@ -39,6 +39,7 @@ class AdminAnalyticsController extends Controller
             'last_24h_occurrences' => 0,
             'last_7d_groups' => 0,
             'resolved_total' => 0,
+            'total_404' => 0,
             'affected_users_7d' => 0,
         ];
 
@@ -57,6 +58,7 @@ class AdminAnalyticsController extends Controller
                     ->where('last_seen_at', '>=', now()->subDays(7))
                     ->count(),
                 'resolved_total' => SystemErrorLog::query()->where('is_resolved', true)->count(),
+                'total_404' => SystemErrorLog::query()->where('status_code', 404)->count(),
                 'affected_users_7d' => SystemErrorLog::query()
                     ->where('last_seen_at', '>=', now()->subDays(7))
                     ->whereNotNull('user_id')
@@ -247,5 +249,12 @@ class AdminAnalyticsController extends Controller
         $deleted = SystemErrorLog::query()->where('is_resolved', true)->delete();
 
         return back()->with('success', "Hal qilingan {$deleted} ta xatolik tozalandi.");
+    }
+
+    public function clear404(): RedirectResponse
+    {
+        $deleted = SystemErrorLog::query()->where('status_code', 404)->delete();
+
+        return back()->with('success', "{$deleted} ta 404 yozuvi tozalandi.");
     }
 }

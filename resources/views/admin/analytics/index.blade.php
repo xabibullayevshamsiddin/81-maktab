@@ -298,14 +298,27 @@
           <i class="mdi mdi-alert-octagon-outline text-danger"></i>
           Oxirgi Tizim Xatoliklari (Avtomatik yoziladi)
         </h5>
-        @if($errorSchemaReady && $errorSummary['resolved_total'] > 0)
-          <form method="POST" action="{{ route('admin.analytics.errors.clear-resolved') }}" onsubmit="return confirm('Barcha hal qilingan xatolik yozuvlari o‘chirilsinmi?');">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="btn btn-sm btn-outline-danger">
-              <i class="mdi mdi-broom me-1"></i> Hal qilinganlarni tozalash ({{ $errorSummary['resolved_total'] }})
-            </button>
-          </form>
+        @if($errorSchemaReady && ($errorSummary['total_404'] > 0 || $errorSummary['resolved_total'] > 0))
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            @if($errorSummary['total_404'] > 0)
+              <form method="POST" action="{{ route('admin.analytics.errors.clear-404') }}" onsubmit="return confirm('Barcha 404 yozuvlari tozalansinmi? (500 va boshqa muhim xatolar saqlanib qoladi)');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-sm btn-outline-warning text-dark">
+                  <i class="mdi mdi-filter-remove-outline me-1"></i> 404 larni tozalash ({{ $errorSummary['total_404'] }})
+                </button>
+              </form>
+            @endif
+            @if($errorSummary['resolved_total'] > 0)
+              <form method="POST" action="{{ route('admin.analytics.errors.clear-resolved') }}" onsubmit="return confirm('Barcha hal qilingan xatolik yozuvlari o‘chirilsinmi?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                  <i class="mdi mdi-broom me-1"></i> Hal qilinganlarni tozalash ({{ $errorSummary['resolved_total'] }})
+                </button>
+              </form>
+            @endif
+          </div>
         @endif
       </div>
 

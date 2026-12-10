@@ -169,6 +169,7 @@ Route::prefix('admin')->middleware(['auth', 'active', 'role:super_admin,admin,ed
         Route::get('/', [AdminAnalyticsController::class, 'index'])->name('index');
         Route::patch('errors/{errorLog}/resolve', [AdminAnalyticsController::class, 'toggleResolve'])->whereNumber('errorLog')->name('errors.resolve');
         Route::delete('errors/clear-resolved', [AdminAnalyticsController::class, 'clearResolved'])->name('errors.clear-resolved');
+        Route::delete('errors/clear-404', [AdminAnalyticsController::class, 'clear404'])->name('errors.clear-404');
         Route::delete('errors/{errorLog}', [AdminAnalyticsController::class, 'destroyError'])->whereNumber('errorLog')->name('errors.destroy');
     });
 
