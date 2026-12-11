@@ -69,6 +69,49 @@ class HomeController extends Controller
                 ->first();
         });
 
+        $teacherStats = Cache::remember(cache_key_home_teacher_stats(), now()->addMinutes(10), function (): array {
+            $activeTeachers = Teacher::query()
+                ->select(['id', 'subject', 'toifa', 'experience_years'])
+                ->where('is_active', true)
+                ->get();
+
+            $nonCategoryValues = [
+                '', '-', '—', '–', "yo'q", 'yo‘q', 'yo’q', 'yoq',
+                'toifasiz', 'mutaxassis', 'none', 'n/a', 'нет',
+            ];
+
+            $subjectCount = $activeTeachers
+                ->pluck('subject')
+                ->map(static fn ($subject) => mb_strtolower(trim((string) $subject)))
+                ->filter(static fn (string $subject) => $subject !== '' && ! in_array($subject, ['-', '—', '–'], true))
+                ->unique()
+                ->count();
+
+            $categorizedTeachers = $activeTeachers
+                ->filter(static function (Teacher $teacher) use ($nonCategoryValues): bool {
+                    $toifa = mb_strtolower(trim((string) $teacher->toifa));
+
+                    return $toifa !== '' && ! in_array($toifa, $nonCategoryValues, true);
+                })
+                ->count();
+
+            $experienced = $activeTeachers
+                ->pluck('experience_years')
+                ->map(static fn ($years) => (int) $years)
+                ->filter(static fn (int $years) => $years > 0);
+
+            $avgExperience = $experienced->isNotEmpty()
+                ? (int) round((float) $experienced->avg())
+                : 0;
+
+            return [
+                'total_teachers' => $activeTeachers->count(),
+                'subject_count' => $subjectCount,
+                'avg_experience' => $avgExperience,
+                'categorized_teachers' => $categorizedTeachers,
+            ];
+        });
+
         $postKindLabels = config('post_kinds', []);
 
         $bookmarkedPostIds = Bookmark::bookmarkedPostIdsForUser(auth()->user(), $posts->pluck('id'));
@@ -91,7 +134,7 @@ class HomeController extends Controller
         OpenGraph::setUrl(route('home'));
 
         return response()
-            ->view('home', compact('posts', 'featuredTeacher', 'postKindLabels', 'bookmarkedPostIds', 'likedPostIds'))
+            ->view('home', compact('posts', 'featuredTeacher', 'teacherStats', 'postKindLabels', 'bookmarkedPostIds', 'likedPostIds'))
             ->withHeaders($this->publicCounterHeaders());
     }
 

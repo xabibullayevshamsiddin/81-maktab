@@ -181,6 +181,13 @@ if (! function_exists('cache_key_home_featured_teacher')) {
     }
 }
 
+if (! function_exists('cache_key_home_teacher_stats')) {
+    function cache_key_home_teacher_stats(): string
+    {
+        return 'public.home.teacher_stats.v1';
+    }
+}
+
 if (! function_exists('cache_key_public_post_categories')) {
     function cache_key_public_post_categories(): string
     {
@@ -265,6 +272,9 @@ if (! function_exists('forget_public_teacher_caches')) {
     function forget_public_teacher_caches(): void
     {
         \Illuminate\Support\Facades\Cache::forget(cache_key_home_featured_teacher());
+        \Illuminate\Support\Facades\Cache::forget(cache_key_home_teacher_stats());
+        \Illuminate\Support\Facades\Cache::forget('teacher_page_stats');
+        \Illuminate\Support\Facades\Cache::forget('teacher_all_subjects');
         bump_cache_namespace_version('public_teachers');
         bump_cache_namespace_version('public_courses');
     }

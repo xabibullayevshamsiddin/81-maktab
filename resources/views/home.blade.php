@@ -327,28 +327,28 @@
             <div class="home-teacher-stat-card">
               <div class="stat-icon"><i class="fa-solid fa-user-graduate"></i></div>
               <div class="stat-info">
-                <span class="stat-num">{{ __('public.home.teachers_stat_1_num') }}</span>
+                <span class="stat-num">{{ $teacherStats['total_teachers'] ?? 0 }}</span>
                 <span class="stat-lbl">{{ __('public.home.teachers_stat_1_label') }}</span>
               </div>
             </div>
             <div class="home-teacher-stat-card">
-              <div class="stat-icon"><i class="fa-solid fa-certificate"></i></div>
+              <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
               <div class="stat-info">
-                <span class="stat-num">{{ __('public.home.teachers_stat_2_num') }}</span>
+                <span class="stat-num">{{ $teacherStats['subject_count'] ?? 0 }}</span>
                 <span class="stat-lbl">{{ __('public.home.teachers_stat_2_label') }}</span>
               </div>
             </div>
             <div class="home-teacher-stat-card">
-              <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+              <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
               <div class="stat-info">
-                <span class="stat-num">{{ __('public.home.teachers_stat_3_num') }}</span>
+                <span class="stat-num">{{ __('public.home.teachers_stat_3_value', ['count' => $teacherStats['avg_experience'] ?? 0]) }}</span>
                 <span class="stat-lbl">{{ __('public.home.teachers_stat_3_label') }}</span>
               </div>
             </div>
             <div class="home-teacher-stat-card">
-              <div class="stat-icon"><i class="fa-solid fa-earth-americas"></i></div>
+              <div class="stat-icon"><i class="fa-solid fa-award"></i></div>
               <div class="stat-info">
-                <span class="stat-num">{{ __('public.home.teachers_stat_4_num') }}</span>
+                <span class="stat-num">{{ $teacherStats['categorized_teachers'] ?? 0 }}</span>
                 <span class="stat-lbl">{{ __('public.home.teachers_stat_4_label') }}</span>
               </div>
             </div>
