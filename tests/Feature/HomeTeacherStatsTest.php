@@ -76,6 +76,8 @@ class HomeTeacherStatsTest extends TestCase
         $response->assertSee('12 yil');
         $response->assertSee('Toifali Ustozlar');
         $response->assertDontSee('Sertifikatli Pedagog');
+        $response->assertSee('autoplay muted loop playsinline', false);
+        $response->assertSee('type="video/mp4"', false);
 
         // Adding another active teacher and clearing teacher cache updates stats immediately
         Teacher::create([

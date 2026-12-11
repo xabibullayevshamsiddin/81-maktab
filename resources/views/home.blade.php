@@ -1,8 +1,11 @@
 <x-layouts.main title="81-IDUM">
   <section class="hero" id="home">
-    <video muted loop playsinline preload="none" class="bg-video" aria-hidden="true"
+    <video autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback
+      class="bg-video" aria-hidden="true"
       poster="{{ app_public_asset('temp/img/home-hero.webp') }}?v={{ app_asset_version('temp/img/home-hero.webp') }}"
-      data-src="{{ app_public_asset('temp/img/home-hero.mp4') }}?v={{ app_asset_version('temp/img/home-hero.mp4') }}"></video>
+      data-src="{{ app_public_asset('temp/img/home-hero.mp4') }}?v={{ app_asset_version('temp/img/home-hero.mp4') }}">
+      <source src="{{ app_public_asset('temp/img/home-hero.mp4') }}?v={{ app_asset_version('temp/img/home-hero.mp4') }}" type="video/mp4">
+    </video>
     <div class="hero-overlay"></div>
 
     <div class="container">
@@ -156,49 +159,213 @@
           }
         }
 
-        // Pause video decoding when the hero is offscreen or the tab is hidden.
+        // Keep hero background video playing reliably; pause only when offscreen, hidden, or reduced-motion/save-data.
         function initHeroVideo() {
           var heroSection = document.getElementById('home');
           var video = heroSection && heroSection.querySelector('.bg-video');
           if (!video) return;
 
+          var srcUrl = video.dataset.src || video.currentSrc || (video.querySelector('source') && video.querySelector('source').getAttribute('src')) || '';
           var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-          var pauseDuringScroll = window.matchMedia('(hover: none), (min-width: 1800px)');
           var connection = navigator.connection;
-          var visible = !('IntersectionObserver' in window);
-          var scrollTimer = 0;
-          function syncPlayback() {
-            if (reducedMotion.matches || (connection && connection.saveData) || scrollTimer || !visible || document.hidden) {
-              video.pause();
-            } else {
-              if (!video.hasAttribute('src')) video.src = video.dataset.src;
-              if (!video.paused) return;
-              var playback = video.play();
-              if (playback && typeof playback.catch === 'function') playback.catch(function() {});
+
+          // Enforce muted inline loop properties so browsers always allow autoplay.
+          video.defaultMuted = true;
+          video.muted = true;
+          video.playsInline = true;
+          video.loop = true;
+
+          function isHeroInViewport() {
+            var rect = heroSection.getBoundingClientRect();
+            return rect.bottom > 10 && rect.top < (window.innerHeight || document.documentElement.clientHeight);
+          }
+
+          var visible = isHeroInViewport();
+          var playPending = false;
+          var recoveryTimer = 0;
+          var recoveryCount = 0;
+          var lastObservedTime = -1;
+          var frozenTicks = 0;
+          var interactionBound = false;
+
+          function shouldPlay() {
+            return !reducedMotion.matches
+              && !(connection && connection.saveData)
+              && visible
+              && !document.hidden;
+          }
+
+          function bindInteractionRetry() {
+            if (interactionBound) return;
+            interactionBound = true;
+            var retry = function() {
+              interactionBound = false;
+              ['pointerdown', 'touchstart', 'keydown'].forEach(function(evt) {
+                window.removeEventListener(evt, retry, true);
+              });
+              syncPlayback();
+            };
+            ['pointerdown', 'touchstart', 'keydown'].forEach(function(evt) {
+              window.addEventListener(evt, retry, { capture: true, passive: true, once: true });
+            });
+          }
+
+          function attemptPlay() {
+            if (!shouldPlay() || playPending) return;
+            video.muted = true;
+            if (!video.currentSrc && !video.getAttribute('src') && srcUrl) {
+              video.src = srcUrl;
+              video.load();
             }
+            if (!video.paused && !video.ended && video.readyState >= 2) return;
+
+            playPending = true;
+            var playback = video.play();
+            if (playback && typeof playback.then === 'function') {
+              playback.then(function() {
+                playPending = false;
+                frozenTicks = 0;
+              }).catch(function() {
+                playPending = false;
+                if (shouldPlay()) bindInteractionRetry();
+              });
+            } else {
+              playPending = false;
+            }
+          }
+
+          function recoverVideo() {
+            clearTimeout(recoveryTimer);
+            recoveryTimer = 0;
+            if (!shouldPlay() || recoveryCount >= 4 || !srcUrl) return;
+            recoveryCount += 1;
+
+            var resumeAt = isFinite(video.currentTime) && video.currentTime > 0 ? video.currentTime : 0;
+            try {
+              video.pause();
+              video.src = srcUrl;
+              video.load();
+              if (resumeAt > 0.25) {
+                var restoreTime = function() {
+                  video.removeEventListener('loadedmetadata', restoreTime);
+                  try {
+                    if (isFinite(video.duration) && resumeAt < video.duration - 0.5) {
+                      video.currentTime = resumeAt;
+                    }
+                  } catch (e) {}
+                };
+                video.addEventListener('loadedmetadata', restoreTime, { once: true });
+              }
+            } catch (e) {}
+            attemptPlay();
+          }
+
+          function scheduleRecovery(delayMs) {
+            if (!shouldPlay() || recoveryTimer) return;
+            recoveryTimer = window.setTimeout(function() {
+              recoveryTimer = 0;
+              if (!shouldPlay()) return;
+              if (video.paused || video.ended || video.readyState < 2) {
+                recoverVideo();
+              } else {
+                attemptPlay();
+              }
+            }, delayMs);
+          }
+
+          function syncPlayback() {
+            if (!shouldPlay()) {
+              clearTimeout(recoveryTimer);
+              recoveryTimer = 0;
+              if (!video.paused) video.pause();
+              return;
+            }
+            attemptPlay();
           }
 
           if ('IntersectionObserver' in window) {
             var observer = new IntersectionObserver(function(entries) {
-              visible = entries[0].intersectionRatio >= 0.05;
+              var entry = entries[0];
+              visible = Boolean(entry && (entry.isIntersecting || entry.intersectionRatio >= 0.01));
               syncPlayback();
-            }, { threshold: 0.05 });
+            }, { threshold: [0, 0.01] });
             observer.observe(heroSection);
           }
-          document.addEventListener('visibilitychange', syncPlayback);
-          window.addEventListener('pageshow', syncPlayback);
-          window.addEventListener('scroll', function() {
-            if (!pauseDuringScroll.matches || !visible || (video.paused && !scrollTimer)) return;
-            if (!scrollTimer) video.pause();
-            clearTimeout(scrollTimer);
-            scrollTimer = window.setTimeout(function() {
-              scrollTimer = 0;
-              syncPlayback();
-            }, 120);
-          }, { passive: true });
+
+          video.addEventListener('loadeddata', function() {
+            if (shouldPlay() && video.paused) attemptPlay();
+          });
+          video.addEventListener('canplay', function() {
+            clearTimeout(recoveryTimer);
+            recoveryTimer = 0;
+            if (shouldPlay() && video.paused) attemptPlay();
+          });
+          video.addEventListener('playing', function() {
+            clearTimeout(recoveryTimer);
+            recoveryTimer = 0;
+            frozenTicks = 0;
+            recoveryCount = 0;
+          });
+          video.addEventListener('ended', function() {
+            if (!shouldPlay()) return;
+            try { video.currentTime = 0; } catch (e) {}
+            attemptPlay();
+          });
+          video.addEventListener('stalled', function() { scheduleRecovery(2500); });
+          video.addEventListener('waiting', function() { scheduleRecovery(4500); });
+          video.addEventListener('error', function() { scheduleRecovery(2000); });
+
+          document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+              visible = isHeroInViewport();
+              frozenTicks = 0;
+            }
+            syncPlayback();
+          });
+          window.addEventListener('pageshow', function() {
+            visible = isHeroInViewport();
+            frozenTicks = 0;
+            syncPlayback();
+          });
+          window.addEventListener('focus', function() {
+            visible = isHeroInViewport();
+            syncPlayback();
+          });
+          window.addEventListener('online', function() {
+            recoveryCount = 0;
+            syncPlayback();
+          });
+
+          // Watchdog: detect silent decoder freeze (paused === false, yet currentTime stops advancing).
+          window.setInterval(function() {
+            if (!shouldPlay()) {
+              frozenTicks = 0;
+              lastObservedTime = -1;
+              return;
+            }
+            var nowTime = video.currentTime;
+            if (video.paused || video.ended) {
+              attemptPlay();
+              return;
+            }
+            if (lastObservedTime >= 0 && Math.abs(nowTime - lastObservedTime) < 0.02) {
+              frozenTicks += 1;
+              if (frozenTicks === 1) {
+                attemptPlay();
+              } else if (frozenTicks >= 2) {
+                frozenTicks = 0;
+                recoverVideo();
+              }
+            } else {
+              frozenTicks = 0;
+            }
+            lastObservedTime = nowTime;
+          }, 4000);
+
           if (connection && connection.addEventListener) connection.addEventListener('change', syncPlayback);
           if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', syncPlayback);
-          else reducedMotion.addListener(syncPlayback);
+          else if (reducedMotion.addListener) reducedMotion.addListener(syncPlayback);
+
           syncPlayback();
         }
 
