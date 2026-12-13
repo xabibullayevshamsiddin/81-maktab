@@ -7,6 +7,11 @@
   padding: 2rem 0 4.5rem;
 }
 
+.games-page > .container {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
 .games-hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -936,6 +941,15 @@
 }
 
 @media (max-width: 768px) {
+  .games-hero {
+    min-height: auto;
+    padding-bottom: 1.75rem;
+  }
+
+  .games-page {
+    padding-top: 1.25rem;
+  }
+
   .games-hero .news-hero-visual {
     display: flex !important;
   }
