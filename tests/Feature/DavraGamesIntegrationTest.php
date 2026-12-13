@@ -72,6 +72,10 @@ class DavraGamesIntegrationTest extends TestCase
         $response->assertSee('Matematika');
         $response->assertSee('Biologiya');
         $response->assertSee('https://davrabooks.uz/oyinlar/tashqi-yaratish');
+        $response->assertSee('id="games-subjects-bar"', false);
+        $response->assertSee('id="games-subjects-all"', false);
+        $response->assertSee('id="games-subjects-panel"', false);
+        $response->assertSee('Hammasini ko‘rish (2)', false);
 
         $this->assertDatabaseHas('davra_games', [
             'davra_id' => 101,
@@ -314,6 +318,8 @@ class DavraGamesIntegrationTest extends TestCase
         $index->assertSee('Geografiya Jamoaviy Jang');
         $index->assertDontSee('Faqat Yakka Soz Qidiruv');
         $index->assertSee('https://davrabooks.uz/oyinlar/jonli', false);
+        $index->assertSee('id="games-subjects-bar"', false);
+        $index->assertSee('Jamoaviy o‘yinlar', false);
 
         // /oyinlar/{slug} must render the #team-room host & PIN join section
         $show = $this->get('/oyinlar/bilim-jangi-team');

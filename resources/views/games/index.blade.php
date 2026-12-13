@@ -72,20 +72,38 @@
     <section class="container">
       {{-- Fanlar (Kategoriyalar) va Jamoaviy rejim bo'yicha tezkor filtr --}}
       @if(!empty($categories) || ($teamGamesCount ?? 0) > 0)
-        <div class="games-subjects-wrap">
-          <div class="games-subjects-bar" role="navigation" aria-label="{{ __('public.games.all_subjects') }}">
+        @php
+          $categoriesCount = count($categories ?? []);
+        @endphp
+        <div class="games-subjects-wrap" id="games-subjects-wrap">
+          <div class="games-subjects-head">
+            <div class="games-subjects-title-group">
+              <span class="games-subjects-label">{{ __('public.games.subjects_by_label') }}</span>
+              <span class="games-subjects-hint">{{ __('public.games.subjects_hint') }}</span>
+            </div>
+            @if($categoriesCount > 0)
+              <div class="games-subjects-controls">
+                <button type="button" class="games-subjects-nav" data-subjects-prev aria-label="{{ __('public.games.prev_page') }}" disabled>
+                  <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button type="button" class="games-subjects-nav" data-subjects-next aria-label="{{ __('public.games.next_page') }}">
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button type="button" class="games-subjects-all" id="games-subjects-all" aria-expanded="false" aria-controls="games-subjects-panel">
+                  <span>{{ __('public.games.view_all_subjects') }} ({{ $categoriesCount }})</span>
+                  <i class="fa-solid fa-chevron-down"></i>
+                </button>
+              </div>
+            @endif
+            <div class="games-subjects-panel" id="games-subjects-panel" hidden></div>
+          </div>
+
+          <div class="games-subjects-bar" id="games-subjects-bar" role="navigation" aria-label="{{ __('public.games.all_subjects') }}">
             <a href="{{ route('games.index', array_filter(['q' => $q ?: null, 'sort' => $sort !== 'popular' ? $sort : null, 'team' => !empty($teamOnly) ? 1 : null])) }}"
-               class="games-subject-chip {{ $selectedCategory === '' && empty($teamOnly) ? 'is-active' : '' }}">
+               class="games-subject-chip {{ $selectedCategory === '' && empty($teamOnly) ? 'is-active' : '' }}"
+               draggable="false">
               <i class="fa-solid fa-layer-group"></i>
               <span>{{ __('public.games.all_subjects') }}</span>
-            </a>
-            <a href="{{ route('games.index', array_filter(['category' => $selectedCategory ?: null, 'q' => $q ?: null, 'sort' => $sort !== 'popular' ? $sort : null, 'team' => empty($teamOnly) ? 1 : null])) }}"
-               class="games-subject-chip games-team-chip {{ !empty($teamOnly) ? 'is-active' : '' }}">
-              <i class="fa-solid fa-users"></i>
-              <span>{{ __('public.games.team_filter_label') }}</span>
-              @if(($teamGamesCount ?? 0) > 0)
-                <span class="games-subject-count">{{ $teamGamesCount }}</span>
-              @endif
             </a>
             @foreach($categories as $cat)
               @php
@@ -95,7 +113,8 @@
               @endphp
               @if($catSlug !== '')
                 <a href="{{ route('games.index', array_filter(['category' => $catSlug, 'q' => $q ?: null, 'sort' => $sort !== 'popular' ? $sort : null, 'team' => !empty($teamOnly) ? 1 : null])) }}"
-                   class="games-subject-chip {{ $selectedCategory === $catSlug ? 'is-active' : '' }}">
+                   class="games-subject-chip {{ $selectedCategory === $catSlug ? 'is-active' : '' }}"
+                   draggable="false">
                   <span>{{ $catName }}</span>
                   @if($catCount > 0)
                     <span class="games-subject-count">{{ $catCount }}</span>
@@ -104,7 +123,118 @@
               @endif
             @endforeach
           </div>
+
+          @if(($teamGamesCount ?? 0) > 0 || !empty($teamOnly))
+            <div class="games-subjects-subrow">
+              <a href="{{ route('games.index', array_filter(['category' => $selectedCategory ?: null, 'q' => $q ?: null, 'sort' => $sort !== 'popular' ? $sort : null, 'team' => empty($teamOnly) ? 1 : null])) }}"
+                 class="games-subject-chip games-team-chip {{ !empty($teamOnly) ? 'is-active' : '' }}">
+                <i class="fa-solid fa-users"></i>
+                <span>{{ __('public.games.team_filter_label') }}</span>
+                @if(($teamGamesCount ?? 0) > 0)
+                  <span class="games-subject-count">{{ $teamGamesCount }}</span>
+                @endif
+              </a>
+            </div>
+          @endif
         </div>
+        <script>
+          (function () {
+            var bar = document.getElementById('games-subjects-bar');
+            var panel = document.getElementById('games-subjects-panel');
+            var toggle = document.getElementById('games-subjects-all');
+            var wrap = document.getElementById('games-subjects-wrap');
+            if (!bar || !wrap) return;
+            var prev = wrap.querySelector('[data-subjects-prev]');
+            var next = wrap.querySelector('[data-subjects-next]');
+
+            // Faol chipni ko'rinadigan qilish
+            var active = bar.querySelector('.is-active');
+            if (active) bar.scrollLeft = Math.max(0, active.offsetLeft - 60);
+
+            function syncArrows() {
+              if (!prev || !next) return;
+              var max = bar.scrollWidth - bar.clientWidth - 2;
+              prev.disabled = bar.scrollLeft <= 2;
+              next.disabled = max <= 2 || bar.scrollLeft >= max;
+            }
+            if (prev) prev.addEventListener('click', function () { bar.scrollBy({ left: -Math.max(240, bar.clientWidth * 0.75), behavior: 'smooth' }); });
+            if (next) next.addEventListener('click', function () { bar.scrollBy({ left: Math.max(240, bar.clientWidth * 0.75), behavior: 'smooth' }); });
+            bar.addEventListener('scroll', syncArrows, { passive: true });
+            window.addEventListener('resize', syncArrows);
+            syncArrows();
+
+            // Sichqoncha bilan ushlab tortib surish (drag-to-scroll) va g'ildirak bilan surish
+            var isDown = false;
+            var startX = 0;
+            var startScrollLeft = 0;
+            var hasDragged = false;
+            var suppressClick = false;
+
+            bar.addEventListener('dragstart', function (e) { e.preventDefault(); });
+            bar.addEventListener('mousedown', function (e) {
+              if (e.button !== 0) return;
+              isDown = true;
+              hasDragged = false;
+              startX = e.clientX;
+              startScrollLeft = bar.scrollLeft;
+            });
+            window.addEventListener('mousemove', function (e) {
+              if (!isDown) return;
+              var dx = e.clientX - startX;
+              if (!hasDragged && Math.abs(dx) > 5) {
+                hasDragged = true;
+                bar.classList.add('is-dragging');
+              }
+              if (hasDragged) {
+                bar.scrollLeft = startScrollLeft - dx;
+              }
+            });
+            function endDrag() {
+              if (!isDown) return;
+              isDown = false;
+              bar.classList.remove('is-dragging');
+              if (hasDragged) {
+                suppressClick = true;
+                window.setTimeout(function () { suppressClick = false; }, 60);
+              }
+              hasDragged = false;
+            }
+            window.addEventListener('mouseup', endDrag);
+            window.addEventListener('blur', endDrag);
+
+            // Drag tugaganda tasodifiy havola ochilib ketmasligi va loader chiqmasligi uchun
+            bar.addEventListener('click', function (e) {
+              if (suppressClick) {
+                e.preventDefault();
+                e.stopPropagation();
+                suppressClick = false;
+              }
+            }, true);
+
+            // Sichqoncha g'ildiragi (vertical wheel -> horizontal scroll)
+            bar.addEventListener('wheel', function (e) {
+              if (bar.scrollWidth <= bar.clientWidth) return;
+              if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.deltaY !== 0) {
+                e.preventDefault();
+                bar.scrollLeft += e.deltaY;
+              }
+            }, { passive: false });
+
+            // "Hammasini ko'rish" paneli
+            if (panel && toggle) {
+              Array.prototype.forEach.call(bar.children, function (chip) {
+                panel.appendChild(chip.cloneNode(true));
+              });
+              function setOpen(open) {
+                panel.hidden = !open;
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+              }
+              toggle.addEventListener('click', function (e) { e.stopPropagation(); setOpen(panel.hidden); });
+              document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target)) setOpen(false); });
+              document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+            }
+          })();
+        </script>
       @endif
 
       {{-- Qidiruv va saralash paneli --}}
