@@ -256,11 +256,14 @@
 
 .site-shell {
   position: relative;
-  animation: locale-shell-enter 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: 50% 0;
+}
+
+.locale-transition-pending .site-shell,
+.locale-switching-out .site-shell {
   transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.38s ease;
-  transform-origin: 50% 0;
 }
 
 .site-shell::after {

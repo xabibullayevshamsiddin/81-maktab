@@ -4109,7 +4109,7 @@ function refreshChatAvailability() {
 
   /** Advanced Parallax Scroll Engine for .news-hero & .profile-hero */
   function initHeroParallax() {
-    const heroSections = Array.from(document.querySelectorAll('.news-hero, .profile-hero'), (hero) => ({
+    const heroSections = Array.from(document.querySelectorAll('.news-hero:not(.games-hero), .profile-hero'), (hero) => ({
       hero,
       content: hero.querySelector('.news-hero-content, .news-hero-text'),
       visual: hero.querySelector('.news-hero-visual, .about-hero-visual'),

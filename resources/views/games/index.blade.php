@@ -3,14 +3,12 @@
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/games-public.css') }}?v={{ app_asset_version('temp/css/games-public.css') }}" />
   @endpush
 
-  <div class="bomba-mesh"></div>
-
-  <section class="news-hero news-hero-v2" id="games-hero">
+  <section class="news-hero news-hero-v2 games-hero" id="games-hero">
     <div class="container">
-      <div class="news-hero-grid prime-reveal">
+      <div class="news-hero-grid">
         <div class="news-hero-text">
           <span class="badge"><i class="fa-solid fa-gamepad"></i> {{ __('public.games.badge') }}</span>
-          <h1 class="js-split-text">{{ __('public.games.hero_title') }}</h1>
+          <h1>{{ __('public.games.hero_title') }}</h1>
           <p>{{ __('public.games.hero_text') }}</p>
           <div class="games-hero-actions">
             <a href="{{ $createGameUrl }}" target="_blank" rel="noopener noreferrer" class="games-create-btn">
