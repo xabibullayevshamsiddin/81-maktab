@@ -6,8 +6,12 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
+:root,
+:root body {
+  color-scheme: only light !important;
+}
+
 :root {
-  color-scheme: only light;
   --admin-font-primary: 'Plus Jakarta Sans', sans-serif;
   --admin-font-heading: 'Outfit', sans-serif;
   
@@ -30,8 +34,12 @@
   --admin-card-radius: 32px;
 }
 
+:root[data-theme='dark'],
+:root[data-theme='dark'] body {
+  color-scheme: dark !important;
+}
+
 :root[data-theme='dark'] {
-  color-scheme: dark;
   --admin-bg: #0f172a;
   --admin-card-bg: rgba(30, 41, 59, 0.7);
   --admin-glass-border: rgba(255, 255, 255, 0.08);

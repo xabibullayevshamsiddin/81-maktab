@@ -168,14 +168,20 @@ html {
   color-scheme: only light;
 }
 
+html[data-theme='dark'],
+html[data-theme='dark'] body {
+  color-scheme: dark !important;
+}
+
 html[data-theme='dark'] {
   background: #07111f !important;
-  color-scheme: dark;
 }
 
 /* Light mode — native form controls (spinners, scrollbars) + block browser Auto Dark */
-html:not([data-theme='dark']) {
-  color-scheme: only light;
+html:not([data-theme='dark']),
+html:not([data-theme='dark']) body,
+html:not([data-theme='dark']) main {
+  color-scheme: only light !important;
 }
 
 body {

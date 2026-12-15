@@ -3,6 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="supported-color-schemes" content="dark">
+    <meta name="darkreader-lock">
     <title>{{ __('public.errors.404_page_title') }} | {{ config('app.name') }}</title>
     
     <!-- Google Fonts -->
