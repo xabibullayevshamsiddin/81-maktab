@@ -8,7 +8,7 @@
 
   const syncSiteColorScheme = (activeTheme) => {
     const isDark = activeTheme === 'dark';
-    const scheme = isDark ? 'only dark' : 'only light';
+    const scheme = isDark ? 'dark' : 'only light';
     document.documentElement.style.colorScheme = scheme;
 
     const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');

@@ -1407,7 +1407,7 @@
         window.syncSiteColorScheme(theme);
       } else {
         const isDark = theme === 'dark';
-        const scheme = isDark ? 'only dark' : 'only light';
+        const scheme = isDark ? 'dark' : 'only light';
         document.documentElement.style.colorScheme = scheme;
         const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
         if (colorSchemeMeta) colorSchemeMeta.setAttribute('content', scheme);
