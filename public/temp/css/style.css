@@ -164,8 +164,8 @@ canvas {
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
+  background-color: #dfe4ec;
   background: #dfe4ec;
-  color-scheme: only light;
 }
 
 html[data-theme='dark'],
@@ -174,6 +174,7 @@ html[data-theme='dark'] body {
 }
 
 html[data-theme='dark'] {
+  background-color: #07111f !important;
   background: #07111f !important;
 }
 
@@ -182,6 +183,10 @@ html:not([data-theme='dark']),
 html:not([data-theme='dark']) body,
 html:not([data-theme='dark']) main {
   color-scheme: only light !important;
+}
+
+html:not([data-theme='dark']) body {
+  background-color: #dfe4ec;
 }
 
 /* Explicit prefers-color-scheme: dark handshake so Samsung Internet Smart Dark backs off */
@@ -1678,7 +1683,12 @@ a.bookmark-btn--guest:hover {
 .home-teacher-stat-card .stat-num {
   font-size: 20px;
   font-weight: 800;
-  color: #fff;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  margin-bottom: 0 !important;
   line-height: 1.2;
   letter-spacing: -0.02em;
 }

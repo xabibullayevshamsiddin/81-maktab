@@ -184,7 +184,7 @@
       // ═══════════════════════════════════════════════════════════════
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
-          navigator.serviceWorker.register('/sw.js')
+          navigator.serviceWorker.register('/sw.js?v=2.1.6')
             .then(function(registration) {
               console.log('[PWA] Service Worker registered:', registration.scope);
               
