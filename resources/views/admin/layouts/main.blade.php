@@ -4,10 +4,26 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="only light" />
-    <meta name="supported-color-schemes" content="only light" />
+    <meta name="color-scheme" content="only dark" />
+    <meta name="supported-color-schemes" content="only dark" />
     <meta name="darkreader-lock" />
     <meta name="theme-color" content="#f8fafc" />
+    <script>
+      (function () {
+        var sync = function () {
+          var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          var scheme = isDark ? 'only dark' : 'only light';
+          document.documentElement.style.colorScheme = scheme;
+          if (document.body) document.body.style.colorScheme = scheme;
+          var m = document.querySelector('meta[name="color-scheme"]');
+          if (m) m.setAttribute('content', scheme);
+          var sm = document.querySelector('meta[name="supported-color-schemes"]');
+          if (sm) sm.setAttribute('content', scheme);
+        };
+        sync();
+        document.addEventListener('DOMContentLoaded', sync, { once: true });
+      })();
+    </script>
     <link rel="icon" type="image/png" sizes="32x32" href="{{ app_public_asset('temp/img/favicon-32.png') }}?v={{ app_asset_version('temp/img/favicon-32.png') }}" />
     <link rel="icon" type="image/png" sizes="16x16" href="{{ app_public_asset('temp/img/favicon-16.png') }}?v={{ app_asset_version('temp/img/favicon-16.png') }}" />
     <link rel="apple-touch-icon" sizes="180x180" href="{{ app_public_asset('temp/img/favicon-180.png') }}?v={{ app_asset_version('temp/img/favicon-180.png') }}" />

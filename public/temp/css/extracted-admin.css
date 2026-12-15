@@ -36,7 +36,14 @@
 
 :root[data-theme='dark'],
 :root[data-theme='dark'] body {
-  color-scheme: dark !important;
+  color-scheme: only dark !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='dark']),
+  :root:not([data-theme='dark']) body {
+    color-scheme: only light !important;
+  }
 }
 
 :root[data-theme='dark'] {

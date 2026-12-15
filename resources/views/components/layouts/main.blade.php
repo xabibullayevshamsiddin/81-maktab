@@ -5,10 +5,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <meta name="color-scheme" content="only light" />
-    <meta name="supported-color-schemes" content="only light" />
+    <meta name="color-scheme" content="only dark" />
+    <meta name="supported-color-schemes" content="only dark" />
     <meta name="darkreader-lock" />
     <meta name="theme-color" content="#4f46e5" />
+    <script>
+      (function () {
+        var key = 'site-theme';
+        var saved = null;
+        try { saved = localStorage.getItem(key); } catch (e) {}
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+        var sync = function (activeTheme) {
+          var isDark = activeTheme === 'dark';
+          var scheme = isDark ? 'only dark' : 'only light';
+          document.documentElement.style.colorScheme = scheme;
+          if (document.body) document.body.style.colorScheme = scheme;
+          var m = document.querySelector('meta[name="color-scheme"]');
+          if (m) m.setAttribute('content', scheme);
+          var sm = document.querySelector('meta[name="supported-color-schemes"]');
+          if (sm) sm.setAttribute('content', scheme);
+          var tm = document.querySelector('meta[name="theme-color"]');
+          if (tm) tm.setAttribute('content', isDark ? '#07111f' : '#4f46e5');
+        };
+        window.syncSiteColorScheme = sync;
+        document.documentElement.setAttribute('data-theme', theme);
+        sync(theme);
+        document.addEventListener('DOMContentLoaded', function () {
+          document.body.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') || theme);
+          sync(document.documentElement.getAttribute('data-theme') || theme);
+        }, { once: true });
+      })();
+    </script>
     @php
       // Bitta <title>: kontroller SEOMeta::setTitle() bergan bo'lsa o'sha, aks holda sahifa sarlavhasi.
       $seoMeta = \Artesaos\SEOTools\Facades\SEOMeta::class;

@@ -170,7 +170,7 @@ html {
 
 html[data-theme='dark'],
 html[data-theme='dark'] body {
-  color-scheme: dark !important;
+  color-scheme: only dark !important;
 }
 
 html[data-theme='dark'] {
@@ -182,6 +182,19 @@ html:not([data-theme='dark']),
 html:not([data-theme='dark']) body,
 html:not([data-theme='dark']) main {
   color-scheme: only light !important;
+}
+
+/* Explicit prefers-color-scheme: dark handshake so Samsung Internet Smart Dark backs off */
+@media (prefers-color-scheme: dark) {
+  html[data-theme='dark'],
+  html[data-theme='dark'] body {
+    color-scheme: only dark !important;
+  }
+  html:not([data-theme='dark']),
+  html:not([data-theme='dark']) body,
+  html:not([data-theme='dark']) main {
+    color-scheme: only light !important;
+  }
 }
 
 body {

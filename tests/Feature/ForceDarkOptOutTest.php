@@ -15,19 +15,23 @@ class ForceDarkOptOutTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('<meta name="color-scheme" content="only light" />', false)
-            ->assertSee('<meta name="supported-color-schemes" content="only light" />', false)
-            ->assertSee('<meta name="darkreader-lock" />', false);
+            ->assertSee('<meta name="color-scheme" content="only dark" />', false)
+            ->assertSee('<meta name="supported-color-schemes" content="only dark" />', false)
+            ->assertSee('<meta name="darkreader-lock" />', false)
+            ->assertSee("var scheme = isDark ? 'only dark' : 'only light';", false);
 
         $themeInit = (string) file_get_contents(public_path('temp/js/theme-init.js'));
         $this->assertStringContainsString('document.body.style.colorScheme = scheme;', $themeInit);
+        $this->assertStringContainsString("const scheme = isDark ? 'only dark' : 'only light';", $themeInit);
         $this->assertStringContainsString('supported-color-schemes', $themeInit);
 
         $styleCss = (string) file_get_contents(public_path('temp/css/style.css'));
         $this->assertStringContainsString('color-scheme: only light !important;', $styleCss);
+        $this->assertStringContainsString('color-scheme: only dark !important;', $styleCss);
 
         $adminCss = (string) file_get_contents(public_path('temp/css/extracted-admin.css'));
         $this->assertStringContainsString('color-scheme: only light !important;', $adminCss);
+        $this->assertStringContainsString('color-scheme: only dark !important;', $adminCss);
 
         $manifestPath = public_path('build/manifest.json');
         $this->assertFileExists($manifestPath);
