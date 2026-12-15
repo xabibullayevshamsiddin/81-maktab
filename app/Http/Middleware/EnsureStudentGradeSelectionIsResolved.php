@@ -17,6 +17,8 @@ class EnsureStudentGradeSelectionIsResolved
 
         if (
             $request->routeIs([
+                'onboarding.show',
+                'onboarding.store',
                 'profile.grade-selection.show',
                 'profile.grade-selection.update',
                 'profile.show',
@@ -27,11 +29,20 @@ class EnsureStudentGradeSelectionIsResolved
             return $next($request);
         }
 
+        $isInitialOnboarding = blank($user->grade) && blank($user->grade_selection_reason);
+        $targetRoute = $isInitialOnboarding ? 'onboarding.show' : 'profile.show';
+
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Davom etish uchun sinfingizni qayta tanlang.',
-                'redirect' => route('profile.show'),
+                'message' => $isInitialOnboarding
+                    ? 'Davom etish uchun sinfingizni yoki ota-ona ekanligingizni tanlang.'
+                    : 'Davom etish uchun sinfingizni qayta tanlang.',
+                'redirect' => route($targetRoute),
             ], 409);
+        }
+
+        if ($isInitialOnboarding) {
+            return redirect()->route('onboarding.show');
         }
 
         return redirect()

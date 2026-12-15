@@ -51,7 +51,7 @@ class RegisterRequest extends FormRequest
             'email' => $emailRules,
             'phone' => $phoneRules,
             'is_parent' => ['nullable', 'in:1'],
-            'grade' => ['required_unless:is_parent,1', 'nullable', 'string', Rule::in(school_student_grade_options())],
+            'grade' => ['nullable', 'string', Rule::in(school_student_grade_options())],
             'password' => ['required', 'string', 'min:8', 'max:32', 'confirmed'],
         ];
     }

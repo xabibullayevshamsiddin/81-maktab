@@ -21,6 +21,11 @@ class SelectStudentGradeRequest extends FormRequest
 
     public function prepareForValidation(): void
     {
+        if ($this->routeIs('onboarding.store') && $this->boolean('is_parent')) {
+            $this->merge(['grade' => null]);
+            return;
+        }
+
         if ($this->exists('grade')) {
             $this->merge([
                 'grade' => normalize_school_grade($this->input('grade')),
@@ -30,6 +35,13 @@ class SelectStudentGradeRequest extends FormRequest
 
     public function rules(): array
     {
+        if ($this->routeIs('onboarding.store')) {
+            return [
+                'is_parent' => ['nullable', 'in:1'],
+                'grade' => ['required_unless:is_parent,1', 'nullable', 'string', Rule::in(school_student_grade_options())],
+            ];
+        }
+
         return [
             'grade' => ['required', 'string', Rule::in(school_student_grade_options())],
         ];
@@ -38,6 +50,8 @@ class SelectStudentGradeRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'grade.required' => 'Sinfni tanlang.',
+            'grade.required_unless' => 'Sinfni tanlang yoki "Men ota-onaman" tugmasini belgilang.',
             'grade.in' => school_grade_validation_message(),
         ];
     }
@@ -49,6 +63,10 @@ class SelectStudentGradeRequest extends FormRequest
     {
         $validator->after(function (Validator $validator): void {
             if ($validator->errors()->any()) {
+                return;
+            }
+
+            if ($this->routeIs('onboarding.store') && $this->boolean('is_parent')) {
                 return;
             }
 

@@ -308,7 +308,7 @@
       $localeFlagDefault = '<img src="' . app_public_asset('temp/img/flags/un.svg') . '" width="24" height="18" alt="" style="display:inline-block;vertical-align:middle;border-radius:2px;">';
       // Dropdown ichida kod emas, til nomi ko'rsatiladi
       $localeNames = ['uz' => 'O‘zbekcha', 'en' => 'English', 'ru' => 'Русский'];
-      $gradeSelectionLocked = $authUser && $authUser->needsGradeSelection();
+      $gradeSelectionLocked = $authUser && $authUser->needsGradeSelection() && ! request()->routeIs('onboarding.*');
       $gradeSelectionGroups = $gradeSelectionLocked ? school_grade_grouped_options() : [];
       $isExamSessionRoute = request()->routeIs('exam.session');
       $globalChatEnabled = \App\Models\SiteSetting::get('global_chat_enabled', '1') === '1';

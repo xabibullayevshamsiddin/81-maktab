@@ -752,7 +752,7 @@ class AuthController extends Controller
 
         // Faqat localhost (development) uchun — tasdiqlashsiz to'g'ridan-to'g'ri ro'yxatdan o'tkazamiz.
         if (app()->environment('local')) {
-            $user = User::create([
+            return $this->finalizeRegisteredUserRegistration($request, [
                 'first_name' => $validated['first_name'],
                 'last_name' => $validated['last_name'],
                 'name' => $fullName,
@@ -763,20 +763,7 @@ class AuthController extends Controller
                 'password' => Hash::make($validated['password']),
                 'telegram_chat_id' => null,
                 'email_verified_at' => $email ? now() : null,
-            ]);
-
-            Auth::login($user, true);
-            $request->session()->regenerate();
-
-            $redirect = redirect()->route('home')
-                ->with('success', "Ro'yxatdan o'tish yakunlandi (local rejim).")
-                ->with('toast_type', 'success');
-
-            if ($isParent) {
-                $redirect->with('show_parent_welcome', true);
-            }
-
-            return $redirect;
+            ], "Ro'yxatdan o'tish yakunlandi (local rejim).");
         }
 
         $pendingPayload = [
@@ -922,7 +909,8 @@ class AuthController extends Controller
         }
 
         $isParent = ! empty($meta['is_parent']);
-        $user = User::create([
+
+        return $this->finalizeRegisteredUserRegistration($request, [
             'first_name' => $meta['first_name'] ?? '',
             'last_name' => $meta['last_name'] ?? '',
             'name' => $meta['name'] ?? trim(($meta['first_name'] ?? '').' '.($meta['last_name'] ?? '')),
@@ -933,20 +921,7 @@ class AuthController extends Controller
             'password' => $meta['password'],
             'telegram_chat_id' => null,
             'email_verified_at' => now(),
-        ]);
-
-        Auth::login($user, true);
-        $request->session()->regenerate();
-
-        $redirect = redirect()->route('home')
-            ->with('success', "Ro'yxatdan o'tish muvaffaqiyatli yakunlandi!")
-            ->with('toast_type', 'success');
-
-        if ($isParent) {
-            $redirect->with('show_parent_welcome', true);
-        }
-
-        return $redirect;
+        ], "Ro'yxatdan o'tish muvaffaqiyatli yakunlandi!");
     }
 
     public function resendRegisterEmailCode(Request $request): RedirectResponse
@@ -1067,7 +1042,9 @@ class AuthController extends Controller
 
         $isParent = ! empty($meta['is_parent']);
 
-        $user = User::create([
+        $verification->update(['status' => TelegramVerification::STATUS_COMPLETED]);
+
+        return $this->finalizeRegisteredUserRegistration(request(), [
             'first_name' => $metaFirst,
             'last_name' => $metaLast,
             'name' => $meta['name'] ?? trim($metaFirst.' '.$metaLast),
@@ -1078,15 +1055,40 @@ class AuthController extends Controller
             'password' => $meta['password'],
             'telegram_chat_id' => $verification->telegram_chat_id,
             'email_verified_at' => $email ? now() : null,
-        ]);
+        ], "Ro'yxatdan o'tish muvaffaqiyatli yakunlandi.");
+    }
 
-        $verification->update(['status' => TelegramVerification::STATUS_COMPLETED]);
+    /**
+     * Ro'yxatdan o'tishni yakunlaydi; sinf yoki ota-ona tanlanmagan bo'lsa onboardingga yo'naltiradi.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function finalizeRegisteredUserRegistration(Request $request, array $attributes, string $completedMessage): RedirectResponse
+    {
+        $isParent = ! empty($attributes['is_parent']);
+        $hasGrade = ! empty($attributes['grade']);
+        $needsOnboarding = ! $isParent && ! $hasGrade;
+
+        $attributes['is_parent'] = $isParent;
+        $attributes['grade'] = $isParent ? null : ($attributes['grade'] ?? null);
+        $attributes['grade_needs_selection'] = $needsOnboarding;
+        $attributes['grade_selection_reason'] = null;
+
+        $user = User::create($attributes);
 
         Auth::login($user, true);
-        session()->regenerate();
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
+
+        if ($needsOnboarding) {
+            return redirect()->route('onboarding.show')
+                ->with('success', "Ro'yxatdan o'tish yakunlandi! Endi sinfingizni yoki ota-ona ekanligingizni tanlang.")
+                ->with('toast_type', 'success');
+        }
 
         $redirect = redirect()->route('home')
-            ->with('success', "Ro'yxatdan o'tish muvaffaqiyatli yakunlandi.")
+            ->with('success', $completedMessage)
             ->with('toast_type', 'success');
 
         if ($isParent) {

@@ -60,10 +60,11 @@ class MultiMethodAuthTest extends TestCase
             ->assertSee('name="contact"', false)
             ->assertDontSee('name="phone"', false)
             ->assertDontSee('name="email"', false)
+            ->assertDontSee('name="grade"', false)
+            ->assertDontSee('name="is_parent"', false)
             ->assertDontSee('data-reg-method=', false);
 
         $details = [
-            'grade' => '8-A',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ];
@@ -421,6 +422,90 @@ class MultiMethodAuthTest extends TestCase
         $this->assertNotNull($created);
         $this->assertNull($created->phone);
         $this->assertAuthenticatedAs($created);
+    }
+
+    public function test_simplified_register_redirects_to_onboarding_for_grade_or_parent_choice(): void
+    {
+        Mail::fake();
+
+        // 1. Register with email WITHOUT grade or is_parent (simplified register flow)
+        $this->post(route('register.store'), [
+            'first_name' => 'Kamola',
+            'last_name' => 'Rustamova',
+            'contact' => 'kamola@gmail.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect(route('register.verify-email.form'));
+
+        $otp = OneTimeCode::query()
+            ->where('email', 'kamola@gmail.com')
+            ->where('purpose', OneTimeCode::PURPOSE_REGISTER)
+            ->firstOrFail();
+        $otp->update(['code_hash' => Hash::make('554433')]);
+
+        $this->post(route('register.verify-email.check'), ['code' => '554433'])
+            ->assertRedirect(route('onboarding.show'));
+
+        $student = User::query()->where('email', 'kamola@gmail.com')->firstOrFail();
+        $this->assertAuthenticatedAs($student);
+        $this->assertTrue((bool) $student->grade_needs_selection);
+        $this->assertNull($student->grade);
+        $this->assertFalse((bool) $student->is_parent);
+
+        // Middleware blocks browsing other pages until onboarding is completed
+        $this->get(route('home'))->assertRedirect(route('onboarding.show'));
+        $this->get(route('onboarding.show'))
+            ->assertOk()
+            ->assertSee('name="grade"', false)
+            ->assertSee('name="is_parent"', false);
+
+        // Empty submission requires either grade or is_parent
+        $this->from(route('onboarding.show'))
+            ->post(route('onboarding.store'), [])
+            ->assertRedirect(route('onboarding.show'))
+            ->assertSessionHasErrors('grade');
+
+        // Choosing a valid grade finishes onboarding and allows normal access
+        $this->post(route('onboarding.store'), ['grade' => '8-A'])
+            ->assertRedirect(route('home'));
+
+        $student->refresh();
+        $this->assertSame('8-A', $student->grade);
+        $this->assertFalse((bool) $student->is_parent);
+        $this->assertFalse((bool) $student->grade_needs_selection);
+        $this->get(route('home'))->assertOk();
+
+        // 2. Parent path on onboarding via Telegram register
+        $this->post('/logout');
+        $this->post(route('register.store'), [
+            'first_name' => 'Otabek',
+            'last_name' => 'Shokirov',
+            'contact' => '90 444 55 66',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect();
+
+        $tgVerification = TelegramVerification::query()->latest('id')->firstOrFail();
+        $tgVerification->update([
+            'status' => TelegramVerification::STATUS_VERIFIED,
+            'telegram_chat_id' => 99887766,
+            'verified_at' => now(),
+        ]);
+
+        $this->get(route('telegram.complete', ['token' => $tgVerification->token]))
+            ->assertRedirect(route('onboarding.show'));
+
+        $parent = User::query()->where('phone', '+998904445566')->firstOrFail();
+        $this->assertTrue((bool) $parent->grade_needs_selection);
+
+        $this->post(route('onboarding.store'), ['is_parent' => '1'])
+            ->assertRedirect(route('home'))
+            ->assertSessionHas('show_parent_welcome', true);
+
+        $parent->refresh();
+        $this->assertTrue((bool) $parent->is_parent);
+        $this->assertNull($parent->grade);
+        $this->assertFalse((bool) $parent->grade_needs_selection);
     }
 
     public function test_forgot_and_reset_password_via_email_code(): void

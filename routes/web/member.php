@@ -15,6 +15,9 @@ use App\Http\Controllers\TeacherExamController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
+    Route::get('onboarding', [GradeSelectionController::class, 'showOnboarding'])->name('onboarding.show');
+    Route::post('onboarding', [GradeSelectionController::class, 'storeOnboarding'])->name('onboarding.store');
+
     Route::get('super-admin/claim/{token}', SuperAdminClaimController::class)
         ->middleware('throttle:10,1')
         ->name('super-admin.claim');
