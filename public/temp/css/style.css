@@ -165,16 +165,17 @@ html {
   scroll-behavior: smooth;
   overflow-x: hidden;
   background: #dfe4ec;
+  color-scheme: only light;
 }
 
 html[data-theme='dark'] {
   background: #07111f !important;
-  color-scheme: dark;
+  color-scheme: only dark;
 }
 
-/* Light mode — native form controls (spinners, scrollbars) */
+/* Light mode — native form controls (spinners, scrollbars) + block browser Auto Dark */
 html:not([data-theme='dark']) {
-  color-scheme: light;
+  color-scheme: only light;
 }
 
 body {
@@ -14375,7 +14376,7 @@ body.exam-modal-open-lock {
 :root[data-theme='dark'] .exam-filter-input,
 :root[data-theme='dark'] .exam-filter-select,
 :root[data-theme='dark'] .pw-wrap input {
-  color-scheme: dark;
+  color-scheme: only dark;
 }
 
 :root[data-theme='dark'] .signin-form input:-webkit-autofill,

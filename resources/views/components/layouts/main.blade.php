@@ -5,6 +5,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="darkreader-lock" />
+    <meta name="theme-color" content="#4f46e5" />
     @php
       // Bitta <title>: kontroller SEOMeta::setTitle() bergan bo'lsa o'sha, aks holda sahifa sarlavhasi.
       $seoMeta = \Artesaos\SEOTools\Facades\SEOMeta::class;
@@ -103,7 +106,6 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{{ app_public_asset('temp/img/favicon-16.png') }}?v={{ app_asset_version('temp/img/favicon-16.png') }}" />
     <link rel="apple-touch-icon" sizes="180x180" href="{{ app_public_asset('temp/img/favicon-180.png') }}?v={{ app_asset_version('temp/img/favicon-180.png') }}" />
     <link rel="manifest" href="{{ app_public_asset('manifest.json') }}">
-    <meta name="theme-color" content="#4f46e5">
     <style>
     :root {
       --user-color: {{ auth()->check() && auth()->user()->donorUsernameColor() ? auth()->user()->donorUsernameColor() : '#6366f1' }};

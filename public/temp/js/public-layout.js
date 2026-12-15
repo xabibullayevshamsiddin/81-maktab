@@ -1403,6 +1403,18 @@
       document.documentElement.setAttribute('data-theme', theme);
       document.body.setAttribute('data-theme', theme);
 
+      if (typeof window.syncSiteColorScheme === 'function') {
+        window.syncSiteColorScheme(theme);
+      } else {
+        const isDark = theme === 'dark';
+        const scheme = isDark ? 'only dark' : 'only light';
+        document.documentElement.style.colorScheme = scheme;
+        const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+        if (colorSchemeMeta) colorSchemeMeta.setAttribute('content', scheme);
+        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeColorMeta) themeColorMeta.setAttribute('content', isDark ? '#07111f' : '#4f46e5');
+      }
+
       themeToggles.forEach((button) => {
         button.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
         button.setAttribute('title', theme === 'dark' ? 'Kunduzgi rejim' : 'Tungi rejim');

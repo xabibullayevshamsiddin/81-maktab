@@ -6,9 +6,28 @@
     ? savedTheme
     : (systemPrefersDark ? 'dark' : 'light');
 
+  const syncSiteColorScheme = (activeTheme) => {
+    const isDark = activeTheme === 'dark';
+    const scheme = isDark ? 'only dark' : 'only light';
+    document.documentElement.style.colorScheme = scheme;
+
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+    if (colorSchemeMeta) {
+      colorSchemeMeta.setAttribute('content', scheme);
+    }
+
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', isDark ? '#07111f' : '#4f46e5');
+    }
+  };
+
+  window.syncSiteColorScheme = syncSiteColorScheme;
   document.documentElement.setAttribute('data-theme', theme);
+  syncSiteColorScheme(theme);
   document.addEventListener('DOMContentLoaded', () => {
     document.body.setAttribute('data-theme', theme);
+    syncSiteColorScheme(document.documentElement.getAttribute('data-theme') || theme);
   });
 
   window.loadDonorFont = function(fontName) {
