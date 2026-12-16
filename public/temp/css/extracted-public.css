@@ -19,7 +19,8 @@
 
 /* .theme-toggle icon display rules overridden in style.css */
 
-.mobile-theme-toggle-wrap {
+.mobile-theme-toggle-wrap,
+.mobile-nav-only {
   display: none;
 }
 
@@ -559,7 +560,8 @@
 }
 
 @media (max-width: 980px) {
-  .mobile-theme-toggle-wrap {
+  .mobile-theme-toggle-wrap,
+  .mobile-nav-only {
     display: block;
   }
 

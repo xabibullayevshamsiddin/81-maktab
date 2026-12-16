@@ -426,6 +426,7 @@
               <li><a class="nav-link {{ request()->routeIs('post*') ? 'active' : '' }}" @if(request()->routeIs('post*')) aria-current="page" @endif href="{{ route('post') }}">{{ __('public.layout.nav.posts') }}</a></li>
               <li><a class="nav-link {{ request()->routeIs('calendar') ? 'active' : '' }}" @if(request()->routeIs('calendar')) aria-current="page" @endif href="{{ route('calendar') }}">{{ __('public.layout.nav.calendar') }}</a></li>
               <li><a class="nav-link {{ request()->routeIs('teacher') || request()->routeIs('teacher.show') ? 'active' : '' }}" @if(request()->routeIs('teacher') || request()->routeIs('teacher.show')) aria-current="page" @endif href="{{ route('teacher') }}">{{ __('public.layout.nav.teachers') }}</a></li>
+              <li class="mobile-nav-only"><a class="nav-link {{ request()->routeIs('contact') ? 'active' : '' }}" @if(request()->routeIs('contact')) aria-current="page" @endif href="{{ route('contact') }}">{{ __('public.layout.nav.contact') }}</a></li>
               <li class="mobile-theme-toggle-wrap">
                 <button class="theme-toggle js-theme-toggle" type="button" aria-label="{{ __('public.layout.dark_mode_toggle') }}" title="{{ __('public.layout.dark_mode_toggle') }}">
                   <i class="fa-solid fa-moon theme-toggle-light-icon"></i>
@@ -545,7 +546,9 @@
 			                <div class="mobile-nav-actions mobile-nav-actions--auth">
 			                  <a href="{{ route('exam.index') }}" class="btn btn-outline">{{ __('public.layout.menu.exams') }}</a>
 			                  <a href="{{ route('profile.show') }}" class="btn btn-outline">{{ __('public.layout.menu.profile') }}</a>
+			                  <a href="{{ route('guides.index') }}" class="btn btn-outline">{{ __('public.layout.nav.guides') }}</a>
 	                    <a href="{{ route('feature-requests.index') }}" class="btn btn-outline">{{ __('public.layout.feature_requests') }}</a>
+			                  <a href="{{ route('donation.index') }}" class="btn btn-outline">Donation</a>
 			                  @if($authUser->isTeacher())
 			                    <a href="{{ route('teacher.dashboard') }}" class="btn btn-outline">Ustoz Dashboardi</a>
 			                    <a href="{{ route('teacher.chat.index') }}" class="btn btn-outline">Ustozlar chati</a>
