@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\DavraGamesService;
+use App\Support\ChemistryGamesCatalog;
 use App\Support\DavraGameVisuals;
 use Artesaos\SEOTools\Facades\OpenGraph;
 use Artesaos\SEOTools\Facades\SEOMeta;
@@ -42,9 +43,11 @@ class GamesController extends Controller
         ], $lang);
 
         $activeCategoryObj = collect($categories)->firstWhere('slug', $selectedCategory);
+        $chemistryGames = ChemistryGamesCatalog::forCatalog($selectedCategory, $q, $teamOnly);
 
         return view('games.index', [
             'categories' => $categories,
+            'chemistryGames' => $chemistryGames,
             'games' => $catalog['items'],
             'meta' => $catalog['meta'],
             'source' => $catalog['source'],
@@ -68,6 +71,26 @@ class GamesController extends Controller
     public function show(Request $request, string $slug)
     {
         $lang = current_locale();
+
+        if ($chemGame = ChemistryGamesCatalog::find($slug)) {
+            $title = (string) $chemGame['title'];
+            $desc = (string) $chemGame['description'];
+
+            SEOMeta::setTitle($title . ' — ' . __('public.layout.nav.games'));
+            SEOMeta::setDescription(mb_substr($desc, 0, 160));
+            OpenGraph::setTitle($title);
+            OpenGraph::setDescription(mb_substr($desc, 0, 160));
+
+            return view('games.chemistry-play', [
+                'game' => $chemGame,
+                'allChemistryGames' => ChemistryGamesCatalog::all(),
+                'otherChemistryGames' => array_values(array_filter(
+                    ChemistryGamesCatalog::all(),
+                    fn (array $item) => $item['slug'] !== $chemGame['slug']
+                )),
+            ]);
+        }
+
         $game = $this->games->getGame($slug, $lang);
 
         if (!$game) {

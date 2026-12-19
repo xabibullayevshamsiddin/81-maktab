@@ -1,6 +1,7 @@
 <x-layouts.main title="{{ __('public.games.page_title') }}">
   @push('page_styles')
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/games-public.css') }}?v={{ app_asset_version('temp/css/games-public.css') }}" />
+    <link rel="stylesheet" href="{{ app_public_asset('temp/css/chemistry-games.css') }}?v={{ app_asset_version('temp/css/chemistry-games.css') }}" />
   @endpush
 
   <section class="news-hero news-hero-v2 games-hero" id="games-hero">
@@ -274,6 +275,65 @@
           @endif
         </div>
       </div>
+
+      {{-- 81-IDUM Interaktiv Kimyo O'yinlari (Lokal, tezkor, laboratoriyali) --}}
+      @if(!empty($chemistryGames))
+        <section class="chem-showcase-wrap" aria-labelledby="chem-showcase-heading">
+          <div class="chem-section-head">
+            <div>
+              <span class="chem-section-kicker">
+                <i class="fa-solid fa-flask-vial" aria-hidden="true"></i>
+                81-IDUM Kimyo Laboratoriyasi · Yangi
+              </span>
+              <h2 id="chem-showcase-heading">Interaktiv Kimyo o‘yinlari</h2>
+            </div>
+            <a href="{{ route('games.show', 'kimyo-laboratoriya') }}" class="chem-section-link">
+              Laboratoriyani ochish <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+
+          <div class="chem-cards-grid">
+            @foreach($chemistryGames as $chemGame)
+              <a
+                href="{{ route('games.show', $chemGame['slug']) }}"
+                class="chem-showcase-card chem-accent--{{ $chemGame['accent'] }}"
+                data-chem-card-slug="{{ $chemGame['slug'] }}"
+              >
+                <div class="chem-card-top">
+                  <span class="chem-card-icon" aria-hidden="true">
+                    <i class="fa-solid {{ $chemGame['icon'] }}"></i>
+                  </span>
+                  <div class="chem-card-meta-pills">
+                    <span class="chem-card-grade">{{ $chemGame['grade'] }}</span>
+                    <span class="chem-card-best" data-chem-best-badge="{{ $chemGame['slug'] }}" hidden></span>
+                  </div>
+                </div>
+                <h3 class="chem-card-title">{{ $chemGame['title'] }}</h3>
+                <p class="chem-card-desc">{{ $chemGame['description'] }}</p>
+                <div class="chem-card-foot">
+                  <span class="chem-card-badge">{{ $chemGame['badge'] }}</span>
+                  <span class="chem-card-play">O‘ynash <i class="fa-solid fa-play" aria-hidden="true"></i></span>
+                </div>
+              </a>
+            @endforeach
+          </div>
+          <script>
+            (function () {
+              try {
+                document.querySelectorAll('[data-chem-best-badge]').forEach(function (el) {
+                  var slug = el.getAttribute('data-chem-best-badge');
+                  var raw = localStorage.getItem('chem_best_' + slug);
+                  var val = raw ? parseInt(raw, 10) : 0;
+                  if (val > 0) {
+                    el.textContent = 'Rekord: ' + val;
+                    el.hidden = false;
+                  }
+                });
+              } catch (e) {}
+            })();
+          </script>
+        </section>
+      @endif
 
       {{-- O'yinlar kartalari yoki zaxira Embed katalog --}}
       @if(!empty($games))
