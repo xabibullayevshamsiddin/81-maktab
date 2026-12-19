@@ -256,7 +256,7 @@ PROMPT;
     }
 
     /**
-     * Tashqi AI provayderlar zanjiri: avval Groq (asosiy + zaxira model), keyin Gemini.
+     * Tashqi AI provayderlar zanjiri: avval Groq (asosiy + zaxira model), keyin Gemini, keyin OpenAI.
      *
      * @param  array<int, array{role: string, text: string}>  $history
      * @return array{success: bool, text?: string, source?: string, error?: string}
@@ -265,14 +265,15 @@ PROMPT;
     {
         $groqKey = $this->resolveSettingOrConfig('groq_api_key', 'services.groq.key');
         $geminiKey = $this->resolveSettingOrConfig('gemini_api_key', 'services.gemini.key');
+        $openaiKey = $this->resolveSettingOrConfig('openai_api_key', 'services.openai.key');
 
-        if ($groqKey === '' && $geminiKey === '') {
+        if ($groqKey === '' && $geminiKey === '' && $openaiKey === '') {
             Log::error('ai.external.no_api_key_configured');
 
             return [
                 'success' => false,
                 'error' => "Hozircha bu savolga javob bera olmayapman — ma'lumotlar yangilanmoqda. Birozdan so'ng qayta urinib ko'ring.",
-                'admin_error' => 'AI API kaliti sozlanmagan (Sozlamalar -> GROQ_API_KEY yoki GEMINI_API_KEY).',
+                'admin_error' => 'AI API kaliti sozlanmagan (Sozlamalar -> GROQ_API_KEY, GEMINI_API_KEY yoki OPENAI_API_KEY).',
             ];
         }
 
@@ -298,11 +299,21 @@ PROMPT;
             }
         }
 
+        if ($openaiKey !== '') {
+            $openaiResult = $this->callOpenAi($openaiKey, $systemPrompt, $userMessage, $history);
+            if ($openaiResult['success'] ?? false) {
+                return $openaiResult;
+            }
+            if ($openaiResult['auth_error'] ?? false) {
+                $authFailed = true;
+            }
+        }
+
         if ($authFailed) {
             return [
                 'success' => false,
                 'error' => "Hozircha javob bera olmadim — tizimda qisqa yangilanish ketyapti. Birozdan so'ng qayta urinib ko'ring.",
-                'admin_error' => 'AI API kaliti yaroqsiz yoki muddati tugagan (Sozlamalar -> GROQ_API_KEY / GEMINI_API_KEY).',
+                'admin_error' => 'AI API kaliti yaroqsiz yoki muddati tugagan (Sozlamalar -> GROQ_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY).',
             ];
         }
 
@@ -388,6 +399,77 @@ PROMPT;
                     'message' => $e->getMessage(),
                 ]);
             }
+        }
+
+        return ['success' => false];
+    }
+
+    /**
+     * @param  array<int, array{role: string, text: string}>  $history
+     * @return array{success: bool, text?: string, source?: string, auth_error?: bool}
+     */
+    private function callOpenAi(string $apiKey, string $systemPrompt, string $userMessage, array $history): array
+    {
+        $primaryModel = $this->resolveSettingOrConfig('openai_model', 'services.openai.model');
+        if ($primaryModel === '') {
+            $primaryModel = 'gpt-4o-mini';
+        }
+
+        $messages = [
+            ['role' => 'system', 'content' => $systemPrompt],
+        ];
+
+        foreach ($history as $turn) {
+            $messages[] = [
+                'role' => $turn['role'] === 'assistant' ? 'assistant' : 'user',
+                'content' => $turn['text'],
+            ];
+        }
+
+        $messages[] = [
+            'role' => 'user',
+            'content' => $userMessage,
+        ];
+
+        try {
+            $response = Http::withToken($apiKey)
+                ->acceptJson()
+                ->connectTimeout(6)
+                ->timeout(25)
+                ->post('https://api.openai.com/v1/chat/completions', [
+                    'model' => $primaryModel,
+                    'messages' => $messages,
+                    'temperature' => 0.25,
+                    'max_tokens' => 1200,
+                ]);
+
+            if ($response->successful()) {
+                $content = $this->sanitizeModelOutput(
+                    (string) data_get($response->json(), 'choices.0.message.content', '')
+                );
+                if ($content !== '') {
+                    return [
+                        'success' => true,
+                        'text' => $content,
+                        'source' => 'openai',
+                    ];
+                }
+            }
+
+            Log::warning('ai.openai.model_failed', [
+                'model' => $primaryModel,
+                'status' => $response->status(),
+                'body' => Str::limit($response->body(), 300),
+            ]);
+
+            if ($response->status() === 401) {
+                return ['success' => false, 'auth_error' => true];
+            }
+        } catch (\Throwable $e) {
+            Log::warning('ai.openai.exception', [
+                'model' => $primaryModel,
+                'message' => $e->getMessage(),
+            ]);
         }
 
         return ['success' => false];
