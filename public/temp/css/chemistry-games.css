@@ -212,6 +212,10 @@
   border: 1px solid #fcd34d;
 }
 
+.chem-card-best[hidden] {
+  display: none !important;
+}
+
 :root[data-theme='dark'] .chem-card-best {
   background: rgba(245, 158, 11, 0.18);
   color: #fde68a;

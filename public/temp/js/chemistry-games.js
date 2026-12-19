@@ -1348,7 +1348,7 @@
       Sound.victory();
       feedback = {
         type: 'success',
-        text: `To‘g‘ri! ${target.name} (${target.formula}) — ${currentMolarMass()} g/mol. ${target.fact}`,
+        text: `To‘g‘ri! +${pts} ball — ${target.name} (${target.formula}) — ${currentMolarMass()} g/mol. ${target.fact}`,
         solved: true,
       };
       render();
