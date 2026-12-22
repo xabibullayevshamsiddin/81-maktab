@@ -279,7 +279,7 @@
                             $lastDonation = $donor->donations->first();
                             $isExpired = $donor->isDonationExpired();
                             $durationDays = $lastDonation && $lastDonation->paid_at && $lastDonation->expires_at
-                                ? $lastDonation->paid_at->diffInDays($lastDonation->expires_at)
+                                ? (int) round($lastDonation->paid_at->diffInDays($lastDonation->expires_at, true))
                                 : null;
                             $durationLabel = match(true) {
                                 $durationDays === null => '-',

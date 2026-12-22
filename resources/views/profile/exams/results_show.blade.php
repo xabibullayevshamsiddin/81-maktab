@@ -257,7 +257,7 @@
                             @if($isGraded && !$isLocked)
                                 <div class="radio-lock-info mt-2">
                                     <i class="fa-solid fa-clock"></i> 
-                                    {{ __('cabinet.result_show.lock_remaining', ['minutes' => 10 - $gradedAt->diffInMinutes(now())]) }}
+                                    {{ __('cabinet.result_show.lock_remaining', ['minutes' => max(0, 10 - (int) floor($gradedAt->diffInMinutes(now(), true)))]) }}
                                 </div>
                             @endif
                         </form>

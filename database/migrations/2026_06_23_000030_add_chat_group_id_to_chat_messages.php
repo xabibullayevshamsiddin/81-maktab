@@ -9,7 +9,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('chat_messages', function (Blueprint $table) {
-            $table->foreignId('chat_group_id')->nullable()->after('user_id')->constrained('chat_groups')->nullOnDelete();
+            if (Schema::getConnection()->getDriverName() === 'sqlite') {
+                $table->unsignedBigInteger('chat_group_id')->nullable()->after('user_id');
+            } else {
+                $table->foreignId('chat_group_id')->nullable()->after('user_id')->constrained('chat_groups')->nullOnDelete();
+            }
             $table->index('chat_group_id');
         });
     }

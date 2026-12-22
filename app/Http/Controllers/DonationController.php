@@ -71,7 +71,7 @@ class DonationController extends Controller
             return '1month';
         }
 
-        $days = $donation->paid_at->diffInDays($donation->expires_at);
+        $days = (int) round($donation->paid_at->diffInDays($donation->expires_at, true));
 
         if ($days >= 350) {
             return '1year';
