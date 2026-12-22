@@ -62,9 +62,10 @@ class FamilyLinkController extends Controller
 
         // O'quvchiga ham xabar
         if ($user->telegram_chat_id) {
+            $safeParentName = e((string) $parent->name);
             app(\App\Services\TelegramService::class)->sendMessage(
                 (int) $user->telegram_chat_id,
-                "👨‍👩‍👧 <b>{$parent->name}</b> sizning ota-onangiz sifatida akkauntingizga ulandi."
+                "👨‍👩‍👧 <b>{$safeParentName}</b> sizning ota-onangiz sifatida akkauntingizga ulandi."
             );
         }
 

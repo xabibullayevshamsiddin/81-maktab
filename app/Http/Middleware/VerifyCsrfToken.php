@@ -14,7 +14,5 @@ class VerifyCsrfToken extends Middleware
     protected $except = [
         'telegram/webhook/*',
         'cron/*',
-        'login/verify',
-        'login/verify/*',
     ];
 }

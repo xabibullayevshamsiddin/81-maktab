@@ -20,10 +20,27 @@ class SecurityHeaders
     {
         $response = $next($request);
 
+        $csp = implode('; ', [
+            "default-src 'self'",
+            "base-uri 'self'",
+            "object-src 'none'",
+            "frame-ancestors 'self'",
+            "form-action 'self' https://davrabooks.uz",
+            "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://static.cloudflareinsights.com",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
+            "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
+            "img-src 'self' data: blob: https:",
+            "media-src 'self' data: blob: https:",
+            "connect-src 'self' https://challenges.cloudflare.com https://davrabooks.uz https://cloudflareinsights.com",
+            "frame-src 'self' https://davrabooks.uz https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com https://t.me",
+        ]);
+
         $headers = [
             'X-Frame-Options' => 'SAMEORIGIN',
             'X-Content-Type-Options' => 'nosniff',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
+            'Permissions-Policy' => 'camera=(), geolocation=(), payment=(), usb=(), microphone=(self)',
+            'Content-Security-Policy' => $csp,
         ];
 
         if ($request->isSecure()) {

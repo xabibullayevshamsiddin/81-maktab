@@ -186,6 +186,13 @@ class TelegramWebhookController extends Controller
                 ->with('error', 'Tasdiqlash topilmadi yoki hali yakunlanmagan.');
         }
 
+        if ($verification->isExpired()) {
+            $verification->update(['status' => TelegramVerification::STATUS_EXPIRED]);
+
+            return redirect()->route('login')
+                ->with('error', 'Tasdiqlash muddati tugagan. Iltimos, qaytadan urinib ko\'ring.');
+        }
+
         return app(AuthController::class)->completeVerifiedTelegram($verification);
     }
 

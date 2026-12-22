@@ -157,6 +157,15 @@ class CronController extends Controller
             $expected = trim((string) config('telegram.webhook_secret', ''));
         }
 
-        return $expected !== '' && hash_equals($expected, $secret);
+        if ($expected === '') {
+            return false;
+        }
+
+        $headerSecret = trim((string) request()->header('X-Cron-Secret', ''));
+        if ($headerSecret !== '') {
+            return hash_equals($expected, $headerSecret);
+        }
+
+        return hash_equals($expected, $secret);
     }
 }

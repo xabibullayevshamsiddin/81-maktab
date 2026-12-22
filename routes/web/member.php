@@ -69,16 +69,16 @@ Route::middleware('auth')->group(function () {
             Route::post('profile/two-factor/disable', 'disableTwoFactor')->middleware('throttle:6,1')->name('profile.two-factor.disable');
             Route::post('profile/two-factor/forget-devices', 'forgetDevices')->name('profile.two-factor.forget-devices');
         });
-        Route::post('profile/phone/request', [ProfileController::class, 'requestPhoneChange'])->middleware('active')->name('profile.phone.request');
-        Route::post('profile/phone/verify', [ProfileController::class, 'verifyPhoneChange'])->middleware('active')->name('profile.phone.verify');
-        Route::post('profile/phone/resend', [ProfileController::class, 'resendPhoneChange'])->middleware('active')->name('profile.phone.resend');
+        Route::post('profile/phone/request', [ProfileController::class, 'requestPhoneChange'])->middleware(['active', 'throttle:6,1'])->name('profile.phone.request');
+        Route::post('profile/phone/verify', [ProfileController::class, 'verifyPhoneChange'])->middleware(['active', 'throttle:10,1'])->name('profile.phone.verify');
+        Route::post('profile/phone/resend', [ProfileController::class, 'resendPhoneChange'])->middleware(['active', 'throttle:6,1'])->name('profile.phone.resend');
         Route::post('profile/phone/cancel', [ProfileController::class, 'cancelPhoneChange'])->middleware('active')->name('profile.phone.cancel');
-        Route::post('profile/password/confirm', [ProfileController::class, 'confirmPasswordChange'])->middleware('active')->name('profile.password.confirm');
-        Route::post('profile/password/update', [ProfileController::class, 'updatePassword'])->middleware('active')->name('profile.password.update');
+        Route::post('profile/password/confirm', [ProfileController::class, 'confirmPasswordChange'])->middleware(['active', 'throttle:10,1'])->name('profile.password.confirm');
+        Route::post('profile/password/update', [ProfileController::class, 'updatePassword'])->middleware(['active', 'throttle:6,1'])->name('profile.password.update');
 
         // Ota-ona ↔ Farzand bog'lash
-        Route::post('profile/family/generate-code', [FamilyLinkController::class, 'generateCode'])->middleware('active')->name('profile.family.generate-code');
-        Route::post('profile/family/link', [FamilyLinkController::class, 'linkByCode'])->middleware('active')->name('profile.family.link');
+        Route::post('profile/family/generate-code', [FamilyLinkController::class, 'generateCode'])->middleware(['active', 'throttle:6,1'])->name('profile.family.generate-code');
+        Route::post('profile/family/link', [FamilyLinkController::class, 'linkByCode'])->middleware(['active', 'throttle:10,1'])->name('profile.family.link');
         Route::delete('profile/family/{linkUserId}', [FamilyLinkController::class, 'unlink'])->middleware('active')->name('profile.family.unlink');
 
         // Ota-ona xush kelish modalini yopish
