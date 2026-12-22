@@ -28,11 +28,11 @@ class SecurityHeaders
             "form-action 'self' https://davrabooks.uz",
             "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://static.cloudflareinsights.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
-            "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
+            "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
             "img-src 'self' data: blob: https:",
             "media-src 'self' data: blob: https:",
             "connect-src 'self' https://challenges.cloudflare.com https://davrabooks.uz https://cloudflareinsights.com",
-            "frame-src 'self' https://davrabooks.uz https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com https://t.me",
+            "frame-src 'self' https://davrabooks.uz https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com https://t.me https://www.instagram.com https://www.tiktok.com",
         ]);
 
         $headers = [
