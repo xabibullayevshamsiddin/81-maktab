@@ -16,6 +16,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Resend Routes
+    |--------------------------------------------------------------------------
+    |
+    | This option determines whether the package registers its routes, such
+    | as the webhook handler. You may disable this when handling incoming
+    | webhooks yourself or when the routes are not needed at all.
+    |
+    */
+
+    'routes' => env('RESEND_ROUTES', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Resend Domain
     |--------------------------------------------------------------------------
     |
@@ -55,5 +68,16 @@ return [
         'secret' => env('RESEND_WEBHOOK_SECRET'),
         'tolerance' => env('RESEND_WEBHOOK_TOLERANCE', 300),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Route Middleware
+    |--------------------------------------------------------------------------
+    |
+    | The list of middlewares that will be assigned to the webhook route.
+    |
+    */
+
+    'middleware' => []
 
 ];

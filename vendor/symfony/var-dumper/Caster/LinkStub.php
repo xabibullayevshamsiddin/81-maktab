@@ -18,7 +18,7 @@ namespace Symfony\Component\VarDumper\Caster;
  */
 class LinkStub extends ConstStub
 {
-    public $inVendor = false;
+    public bool $inVendor = false;
 
     private static array $vendorRoots;
     private static array $composerRoots = [];
@@ -36,7 +36,9 @@ class LinkStub extends ConstStub
             }
             $href = substr($href, 7);
         } elseif (str_contains($href, '://')) {
-            $this->attr['href'] = $href;
+            if (preg_match('{^https?://}i', $href)) {
+                $this->attr['href'] = $href;
+            }
 
             return;
         }

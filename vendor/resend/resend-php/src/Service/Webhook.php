@@ -2,11 +2,22 @@
 
 namespace Resend\Service;
 
+use Resend\Contracts\Transporter;
+use Resend\Service\Webhooks\Event;
 use Resend\ValueObjects\Transporter\Payload;
 use Resend\WebhookSignature;
 
 class Webhook extends Service
 {
+    public Event $events;
+
+    public function __construct(Transporter $transporter)
+    {
+        $this->events = new Event($transporter);
+
+        parent::__construct($transporter);
+    }
+
     /**
      * Retrieve a webhook with the given ID.
      *
@@ -74,6 +85,20 @@ class Webhook extends Service
     public function remove(string $id): \Resend\Webhook
     {
         $payload = Payload::delete('webhooks', $id);
+
+        $result = $this->transporter->request($payload);
+
+        return $this->createResource('webhooks', $result);
+    }
+
+    /**
+     * Rotate the signing secret of a webhook with the given ID.
+     *
+     * @see https://resend.com/docs/api-reference/webhooks/rotate-signing-secret
+     */
+    public function rotateSigningSecret(string $id): \Resend\Webhook
+    {
+        $payload = Payload::withAction('webhooks', $id, 'signing-secret/rotate');
 
         $result = $this->transporter->request($payload);
 

@@ -27,11 +27,11 @@ final class TLSchema extends SettingsAbstract
     /**
      * TL layer version.
      */
-    protected int $layer = 234;
+    protected int $layer = 238;
     /**
      * API schema path.
      */
-    protected string $APISchema = __DIR__ . '/../TL_telegram_v234.tl';
+    protected string $APISchema = __DIR__ . '/../TL_telegram_v238.tl';
     /**
      * MTProto schema path.
      */

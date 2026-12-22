@@ -14,16 +14,21 @@ class ServiceFactory
     private static array $classMap = [
         'apiKeys' => ApiKey::class,
         'audiences' => Audience::class,
+        'automations' => Automation::class,
         'batch' => Batch::class,
         'broadcasts' => Broadcast::class,
-        'contacts' => Contact::class,
         'contactProperties' => ContactProperty::class,
+        'contacts' => Contact::class,
         'domains' => Domain::class,
         'emails' => Email::class,
+        'events' => Event::class,
+        'inboxes' => Inbox::class,
         'logs' => Log::class,
         'segments' => Segment::class,
+        'suppressions' => Suppression::class,
         'templates' => Template::class,
         'topics' => Topic::class,
+        'usage' => Usage::class,
         'webhooks' => Webhook::class,
     ];
 

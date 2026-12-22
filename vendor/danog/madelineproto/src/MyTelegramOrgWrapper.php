@@ -239,8 +239,9 @@ final class MyTelegramOrgWrapper
         if ($title === 'App configuration'
             && preg_match('~App api_id\b.*?\b(\d{3,})\b~s', $page, $id)
             && preg_match('~App api_hash\b.*?\b([a-f0-9]{32})\b~s', $page, $hash)
+            && ($apiHash = Tools::parseApiHash($hash[1])) !== null
         ) {
-            return ['api_id' => (int) $id[1], 'api_hash' => $hash[1]];
+            return ['api_id' => (int) $id[1], 'api_hash' => $apiHash];
         }
         if ($title === 'App configuration') {
             // Logged in, with an app: its page changed again

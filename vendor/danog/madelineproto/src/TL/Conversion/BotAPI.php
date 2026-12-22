@@ -62,10 +62,13 @@ trait BotAPI
             $newrows[$key] = ['_' => $inline ? 'keyboardInlineButtonRow' : 'keyboardButtonRow', 'buttons' => []];
             $button_key = 0;
             foreach ($row as $button) {
-                $text = $button['text'];
+                $text = $button['text'] ?? null;
+                if (!\is_string($text)) {
+                    throw new Exception('The text of a keyboard button must be a string, got '.get_debug_type($text));
+                }
                 $newrows[$key]['buttons'][$button_key] = [
                     '_' => $inline ? 'keyboardInlineButton' : 'keyboardButton',
-                    'text' => $button['text'],
+                    'text' => $text,
                 ];
                 if (!$inline) {
                     $newrows[$key]['buttons'][$button_key]['type']['_'] = 'buttonTypeDefault';
@@ -432,6 +435,7 @@ trait BotAPI
      * Convert bot API parameters to MTProto parameters.
      *
      * @param array $arguments Arguments
+     * @psalm-taint-specialize
      */
     public function botAPIToMTProto(array $arguments): array
     {
@@ -511,6 +515,7 @@ trait BotAPI
      *
      * @param array $arguments Arguments
      * @internal
+     * @psalm-taint-specialize
      */
     public static function parseMode(array $arguments): array
     {

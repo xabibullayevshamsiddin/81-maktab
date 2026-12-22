@@ -15,11 +15,30 @@ class TrustProxies
     protected $proxies;
 
     /**
-     * The proxy header mappings.
+     * The trusted proxies headers for the application.
      *
      * @var int
      */
-    protected $headers = Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PREFIX | Request::HEADER_X_FORWARDED_AWS_ELB;
+    protected $headers = Request::HEADER_X_FORWARDED_FOR |
+        Request::HEADER_X_FORWARDED_HOST |
+        Request::HEADER_X_FORWARDED_PORT |
+        Request::HEADER_X_FORWARDED_PROTO |
+        Request::HEADER_X_FORWARDED_PREFIX |
+        Request::HEADER_X_FORWARDED_AWS_ELB;
+
+    /**
+     * The proxies that have been configured to always be trusted.
+     *
+     * @var array<int, string>|string|null
+     */
+    protected static $alwaysTrustProxies;
+
+    /**
+     * The proxies headers that have been configured to always be trusted.
+     *
+     * @var int|null
+     */
+    protected static $alwaysTrustHeaders;
 
     /**
      * Handle an incoming request.
@@ -36,7 +55,42 @@ class TrustProxies
 
         $this->setTrustedProxyIpAddresses($request);
 
+        $this->normalizeForwardedPrefix($request);
+
         return $next($request);
+    }
+
+    /**
+     * Ensure the X-Forwarded-Prefix header only contains valid URL paths.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return void
+     */
+    protected function normalizeForwardedPrefix(Request $request)
+    {
+        if (! $request->headers->has('X-Forwarded-Prefix')) {
+            return;
+        }
+
+        $prefixes = [];
+
+        foreach (explode(',', (string) $request->headers->get('X-Forwarded-Prefix')) as $prefix) {
+            $prefix = trim($prefix);
+
+            if ($prefix !== '' && ! str_starts_with($prefix, '/')) {
+                $prefix = '/'.$prefix;
+            }
+
+            if (! preg_match('#^(/[A-Za-z0-9\-._~%!$&*+;=:@]+)*/?$#D', $prefix)) {
+                $request->headers->remove('X-Forwarded-Prefix');
+
+                return;
+            }
+
+            $prefixes[] = $prefix;
+        }
+
+        $request->headers->set('X-Forwarded-Prefix', implode(', ', $prefixes));
     }
 
     /**
@@ -49,15 +103,14 @@ class TrustProxies
     {
         $trustedIps = $this->proxies() ?: config('trustedproxy.proxies');
 
-        if (is_null($trustedIps) &&
-            (laravel_cloud() ||
-             str_ends_with($request->host(), '.on-forge.com') ||
-             str_ends_with($request->host(), '.on-vapor.com'))) {
+        $isLaravelForge = $request->server->has('FORGE_SERVER_ID') && str_ends_with($request->host(), '.on-forge.com');
+        $isLaravelVapor = isset($_ENV['VAPOR_SSM_PATH']) && str_ends_with($request->host(), '.on-vapor.com');
+
+        if (is_null($trustedIps) && (laravel_cloud() || $isLaravelForge || $isLaravelVapor)) {
             $trustedIps = '*';
         }
 
-        if (str_ends_with($request->host(), '.on-forge.com') ||
-            str_ends_with($request->host(), '.on-vapor.com')) {
+        if ($isLaravelForge || $isLaravelVapor) {
             $request->headers->remove('X-Forwarded-Host');
         }
 
@@ -66,8 +119,8 @@ class TrustProxies
         }
 
         $trustedIps = is_string($trustedIps)
-                ? array_map('trim', explode(',', $trustedIps))
-                : $trustedIps;
+            ? array_map(trim(...), explode(',', $trustedIps))
+            : $trustedIps;
 
         if (is_array($trustedIps)) {
             return $this->setTrustedProxyIpAddressesToSpecificIps($request, $trustedIps);
@@ -83,7 +136,13 @@ class TrustProxies
      */
     protected function setTrustedProxyIpAddressesToSpecificIps(Request $request, array $trustedIps)
     {
-        $request->setTrustedProxies($trustedIps, $this->getTrustedHeaderNames());
+        $request->setTrustedProxies(array_reduce($trustedIps, function ($ips, $trustedIp) use ($request) {
+            $ips[] = $trustedIp === 'REMOTE_ADDR'
+                ? $request->server->get('REMOTE_ADDR')
+                : $trustedIp;
+
+            return $ips;
+        }, []), $this->getTrustedHeaderNames());
     }
 
     /**
@@ -104,11 +163,13 @@ class TrustProxies
      */
     protected function getTrustedHeaderNames()
     {
-        if (is_int($this->headers)) {
-            return $this->headers;
+        $headers = $this->headers();
+
+        if (is_int($headers)) {
+            return $headers;
         }
 
-        return match ($this->headers) {
+        return match ($headers) {
             'HEADER_X_FORWARDED_AWS_ELB' => Request::HEADER_X_FORWARDED_AWS_ELB,
             'HEADER_FORWARDED' => Request::HEADER_FORWARDED,
             'HEADER_X_FORWARDED_FOR' => Request::HEADER_X_FORWARDED_FOR,
@@ -121,12 +182,55 @@ class TrustProxies
     }
 
     /**
+     * Get the trusted headers.
+     *
+     * @return int
+     */
+    protected function headers()
+    {
+        return static::$alwaysTrustHeaders ?: $this->headers;
+    }
+
+    /**
      * Get the trusted proxies.
      *
      * @return array|string|null
      */
     protected function proxies()
     {
-        return $this->proxies;
+        return static::$alwaysTrustProxies ?: $this->proxies;
+    }
+
+    /**
+     * Specify the IP addresses of proxies that should always be trusted.
+     *
+     * @param  array|string  $proxies
+     * @return void
+     */
+    public static function at(array|string $proxies)
+    {
+        static::$alwaysTrustProxies = $proxies;
+    }
+
+    /**
+     * Specify the proxy headers that should always be trusted.
+     *
+     * @param  int  $headers
+     * @return void
+     */
+    public static function withHeaders(int $headers)
+    {
+        static::$alwaysTrustHeaders = $headers;
+    }
+
+    /**
+     * Flush the state of the middleware.
+     *
+     * @return void
+     */
+    public static function flushState()
+    {
+        static::$alwaysTrustHeaders = null;
+        static::$alwaysTrustProxies = null;
     }
 }

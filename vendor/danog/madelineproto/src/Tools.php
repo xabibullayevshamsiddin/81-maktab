@@ -175,6 +175,7 @@ abstract class Tools extends AsyncTools
      * @param array<string|int> $longs IDs
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function genVectorHash(array $longs): string
     {
@@ -231,6 +232,7 @@ abstract class Tools extends AsyncTools
      * @param string $value base256 int
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function unpackSignedInt(string $value): int
     {
@@ -245,6 +247,7 @@ abstract class Tools extends AsyncTools
      * @param string $value base256 long
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function unpackSignedLong(string $value): int
     {
@@ -259,6 +262,7 @@ abstract class Tools extends AsyncTools
      * @param string|int|array $value base256 long
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function unpackSignedLongString(string|int|array $value): string
     {
@@ -279,6 +283,7 @@ abstract class Tools extends AsyncTools
      * @param integer $value Value to convert
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function packSignedInt(int $value): string
     {
@@ -297,6 +302,7 @@ abstract class Tools extends AsyncTools
      * @param int $value Value to convert
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function packSignedLong(int $value): string
     {
@@ -308,6 +314,7 @@ abstract class Tools extends AsyncTools
      * @param int $value Value
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function packUnsignedInt(int $value): string
     {
@@ -325,6 +332,7 @@ abstract class Tools extends AsyncTools
      * @param float $value Value to convert
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function packDouble(float $value): string
     {
@@ -340,6 +348,7 @@ abstract class Tools extends AsyncTools
      * @param string $value Value to unpack
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function unpackDouble(string $value): float
     {
@@ -629,6 +638,7 @@ abstract class Tools extends AsyncTools
      *
      * @param string $file File
      * @internal
+     * @psalm-taint-specialize
      */
     public static function absolute(string $file): string
     {
@@ -1054,10 +1064,73 @@ abstract class Tools extends AsyncTools
      * @psalm-pure
      * @internal
      * @psalm-taint-escape html
-     * @psalm-taint-escape quotes
+     * @psalm-taint-escape has_quotes
      */
     public static function taintEscape(string $s): string
     {
-        return PHP_SAPI === 'cli' || PHP_SAPI === 'phpdbg' ? $s : htmlentities($s);
+        return PHP_SAPI === 'cli' || PHP_SAPI === 'phpdbg'
+            ? $s
+            // Only the HTML special characters: ENT_HTML5 entities (&period;, &lpar;...) make text unreadable
+            : htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    /**
+     * Parse a Telegram API hash: 32 hex characters, lowercase.
+     *
+     * @internal
+     * @psalm-pure
+     * @psalm-taint-escape input
+     */
+    public static function parseApiHash(string $raw): ?string
+    {
+        $hash = strtolower(trim($raw));
+        return preg_match('/^[a-f0-9]{32}$/D', $hash) ? $hash : null;
+    }
+
+    /**
+     * Validate a server hostname (optionally with :port) from SERVER_NAME or environment config.
+     *
+     * Rejects path, query, fragment, userinfo, scheme and control characters to prevent
+     * CRLF header injection / request smuggling and path injection in self-requests.
+     *
+     * @psalm-pure
+     * @internal
+     * @psalm-taint-escape header
+     * @psalm-taint-escape url_component
+     */
+    public static function validateServerName(string $serverName): string
+    {
+        if ($serverName === '' || preg_match('/[\x00-\x20\x7f\/?#@\\\\]/', $serverName)) {
+            throw new \AssertionError('Invalid server name!');
+        }
+        $host = $serverName;
+        if ($host[0] === '[') {
+            if (!preg_match('/^\[([^\]]+)\](?::(\d{1,5}))?$/', $host, $m)) {
+                throw new \AssertionError('Invalid server name!');
+            }
+            $ip = $m[1];
+            $port = isset($m[2]) ? (int) $m[2] : null;
+            if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) || ($port !== null && ($port < 1 || $port > 65535))) {
+                throw new \AssertionError('Invalid server name!');
+            }
+            return $serverName;
+        }
+        if (str_contains($host, ':')) {
+            $parts = explode(':', $host, 2);
+            if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+                return $serverName;
+            }
+            if (!ctype_digit($parts[1]) || (int) $parts[1] < 1 || (int) $parts[1] > 65535) {
+                throw new \AssertionError('Invalid server name!');
+            }
+            $host = $parts[0];
+        }
+        // Labels of letters, digits, hyphens and underscores (docker service names, nginx's server_name _)
+        if (!filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)
+            && !preg_match('/^(?=.{1,253}\.?$)[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?(?:\.[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?)*\.?$/iD', $host)
+        ) {
+            throw new \AssertionError('Invalid server name!');
+        }
+        return $serverName;
     }
 }

@@ -47,15 +47,15 @@ final class TestException
         }
 
         $regexes = [
-            'To contain' => '/Failed asserting that \'(.*)\' contains "(.*)"\./s',
-            'Not to contain' => '/Failed asserting that \'(.*)\' does not contain "(.*)"\./s',
+            'To contain' => '/Failed asserting that \'(.*)\' \[[\w-]+\]\(length: [\d]+\) contains "(.*)"/s',
+            'Not to contain' => '/Failed asserting that \'(.*)\' \[[\w-]+\]\(length: [\d]+\) does not contain "(.*)"/s',
         ];
 
         foreach ($regexes as $key => $pattern) {
             preg_match($pattern, $message, $matches, PREG_OFFSET_CAPTURE, 0);
 
             if (count($matches) === 3) {
-                $message = $this->shortenMessage($matches, $key);
+                $message = substr($message, 0, $matches[0][1]).$this->shortenMessage($matches, $key);
 
                 break;
             }

@@ -56,9 +56,9 @@ final class ResponseInfo
     /**
      * Parse headers.
      *
-     * @param string    $method       HTTP method
-     * @param array     $headers      HTTP headers
-     * @param array|int $messageMedia Media info
+     * @param string                                                                  $method       HTTP method
+     * @param array                                                                   $headers      HTTP headers
+     * @param array{mime: ?string, name?: string, ext?: string, size?: ?int, ...}|int $messageMedia Media info, or the HTTP code of an error
      *
      * @psalm-mutation-free
      */
@@ -136,12 +136,18 @@ final class ResponseInfo
             $this->headers['Content-Security-Policy'] = 'sandbox';
             $this->headers['X-Content-Type-Options'] = 'nosniff';
         } else {
+            // As sent, parameters included: a value that can't be a header is reduced to its MIME type
             $mime = (string) $messageMedia['mime'];
+            if (preg_match('/[\r\n\0]/', $mime)) {
+                $mime = self::normalizeMime($mime);
+            }
         }
         $this->headers['Content-Type'] = $mime;
         $this->headers['Cache-Control'] = 'max-age=31556926';
         $this->headers['Content-Transfer-Encoding'] = 'Binary';
-        $this->headers['Accept-Ranges'] = 'bytes';
+        if (isset($messageMedia['size'])) {
+            $this->headers['Accept-Ranges'] = 'bytes';
+        }
 
         if ($this->serve) {
             if ($seek_start === 0 && $seek_end === -1) {
@@ -162,6 +168,8 @@ final class ResponseInfo
     /**
      * A single type/subtype, lowercase and without parameters, or application/octet-stream: so that the browser
      * can't read the type differently than isInlineSafe().
+     *
+     * @psalm-pure
      */
     private static function normalizeMime(string $mime): string
     {
@@ -193,10 +201,10 @@ final class ResponseInfo
     /**
      * Parse headers.
      *
-     * @param string $method       HTTP method
-     * @param array  $headers      HTTP headers
-     * @param array  $messageMedia Media info
-     * @param bool   $sandbox      Whether the file can't run as a page of the website serving it (see Settings\Files::setSandboxDownloads())
+     * @param string                                                              $method       HTTP method
+     * @param array                                                               $headers      HTTP headers
+     * @param array{mime: ?string, name?: string, ext?: string, size?: ?int, ...} $messageMedia Media info (a null or missing size: unknown, the whole file is served)
+     * @param bool                                                                $sandbox      Whether the file can't run as a page of the website serving it (see Settings\Files::setSandboxDownloads())
      *
      * @psalm-pure
      */
@@ -270,18 +278,30 @@ final class ResponseInfo
     }
 
     /**
+     * Strip CR, LF and NUL bytes from an HTTP header name or value to prevent header injection (CWE-644).
+     *
+     * @psalm-pure
+     * @psalm-taint-escape header
+     */
+    private static function sanitizeHeaderValue(string $value): string
+    {
+        return str_replace(["\r", "\n", "\0"], '', $value);
+    }
+
+    /**
      * Write headers.
      */
     public function writeHeaders(): void
     {
         http_response_code($this->getCode());
         foreach ($this->getHeaders() as $key => $value) {
+            $safeKey = self::sanitizeHeaderValue($key);
             if (\is_array($value)) {
                 foreach ($value as $subValue) {
-                    header("$key: $subValue", false);
+                    header($safeKey.': '.self::sanitizeHeaderValue($subValue), false);
                 }
             } else {
-                header("$key: $value");
+                header($safeKey.': '.self::sanitizeHeaderValue($value));
             }
         }
     }

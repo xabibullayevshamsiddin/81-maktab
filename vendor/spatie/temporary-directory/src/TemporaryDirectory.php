@@ -19,23 +19,23 @@ class TemporaryDirectory
 
     protected int $permission = 0777;
 
-    public function __construct(string $location = '')
+    final public function __construct(string $location = '')
     {
         $this->location = $this->sanitizePath($location);
     }
 
-    public static function make(string $location = ''): self
+    public static function make(string $location = ''): static
     {
-        return (new self($location))->create();
+        return (new static($location))->create();
     }
 
-    public function create(): self
+    public function create(): static
     {
-        if (empty($this->location)) {
+        if ($this->location === '') {
             $this->location = $this->getSystemTemporaryDirectory();
         }
 
-        if (empty($this->name)) {
+        if ($this->name === '') {
             $this->name = mt_rand().'-'.str_replace([' ', '.'], '', microtime());
         }
 
@@ -52,28 +52,28 @@ class TemporaryDirectory
         return $this;
     }
 
-    public function force(): self
+    public function force(): static
     {
         $this->forceCreate = true;
 
         return $this;
     }
 
-    public function permission(int $permission): self
+    public function permission(int $permission): static
     {
         $this->permission = $permission;
 
         return $this;
     }
 
-    public function name(string $name): self
+    public function name(string $name): static
     {
         $this->name = $this->sanitizeName($name);
 
         return $this;
     }
 
-    public function location(string $location): self
+    public function location(string $location): static
     {
         $this->location = $this->sanitizePath($location);
 
@@ -82,7 +82,7 @@ class TemporaryDirectory
 
     public function path(string $pathOrFilename = ''): string
     {
-        if (empty($pathOrFilename)) {
+        if ($pathOrFilename === '') {
             return $this->getFullPath();
         }
 
@@ -97,7 +97,7 @@ class TemporaryDirectory
         return $path;
     }
 
-    public function empty(): self
+    public function empty(): static
     {
         $this->deleteDirectory($this->getFullPath());
 
@@ -123,7 +123,7 @@ class TemporaryDirectory
 
     protected function getFullPath(): string
     {
-        return $this->location.(! empty($this->name) ? DIRECTORY_SEPARATOR.$this->name : '');
+        return $this->location.($this->name !== '' ? DIRECTORY_SEPARATOR.$this->name : '');
     }
 
     protected function isValidDirectoryName(string $directoryName): bool
@@ -163,7 +163,7 @@ class TemporaryDirectory
 
     protected function isFilePath(string $path): bool
     {
-        return str_contains($path, '.');
+        return str_contains(basename($path), '.');
     }
 
     protected function deleteDirectory(string $path): bool
@@ -199,7 +199,7 @@ class TemporaryDirectory
         }
     }
 
-    public function deleteWhenDestroyed(bool $deleteWhenDestroyed = true): self
+    public function deleteWhenDestroyed(bool $deleteWhenDestroyed = true): static
     {
         $this->deleteWhenDestroyed = $deleteWhenDestroyed;
 

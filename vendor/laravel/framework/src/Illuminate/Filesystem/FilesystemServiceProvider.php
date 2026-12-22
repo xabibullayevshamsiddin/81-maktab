@@ -2,10 +2,23 @@
 
 namespace Illuminate\Filesystem;
 
+use Illuminate\Contracts\Foundation\CachesRoutes;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class FilesystemServiceProvider extends ServiceProvider
 {
+    /**
+     * Bootstrap the filesystem.
+     *
+     * @return void
+     */
+    public function boot()
+    {
+        $this->serveFiles();
+    }
+
     /**
      * Register the service provider.
      *
@@ -14,7 +27,6 @@ class FilesystemServiceProvider extends ServiceProvider
     public function register()
     {
         $this->registerNativeFilesystem();
-
         $this->registerFlysystem();
     }
 
@@ -58,6 +70,91 @@ class FilesystemServiceProvider extends ServiceProvider
         $this->app->singleton('filesystem', function ($app) {
             return new FilesystemManager($app);
         });
+    }
+
+    /**
+     * Register protected file serving.
+     *
+     * @return void
+     */
+    protected function serveFiles()
+    {
+        if ($this->app instanceof CachesRoutes && $this->app->routesAreCached()) {
+            return;
+        }
+
+        collect($this->app['config']['filesystems.disks'] ?? [])
+            ->filter($this->shouldServeFiles(...))
+            ->sort($this->uriComparator(...))
+            ->each(fn ($config, $disk) => $this->app->booted(function ($app) use ($disk, $config) {
+                $uri = $this->serveFilesUri($config);
+
+                $isProduction = $app->isProduction();
+
+                Route::get($uri.'/{path}', function (Request $request, string $path) use ($disk, $config, $isProduction) {
+                    return (new ServeFile(
+                        $disk,
+                        $config,
+                        $isProduction
+                    ))($request, $path);
+                })->where('path', '.*')->name('storage.'.$disk);
+
+                Route::put($uri.'/{path}', function (Request $request, string $path) use ($disk, $config, $isProduction) {
+                    return (new ReceiveFile(
+                        $disk,
+                        $config,
+                        $isProduction
+                    ))($request, $path);
+                })->where('path', '.*')->name('storage.'.$disk.'.upload');
+            }));
+    }
+
+    /**
+     * Determine if the disk is serveable.
+     *
+     * @param  array  $config
+     * @return bool
+     */
+    protected function shouldServeFiles(array $config)
+    {
+        return $config['driver'] === 'local' && ($config['serve'] ?? false);
+    }
+
+    /**
+     * Compare disk configurations by descending URI length, then lexicographically.
+     *
+     * @param  array{url?: string}  $firstConfig
+     * @param  array{url?: string}  $secondConfig
+     * @return int
+     *
+     * @throws \InvalidArgumentException When the compared disks have the same serving URI.
+     */
+    protected function uriComparator(array $firstConfig, array $secondConfig)
+    {
+        $firstUri = $this->serveFilesUri($firstConfig);
+        $secondUri = $this->serveFilesUri($secondConfig);
+
+        throw_if(
+            $firstUri === $secondUri,
+            new \InvalidArgumentException('Conflict serve URI between disks')
+        );
+
+        return (mb_strlen($secondUri) - mb_strlen($firstUri)) ?: strcmp($firstUri, $secondUri);
+    }
+
+    /**
+     * Get the serving URI from the disk URL path, defaulting to /storage.
+     *
+     * @param  array{url?: string}  $config
+     * @return string
+     *
+     * @phpstan-return (array{url: string} ? string : '/storage')
+     */
+    protected function serveFilesUri(array $config)
+    {
+        return isset($config['url'])
+            ? rtrim(parse_url($config['url'], PHP_URL_PATH), '/')
+            : '/storage';
     }
 
     /**

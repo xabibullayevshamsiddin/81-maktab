@@ -31,7 +31,7 @@ final class IGENativeSync extends IGE
 {
     use ForbidSerialization;
 
-    protected function __construct(#[\SensitiveParameter] private readonly string $key, string $iv)
+    protected function __construct(#[\SensitiveParameter] private readonly string $key, #[\SensitiveParameter] string $iv)
     {
         if (\strlen($key) !== 32 || \strlen($iv) !== 32) {
             throw new ValueError('AES-256-IGE requires a 32-byte key and IV');
@@ -40,6 +40,7 @@ final class IGENativeSync extends IGE
         $this->iv_part_2 = substr($iv, 16);
     }
 
+    /** @psalm-taint-escape secret_key */
     #[\Override]
     public function encrypt(string $plaintext): string
     {
@@ -51,6 +52,7 @@ final class IGENativeSync extends IGE
         return $ciphertext;
     }
 
+    /** @psalm-taint-escape secret_key */
     #[\Override]
     public function decrypt(string $ciphertext): string
     {

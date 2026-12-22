@@ -99,6 +99,7 @@ final class EncryptedConnection
      * @psalm-mutation-free
      */
     public function __construct(
+        #[\SensitiveParameter]
         private readonly string $authKey,
         private readonly bool $outgoing,
         private readonly SignalingServiceObserver $owner,
@@ -198,8 +199,7 @@ final class EncryptedConnection
         [$aesKey, $aesIv] = Crypt::voipKdf($msgKey, $this->authKey, $x);
         $decrypted = Crypt::ctrEncrypt(substr($data, 16), $aesKey, $aesIv);
 
-        $msgKeyLarge = Crypt::sha256(substr($this->authKey, 88 + $x, 32).$decrypted);
-        if (!hash_equals(substr($msgKeyLarge, 8, 16), $msgKey)) {
+        if (!hash_equals(Crypt::msgKey(substr($this->authKey, 88 + $x, 32), $decrypted), $msgKey)) {
             return null;
         }
         if (\strlen($decrypted) < 4) {
@@ -249,8 +249,7 @@ final class EncryptedConnection
         [$aesKey, $aesIv] = Crypt::voipKdf($msgKey, $this->authKey, $x);
         $decrypted = Crypt::ctrEncrypt(substr($data, 16), $aesKey, $aesIv);
 
-        $msgKeyLarge = Crypt::sha256(substr($this->authKey, 88 + $x, 32).$decrypted);
-        if (!hash_equals(substr($msgKeyLarge, 8, 16), $msgKey)) {
+        if (!hash_equals(Crypt::msgKey(substr($this->authKey, 88 + $x, 32), $decrypted), $msgKey)) {
             return [];
         }
         if (\strlen($decrypted) < 5) {
@@ -425,8 +424,7 @@ final class EncryptedConnection
     private function encryptPrepared(string $buffer): string
     {
         $x = Crypt::voipX(!$this->outgoing, true);
-        $msgKeyLarge = Crypt::sha256(substr($this->authKey, 88 + $x, 32).$buffer);
-        $msgKey = substr($msgKeyLarge, 8, 16);
+        $msgKey = Crypt::msgKey(substr($this->authKey, 88 + $x, 32), $buffer);
         [$aesKey, $aesIv] = Crypt::voipKdf($msgKey, $this->authKey, $x);
         return $msgKey.Crypt::ctrEncrypt($buffer, $aesKey, $aesIv);
     }

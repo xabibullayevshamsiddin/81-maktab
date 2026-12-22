@@ -46,6 +46,8 @@ class Caster
      * Casts objects to arrays and adds the dynamic property prefix.
      *
      * @param bool $hasDebugInfo Whether the __debugInfo method exists on $obj or not
+     *
+     * @internal since Symfony 7.3
      */
     public static function castObject(object $obj, string $class, bool $hasDebugInfo = false, ?string $debugClass = null): array
     {
@@ -60,10 +62,6 @@ class Caster
 
         $a = $obj instanceof \Closure ? [] : (array) $obj;
 
-        if ($obj instanceof \__PHP_Incomplete_Class) {
-            return $a;
-        }
-
         $classProperties = self::$classProperties[$class] ??= self::getClassProperties(new \ReflectionClass($class));
         $a = array_replace($classProperties, $a);
 
@@ -73,8 +71,11 @@ class Caster
             $i = 0;
             $prefixedKeys = [];
             foreach ($a as $k => $v) {
-                if ("\0" !== ($k[0] ?? '')) {
-                    if (!isset($classProperties[$k])) {
+                if (str_starts_with($k, "\0~")) {
+                    // "\0~" is reserved for the virtual properties added by casters
+                    $prefixedKeys[$i] = self::PREFIX_DYNAMIC.$k;
+                } elseif ("\0" !== ($k[0] ?? '')) {
+                    if (!isset($classProperties[$k]) && !$obj instanceof \__PHP_Incomplete_Class) {
                         $prefixedKeys[$i] = self::PREFIX_DYNAMIC.$k;
                     }
                 } elseif ($debugClass !== $class && 1 === strpos($k, $class)) {
@@ -162,6 +163,9 @@ class Caster
         return $a;
     }
 
+    /**
+     * @internal since Symfony 7.3
+     */
     public static function castPhpIncompleteClass(\__PHP_Incomplete_Class $c, array $a, Stub $stub, bool $isNested): array
     {
         if (isset($a['__PHP_Incomplete_Class_Name'])) {
@@ -190,7 +194,7 @@ class Caster
                 $p->isPublic() => $p->name,
                 $p->isProtected() => self::PREFIX_PROTECTED.$p->name,
                 default => "\0".$className."\0".$p->name,
-            }] = new UninitializedStub($p);
+            }] = \PHP_VERSION_ID >= 80400 && $p->isVirtual() ? new VirtualStub($p) : new UninitializedStub($p);
         }
 
         return $classProperties;

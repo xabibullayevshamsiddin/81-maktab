@@ -121,7 +121,7 @@ trait Login
 
                 if ($authorization['_'] === 'auth.loginTokenMigrateTo') {
                     $datacenter = $this->isTestMode() ? 10_000 + $authorization['dc_id'] : $authorization['dc_id'];
-                    $this->loginState->publish($this->API->loginState->getState()->setDc($datacenter));
+                    $this->loginState->publish($this->loginState->getState()->setDc($datacenter));
                     $authorization['specialMethodType'] = SpecialMethodType::USER_RELATED;
                     $authorization = $this->methodCallAsyncRead(
                         'auth.importLoginToken',
@@ -155,6 +155,38 @@ trait Login
         $c = new DeferredCancellation;
         $c->cancel();
         return $c->getCancellation();
+    }
+    /**
+     * Cancel a login in progress and return to the initial not-logged-in state.
+     */
+    public function cancelLogin(): void
+    {
+        $state = $this->loginState->getState()->state;
+        if ($state === API::LOGGED_IN) {
+            throw new Exception(Lang::$current_lang['already_loggedIn']);
+        }
+        $authorization = $this->authorization ?? [];
+        $phone = isset($authorization['phone_number']) && \is_string($authorization['phone_number']) ? $authorization['phone_number'] : null;
+        $hash = isset($authorization['phone_code_hash']) && \is_string($authorization['phone_code_hash']) ? $authorization['phone_code_hash'] : null;
+        $this->authorization = null;
+        $this->loginQrCode = null;
+        $this->qrLoginDeferred?->cancel();
+        $this->qrLoginDeferred = null;
+        if ($state === API::WAITING_CODE || $state === API::WAITING_PASSWORD || $state === API::WAITING_SIGNUP) {
+            $this->setLoginState(API::NOT_LOGGED_IN);
+            $this->serialize();
+        }
+        if ($state === API::WAITING_CODE && $phone !== null && $hash !== null) {
+            try {
+                $this->methodCallAsyncRead('auth.cancelCode', [
+                    'phone_number' => $phone,
+                    'phone_code_hash' => $hash,
+                    'specialMethodType' => SpecialMethodType::USER_RELATED,
+                ]);
+            } catch (RPCErrorException|Exception|CancelledException $e) {
+                $this->logger->logger("Could not cancel login code: $e", Logger::NOTICE);
+            }
+        }
     }
     /**
      * Logout the session.
@@ -345,9 +377,9 @@ trait Login
         }
         $this->logger->logger(Lang::$current_lang['login_user'], Logger::NOTICE);
         try {
-            $res = $this->methodCallAsyncRead('auth.checkPassword', ['password' => $password, 'specialMethodType' => SpecialMethodType::USER_RELATED]);
+            $res = $this->methodCallAsyncRead('auth.checkPassword', ['password' => $this->getPasswordSRP($password), 'specialMethodType' => SpecialMethodType::USER_RELATED]);
         } catch (PasswordHashInvalidError) {
-            $res = $this->methodCallAsyncRead('auth.checkPassword', ['password' => $password, 'specialMethodType' => SpecialMethodType::USER_RELATED]);
+            $res = $this->methodCallAsyncRead('auth.checkPassword', ['password' => $this->getPasswordSRP($password), 'specialMethodType' => SpecialMethodType::USER_RELATED]);
         }
         $this->authFuture?->await();
         return $res;

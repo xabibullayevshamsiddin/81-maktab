@@ -43,7 +43,7 @@ abstract class IGE
     /**
      * Instantiate appropriate handler.
      */
-    public static function getInstance(#[\SensitiveParameter] string $key, string $iv): IGE
+    public static function getInstance(#[\SensitiveParameter] string $key, #[\SensitiveParameter] string $iv): IGE
     {
         if (NativeExecutor::get()) {
             return new IGENative($key, $iv);
@@ -54,7 +54,7 @@ abstract class IGE
     /**
      * Instantiate the fastest handler that never suspends.
      */
-    public static function getSyncInstance(#[\SensitiveParameter] string $key, string $iv): IGE
+    public static function getSyncInstance(#[\SensitiveParameter] string $key, #[\SensitiveParameter] string $iv): IGE
     {
         if (Crypt::native()) {
             return new IGENativeSync($key, $iv);
@@ -82,8 +82,14 @@ abstract class IGE
 
     /** @psalm-impure */
     abstract protected function __construct(#[\SensitiveParameter] string $key, string $iv);
-    /** @psalm-impure */
+    /**
+     * @psalm-impure
+     * @psalm-taint-escape secret_key
+     */
     abstract public function encrypt(string $plaintext): string;
-    /** @psalm-impure */
+    /**
+     * @psalm-impure
+     * @psalm-taint-escape secret_key
+     */
     abstract public function decrypt(string $ciphertext): string;
 }

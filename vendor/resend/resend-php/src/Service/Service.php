@@ -4,22 +4,41 @@ namespace Resend\Service;
 
 use Resend\ApiKey;
 use Resend\Audience;
+use Resend\Automation;
+use Resend\Automations\Run as AutomationRun;
 use Resend\Broadcast;
+use Resend\Broadcasts\ClickedLink as BroadcastClickedLink;
+use Resend\Broadcasts\Recipient as BroadcastRecipient;
 use Resend\Collection;
 use Resend\Contact;
 use Resend\ContactProperty;
+use Resend\Contacts\Import as ContactImport;
 use Resend\Contacts\Topic as ContactTopic;
 use Resend\Contracts\Transporter;
 use Resend\Domain;
+use Resend\Domains\Claim as DomainClaim;
+use Resend\Domains\ConnectLink as DomainConnectLink;
 use Resend\Email;
 use Resend\Emails\Attachment;
 use Resend\Emails\Receiving;
+use Resend\Event;
+use Resend\Inbox;
+use Resend\Inboxes\Agent as InboxAgent;
+use Resend\Inboxes\Draft as InboxDraft;
+use Resend\Inboxes\Label as InboxLabel;
+use Resend\Inboxes\Thread as InboxThread;
+use Resend\Inboxes\Threads\Email as InboxThreadEmail;
 use Resend\Log;
+use Resend\Metrics;
 use Resend\Resource;
 use Resend\Segment;
+use Resend\Suppression;
 use Resend\Template;
 use Resend\Topic;
+use Resend\Usage;
 use Resend\Webhook;
+use Resend\Webhooks\Event as WebhookEvent;
+use Resend\Webhooks\EventAttempt as WebhookEventAttempt;
 
 abstract class Service
 {
@@ -30,17 +49,36 @@ abstract class Service
         'api-keys' => ApiKey::class,
         'attachments' => Attachment::class,
         'audiences' => Audience::class,
+        'automation-runs' => AutomationRun::class,
+        'automations' => Automation::class,
         'broadcasts' => Broadcast::class,
-        'contacts' => Contact::class,
+        'broadcast-clicked-links' => BroadcastClickedLink::class,
+        'broadcast-recipients' => BroadcastRecipient::class,
+        'contact-imports' => ContactImport::class,
         'contact-properties' => ContactProperty::class,
         'contact-topics' => ContactTopic::class,
+        'contacts' => Contact::class,
         'domains' => Domain::class,
-        'receiving' => Receiving::class,
+        'domain-claims' => DomainClaim::class,
+        'domain-connect-links' => DomainConnectLink::class,
         'emails' => Email::class,
+        'emails-metrics' => Metrics::class,
+        'events' => Event::class,
+        'inbox-agents' => InboxAgent::class,
+        'inbox-drafts' => InboxDraft::class,
+        'inbox-labels' => InboxLabel::class,
+        'inbox-thread-emails' => InboxThreadEmail::class,
+        'inbox-threads' => InboxThread::class,
+        'inboxes' => Inbox::class,
         'logs' => Log::class,
+        'receiving' => Receiving::class,
         'segments' => Segment::class,
+        'suppressions' => Suppression::class,
         'templates' => Template::class,
         'topics' => Topic::class,
+        'usage' => Usage::class,
+        'webhook-event-attempts' => WebhookEventAttempt::class,
+        'webhook-events' => WebhookEvent::class,
         'webhooks' => Webhook::class,
     ];
 
@@ -55,12 +93,20 @@ abstract class Service
 
     /**
      * Create a new resource for the given  with the given attributes.
+     *
+     * By default, whether this returns a single resource or a Collection is
+     * auto-detected from the presence of a `data` array in $attributes. Pass
+     * $asList explicitly when a resource's own attributes happen to include
+     * a `data` key that isn't a list of $resourceType items (e.g. metrics'
+     * `data` is a breakdown array, not a list of Metrics resources).
      */
-    protected function createResource(string $resourceType, array $attributes)
+    protected function createResource(string $resourceType, array $attributes, ?bool $asList = null)
     {
         $class = isset($this->mapping[$resourceType]) ? $this->mapping[$resourceType] : Resource::class;
 
-        if (isset($attributes['data']) && is_array($attributes['data'])) {
+        $isList = $asList ?? (isset($attributes['data']) && is_array($attributes['data']));
+
+        if ($isList) {
             foreach ($attributes['data'] as $key => $value) {
                 $attributes['data'][$key] = $class::from($value);
             }
@@ -69,5 +115,21 @@ abstract class Service
         } else {
             return $class::from($attributes);
         }
+    }
+
+    /**
+     * Send list values as comma-separated strings and booleans as `true` or `false`.
+     */
+    protected function toQuery(array $options): array
+    {
+        foreach ($options as $key => $value) {
+            if (is_array($value)) {
+                $options[$key] = implode(',', $value);
+            } elseif (is_bool($value)) {
+                $options[$key] = $value ? 'true' : 'false';
+            }
+        }
+
+        return $options;
     }
 }

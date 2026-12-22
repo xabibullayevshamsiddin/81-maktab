@@ -72,6 +72,7 @@ final class LegacyController
 
     public function __construct(
         private readonly PrivateCallController $call,
+        #[\SensitiveParameter]
         private readonly string $authKey,
         private readonly bool $outgoing,
         private readonly DjLoop $dj,
@@ -79,7 +80,7 @@ final class LegacyController
     ) {
         $this->messageHandler = new MessageHandler(
             $this,
-            substr(Crypt::sha256($authKey), -16)
+            Crypt::voipCallId($authKey)
         );
         $this->initialize($connections);
     }

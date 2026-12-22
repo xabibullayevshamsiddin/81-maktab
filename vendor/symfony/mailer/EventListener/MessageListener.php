@@ -39,14 +39,13 @@ class MessageListener implements EventSubscriberInterface
         'bcc' => self::HEADER_ADD,
     ];
 
-    private ?Headers $headers;
     private array $headerRules = [];
-    private ?BodyRendererInterface $renderer;
 
-    public function __construct(?Headers $headers = null, ?BodyRendererInterface $renderer = null, array $headerRules = self::DEFAULT_RULES)
-    {
-        $this->headers = $headers;
-        $this->renderer = $renderer;
+    public function __construct(
+        private ?Headers $headers = null,
+        private ?BodyRendererInterface $renderer = null,
+        array $headerRules = self::DEFAULT_RULES,
+    ) {
         foreach ($headerRules as $headerName => $rule) {
             $this->addHeaderRule($headerName, $rule);
         }
@@ -81,7 +80,7 @@ class MessageListener implements EventSubscriberInterface
         $headers = $message->getHeaders();
         foreach ($this->headers->all() as $name => $header) {
             if (!$headers->has($name)) {
-                $headers->add($header);
+                $headers->add(clone $header);
 
                 continue;
             }
@@ -92,13 +91,13 @@ class MessageListener implements EventSubscriberInterface
 
                 case self::HEADER_REPLACE:
                     $headers->remove($name);
-                    $headers->add($header);
+                    $headers->add(clone $header);
 
                     break;
 
                 case self::HEADER_ADD:
                     if (!Headers::isUniqueHeader($name)) {
-                        $headers->add($header);
+                        $headers->add(clone $header);
 
                         break;
                     }

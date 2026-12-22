@@ -10,24 +10,11 @@ use Spatie\Backup\Exceptions\InvalidBackupDestination;
 
 class BackupDestination
 {
-    protected ?Filesystem $disk;
-
-    protected string $diskName;
-
-    protected string $backupName;
-
     public ?Exception $connectionError = null;
 
     protected ?BackupCollection $backupCollectionCache = null;
 
-    public function __construct(?Filesystem $disk, string $backupName, string $diskName)
-    {
-        $this->disk = $disk;
-
-        $this->diskName = $diskName;
-
-        $this->backupName = $backupName;
-    }
+    public function __construct(protected ?Filesystem $disk, protected string $backupName, protected string $diskName) {}
 
     public function disk(): Filesystem
     {
@@ -41,7 +28,7 @@ class BackupDestination
 
     public function filesystemType(): string
     {
-        if (is_null($this->disk)) {
+        if ($this->disk === null) {
             return 'unknown';
         }
 
@@ -49,7 +36,7 @@ class BackupDestination
 
         $filesystemType = last(explode('\\', $adapterClass));
 
-        return strtolower($filesystemType);
+        return strtolower((string) $filesystemType);
     }
 
     public static function create(string $diskName, string $backupName): self
@@ -69,11 +56,11 @@ class BackupDestination
 
     public function write(string $file): void
     {
-        if (! is_null($this->connectionError)) {
+        if ($this->connectionError !== null) {
             throw InvalidBackupDestination::connectionError($this->diskName);
         }
 
-        if (is_null($this->disk)) {
+        if ($this->disk === null) {
             throw InvalidBackupDestination::diskNotSet($this->backupName);
         }
 
@@ -81,14 +68,16 @@ class BackupDestination
 
         $handle = fopen($file, 'r+');
 
-        $this->disk->getDriver()->writeStream(
-            $destination,
-            $handle,
-            $this->getDiskOptions(),
-        );
-
-        if (is_resource($handle)) {
-            fclose($handle);
+        try {
+            $this->disk->getDriver()->writeStream(
+                $destination,
+                $handle,
+                $this->getDiskOptions(),
+            );
+        } finally {
+            if (is_resource($handle)) {
+                fclose($handle);
+            }
         }
     }
 
@@ -105,7 +94,7 @@ class BackupDestination
 
         $files = [];
 
-        if (! is_null($this->disk)) {
+        if ($this->disk !== null) {
             // $this->disk->allFiles() may fail when $this->disk is not reachable
             // in that case we still want to send the notification
             try {
@@ -120,11 +109,12 @@ class BackupDestination
         );
     }
 
-    public function connectionError(): Exception
+    public function connectionError(): ?Exception
     {
         return $this->connectionError;
     }
 
+    /** @return array<string, string> */
     public function getDiskOptions(): array
     {
         return config("filesystems.disks.{$this->diskName()}.backup_options") ?? [];
@@ -132,7 +122,7 @@ class BackupDestination
 
     public function isReachable(): bool
     {
-        if (is_null($this->disk)) {
+        if ($this->disk === null) {
             return false;
         }
 
@@ -162,11 +152,12 @@ class BackupDestination
         return $this->backups()->oldest();
     }
 
+    /** @deprecated Will be removed in the next major version. */
     public function newestBackupIsOlderThan(Carbon $date): bool
     {
         $newestBackup = $this->newestBackup();
 
-        if (is_null($newestBackup)) {
+        if ($newestBackup === null) {
             return true;
         }
 

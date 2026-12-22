@@ -57,6 +57,9 @@ Route::get('courses/{course}/bookmark', fn (int $course) => redirect()->route('c
 
 Route::get('taqvim', [CalendarController::class, 'index'])->name('calendar');
 
+// Eski havolalar: /calendar -> /taqvim (301), query parametrlari saqlanadi.
+Route::get('calendar', fn () => redirect()->route('calendar', request()->query(), 301));
+
 // Davra Books ta'limiy o'yinlar (API + Embed + Webhook)
 Route::redirect('games', '/oyinlar', 301);
 Route::get('oyinlar', [GamesController::class, 'index'])->name('games.index');

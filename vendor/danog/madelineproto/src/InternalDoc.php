@@ -133,12 +133,51 @@ abstract class InternalDoc
     public $toncenter;
     /** @var \danog\MadelineProto\Namespace\Wallet $wallet */
     public $wallet;
+    /** @var \danog\MadelineProto\Namespace\Feed $feed */
+    public $feed;
+
+    /**
+     * Create the namespace instances (constructors only: psalm does not count the ??= of
+     * exportNamespaces() as initializing them).
+     * @psalm-external-mutation-free
+     */
+    final protected function initNamespaces(): void
+    {
+        $this->auth = new \danog\MadelineProto\Namespace\AbstractAPI('auth');
+        $this->account = new \danog\MadelineProto\Namespace\AbstractAPI('account');
+        $this->users = new \danog\MadelineProto\Namespace\AbstractAPI('users');
+        $this->contacts = new \danog\MadelineProto\Namespace\AbstractAPI('contacts');
+        $this->messages = new \danog\MadelineProto\Namespace\AbstractAPI('messages');
+        $this->updates = new \danog\MadelineProto\Namespace\AbstractAPI('updates');
+        $this->photos = new \danog\MadelineProto\Namespace\AbstractAPI('photos');
+        $this->upload = new \danog\MadelineProto\Namespace\AbstractAPI('upload');
+        $this->help = new \danog\MadelineProto\Namespace\AbstractAPI('help');
+        $this->channels = new \danog\MadelineProto\Namespace\AbstractAPI('channels');
+        $this->bots = new \danog\MadelineProto\Namespace\AbstractAPI('bots');
+        $this->payments = new \danog\MadelineProto\Namespace\AbstractAPI('payments');
+        $this->stickers = new \danog\MadelineProto\Namespace\AbstractAPI('stickers');
+        $this->phone = new \danog\MadelineProto\Namespace\AbstractAPI('phone');
+        $this->langpack = new \danog\MadelineProto\Namespace\AbstractAPI('langpack');
+        $this->folders = new \danog\MadelineProto\Namespace\AbstractAPI('folders');
+        $this->stats = new \danog\MadelineProto\Namespace\AbstractAPI('stats');
+        $this->chatlists = new \danog\MadelineProto\Namespace\AbstractAPI('chatlists');
+        $this->stories = new \danog\MadelineProto\Namespace\AbstractAPI('stories');
+        $this->premium = new \danog\MadelineProto\Namespace\AbstractAPI('premium');
+        $this->smsjobs = new \danog\MadelineProto\Namespace\AbstractAPI('smsjobs');
+        $this->fragment = new \danog\MadelineProto\Namespace\AbstractAPI('fragment');
+        $this->aicompose = new \danog\MadelineProto\Namespace\AbstractAPI('aicompose');
+        $this->communities = new \danog\MadelineProto\Namespace\AbstractAPI('communities');
+        $this->ephemeral = new \danog\MadelineProto\Namespace\AbstractAPI('ephemeral');
+        $this->toncenter = new \danog\MadelineProto\Namespace\AbstractAPI('toncenter');
+        $this->wallet = new \danog\MadelineProto\Namespace\AbstractAPI('wallet');
+        $this->feed = new \danog\MadelineProto\Namespace\AbstractAPI('feed');
+    }
 
     /**
      * Export APIFactory instance with the specified namespace.
      * @psalm-suppress InaccessibleProperty
      */
-    protected function exportNamespaces(): void
+    final protected function exportNamespaces(): void
     {
         $this->auth ??= new \danog\MadelineProto\Namespace\AbstractAPI('auth');
         $this->auth->setWrapper($this->wrapper);
@@ -194,6 +233,8 @@ abstract class InternalDoc
         $this->toncenter->setWrapper($this->wrapper);
         $this->wallet ??= new \danog\MadelineProto\Namespace\AbstractAPI('wallet');
         $this->wallet->setWrapper($this->wrapper);
+        $this->feed ??= new \danog\MadelineProto\Namespace\AbstractAPI('feed');
+        $this->feed->setWrapper($this->wrapper);
     }
     /**
          * Convert MTProto parameters to bot API parameters.
@@ -275,6 +316,7 @@ abstract class InternalDoc
      * Convert bot API parameters to MTProto parameters.
      *
      * @param array $arguments Arguments
+     * @psalm-taint-specialize
      */
     final public function botAPIToMTProto(array $arguments): array
     {
@@ -436,6 +478,13 @@ abstract class InternalDoc
     final public function cancelBroadcast(int $id): void
     {
         $this->wrapper->getAPI()->cancelBroadcast($id);
+    }
+    /**
+     * Cancel a login in progress and return to the initial not-logged-in state.
+     */
+    final public function cancelLogin(): void
+    {
+        $this->wrapper->getAPI()->cancelLogin();
     }
     /**
      * Close connection with client, connected via web.
@@ -801,6 +850,7 @@ abstract class InternalDoc
      * @param array<string|int> $longs IDs
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function genVectorHash(array $longs): string
     {
@@ -953,6 +1003,8 @@ abstract class InternalDoc
     }
     /**
      * Get diffie-hellman configuration.
+     *
+     * @return array{p: BigInteger, g: BigInteger, version: int, ...}
      */
     final public function getDhConfig(?\Amp\Cancellation $cancellation = null): array
     {
@@ -974,7 +1026,7 @@ abstract class InternalDoc
      * `$info['ext']` - The file extension
      * `$info['name']` - The file name, without the extension
      * `$info['mime']` - The file mime type
-     * `$info['size']` - The file size
+     * `$info['size']` - The file size, if known
      *
      * @param mixed $messageMedia File ID
      *
@@ -982,12 +1034,14 @@ abstract class InternalDoc
      *      ext: string,
      *      name: string,
      *      mime: string,
-     *      size: int,
+     *      size?: int,
      *      InputFileLocation: array,
-     *      key_fingerprint?: string,
+     *      key_fingerprint?: int,
      *      key?: string,
      *      iv?: string,
-     *      thumb_size?: string
+     *      thumb_size?: string,
+     *      data?: string,
+     *      MessageMedia?: array
      * }
      */
     final public function getDownloadInfo(mixed $messageMedia): array
@@ -2041,6 +2095,7 @@ abstract class InternalDoc
      * @param float $value Value to convert
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function packDouble(float $value): string
     {
@@ -2052,6 +2107,7 @@ abstract class InternalDoc
      * @param integer $value Value to convert
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function packSignedInt(int $value): string
     {
@@ -2063,6 +2119,7 @@ abstract class InternalDoc
      * @param int $value Value to convert
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function packSignedLong(int $value): string
     {
@@ -2074,6 +2131,7 @@ abstract class InternalDoc
      * @param int $value Value
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function packUnsignedInt(int $value): string
     {
@@ -2912,9 +2970,12 @@ abstract class InternalDoc
      *
      * @param mixed $params Parameters
      *
+     * @return scalar|array|null
+     * @psalm-return ($params is array ? array : scalar|null)
+     *
      * @psalm-mutation-free
      */
-    final public function tdToTdcli(mixed $params): array
+    final public function tdToTdcli(mixed $params): array|string|int|float|bool|null
     {
         return $this->wrapper->getAPI()->tdToTdcli($params);
     }
@@ -2923,8 +2984,11 @@ abstract class InternalDoc
      *
      * @param mixed $params Params
      * @param array $key    Key
+     *
+     * @return scalar|array|null
+     * @psalm-return ($params is array ? array : scalar|null)
      */
-    final public function tdcliToTd(&$params, ?array $key = null): array
+    final public function tdcliToTd(mixed &$params, ?array $key = null): array|string|int|float|bool|null
     {
         return $this->wrapper->getAPI()->tdcliToTd($params, $key);
     }
@@ -2963,6 +3027,7 @@ abstract class InternalDoc
      * @param string $value Value to unpack
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function unpackDouble(string $value): float
     {
@@ -2984,6 +3049,7 @@ abstract class InternalDoc
      * @param string $value base256 int
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function unpackSignedInt(string $value): int
     {
@@ -2995,6 +3061,7 @@ abstract class InternalDoc
      * @param string $value base256 long
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function unpackSignedLong(string $value): int
     {
@@ -3006,6 +3073,7 @@ abstract class InternalDoc
      * @param string|int|array $value base256 long
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function unpackSignedLongString(array|string|int $value): string
     {
@@ -3042,7 +3110,7 @@ abstract class InternalDoc
     /**
      * Upload file.
      *
-     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|ReadableStream|string|array|resource $file      File, URL or Telegram file to upload
+     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|Media|ReadableStream|array|resource $file      File, URL or Telegram file to upload
      * @param string                                                                       $fileName  File name
      * @param callable                                                                     $cb        Callback
      * @param boolean                                                                      $encrypted Whether to encrypt file for secret chats
@@ -3145,7 +3213,7 @@ abstract class InternalDoc
     /**
      * Upload file to secret chat.
      *
-     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|string|array|resource $file      File, URL or Telegram file to upload
+     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|Media|ReadableStream|array|resource $file      File, URL or Telegram file to upload
      * @param string                             $fileName File name
      * @param callable                           $cb       Callback
      *

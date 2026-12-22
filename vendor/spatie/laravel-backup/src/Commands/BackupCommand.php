@@ -4,6 +4,7 @@ namespace Spatie\Backup\Commands;
 
 use Exception;
 use Illuminate\Contracts\Console\Isolatable;
+use Spatie\Backup\Config\Config;
 use Spatie\Backup\Events\BackupHasFailed;
 use Spatie\Backup\Exceptions\BackupFailed;
 use Spatie\Backup\Exceptions\InvalidCommand;
@@ -14,9 +15,14 @@ class BackupCommand extends BaseCommand implements Isolatable
 {
     use Retryable;
 
-    protected $signature = 'backup:run {--filename=} {--only-db} {--db-name=*} {--only-files} {--only-to-disk=} {--disable-notifications} {--timeout=} {--tries=}';
+    protected $signature = 'backup:run {--filename=} {--only-db} {--db-name=*} {--only-files} {--only-to-disk=} {--disable-notifications} {--timeout=} {--tries=} {--config=}';
 
     protected $description = 'Run the backup.';
+
+    public function __construct(protected Config $config)
+    {
+        parent::__construct();
+    }
 
     public function handle(): int
     {
@@ -28,14 +34,19 @@ class BackupCommand extends BaseCommand implements Isolatable
             set_time_limit((int) $this->option('timeout'));
         }
 
+        if ($this->option('config')) {
+            $this->config = Config::fromArray(config($this->option('config')));
+        }
+
         try {
             $this->guardAgainstInvalidOptions();
 
-            $backupJob = BackupJobFactory::createFromArray(config('backup'));
+            $backupJob = BackupJobFactory::createFromConfig($this->config);
 
             if ($this->option('only-db')) {
                 $backupJob->dontBackupFilesystem();
             }
+
             if ($this->option('db-name')) {
                 $backupJob->onlyDbName($this->option('db-name'));
             }
@@ -94,7 +105,7 @@ class BackupCommand extends BaseCommand implements Isolatable
         }
     }
 
-    protected function guardAgainstInvalidOptions()
+    protected function guardAgainstInvalidOptions(): void
     {
         if (! $this->option('only-db')) {
             return;

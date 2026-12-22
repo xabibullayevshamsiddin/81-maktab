@@ -25,12 +25,10 @@ use Symfony\Component\Console\Exception\InvalidOptionException;
  */
 class ArrayInput extends Input
 {
-    private array $parameters;
-
-    public function __construct(array $parameters, ?InputDefinition $definition = null)
-    {
-        $this->parameters = $parameters;
-
+    public function __construct(
+        private array $parameters,
+        ?InputDefinition $definition = null,
+    ) {
         parent::__construct($definition);
     }
 
@@ -103,7 +101,7 @@ class ArrayInput extends Input
                         $params[] = $param.('' != $v ? $glue.$this->escapeToken($v) : '');
                     }
                 } else {
-                    $params[] = $param.('' != $val ? $glue.$this->escapeToken($val) : '');
+                    $params[] = $param.(true !== $val && '' != $val ? $glue.$this->escapeToken($val) : '');
                 }
             } else {
                 $params[] = \is_array($val) ? implode(' ', array_map($this->escapeToken(...), $val)) : $this->escapeToken($val);
@@ -113,10 +111,7 @@ class ArrayInput extends Input
         return implode(' ', $params);
     }
 
-    /**
-     * @return void
-     */
-    protected function parse()
+    protected function parse(): void
     {
         foreach ($this->parameters as $key => $value) {
             if ('--' === $key) {

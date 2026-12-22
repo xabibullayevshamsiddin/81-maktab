@@ -3,12 +3,15 @@
 namespace Resend\Service;
 
 use Resend\Contracts\Transporter;
+use Resend\Service\Contacts\Import;
 use Resend\Service\Contacts\Segment;
 use Resend\Service\Contacts\Topic;
 use Resend\ValueObjects\Transporter\Payload;
 
 class Contact extends Service
 {
+    public Import $imports;
+
     public Segment $segments;
 
     public Topic $topics;
@@ -18,6 +21,7 @@ class Contact extends Service
      */
     public function __construct(Transporter $transporter)
     {
+        $this->imports = new Import($transporter);
         $this->segments = new Segment($transporter);
         $this->topics = new Topic($transporter);
 
@@ -31,7 +35,7 @@ class Contact extends Service
      */
     public function get(string $idOrEmail): \Resend\Contact
     {
-        $payload = Payload::get('contacts', $idOrEmail);
+        $payload = Payload::get('contacts', rawurlencode($idOrEmail));
 
         $result = $this->transporter->request($payload);
 
@@ -80,7 +84,7 @@ class Contact extends Service
      */
     public function update(string $idOrEmail, array $parameters): \Resend\Contact
     {
-        $payload = Payload::update('contacts', $idOrEmail, $parameters);
+        $payload = Payload::update('contacts', rawurlencode($idOrEmail), $parameters);
 
         $result = $this->transporter->request($payload);
 
@@ -94,7 +98,7 @@ class Contact extends Service
      */
     public function remove(string $idOrEmail): \Resend\Contact
     {
-        $payload = Payload::delete('contacts', $idOrEmail);
+        $payload = Payload::delete('contacts', rawurlencode($idOrEmail));
 
         $result = $this->transporter->request($payload);
 

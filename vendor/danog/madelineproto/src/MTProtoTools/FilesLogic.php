@@ -50,20 +50,17 @@ use danog\MadelineProto\NothingInTheSocketException;
 use danog\MadelineProto\RemoteUrl;
 use danog\MadelineProto\ResumableDownloadStream;
 use danog\MadelineProto\ResumableStream;
-use danog\MadelineProto\Settings;
 use danog\MadelineProto\Stream\Common\BufferedRawStream;
 use danog\MadelineProto\Stream\Common\SimpleBufferedRawStream;
 use danog\MadelineProto\Stream\ConnectionContext;
 use danog\MadelineProto\Stream\StreamInterface;
-use danog\MadelineProto\Stream\Transport\PremadeStream;
 use danog\MadelineProto\TL\Conversion\Extension;
 use danog\MadelineProto\Tools;
 use danog\MadelineProto\UploadResumeException;
+use InvalidArgumentException;
 use Revolt\EventLoop;
 use Throwable;
 use Webmozart\Assert\Assert;
-
-use const FILTER_VALIDATE_URL;
 
 use function Amp\async;
 use function Amp\ByteStream\buffer;
@@ -99,8 +96,8 @@ trait FilesLogic
             $cb = $messageMedia;
             $messageMedia = $messageMedia->getFile();
         }
-        if (\is_string($messageMedia) && ($size === null || $mime === null || $name === null)) {
-            throw new Exception('downloadToBrowser only supports bot file IDs if the file size, file name and MIME type are also specified in the third, fourth and fifth parameters of the method.');
+        if (\is_string($messageMedia) && ($mime === null || $name === null)) {
+            throw new Exception('downloadToBrowser only supports bot file IDs if the file name and MIME type are also specified in the fourth and fifth parameters of the method.');
         }
 
         $headers = [];
@@ -110,7 +107,11 @@ trait FilesLogic
 
         try {
             $messageMedia = $this->getDownloadInfo($messageMedia);
-            $messageMedia['size'] = $size ?? $messageMedia['size'];
+            // Without a size (e.g. a profile photo), the whole file is served, with no length and no ranges.
+            $size ??= $messageMedia['size'] ?? null;
+            if ($size !== null) {
+                $messageMedia['size'] = $size;
+            }
             $messageMedia['mime'] = $mime ?? $messageMedia['mime'];
             if ($name) {
                 $name = explode('.', $name, 2);
@@ -273,13 +274,16 @@ trait FilesLogic
             $messageMedia = $messageMedia->getFile();
         }
 
-        if (\is_string($messageMedia) && ($size === null || $mime === null || $name === null)) {
-            throw new Exception('downloadToResponse only supports bot file IDs if the file size, file name and MIME type are also specified in the fourth, fifth and sixth parameters of the method.');
+        if (\is_string($messageMedia) && ($mime === null || $name === null)) {
+            throw new Exception('downloadToResponse only supports bot file IDs if the MIME type and the file name are also specified in the fifth and sixth parameters of the method.');
         }
 
         $messageMedia = $this->getDownloadInfo($messageMedia);
         $messageMedia['size'] ??= $size;
-        $messageMedia['mime'] ??= $mime;
+        if ($messageMedia['mime'] === '') {
+            // Unknown (a bot API file ID): the one specified by the caller
+            $messageMedia['mime'] = $mime ?? '';
+        }
         if ($name) {
             $messageMedia['name'] = $name;
         }
@@ -324,7 +328,7 @@ trait FilesLogic
     /**
      * Upload file to secret chat.
      *
-     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|string|array|resource $file      File, URL or Telegram file to upload
+     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|Media|ReadableStream|array|resource $file      File, URL or Telegram file to upload
      * @param string                             $fileName File name
      * @param callable                           $cb       Callback
      *
@@ -336,6 +340,34 @@ trait FilesLogic
     }
 
     /**
+     * Upload a file passed in the arguments of a raw method call.
+     *
+     * @internal
+     *
+     * @param mixed $file See upload(), which rejects anything else
+     *
+     * @return array InputFile constructor
+     */
+    public function uploadArgument(mixed $file, bool $encrypted = false, ?Cancellation $cancellation = null): array
+    {
+        /**
+         * The arguments also hold data received from Telegram, but none that upload() takes a path, a URL or a callback
+         * from: that's only done for LocalFile, RemoteUrl and FileCallbackInterface objects, created by the
+         * application, while Telegram's data is deserialized to scalars, arrays and Bytes.
+         *
+         * @var FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|Media|ReadableStream|array|resource $source
+         *
+         * @psalm-taint-escape file
+         * @psalm-taint-escape ssrf
+         * @psalm-taint-escape callable
+         * @psalm-taint-escape url_component
+         * @psalm-taint-escape url_path
+         */
+        $source = $file;
+        return $this->upload($source, encrypted: $encrypted, cancellation: $cancellation);
+    }
+
+    /**
      * @internal
      */
     public function processMedia(array &$media, ?Cancellation $cancellation, bool $upload = false): void
@@ -343,10 +375,7 @@ trait FilesLogic
         if ($media['_'] === 'inputMediaPhotoExternal') {
             $media['_'] = 'inputMediaUploadedPhoto';
             if ($media['url'] instanceof FileCallbackInterface) {
-                $media['file'] = new FileCallback(
-                    new RemoteUrl($media['url']->getFile()),
-                    $media['url']
-                );
+                $media['file'] = FileCallback::replaceFile($media['url'], new RemoteUrl($media['url']->getFile()));
             } else {
                 $media['file'] = new RemoteUrl($media['url']);
             }
@@ -354,10 +383,7 @@ trait FilesLogic
         } elseif ($media['_'] === 'inputMediaDocumentExternal') {
             $media['_'] = 'inputMediaUploadedDocument';
             if ($media['url'] instanceof FileCallbackInterface) {
-                $media['file'] = new FileCallback(
-                    new RemoteUrl($url = $media['url']->getFile()),
-                    $media['url']
-                );
+                $media['file'] = FileCallback::replaceFile($media['url'], new RemoteUrl($url = $media['url']->getFile()));
             } else {
                 $media['file'] = new RemoteUrl($url = $media['url']);
             }
@@ -368,16 +394,16 @@ trait FilesLogic
             );
         }
         if ($upload && isset($media['file']) && !\is_array($media['file'])) {
-            $media['file'] = $this->upload($media['file'], cancellation: $cancellation);
+            $media['file'] = $this->uploadArgument($media['file'], cancellation: $cancellation);
         }
         if ($upload && isset($media['thumb']) && !\is_array($media['thumb'])) {
-            $media['thumb'] = $this->upload($media['thumb'], cancellation: $cancellation);
+            $media['thumb'] = $this->uploadArgument($media['thumb'], cancellation: $cancellation);
         }
     }
     /**
      * Upload file.
      *
-     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|ReadableStream|string|array|resource $file      File, URL or Telegram file to upload
+     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|Media|ReadableStream|array|resource $file      File, URL or Telegram file to upload
      * @param string                                                                       $fileName  File name
      * @param callable                                                                     $cb        Callback
      * @param boolean                                                                      $encrypted Whether to encrypt file for secret chats
@@ -398,26 +424,19 @@ trait FilesLogic
             // Not its download info: the upload is resumed by its file ID.
             return $this->uploadFromTgfile($file, $cb, $encrypted, $cancellation);
         }
-        if (\is_string($file) || (\is_object($file) && method_exists($file, '__toString'))) {
-            if (filter_var($file, FILTER_VALIDATE_URL)) {
-                return $this->uploadFromUrl($file, 0, $fileName, $cb, $encrypted, $cancellation);
-            }
-        } elseif (\is_array($file) || $file instanceof Media) {
+        if (\is_array($file) || $file instanceof Media) {
             return $this->uploadFromTgfile($file, $cb, $encrypted, $cancellation);
         }
         if ($file instanceof ReadableStream || \is_resource($file)) {
             return $this->uploadFromStream($file, 0, '', $fileName, $cb, $encrypted, $cancellation);
         }
-        if ($file instanceof LocalFile) {
-            $file = $file->file;
-        } else {
-            /** @var Settings $settings */
-            $settings = $this->getSettings();
-            if (!$settings->getFiles()->getAllowAutomaticUpload()) {
-                return $this->uploadFromUrl($file, 0, $fileName, $cb, $encrypted, $cancellation);
-            }
+        if (!$file instanceof LocalFile) {
+            // A string could come from anywhere, Telegram included: only an explicit LocalFile is read from disk.
+            throw new InvalidArgumentException(\is_string($file)
+                ? 'Pass a file path as new \\danog\\MadelineProto\\LocalFile($path), and a URL as new \\danog\\MadelineProto\\RemoteUrl($url): strings are not uploaded'
+                : 'Cannot upload a '.get_debug_type($file));
         }
-        $file = Tools::absolute($file);
+        $file = Tools::absolute($file->file);
         if (!exists($file)) {
             throw new Exception(Lang::$current_lang['file_not_exist']);
         }
@@ -447,6 +466,10 @@ trait FilesLogic
      */
     public function uploadFromStream(mixed $stream, int $size = 0, ?string $mime = null, string $fileName = '', ?callable $cb = null, bool $encrypted = false, ?Cancellation $cancellation = null): array
     {
+        if (\is_object($stream) && $stream instanceof FileCallbackInterface) {
+            $cb = $stream;
+            $stream = $stream->getFile();
+        }
         return $this->uploadFromStreamInternal($stream, $size, $mime, $fileName, $cb, $encrypted, $cancellation);
     }
 
@@ -475,10 +498,6 @@ trait FilesLogic
      */
     private function uploadFromStreamInternal(mixed $stream, int $size, ?string $mime, string $fileName, ?callable $cb, bool $encrypted, ?Cancellation $cancellation, ?string $resumeKey = null, ?Closure $reopenAt = null): array
     {
-        if (\is_object($stream) && $stream instanceof FileCallbackInterface) {
-            $cb = $stream;
-            $stream = $stream->getFile();
-        }
         if (!\is_object($stream)) {
             $stream = new ReadableResourceStream($stream);
         }
@@ -569,7 +588,7 @@ trait FilesLogic
                 }
             }
             if ($buffered === null) {
-                $ctx = (new ConnectionContext())->addStream(PremadeStream::class, $stream)->addStream(SimpleBufferedRawStream::class);
+                $ctx = (new ConnectionContext())->addPremadeStream($stream)->addStream(SimpleBufferedRawStream::class);
                 $buffered = $ctx->getStream();
                 \assert($buffered instanceof BufferedRawStream);
                 $created = true;

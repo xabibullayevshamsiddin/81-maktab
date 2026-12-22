@@ -30,6 +30,7 @@ use danog\MadelineProto\Magic;
 use danog\MadelineProto\SecurityException;
 use danog\MadelineProto\SessionPaths;
 use danog\MadelineProto\Settings\Ipc;
+use danog\MadelineProto\Tools;
 use Revolt\EventLoop\UncaughtThrowable;
 use Webmozart\Assert\Assert;
 
@@ -39,6 +40,10 @@ use Webmozart\Assert\Assert;
         return;
     }
     \define('MADELINE_ENTRY', 1);
+    // Only the command line of the CLI binary is trusted: arguments from a request (here, or in madeline.php, which
+    // defines MADELINE_WORKER_TYPE itself) need the startup token of the runner (WebRunner::createStartupToken()).
+    // A web SAPI may also fill argv from the query string (register_argc_argv).
+    $fromWeb = !((PHP_SAPI === 'cli' || PHP_SAPI === 'phpdbg') && !empty($GLOBALS['argv']));
     if (!\defined('MADELINE_WORKER_TYPE')) {
         if (\count(debug_backtrace(0)) !== 1) {
             // We're not being included directly
@@ -47,7 +52,7 @@ use Webmozart\Assert\Assert;
         $arguments = [];
         if (isset($GLOBALS['argv']) && !empty($GLOBALS['argv'])) {
             $arguments = \array_slice($GLOBALS['argv'], 1);
-        } elseif (isset($_GET['argv']) && !empty($_GET['argv'])) {
+        } elseif (isset($_GET['argv']) && \is_array($_GET['argv']) && !empty($_GET['argv'])) {
             $arguments = $_GET['argv'];
         }
         if (\count($arguments) < 2) {
@@ -89,28 +94,76 @@ use Webmozart\Assert\Assert;
     }
     if (MADELINE_WORKER_TYPE === 'madeline-ipc') {
         $session = MADELINE_WORKER_ARGS[0];
-        if (!file_exists($session)) {
-            trigger_error("IPC session $session does not exist!", E_USER_ERROR);
+        if (!\is_string($session) || $session === '' || str_contains($session, "\0") || str_contains($session, '://') || !file_exists($session)) {
+            trigger_error('IPC session does not exist!', E_USER_ERROR);
             exit(1);
         }
+
+        $runnerId = MADELINE_WORKER_ARGS[1];
+        Assert::numeric($runnerId);
+        $runnerId = (int) $runnerId;
+
+        $webCwd = null;
+        if ($fromWeb) {
+            $providedToken = $_GET['token'] ?? null;
+            $tokenFile = $session.DIRECTORY_SEPARATOR.WebRunner::TOKEN_FILE;
+            $valid = false;
+            if (\is_string($providedToken) && $providedToken !== '' && is_dir($session) && is_file($tokenFile)) {
+                $raw = file_get_contents($tokenFile);
+                if (\is_string($raw) && str_starts_with($raw, WebRunner::TOKEN_HEADER)) {
+                    $tokenData = json_decode(substr($raw, \strlen(WebRunner::TOKEN_HEADER)), true);
+                    if (\is_array($tokenData)) {
+                        $expectedToken = $tokenData['token'] ?? null;
+                        $tokenStartupId = $tokenData['startupId'] ?? null;
+                        $tokenTime = $tokenData['time'] ?? null;
+                        $tokenCwd = $tokenData['cwd'] ?? null;
+                        if (\is_string($expectedToken)
+                            && hash_equals($expectedToken, $providedToken)
+                            && $tokenStartupId === $runnerId
+                            && \is_int($tokenTime)
+                            && abs(time() - $tokenTime) <= WebRunner::TOKEN_TTL
+                        ) {
+                            $valid = true;
+                            $tokenCwd = \is_string($tokenCwd) ? base64_decode($tokenCwd, true) : false;
+                            if (\is_string($tokenCwd) && $tokenCwd !== '' && is_dir($tokenCwd)) {
+                                $webCwd = $tokenCwd;
+                            }
+                            if (is_file($tokenFile)) {
+                                unlink($tokenFile);
+                            }
+                        }
+                    }
+                }
+            }
+            if (!$valid) {
+                if (!headers_sent()) {
+                    http_response_code(403);
+                }
+                exit(1);
+            }
+            // The request that started the worker ends with the script that sent it, and the web server then aborts
+            // this one: PHP would end the worker at its next output (before its self-restart, say). The response
+            // ends now, also before the timeouts of the web server (nginx: fastcgi_read_timeout).
+            ignore_user_abort(true);
+            if (\function_exists('fastcgi_finish_request')) {
+                fastcgi_finish_request();
+            }
+        }
+
         if (\function_exists('cli_set_process_title')) {
             @cli_set_process_title("MadelineProto worker $session");
         }
         if (\function_exists('posix_setsid')) {
             @posix_setsid();
         }
-        if (isset($_GET['cwd'])) {
-            @chdir($_GET['cwd']);
+        if ($webCwd !== null) {
+            @chdir($webCwd);
         }
         \define('MADELINE_WORKER', 1);
 
-        $runnerId = MADELINE_WORKER_ARGS[1];
-        Assert::numeric($runnerId);
-        $runnerId = (int) $runnerId;
-
         try {
             Magic::start(light: false);
-            Magic::$script_cwd = $_GET['cwd'] ?? Magic::getcwd();
+            Magic::$script_cwd = $webCwd ?? Magic::getcwd();
 
             $session = new SessionPaths($session);
             $API = new API((string) $session, new Ipc);
@@ -136,11 +189,15 @@ use Webmozart\Assert\Assert;
             // Started concurrently with the server that won the session lock: nothing to report
             Logger::log($e->getMessage().', exiting...');
         } catch (\Throwable $e) {
-            echo "$e";
+            echo Tools::taintEscape((string) $e);
             echo 'Got exception in IPC server, exiting...';
 
             Logger::log("$e", Logger::FATAL_ERROR);
             Logger::log('Got exception in IPC server, exiting...', Logger::FATAL_ERROR);
+            if (!$session instanceof SessionPaths) {
+                // Before the session was opened: nowhere to report it
+                exit(1);
+            }
             $ipc = $session->getIpcState();
             if (!($ipc && $ipc->getStartupId() === $runnerId && !$ipc->getException())
                 && !(

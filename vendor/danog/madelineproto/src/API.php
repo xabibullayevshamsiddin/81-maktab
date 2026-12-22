@@ -54,7 +54,7 @@ final class API extends AbstractAPI
      *
      * @var string
      */
-    public const RELEASE = '8.23.1';
+    public const RELEASE = '8.25.0';
     /**
      * We're not logged in.
      *
@@ -190,6 +190,7 @@ final class API extends AbstractAPI
         }
         $this->session = new SessionPaths($session);
         $this->wrapper = new APIWrapper($this->session);
+        $this->initNamespaces();
         $this->exportNamespaces();
 
         Logger::constructorFromSettings($settings instanceof Settings

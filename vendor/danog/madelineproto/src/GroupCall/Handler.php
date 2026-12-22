@@ -407,7 +407,7 @@ trait Handler
     {
         $result = $this->methodCallAsyncRead('phone.getGroupCall', ['call' => $inputCall, 'limit' => 1]);
         $call = $result['call'];
-        if ($call['_'] === 'groupCallDiscarded' || !($call['conference'] ?? false)) {
+        if ($call['_'] === 'groupCallDiscarded' || !$call['conference']) {
             return null;
         }
         if (isset($this->conferenceCalls[$call['id']])) {
@@ -1324,6 +1324,11 @@ trait Handler
         if ($key === '') {
             throw new AssertionError("No stream key given for $url");
         }
+        // Another URL glued to the stream key (a file to play, pasted without a space), or given instead of it:
+        // split at its last slash, it would have us publish, for nothing, to a stream that doesn't exist.
+        if (substr_count($url, '://') > 1 || str_contains($key, '://')) {
+            throw new AssertionError('Another URL follows the RTMP URL, instead of a stream key: separate them, e.g. rtmps://dc4-1.rtmp.t.me/s/123456:AbCdEf');
+        }
         // At once, to tell the caller; checked again at each connection, see RtmpClient::publish().
         RtmpClient::checkServer($parts['host'], $servers);
         $this->forgetClosedRtmpStreams();
@@ -1683,6 +1688,7 @@ trait Handler
             case 'updateGroupCall':
                 $call = $update['call'];
                 $id = $call['id'];
+                \assert(\is_int($id));
                 if (isset($this->conferenceCalls[$id])) {
                     EventLoop::queue($this->conferenceCalls[$id]->onGroupCallUpdate(...), $call);
                     return;
@@ -1701,7 +1707,7 @@ trait Handler
                         unset($this->seenGroupCalls[$id]);
                     } else {
                         if (!isset($this->seenGroupCalls[$id])) {
-                            $title = isset($call['title']) ? " \"{$call['title']}\"" : '';
+                            $title = isset($call['title']) && \is_string($call['title']) ? " \"{$call['title']}\"" : '';
                             $this->logger->logger("Group call $id$title of chat ".($peerId ?? 'unknown').' is running, we are not in it', Logger::VERBOSE);
                         }
                         $this->rememberGroupCall(
@@ -1720,6 +1726,7 @@ trait Handler
                 break;
             case 'updateGroupCallParticipants':
                 $id = $update['call']['id'];
+                \assert(\is_int($id));
                 if (isset($this->conferenceCalls[$id])) {
                     EventLoop::queue(
                         $this->conferenceCalls[$id]->onParticipantsUpdate(...),

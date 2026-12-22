@@ -43,10 +43,7 @@ use danog\MadelineProto\Wrappers\Start;
 use Revolt\EventLoop;
 use Throwable;
 
-use const FILTER_VALIDATE_URL;
-
 use function Amp\async;
-use function Amp\File\exists;
 
 /**
  * IPC client.
@@ -115,10 +112,11 @@ final class Client extends ClientAbstract
             }
             if ($arg instanceof Cancellation) {
                 $wrapper = Wrapper::create($arguments, $this->session, $this->logger);
-                $wrapper->wrap($arg);
+                $wrapper->wrapObject($arg);
                 unset($arg, $arguments);
                 $arguments = $wrapper;
             }
+            unset($arg);
         }
         return parent::__call($function, $arguments);
     }
@@ -214,7 +212,7 @@ final class Client extends ClientAbstract
      *
      * Everything but raw streams is uploaded by the IPC server, which can resume interrupted uploads.
      *
-     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|ReadableStream|string|array|resource $file      File, URL or Telegram file to upload
+     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|Media|ReadableStream|array|resource $file      File, URL or Telegram file to upload
      * @param string                                                                       $fileName  File name
      * @param callable                                                                     $cb        Callback
      * @param boolean                                                                      $encrypted Whether to encrypt file for secret chats
@@ -235,8 +233,6 @@ final class Client extends ClientAbstract
         // The IPC server might have a different working directory.
         if ($file instanceof LocalFile) {
             $file = new LocalFile(Tools::absolute($file->file));
-        } elseif (\is_string($file) && !filter_var($file, FILTER_VALIDATE_URL) && exists(Tools::absolute($file))) {
-            $file = Tools::absolute($file);
         }
         $params = [$file, $fileName, &$cb, $encrypted, &$cancellation];
         if ($cb === null && $cancellation === null) {

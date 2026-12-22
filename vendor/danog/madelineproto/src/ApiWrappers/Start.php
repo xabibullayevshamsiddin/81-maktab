@@ -158,9 +158,9 @@ trait Start
         }
 
         if (isset($_POST['api_id'], $_POST['api_hash'])) {
-            $apiId = trim((string) $_POST['api_id']);
-            $apiHash = strtolower(trim((string) $_POST['api_hash']));
-            if (!ctype_digit($apiId) || (int) $apiId <= 0 || !preg_match('/^[a-f0-9]{32}$/', $apiHash)) {
+            $apiId = \is_string($_POST['api_id']) ? trim($_POST['api_id']) : '';
+            $apiHash = \is_string($_POST['api_hash']) ? Tools::parseApiHash($_POST['api_hash']) : null;
+            if (!ctype_digit($apiId) || (int) $apiId <= 0 || $apiHash === null) {
                 WebUI::write($templates, self::getManualApiPage()->addAlert(Alert::error(Lang::$current_lang['apiInvalidWeb'])));
                 return null;
             }

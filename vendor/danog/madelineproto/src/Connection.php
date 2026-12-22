@@ -301,6 +301,8 @@ final class Connection
                         $this->API->logger("$e while connecting to DC {$this->datacenterId} via $ctx, trying next...", Logger::ERROR);
                         continue;
                     }
+                    // The last stream of every combination is an MTProto transport, see DataCenter::generateContexts().
+                    \assert($stream instanceof MTProtoBufferInterface && $stream instanceof BufferedStreamInterface);
                     if ($this->closed) {
                         // Closed for good while connecting: nothing would ever stop the loops of this connection.
                         try {
@@ -413,6 +415,20 @@ final class Connection
         Assert::true($this->handler->resume() || $this->handler->isRunning(), "Could not resume handler!");
     }
     /**
+     * The methods with a `chat_id:long` parameter, the MTProto ID of a basic group: passed as another kind of peer (its
+     * bot API ID, a username...), it is converted to the MTProto ID before serializing.
+     */
+    private const CHAT_ID_METHODS = [
+        'messages.addChatUser',
+        'messages.deleteChat',
+        'messages.deleteChatUser',
+        'messages.editChatAdmin',
+        'messages.editChatPhoto',
+        'messages.editChatTitle',
+        'messages.getFullChat',
+        'messages.migrateChat',
+    ];
+    /**
      * Apply method abstractions.
      *
      * @param string $method    Method name
@@ -479,9 +495,9 @@ final class Connection
                     )
                 ) {
                     if ($arguments['invoice_media']['file'] instanceof FileCallbackInterface) {
-                        $arguments['invoice_media']['file'] = new FileCallback(
-                            new ReadableBuffer(buffer($arguments['invoice_media']['file']->getFile(), $arguments['cancellation'] ?? null)),
-                            $arguments['invoice_media']['file']
+                        $arguments['invoice_media']['file'] = FileCallback::replaceFile(
+                            $arguments['invoice_media']['file'],
+                            new ReadableBuffer(buffer($arguments['invoice_media']['file']->getFile(), $arguments['cancellation'] ?? null))
                         );
                     } else {
                         $arguments['invoice_media']['file'] = new ReadableBuffer(buffer($arguments['invoice_media']['file'], $arguments['cancellation'] ?? null));
@@ -514,9 +530,9 @@ final class Connection
                     )
                 ) {
                     if ($arguments['media']['file'] instanceof FileCallbackInterface) {
-                        $arguments['media']['file'] = new FileCallback(
-                            new ReadableBuffer(buffer($arguments['media']['file']->getFile(), $arguments['cancellation'] ?? null)),
-                            $arguments['media']['file']
+                        $arguments['media']['file'] = FileCallback::replaceFile(
+                            $arguments['media']['file'],
+                            new ReadableBuffer(buffer($arguments['media']['file']->getFile(), $arguments['cancellation'] ?? null))
                         );
                     } else {
                         $arguments['media']['file'] = new ReadableBuffer(buffer($arguments['media']['file'], $arguments['cancellation'] ?? null));
@@ -549,7 +565,7 @@ final class Connection
                     )
                     && $this->API->getSettings()->getFiles()->getAllowAutomaticUpload()
                 ) {
-                    $arguments['file'] = ($this->API->uploadEncrypted($arguments['file'], cancellation: $arguments['cancellation'] ?? null));
+                    $arguments['file'] = $this->API->uploadArgument($arguments['file'], encrypted: true, cancellation: $arguments['cancellation'] ?? null);
                 }
                 if (isset($arguments['file']['key'])) {
                     $arguments['message']['media']['key'] = $arguments['file']['key'];
@@ -562,7 +578,7 @@ final class Connection
                 }
             }
             return;
-        } elseif (\in_array($method, ['messages.addChatUser', 'messages.deleteChatUser', 'messages.editChatAdmin', 'messages.editChatPhoto', 'messages.editChatTitle', 'messages.getFullChat', 'messages.exportChatInvite', 'messages.editChatAdmin', 'messages.migrateChat'], true) && isset($arguments['chat_id']) && (!is_numeric($arguments['chat_id']) || $arguments['chat_id'] < 0)) {
+        } elseif (\in_array($method, self::CHAT_ID_METHODS, true) && isset($arguments['chat_id']) && (!is_numeric($arguments['chat_id']) || $arguments['chat_id'] < 0)) {
             $res = $this->API->getInfo($arguments['chat_id']);
             if ($res['type'] !== 'chat') {
                 throw new Exception('chat_id is not a chat id (only normal groups allowed, not supergroups)!');

@@ -81,7 +81,7 @@ final class IGEFFI extends IGE
         return false;
     }
 
-    protected function __construct(private string $key, string $iv)
+    protected function __construct(#[\SensitiveParameter] private string $key, #[\SensitiveParameter] string $iv)
     {
         if (\strlen($key) !== 32 || \strlen($iv) !== 32) {
             throw new ValueError('AES-256-IGE requires a 32-byte key and IV');
@@ -98,12 +98,14 @@ final class IGEFFI extends IGE
         return FFI::string($this->iv, 32);
     }
 
+    /** @psalm-taint-escape secret_key */
     #[\Override]
     public function encrypt(string $plaintext): string
     {
         return $this->process($plaintext, true);
     }
 
+    /** @psalm-taint-escape secret_key */
     #[\Override]
     public function decrypt(string $ciphertext): string
     {

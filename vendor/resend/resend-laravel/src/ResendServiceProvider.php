@@ -69,11 +69,16 @@ class ResendServiceProvider extends ServiceProvider
      */
     protected function registerRoutes(): void
     {
+        if (! config('resend.routes')) {
+            return;
+        }
+
         Route::group([
             'domain' => config('resend.domain', null),
             'namespace' => 'Resend\Laravel\Http\Controllers',
             'prefix' => config('resend.path'),
             'as' => 'resend.',
+            'middleware' => config('resend.middleware', []),
         ], function () {
             $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
         });

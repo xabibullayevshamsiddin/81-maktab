@@ -24,12 +24,11 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class Store implements StoreInterface
 {
-    protected $root;
     /** @var \SplObjectStorage<Request, string> */
     private \SplObjectStorage $keyCache;
     /** @var array<string, resource> */
     private array $locks = [];
-    private array $options;
+    private int|false $pid;
 
     /**
      * Constructor.
@@ -41,25 +40,25 @@ class Store implements StoreInterface
      *
      * @throws \RuntimeException
      */
-    public function __construct(string $root, array $options = [])
-    {
-        $this->root = $root;
-        if (!is_dir($this->root) && !@mkdir($this->root, 0777, true) && !is_dir($this->root)) {
+    public function __construct(
+        protected string $root,
+        private array $options = [],
+    ) {
+        $this->pid = getmypid();
+        if (!is_dir($this->root) && !@mkdir($this->root, 0o777, true) && !is_dir($this->root)) {
             throw new \RuntimeException(\sprintf('Unable to create the store directory (%s).', $this->root));
         }
         $this->keyCache = new \SplObjectStorage();
-        $this->options = array_merge([
-            'private_headers' => ['Set-Cookie'],
-        ], $options);
+        $this->options['private_headers'] ??= ['Set-Cookie'];
     }
 
     /**
      * Cleanups storage.
-     *
-     * @return void
      */
-    public function cleanup()
+    public function cleanup(): void
     {
+        $this->resetLocksAfterFork();
+
         // unlock everything
         foreach ($this->locks as $lock) {
             flock($lock, \LOCK_UN);
@@ -76,11 +75,13 @@ class Store implements StoreInterface
      */
     public function lock(Request $request): bool|string
     {
+        $this->resetLocksAfterFork();
+
         $key = $this->getCacheKey($request);
 
         if (!isset($this->locks[$key])) {
-            $path = $this->getPath($key);
-            if (!is_dir(\dirname($path)) && false === @mkdir(\dirname($path), 0777, true) && !is_dir(\dirname($path))) {
+            $path = $this->getPath($key).'.lck';
+            if (!is_dir(\dirname($path)) && !@mkdir(\dirname($path), 0o777, true) && !is_dir(\dirname($path))) {
                 return $path;
             }
             $h = fopen($path, 'c');
@@ -103,6 +104,8 @@ class Store implements StoreInterface
      */
     public function unlock(Request $request): bool
     {
+        $this->resetLocksAfterFork();
+
         $key = $this->getCacheKey($request);
 
         if (isset($this->locks[$key])) {
@@ -118,13 +121,15 @@ class Store implements StoreInterface
 
     public function isLocked(Request $request): bool
     {
+        $this->resetLocksAfterFork();
+
         $key = $this->getCacheKey($request);
 
         if (isset($this->locks[$key])) {
             return true; // shortcut if lock held by this process
         }
 
-        if (!is_file($path = $this->getPath($key))) {
+        if (!is_file($path = $this->getPath($key).'.lck')) {
             return false;
         }
 
@@ -183,6 +188,12 @@ class Store implements StoreInterface
     public function write(Request $request, Response $response): string
     {
         $key = $this->getCacheKey($request);
+
+        // A response that varies on "*" never matches another request, so no entry is written
+        if (\in_array('*', $response->getVary(), true)) {
+            return $key;
+        }
+
         $storedEnv = $this->persistRequest($request);
 
         if ($response->headers->has('X-Body-File')) {
@@ -197,15 +208,21 @@ class Store implements StoreInterface
             }
         // Everything seems ok, omit writing content to disk
         } else {
+            // Responses that cannot provide their content, like BinaryFileResponse or
+            // StreamedResponse, have no entity to store, so no entry is written
+            if (false === $content = $response->getContent()) {
+                return $key;
+            }
+
             $digest = $this->generateContentDigest($response);
             $response->headers->set('X-Content-Digest', $digest);
 
-            if (!$this->save($digest, $response->getContent(), false)) {
+            if (!$this->save($digest, $content, false)) {
                 throw new \RuntimeException('Unable to store the entity.');
             }
 
             if (!$response->headers->has('Transfer-Encoding')) {
-                $response->headers->set('Content-Length', \strlen($response->getContent()));
+                $response->headers->set('Content-Length', \strlen($content));
             }
         }
 
@@ -239,17 +256,16 @@ class Store implements StoreInterface
      */
     protected function generateContentDigest(Response $response): string
     {
-        return 'en'.hash('xxh128', $response->getContent());
+        // all the entries with the same digest share one body file, so the hash must resist collisions
+        return 'en'.hash('sha256', $response->getContent());
     }
 
     /**
      * Invalidates all cache entries that match the request.
      *
-     * @return void
-     *
      * @throws \RuntimeException
      */
-    public function invalidate(Request $request)
+    public function invalidate(Request $request): void
     {
         $modified = false;
         $key = $this->getCacheKey($request);
@@ -286,6 +302,11 @@ class Store implements StoreInterface
         }
 
         foreach (preg_split('/[\s,]+/', $vary) as $header) {
+            // "Vary: *" always fails to match, see RFC 9111, section 4.1
+            if ('*' === $header) {
+                return false;
+            }
+
             $key = str_replace('_', '-', strtolower($header));
             $v1 = $env1[$key] ?? null;
             $v2 = $env2[$key] ?? null;
@@ -308,7 +329,7 @@ class Store implements StoreInterface
             return [];
         }
 
-        return unserialize($entries) ?: [];
+        return unserialize($entries, ['allowed_classes' => false]) ?: [];
     }
 
     /**
@@ -334,6 +355,8 @@ class Store implements StoreInterface
      */
     private function doPurge(string $url): bool
     {
+        $this->resetLocksAfterFork();
+
         $key = $this->getCacheKey(Request::create($url));
         if (isset($this->locks[$key])) {
             flock($this->locks[$key], \LOCK_UN);
@@ -371,52 +394,37 @@ class Store implements StoreInterface
             return true;
         }
 
-        if (isset($this->locks[$key])) {
-            $fp = $this->locks[$key];
-            @ftruncate($fp, 0);
-            @fseek($fp, 0);
-            $len = @fwrite($fp, $data);
-            if (\strlen($data) !== $len) {
-                @ftruncate($fp, 0);
-
-                return false;
-            }
-        } else {
-            if (!is_dir(\dirname($path)) && false === @mkdir(\dirname($path), 0777, true) && !is_dir(\dirname($path))) {
-                return false;
-            }
-
-            $tmpFile = tempnam(\dirname($path), basename($path));
-            if (false === $fp = @fopen($tmpFile, 'w')) {
-                @unlink($tmpFile);
-
-                return false;
-            }
-            @fwrite($fp, $data);
-            @fclose($fp);
-
-            if ($data != file_get_contents($tmpFile)) {
-                @unlink($tmpFile);
-
-                return false;
-            }
-
-            if (false === @rename($tmpFile, $path)) {
-                @unlink($tmpFile);
-
-                return false;
-            }
+        if (!is_dir(\dirname($path)) && !@mkdir(\dirname($path), 0o777, true) && !is_dir(\dirname($path))) {
+            return false;
         }
 
-        @chmod($path, 0666 & ~umask());
+        $tmpFile = tempnam(\dirname($path), basename($path));
+        if (false === $fp = @fopen($tmpFile, 'w')) {
+            @unlink($tmpFile);
+
+            return false;
+        }
+        @fwrite($fp, $data);
+        @fclose($fp);
+
+        if ($data != file_get_contents($tmpFile)) {
+            @unlink($tmpFile);
+
+            return false;
+        }
+
+        if (!@rename($tmpFile, $path)) {
+            @unlink($tmpFile);
+
+            return false;
+        }
+
+        @chmod($path, 0o666 & ~umask());
 
         return true;
     }
 
-    /**
-     * @return string
-     */
-    public function getPath(string $key)
+    public function getPath(string $key): string
     {
         return $this->root.\DIRECTORY_SEPARATOR.substr($key, 0, 2).\DIRECTORY_SEPARATOR.substr($key, 2, 2).\DIRECTORY_SEPARATOR.substr($key, 4, 2).\DIRECTORY_SEPARATOR.substr($key, 6);
     }
@@ -433,7 +441,16 @@ class Store implements StoreInterface
      */
     protected function generateCacheKey(Request $request): string
     {
-        return 'md'.hash('sha256', $request->getUri());
+        $key = $request->getUri();
+
+        if ('QUERY' === $request->getMethod()) {
+            // add null byte to separate the URI from the body and avoid boundary collisions
+            // which could lead to cache poisoning
+            // the content type is added as it tells how the body is read
+            $key .= "\0".$request->headers->get('Content-Type', '')."\0".$request->getContent();
+        }
+
+        return 'md'.hash('sha256', $key);
     }
 
     /**
@@ -490,5 +507,20 @@ class Store implements StoreInterface
         }
 
         return new Response($content, $status, $headers);
+    }
+
+    private function resetLocksAfterFork(): void
+    {
+        if ($this->pid === $pid = getmypid()) {
+            return;
+        }
+
+        // Closing an inherited handle preserves the parent's lock.
+        foreach ($this->locks as $lock) {
+            fclose($lock);
+        }
+
+        $this->locks = [];
+        $this->pid = $pid;
     }
 }

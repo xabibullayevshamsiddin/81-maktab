@@ -2,6 +2,7 @@
 
 namespace Resend\ValueObjects\Transporter;
 
+use GuzzleHttp\Psr7\MultipartStream;
 use GuzzleHttp\Psr7\Request;
 use InvalidArgumentException;
 use Psr\Http\Message\RequestInterface;
@@ -28,23 +29,14 @@ final class Payload
     /**
      * Create a new Transporter Payload instance.
      */
-    public static function list(string $resource, array $options = []): self
+    public static function list(string $resource, array $options = [], array $extraAllowedParams = []): self
     {
         $contentType = ContentType::JSON;
         $method = Method::GET;
-        $searchParams = [];
 
-        if (array_key_exists('limit', $options)) {
-            $searchParams['limit'] = $options['limit'];
-        }
-
-        if (array_key_exists('after', $options)) {
-            $searchParams['after'] = $options['after'];
-        }
-
-        if (array_key_exists('before', $options)) {
-            $searchParams['before'] = $options['before'];
-        }
+        // whitelist keys that are actually valid query params, remove anything else
+        $allowedParams = array_merge(['limit', 'after', 'before', 'status', 'origin'], $extraAllowedParams);
+        $searchParams = array_intersect_key($options, array_flip($allowedParams));
 
         $uri = ResourceUri::list(! empty($searchParams) ? $resource . '?' . http_build_query($searchParams) : $resource);
 
@@ -85,6 +77,30 @@ final class Payload
     }
 
     /**
+     * Create a new Transporter Payload instance that replaces the given resource.
+     */
+    public static function replace(string $resource, array $parameters): self
+    {
+        $contentType = ContentType::JSON;
+        $method = Method::PUT;
+        $uri = ResourceUri::create($resource);
+
+        return new self($contentType, $method, $uri, $parameters);
+    }
+
+    /**
+     * Create a new Transporter Payload instance.
+     */
+    public static function upload(string $resource, array $parameters): self
+    {
+        $contentType = ContentType::MULTIPART;
+        $method = Method::POST;
+        $uri = ResourceUri::create($resource);
+
+        return new self($contentType, $method, $uri, $parameters);
+    }
+
+    /**
      * Create a new Transporter Payload instance.
      */
     public static function update(string $resource, string $id, array $parameters): self
@@ -113,11 +129,7 @@ final class Payload
      */
     public static function verify(string $resource, string $id): self
     {
-        $contentType = ContentType::JSON;
-        $method = Method::POST;
-        $uri = ResourceUri::withAction($resource, $id, 'verify');
-
-        return new self($contentType, $method, $uri);
+        return self::withAction($resource, $id, 'verify');
     }
 
     /**
@@ -125,11 +137,7 @@ final class Payload
      */
     public static function cancel(string $resource, string $id): self
     {
-        $contentType = ContentType::JSON;
-        $method = Method::POST;
-        $uri = ResourceUri::withAction($resource, $id, 'cancel');
-
-        return new self($contentType, $method, $uri);
+        return self::withAction($resource, $id, 'cancel');
     }
 
     /**
@@ -137,11 +145,7 @@ final class Payload
      */
     public static function publish(string $resource, string $id): self
     {
-        $contentType = ContentType::JSON;
-        $method = Method::POST;
-        $uri = ResourceUri::withAction($resource, $id, 'publish');
-
-        return new self($contentType, $method, $uri);
+        return self::withAction($resource, $id, 'publish');
     }
 
     /**
@@ -149,9 +153,17 @@ final class Payload
      */
     public static function duplicate(string $resource, string $id): self
     {
+        return self::withAction($resource, $id, 'duplicate');
+    }
+
+    /**
+     * Create a new Transporter Payload instance with the given action.
+     */
+    public static function withAction(string $resource, string $id, string $action): self
+    {
         $contentType = ContentType::JSON;
         $method = Method::POST;
-        $uri = ResourceUri::withAction($resource, $id, 'duplicate');
+        $uri = ResourceUri::withAction($resource, $id, $action);
 
         return new self($contentType, $method, $uri);
     }
@@ -180,14 +192,46 @@ final class Payload
             $mergedHeaders = $headers->merge($this->headers);
         }
 
-        $mergedHeaders = $mergedHeaders->withUserAgent('resend-php', Resend::VERSION)
-            ->withContentType($this->contentType);
+        $mergedHeaders = $mergedHeaders->withUserAgent('resend-php', Resend::VERSION);
 
         if ($this->method === Method::POST || $this->method === Method::PATCH || $this->method === Method::PUT) {
-            $body = json_encode(
-                $this->parameters === [] || ! array_is_list($this->parameters) ? (object) $this->parameters : $this->parameters,
-                JSON_THROW_ON_ERROR
-            );
+            if ($this->contentType === ContentType::MULTIPART) {
+                $fields = [];
+                foreach ($this->parameters as $name => $value) {
+                    if (is_resource($value)) {
+                        // File resource
+                        $fields[] = [
+                            'name' => $name,
+                            'contents' => $value,
+                            'filename' => $name,
+                        ];
+                    } elseif (is_array($value)) {
+                        // Serialize arrays as JSON
+                        $fields[] = [
+                            'name' => $name,
+                            'contents' => json_encode($value, JSON_THROW_ON_ERROR),
+                        ];
+                    } else {
+                        // Scalar values
+                        $fields[] = [
+                            'name' => $name,
+                            'contents' => (string) $value,
+                        ];
+                    }
+                }
+
+                $multipartStream = new MultipartStream($fields);
+                $boundary = $multipartStream->getBoundary();
+                $mergedHeaders = $mergedHeaders->withContentType($this->contentType, "; boundary={$boundary}");
+                $body = $multipartStream;
+            } else {
+                $mergedHeaders = $mergedHeaders->withContentType($this->contentType);
+
+                $body = json_encode(
+                    $this->parameters === [] || ! array_is_list($this->parameters) ? (object) $this->parameters : $this->parameters,
+                    JSON_THROW_ON_ERROR
+                );
+            }
         }
 
         return new Request($this->method->value, $uri, $mergedHeaders->toArray(), $body);

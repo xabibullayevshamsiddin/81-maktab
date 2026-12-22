@@ -308,7 +308,8 @@ final class TL implements TLInterface
                 continue;
             }
             if (str_starts_with($line, 'vector#')) {
-                $TL_dict[$type][]= [
+                // vector is a constructor, wherever the schema lists it
+                $TL_dict['constructors'][] = [
                     "id" => "481674261",
                     "predicate" => "vector",
                     "params" => [],
@@ -350,15 +351,10 @@ final class TL implements TLInterface
                 $e = null;
                 $dparams = [];
             }
-            $key = \count($TL_dict[$type]);
-            $TL_dict[$type][$key]['id'] = (string) Tools::unpackSignedInt(strrev(hex2bin($id)));
-            $TL_dict[$type][$key][$type === 'constructors' ? 'predicate' : 'method'] = $name;
-            $TL_dict[$type][$key]['params'] = [];
-            $TL_dict[$type][$key]['type'] = preg_replace(['/.+\\s+=\\s+/', '/;/'], '', $line);
-            if ($layer !== null) {
-                $TL_dict[$type][$key]['layer'] = $layer;
-            }
-            if ($name !== 'vector' && $TL_dict[$type][$key]['type'] !== 'Vector t') {
+            $entryId = (string) Tools::unpackSignedInt(strrev(hex2bin($id)));
+            $entryType = preg_replace(['/.+\\s+=\\s+/', '/;/'], '', $line);
+            $params = [];
+            if ($name !== 'vector' && $entryType !== 'Vector t') {
                 foreach (explode(' ', preg_replace(['/^[^\\s]+\\s/', '/=\\s[^\\s]+/', '/\\s$/'], '', $line)) as $param) {
                     if ($param === '') {
                         continue;
@@ -370,8 +366,14 @@ final class TL implements TLInterface
                         continue;
                     }
                     $explode = explode(':', $param);
-                    $TL_dict[$type][$key]['params'][] = ['name' => $explode[0], 'type' => $explode[1]];
+                    $params[] = ['name' => $explode[0], 'type' => $explode[1]];
                 }
+            }
+            $entryLayer = $layer === null ? [] : ['layer' => $layer];
+            if ($type === 'constructors') {
+                $TL_dict['constructors'][] = ['id' => $entryId, 'predicate' => $name, 'params' => $params, 'type' => $entryType] + $entryLayer;
+            } else {
+                $TL_dict['methods'][] = ['id' => $entryId, 'method' => $name, 'params' => $params, 'type' => $entryType] + $entryLayer;
             }
         }
 
@@ -488,6 +490,15 @@ final class TL implements TLInterface
                 }
                 return Tools::packUnsignedInt($object);
             case 'strlong':
+                // The 8 bytes of the long, not a number: anything else would shift the fields that follow
+                if (\is_int($object)) {
+                    $object = Tools::packSignedLong($object);
+                } elseif ($object instanceof Bytes) {
+                    $object = (string) $object;
+                }
+                if (!\is_string($object) || \strlen($object) !== 8) {
+                    throw new Exception('A raw long ('.(string) ($type['name'] ?? $ctx).') must be an integer or 8 bytes');
+                }
                 return $object;
             case 'long':
                 if (\is_object($object)) {
@@ -870,12 +881,11 @@ final class TL implements TLInterface
                     }
                 });
             }
-            if ($type === 'InputFile' && (!\is_array($value) || !(isset($value['_']) && $this->constructors->findByPredicate($value['_'])['type'] === 'InputFile'))) {
-                $value = $this->API->upload($value, cancellation: $arguments['cancellation'] ?? null);
-                $arguments[$name] = $value;
-            }
-            if ($type === 'InputEncryptedFile' && (!\is_array($value) || !(isset($value['_']) && $this->constructors->findByPredicate($value['_'])['type'] === 'InputEncryptedFile'))) {
-                $value = $this->API->uploadEncrypted($value, cancellation: $arguments['cancellation'] ?? null);
+            if (($type === 'InputFile' || $type === 'InputEncryptedFile') && (!\is_array($value) || !(isset($value['_']) && $this->constructors->findByPredicate($value['_'])['type'] === $type))) {
+                if ($this->API === null) {
+                    throw new Exception('Files can only be uploaded by an instance of the API');
+                }
+                $value = $this->API->uploadArgument($value, encrypted: $type === 'InputEncryptedFile', cancellation: $arguments['cancellation'] ?? null);
                 $arguments[$name] = $value;
             }
             if ($type === 'InputEncryptedChat' && (!\is_array($value) || isset($value['_']) && $this->constructors->findByPredicate($value['_'])['type'] !== $type)) {
@@ -1235,7 +1245,7 @@ final class TL implements TLInterface
         } elseif ($x['_'] === 'peerChat') {
             $x = $x['chat_id'];
         } elseif ($x['_'] === 'peerChannel') {
-            $x = $x['channel_id'];
+            $x = $x['channel_id'] ?? throw new AssertionError('peerChannel without channel_id');
         } elseif ($x['_'] === 'user') {
             unset($x['flags'], $x['flags2'], $x['access_hash']);
         } elseif ($x['_'] === 'channel'

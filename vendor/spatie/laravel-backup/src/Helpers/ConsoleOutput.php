@@ -5,9 +5,9 @@ namespace Spatie\Backup\Helpers;
 use Illuminate\Console\Command;
 
 /**
- * @phpstan-ignore-next-line
- *
  * @mixin \Illuminate\Console\Concerns\InteractsWithIO
+ *
+ * @phpstan-ignore mixin.trait
  */
 class ConsoleOutput
 {
@@ -18,14 +18,13 @@ class ConsoleOutput
         $this->command = $command;
     }
 
-    public function __call(string $method, array $arguments)
+    /** @param array<int, mixed> $arguments */
+    public function __call(string $method, array $arguments): void
     {
-        $consoleOutput = app(static::class);
-
-        if (! $consoleOutput->command) {
+        if (! $this->command) {
             return;
         }
 
-        $consoleOutput->command->$method($arguments[0]);
+        $this->command->$method($arguments[0]);
     }
 }

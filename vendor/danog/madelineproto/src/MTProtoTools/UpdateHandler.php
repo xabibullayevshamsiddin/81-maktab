@@ -366,17 +366,16 @@ trait UpdateHandler
 
             Assert::nullOrPositiveInteger($limit);
 
-            if ($timeout === INF) {
-                $timeout = null;
-            } elseif ($timeout !== null) {
+            $timedOut = null;
+            if ($timeout !== null && $timeout !== INF) {
                 self::$getUpdatesTimeout ??= new TimeoutException("Operation timed out");
                 $deferred = new DeferredCancellation;
                 $id = EventLoop::delay($timeout, static fn () => $deferred->cancel(self::$getUpdatesTimeout));
-                $timeout = $deferred->getCancellation();
+                $timedOut = $deferred->getCancellation();
             }
-            $wait = $timeout !== null && $cancellation !== null
-                ? new CompositeCancellation($timeout, $cancellation)
-                : $timeout ?? $cancellation;
+            $wait = $timedOut !== null && $cancellation !== null
+                ? new CompositeCancellation($timedOut, $cancellation)
+                : $timedOut ?? $cancellation;
 
             do {
                 if (!$this->getUpdatesQueue->count()) {
@@ -386,7 +385,7 @@ trait UpdateHandler
                     } catch (CancelledException $e) {
                         // Only our own timeout returns what was received so far: a cancellation of the caller
                         // (even one by a TimeoutCancellation of its own) is thrown.
-                        if ($cancellation?->isRequested() || !$timeout?->isRequested()) {
+                        if ($cancellation?->isRequested() || !$timedOut?->isRequested()) {
                             throw $e;
                         }
                     }
@@ -408,11 +407,11 @@ trait UpdateHandler
                     ksort($updates);
                     return array_values($updates);
                 }
-            } while (!$timeout?->isRequested());
+            } while (!$timedOut?->isRequested());
             return [];
         } finally {
             $this->usingGetUpdates = false;
-            if ($id !== null && !$timeout->isRequested()) {
+            if ($id !== null) {
                 EventLoop::cancel($id);
             }
         }
@@ -1091,7 +1090,9 @@ trait UpdateHandler
                 'cancellation' => $cancellation,
             ]
         );
-        return $this->wrapMessage($this->extractMessage($result));
+        $message = $this->wrapMessage($this->extractMessage($result));
+        \assert($message instanceof Message);
+        return $message;
     }
     /**
      * Streams a partial [rich message](https://core.telegram.org/bots/api#sendrichmessagedraft) to a private chat while it is being generated (e.g. by an AI), see sendRichMessage for the supported formats.
@@ -1173,7 +1174,7 @@ trait UpdateHandler
                 $last = end($media);
                 if (!isset($media['media']) && !isset($media['file_id']) && \is_array($last) && isset($last['file_id'])) {
                     // Bot API photo (list of PhotoSize), as in the output of MTProtoToBotAPI: its largest size
-                    $media = end($media)['file_id'];
+                    $media = $last['file_id'];
                 } elseif (isset($media['file_id']) && !isset($media['media'])) {
                     // Bot API Video, Animation, Audio, Voice or Document, as in the output of MTProtoToBotAPI
                     $media = $media['file_id'];
@@ -1533,7 +1534,7 @@ trait UpdateHandler
     /**
      * Save update.
      *
-     * @param array $update Update to save
+     * @param array{_: string, ...} $update Update to save
      * @internal
      */
     public function saveUpdate(array $update): void

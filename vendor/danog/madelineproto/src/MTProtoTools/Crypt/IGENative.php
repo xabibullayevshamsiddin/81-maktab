@@ -25,7 +25,7 @@ final class IGENative extends IGE
 
     private readonly LocalMutex $mutex;
 
-    protected function __construct(private readonly string $key, private string $iv)
+    protected function __construct(#[\SensitiveParameter] private readonly string $key, #[\SensitiveParameter] private string $iv)
     {
         if (\strlen($key) !== 32 || \strlen($iv) !== 32) {
             throw new ValueError('AES-256-IGE requires a 32-byte key and IV');
@@ -39,12 +39,14 @@ final class IGENative extends IGE
         return $this->iv;
     }
 
+    /** @psalm-taint-escape secret_key */
     #[\Override]
     public function encrypt(string $plaintext): string
     {
         return $this->process($plaintext, true);
     }
 
+    /** @psalm-taint-escape secret_key */
     #[\Override]
     public function decrypt(string $ciphertext): string
     {

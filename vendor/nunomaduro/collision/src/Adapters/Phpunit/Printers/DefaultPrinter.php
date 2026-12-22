@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace NunoMaduro\Collision\Adapters\Phpunit\Printers;
 
+use Closure;
 use NunoMaduro\Collision\Adapters\Phpunit\ConfigureIO;
 use NunoMaduro\Collision\Adapters\Phpunit\State;
 use NunoMaduro\Collision\Adapters\Phpunit\Style;
@@ -11,9 +12,14 @@ use NunoMaduro\Collision\Adapters\Phpunit\Support\ResultReflection;
 use NunoMaduro\Collision\Adapters\Phpunit\TestResult;
 use NunoMaduro\Collision\Exceptions\ShouldNotHappen;
 use NunoMaduro\Collision\Exceptions\TestOutcome;
+use Pest\Collision\Events;
+use Pest\Kernel;
 use Pest\Result;
+use PHPUnit\Event\Code\Test;
 use PHPUnit\Event\Code\TestMethod;
 use PHPUnit\Event\Code\ThrowableBuilder;
+use PHPUnit\Event\Telemetry\Info;
+use PHPUnit\Event\Test\AfterLastTestMethodErrored;
 use PHPUnit\Event\Test\BeforeFirstTestMethodErrored;
 use PHPUnit\Event\Test\ConsideredRisky;
 use PHPUnit\Event\Test\DeprecationTriggered;
@@ -39,6 +45,7 @@ use PHPUnit\Event\TestRunner\ExecutionStarted;
 use PHPUnit\Event\TestRunner\WarningTriggered as TestRunnerWarningTriggered;
 use PHPUnit\Framework\IncompleteTestError;
 use PHPUnit\Framework\SkippedWithMessageException;
+use PHPUnit\TestRunner\IssueFilter;
 use PHPUnit\TestRunner\TestResult\Facade;
 use PHPUnit\TextUI\Configuration\Registry;
 use Symfony\Component\Console\Input\ArgvInput;
@@ -92,6 +99,13 @@ final class DefaultPrinter
     private static bool $verbose = false;
 
     /**
+     * Closures that contribute extra output to the recap line.
+     *
+     * @var array<int, Closure(State, Info, \PHPUnit\TestRunner\TestResult\TestResult): string>
+     */
+    private static array $recapCallbacks = [];
+
+    /**
      * Creates a new Printer instance.
      */
     public function __construct(bool $colors)
@@ -99,6 +113,8 @@ final class DefaultPrinter
         $this->output = new ConsoleOutput(OutputInterface::VERBOSITY_NORMAL, $colors);
 
         ConfigureIO::of(new ArgvInput, $this->output);
+
+        class_exists(Events::class) && Events::setOutput($this->output);
 
         self::$verbose = $this->output->isVerbose();
 
@@ -129,6 +145,32 @@ final class DefaultPrinter
         }
 
         return self::$profile;
+    }
+
+    /**
+     * Registers a closure that appends output to the recap's assertions line.
+     *
+     * @param  Closure(State, Info, \PHPUnit\TestRunner\TestResult\TestResult): string  $callback
+     */
+    public static function addRecap(Closure $callback): void
+    {
+        self::$recapCallbacks[] = $callback;
+    }
+
+    /**
+     * @return array<int, Closure(State, Info, \PHPUnit\TestRunner\TestResult\TestResult): string>
+     */
+    public static function recapCallbacks(): array
+    {
+        return self::$recapCallbacks;
+    }
+
+    /**
+     * Removes all registered recap callbacks.
+     */
+    public static function flushRecapCallbacks(): void
+    {
+        self::$recapCallbacks = [];
     }
 
     /**
@@ -199,6 +241,22 @@ final class DefaultPrinter
             throw new ShouldNotHappen;
         }
 
+        $this->ensureCaseBoundary($test);
+    }
+
+    /**
+     * Flush the previous test case summary if the given test belongs to a new case.
+     *
+     * Some PHPUnit events (e.g. deprecation triggers from class autoloading) fire
+     * for a test before its `testPreparationStarted`. Without flushing here, the
+     * previous case's tests would be silently merged under the new case's header.
+     */
+    private function ensureCaseBoundary(Test $test): void
+    {
+        if (! $test instanceof TestMethod) {
+            return;
+        }
+
         if ($this->state->testCaseHasChanged($test)) {
             $this->style->writeCurrentTestCaseSummary($this->state);
 
@@ -207,9 +265,32 @@ final class DefaultPrinter
     }
 
     /**
+     * Whether PHPUnit reports the given issue, according to the `<source>` settings
+     * such as `restrictWarnings` and `ignoreSuppressionOfWarnings`.
+     *
+     * PHPUnit below 11.4 has no `IssueFilter`, so every issue is reported there.
+     */
+    private function shouldBeProcessed(DeprecationTriggered|NoticeTriggered|PhpDeprecationTriggered|PhpNoticeTriggered|PhpWarningTriggered|WarningTriggered $event): bool
+    {
+        if (! class_exists(IssueFilter::class)) {
+            return true;
+        }
+
+        return (new IssueFilter(Registry::get()->source()))->shouldBeProcessed($event);
+    }
+
+    /**
      * Listen to the test errored event.
      */
     public function testBeforeFirstTestMethodErrored(BeforeFirstTestMethodErrored $event): void
+    {
+        $this->state->add(TestResult::fromBeforeFirstTestMethodErrored($event));
+    }
+
+    /**
+     * Listen to the test errored event.
+     */
+    public function testAfterLastTestMethodErrored(AfterLastTestMethodErrored $event): void
     {
         $this->state->add(TestResult::fromBeforeFirstTestMethodErrored($event));
     }
@@ -263,9 +344,12 @@ final class DefaultPrinter
      */
     public function testRunnerWarningTriggered(TestRunnerWarningTriggered $event): void
     {
-        if (! str_starts_with($event->message(), 'No tests found in class')) {
-            $this->style->writeWarning($event->message());
+        // Pest ignores test cases without tests, while PHPUnit fails the run because of them.
+        if (class_exists(Kernel::class, false) && str_starts_with($event->message(), 'No tests found in class')) {
+            return;
         }
+
+        $this->style->writeWarning($event->message());
     }
 
     /**
@@ -273,8 +357,13 @@ final class DefaultPrinter
      */
     public function testPhpDeprecationTriggered(PhpDeprecationTriggered $event): void
     {
+        if (! $this->shouldBeProcessed($event)) {
+            return;
+        }
+
         $throwable = ThrowableBuilder::from(new TestOutcome($event->message()));
 
+        $this->ensureCaseBoundary($event->test());
         $this->state->add(TestResult::fromTestCase($event->test(), TestResult::DEPRECATED, $throwable));
     }
 
@@ -283,8 +372,13 @@ final class DefaultPrinter
      */
     public function testPhpNoticeTriggered(PhpNoticeTriggered $event): void
     {
+        if (! $this->shouldBeProcessed($event)) {
+            return;
+        }
+
         $throwable = ThrowableBuilder::from(new TestOutcome($event->message()));
 
+        $this->ensureCaseBoundary($event->test());
         $this->state->add(TestResult::fromTestCase($event->test(), TestResult::NOTICE, $throwable));
     }
 
@@ -293,8 +387,13 @@ final class DefaultPrinter
      */
     public function testPhpWarningTriggered(PhpWarningTriggered $event): void
     {
+        if (! $this->shouldBeProcessed($event)) {
+            return;
+        }
+
         $throwable = ThrowableBuilder::from(new TestOutcome($event->message()));
 
+        $this->ensureCaseBoundary($event->test());
         $this->state->add(TestResult::fromTestCase($event->test(), TestResult::WARN, $throwable));
     }
 
@@ -305,6 +404,7 @@ final class DefaultPrinter
     {
         $throwable = ThrowableBuilder::from(new TestOutcome($event->message()));
 
+        $this->ensureCaseBoundary($event->test());
         $this->state->add(TestResult::fromTestCase($event->test(), TestResult::WARN, $throwable));
     }
 
@@ -313,8 +413,13 @@ final class DefaultPrinter
      */
     public function testDeprecationTriggered(DeprecationTriggered $event): void
     {
+        if (! $this->shouldBeProcessed($event)) {
+            return;
+        }
+
         $throwable = ThrowableBuilder::from(new TestOutcome($event->message()));
 
+        $this->ensureCaseBoundary($event->test());
         $this->state->add(TestResult::fromTestCase($event->test(), TestResult::DEPRECATED, $throwable));
     }
 
@@ -325,6 +430,7 @@ final class DefaultPrinter
     {
         $throwable = ThrowableBuilder::from(new TestOutcome($event->message()));
 
+        $this->ensureCaseBoundary($event->test());
         $this->state->add(TestResult::fromTestCase($event->test(), TestResult::DEPRECATED, $throwable));
     }
 
@@ -343,8 +449,13 @@ final class DefaultPrinter
      */
     public function testNoticeTriggered(NoticeTriggered $event): void
     {
+        if (! $this->shouldBeProcessed($event)) {
+            return;
+        }
+
         $throwable = ThrowableBuilder::from(new TestOutcome($event->message()));
 
+        $this->ensureCaseBoundary($event->test());
         $this->state->add(TestResult::fromTestCase($event->test(), TestResult::NOTICE, $throwable));
     }
 
@@ -353,8 +464,13 @@ final class DefaultPrinter
      */
     public function testWarningTriggered(WarningTriggered $event): void
     {
+        if (! $this->shouldBeProcessed($event)) {
+            return;
+        }
+
         $throwable = ThrowableBuilder::from(new TestOutcome($event->message()));
 
+        $this->ensureCaseBoundary($event->test());
         $this->state->add(TestResult::fromTestCase($event->test(), TestResult::WARN, $throwable));
     }
 

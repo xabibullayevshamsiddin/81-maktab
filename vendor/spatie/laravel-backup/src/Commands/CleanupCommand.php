@@ -5,6 +5,7 @@ namespace Spatie\Backup\Commands;
 use Exception;
 use Illuminate\Contracts\Console\Isolatable;
 use Spatie\Backup\BackupDestination\BackupDestinationFactory;
+use Spatie\Backup\Config\Config;
 use Spatie\Backup\Events\CleanupHasFailed;
 use Spatie\Backup\Tasks\Cleanup\CleanupJob;
 use Spatie\Backup\Tasks\Cleanup\CleanupStrategy;
@@ -15,18 +16,16 @@ class CleanupCommand extends BaseCommand implements Isolatable
     use Retryable;
 
     /** @var string */
-    protected $signature = 'backup:clean {--disable-notifications} {--tries=}';
+    protected $signature = 'backup:clean {--disable-notifications} {--tries=} {--config=}';
 
     /** @var string */
     protected $description = 'Remove all backups older than specified number of days in config.';
 
-    protected CleanupStrategy $strategy;
-
-    public function __construct(CleanupStrategy $strategy)
-    {
+    public function __construct(
+        protected CleanupStrategy $strategy,
+        protected Config $config,
+    ) {
         parent::__construct();
-
-        $this->strategy = $strategy;
     }
 
     public function handle(): int
@@ -37,10 +36,12 @@ class CleanupCommand extends BaseCommand implements Isolatable
 
         $this->setTries('cleanup');
 
-        try {
-            $config = config('backup');
+        if ($this->option('config')) {
+            $this->config = Config::fromArray(config($this->option('config')));
+        }
 
-            $backupDestinations = BackupDestinationFactory::createFromArray($config['backup']);
+        try {
+            $backupDestinations = BackupDestinationFactory::createFromArray($this->config);
 
             $cleanupJob = new CleanupJob($backupDestinations, $this->strategy, $disableNotifications);
 
