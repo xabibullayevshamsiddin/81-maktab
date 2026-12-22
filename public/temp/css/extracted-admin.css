@@ -6,7 +6,10 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
-:root,
+:root {
+  color-scheme: light dark !important;
+}
+
 :root body {
   color-scheme: only light !important;
 }
@@ -34,16 +37,8 @@
   --admin-card-radius: 32px;
 }
 
-:root[data-theme='dark'],
 :root[data-theme='dark'] body {
   color-scheme: only dark !important;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='dark']),
-  :root:not([data-theme='dark']) body {
-    color-scheme: only light !important;
-  }
 }
 
 :root[data-theme='dark'] {

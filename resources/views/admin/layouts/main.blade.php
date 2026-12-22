@@ -4,8 +4,9 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="only dark" />
-    <meta name="supported-color-schemes" content="only dark" />
+    {{-- Doim "light dark": Samsung Internet majburiy qoraytirishni faqat shunday e'lon qilingan sahifada to'xtatadi. JS bilan o'zgartirmang. --}}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
     <meta name="darkreader-lock" />
     <meta name="theme-color" content="#f8fafc" />
     <script>
@@ -13,12 +14,7 @@
         var sync = function () {
           var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
           var scheme = isDark ? 'only dark' : 'only light';
-          document.documentElement.style.colorScheme = scheme;
           if (document.body) document.body.style.colorScheme = scheme;
-          var m = document.querySelector('meta[name="color-scheme"]');
-          if (m) m.setAttribute('content', scheme);
-          var sm = document.querySelector('meta[name="supported-color-schemes"]');
-          if (sm) sm.setAttribute('content', scheme);
         };
         sync();
         document.addEventListener('DOMContentLoaded', sync, { once: true });

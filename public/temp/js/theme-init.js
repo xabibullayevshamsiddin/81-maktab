@@ -9,19 +9,8 @@
   const syncSiteColorScheme = (activeTheme) => {
     const isDark = activeTheme === 'dark';
     const scheme = isDark ? 'only dark' : 'only light';
-    document.documentElement.style.colorScheme = scheme;
     if (document.body) {
       document.body.style.colorScheme = scheme;
-    }
-
-    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
-    if (colorSchemeMeta) {
-      colorSchemeMeta.setAttribute('content', scheme);
-    }
-
-    const supportedMeta = document.querySelector('meta[name="supported-color-schemes"]');
-    if (supportedMeta) {
-      supportedMeta.setAttribute('content', scheme);
     }
 
     const themeColorMeta = document.querySelector('meta[name="theme-color"]');
