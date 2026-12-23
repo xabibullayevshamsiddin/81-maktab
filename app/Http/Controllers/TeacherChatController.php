@@ -155,10 +155,10 @@ class TeacherChatController extends Controller
             }
 
             $detectedMime = strtolower((string) ($voiceFile->getMimeType() ?? ''));
-            $allowedDetectedPrefixes = ['audio/', 'video/webm', 'video/mp4', 'application/ogg', 'application/octet-stream', 'inode/x-empty', 'application/x-empty'];
-            $mimeOk = $detectedMime === '';
+            $allowedDetectedPrefixes = ['audio/', 'video/webm', 'video/mp4', 'application/ogg'];
+            $mimeOk = false;
             foreach ($allowedDetectedPrefixes as $prefix) {
-                if (str_starts_with($detectedMime, $prefix)) {
+                if ($detectedMime !== '' && str_starts_with($detectedMime, $prefix)) {
                     $mimeOk = true;
                     break;
                 }

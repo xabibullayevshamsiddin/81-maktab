@@ -42,12 +42,12 @@ Route::get('courses/{course}', [PublicCourseController::class, 'show'])
             ->with('toast_type', 'warning');
     });
 Route::post('courses/{course}/enroll', [CourseEnrollmentController::class, 'store'])
-    ->middleware(['auth', 'active'])
+    ->middleware(['auth', 'active', 'throttle:20,1'])
     ->name('courses.enroll');
 Route::get('courses/{course}/enroll', fn (int $course) => redirect()->route('courses.show', $course))
     ->whereNumber('course');
 Route::delete('courses/{course}/enroll', [CourseEnrollmentController::class, 'destroy'])
-    ->middleware(['auth', 'active'])
+    ->middleware(['auth', 'active', 'throttle:20,1'])
     ->name('courses.enroll.cancel');
 Route::post('courses/{course}/bookmark', [BookmarkController::class, 'toggleCourse'])
     ->middleware(['auth', 'active', 'throttle:60,1'])
@@ -103,13 +103,13 @@ Route::put('post/{post:slug}/comments/{comment}', [PublicPostController::class, 
     ->middleware(['throttle:comments', 'active'])
     ->name('post.comments.update');
 Route::delete('post/{post:slug}/comments/{comment}', [PublicPostController::class, 'destroyComment'])
-    ->middleware(['active'])
+    ->middleware(['active', 'throttle:30,1'])
     ->name('post.comments.destroy');
 Route::post('post/{post:slug}/comments/{comment}/like', [PublicPostController::class, 'toggleCommentLike'])
-    ->middleware(['active'])
+    ->middleware(['active', 'throttle:60,1'])
     ->name('post.comments.like');
 Route::post('post/{post:slug}/like', [PublicPostController::class, 'toggleLike'])
-    ->middleware(['active'])
+    ->middleware(['active', 'throttle:60,1'])
     ->name('post.like');
 Route::get('post/{slug}/like', fn (string $slug) => redirect()->route('post.show', $slug));
 Route::post('post/{post:slug}/bookmark', [BookmarkController::class, 'togglePost'])
@@ -125,16 +125,16 @@ Route::put('teacher/comments/{comment}', [TeacherCommentController::class, 'upda
     ->middleware(['throttle:comments', 'active'])
     ->name('teacher.comments.update');
 Route::delete('teacher/comments/{comment}', [TeacherCommentController::class, 'destroy'])
-    ->middleware(['active'])
+    ->middleware(['active', 'throttle:30,1'])
     ->name('teacher.comments.destroy');
 Route::post('teacher/comments/{comment}/like', [TeacherCommentController::class, 'toggleCommentLike'])
-    ->middleware(['active'])
+    ->middleware(['active', 'throttle:60,1'])
     ->name('teacher.comments.like');
 Route::get('teacher', [PublicTeacherController::class, 'index'])->name('teacher');
 Route::get('teacher/{teacher:slug}', [PublicTeacherController::class, 'show'])->name('teacher.show');
 Route::get('teacher/{teacher:slug}/stats', [PublicTeacherController::class, 'stats'])->name('teacher.stats');
 Route::post('teacher/{teacher:slug}/like', [PublicTeacherController::class, 'toggleLike'])
-    ->middleware(['active'])
+    ->middleware(['active', 'throttle:60,1'])
     ->name('teacher.like');
 Route::get('teacher/{slug}/like', fn (string $slug) => redirect()->route('teacher.show', $slug));
 Route::post('teacher/{teacher:slug}/bookmark', [BookmarkController::class, 'toggleTeacher'])

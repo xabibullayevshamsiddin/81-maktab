@@ -205,7 +205,7 @@ class HomeController extends Controller
         $rules = [
             'note' => ['nullable', 'string', 'max:2000'],
             'message' => ['required', 'string', 'max:5000'],
-            'image' => ['nullable', 'image', 'max:' . $maxKb],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . $maxKb],
         ];
 
         if (! $user) {
