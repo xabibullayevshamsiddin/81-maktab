@@ -1550,7 +1550,8 @@ body {
 }
 
 @media (max-width: 767px) {
-  .mobile-search-btn {
+  .mobile-search-btn,
+  .mobile-header-actions .mobile-panel-btn {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;

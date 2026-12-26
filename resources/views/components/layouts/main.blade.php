@@ -516,20 +516,6 @@
                     </div>
                   </details>
                 </li>
-                @if($panelShortcutUrl)
-                  <li class="nav-panel-shortcut">
-                    <a
-                      class="nav-link nav-link--panel {{ $panelShortcutActive ? 'active' : '' }}"
-                      @if($panelShortcutActive) aria-current="page" @endif
-                      href="{{ $panelShortcutUrl }}"
-                      title="{{ __('public.layout.menu.dashboard') }}"
-                      aria-label="{{ __('public.layout.menu.dashboard') }}"
-                    >
-                      <i class="fa-solid {{ $panelShortcutIcon }}"></i>
-                      <span>Panel</span>
-                    </a>
-                  </li>
-                @endif
               @endauth
             </ul>
             <div class="mobile-nav-extras">	              @guest
@@ -598,6 +584,11 @@
                 </details>
 	            </div>
 	              <div class="header-tool-cluster">
+	              @if($panelShortcutUrl)
+	                <a class="theme-toggle panel-btn {{ $panelShortcutActive ? 'active' : '' }}" @if($panelShortcutActive) aria-current="page" @endif href="{{ $panelShortcutUrl }}" aria-label="{{ __('public.layout.menu.dashboard') }}" title="{{ __('public.layout.menu.dashboard') }}">
+	                  <i class="fa-solid {{ $panelShortcutIcon }}"></i>
+	                </a>
+	              @endif
 	  	            <button class="theme-toggle nav-search-trigger" type="button" data-global-search-open aria-label="{{ __('public.common.search') }}" title="{{ __('public.common.search') }}">
 	  	              <i class="fa-solid fa-magnifying-glass"></i>
 	  	            </button>
