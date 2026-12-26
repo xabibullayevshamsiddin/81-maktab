@@ -36,6 +36,6 @@ class GradeMatrixSectionsTest extends TestCase
         $exam = new Exam(['allowed_grades' => school_grade_options()]);
 
         $this->assertContains('5-V UT/ДО', $exam->allowedGradeItems());
-        $this->assertSame("Barcha sinflar va o'qituvchilar", $exam->allowedGradesLabel());
+        $this->assertSame(__('cabinet.exam_labels.all_grades_teachers'), $exam->allowedGradesLabel());
     }
 }

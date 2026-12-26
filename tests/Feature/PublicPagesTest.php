@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class PublicPagesTest extends TestCase
@@ -37,9 +38,7 @@ class PublicPagesTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider publicGetRoutesProvider
-     */
+    #[DataProvider('publicGetRoutesProvider')]
     public function test_public_pages_are_accessible(string $routeName, string $expectedPath): void
     {
         $this->assertSame($expectedPath, route($routeName, [], false));

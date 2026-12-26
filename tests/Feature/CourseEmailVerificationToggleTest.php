@@ -290,17 +290,17 @@ class CourseEmailVerificationToggleTest extends TestCase
     {
         $teacherUser = $this->teacherUser('header-request@example.com', 'Header Requester');
 
-        $home = $this->actingAs($teacherUser)->get(route('home'));
-        $home->assertOk();
-        $home->assertSee('action="'.route('teacher.courses.request').'"', false);
-        $home->assertDontSee('href="'.route('teacher.courses.create').'"', false);
+        $cabinet = $this->actingAs($teacherUser)->get(route('teacher.dashboard'));
+        $cabinet->assertOk();
+        $cabinet->assertSee('action="'.route('teacher.courses.request').'"', false);
+        $cabinet->assertDontSee('href="'.route('teacher.courses.create').'"', false);
 
         // Kabinetdagi tugma bosilganda so'rov yuboriladi va foydalanuvchi o'sha sahifada qoladi.
         $response = $this->actingAs($teacherUser)
-            ->from(route('home'))
+            ->from(route('teacher.dashboard'))
             ->post(route('teacher.courses.request'));
 
-        $response->assertRedirect(route('home'));
+        $response->assertRedirect(route('teacher.dashboard'));
         $this->assertDatabaseHas('users', [
             'id' => $teacherUser->id,
             'course_open_request_pending' => true,

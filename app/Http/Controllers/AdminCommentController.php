@@ -130,7 +130,7 @@ class AdminCommentController extends Controller
         $this->authorizeBlocker();
         $current = auth()->user();
 
-        if (! $current->canManage($user) && ! $current->canModerateCommentAuthor($user)) {
+        if (! $current->canManage($user)) {
             return redirect()
                 ->route('admin.comments.index')
                 ->with('error', 'Bu foydalanuvchini bloklash huquqingiz yo‘q.')

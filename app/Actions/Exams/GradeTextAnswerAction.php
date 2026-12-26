@@ -42,10 +42,16 @@ class GradeTextAnswerAction
                 }
             }
 
+            // Qoidabuzarlik uchun chetlatilgan natija baholashdan keyin ham 0 ball bo'lib qoladi.
+            $disqualified = (int) $result->rule_violation_count >= Result::RULE_VIOLATION_DISQUALIFY_THRESHOLD;
+            if ($disqualified) {
+                [$correctCount, $pointsEarned, $hasPendingManualReview] = [0, 0, false];
+            }
+
             $passing = (int) ($result->exam?->passing_points ?? 0);
             $passed = $hasPendingManualReview
                 ? null
-                : ($passing > 0 ? $pointsEarned >= $passing : true);
+                : (! $disqualified && ($passing > 0 ? $pointsEarned >= $passing : true));
 
             $result->update([
                 'score' => $correctCount,

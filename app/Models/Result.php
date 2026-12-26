@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Result extends Model
 {
+    /** Shu miqdorga yetsa qoidabuzarlik: avtomatik 0 ball, yiqildi. */
+    public const RULE_VIOLATION_DISQUALIFY_THRESHOLD = 5;
+
     protected $fillable = [
         'exam_id',
         'user_id',

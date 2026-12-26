@@ -76,7 +76,7 @@ class TeacherEnrollmentController extends Controller
         }
 
         $telegram = app(\App\Services\TelegramService::class);
-        $courseTitle = $enrollment->course ? $enrollment->course->title : 'Noma\'lum kurs';
+        $courseTitle = htmlspecialchars($enrollment->course ? $enrollment->course->title : 'Noma\'lum kurs');
 
         $studentName = htmlspecialchars($student->buildNameFromParts() ?: $student->name);
         

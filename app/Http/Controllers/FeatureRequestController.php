@@ -233,7 +233,7 @@ class FeatureRequestController extends Controller
     private function hasTable(string $table): bool
     {
         if (self::$tablePresence === null) {
-            self::$tablePresence = array_fill_keys(Schema::getTableListing(), true);
+            self::$tablePresence = array_fill_keys(Schema::getTableListing(schemaQualified: false), true);
         }
 
         return isset(self::$tablePresence[$table]);

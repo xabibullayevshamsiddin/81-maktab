@@ -23,9 +23,6 @@ use App\Services\TelegramService;
 
 class ExamController extends Controller
 {
-    /** Shu miqdorga yetsa qoidabuzarlik: avtomatik 0 ball, yiqildi. */
-    private const RULE_VIOLATION_DISQUALIFY_THRESHOLD = 5;
-
     public function index(Request $request)
     {
         $user = $request->user()->loadMissing('roleRelation');
@@ -223,7 +220,7 @@ class ExamController extends Controller
         $result->refresh();
         if (
             $result->status === 'started'
-            && (int) $result->rule_violation_count >= self::RULE_VIOLATION_DISQUALIFY_THRESHOLD
+            && (int) $result->rule_violation_count >= Result::RULE_VIOLATION_DISQUALIFY_THRESHOLD
         ) {
             $this->finalizeResult($result, false);
 
@@ -400,7 +397,7 @@ class ExamController extends Controller
                 'reason' => $reason,
             ]);
 
-            if ($count >= self::RULE_VIOLATION_DISQUALIFY_THRESHOLD) {
+            if ($count >= Result::RULE_VIOLATION_DISQUALIFY_THRESHOLD) {
                 $this->finalizeResult($row, false);
 
                 Log::warning('exam.disqualified_for_rule_violations', [
@@ -486,7 +483,7 @@ class ExamController extends Controller
                 ."📝 Imtihon: <b>".htmlspecialchars($examTitle)."</b>\n"
                 ."{$statusEmoji} Natija: <b>{$statusText}</b>\n"
                 ."📈 Ball: <b>{$score}</b> / {$maxScore}\n"
-                ."✅ To\'g\'ri: <b>{$correctCount}</b> / {$totalQuestions}\n"
+                ."✅ To'g'ri: <b>{$correctCount}</b> / {$totalQuestions}\n"
                 ."\n📅 Sana: <b>".($result->submitted_at?->format('d.m.Y H:i') ?? now()->format('d.m.Y H:i'))."</b>";
 
             $telegram = app(TelegramService::class);
@@ -522,7 +519,7 @@ class ExamController extends Controller
             $exam = Exam::query()->find($row->exam_id);
             $maxPoints = (int) ($exam?->total_points ?? $row->points_max ?? 0);
 
-            if ((int) $row->rule_violation_count >= self::RULE_VIOLATION_DISQUALIFY_THRESHOLD) {
+            if ((int) $row->rule_violation_count >= Result::RULE_VIOLATION_DISQUALIFY_THRESHOLD) {
                 $row->update([
                     'score' => 0,
                     'points_earned' => 0,

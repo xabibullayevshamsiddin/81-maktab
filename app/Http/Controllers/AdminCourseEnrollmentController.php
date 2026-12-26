@@ -90,7 +90,7 @@ class AdminCourseEnrollmentController extends Controller
         $enrollment->loadMissing('user', 'course');
         $student = $enrollment->user;
         if ($student && $student->telegram_chat_id) {
-            $courseTitle = $enrollment->course ? $enrollment->course->title : 'Noma\'lum kurs';
+            $courseTitle = htmlspecialchars($enrollment->course ? $enrollment->course->title : 'Noma\'lum kurs');
             $studentName = htmlspecialchars($student->buildNameFromParts() ?: $student->name);
             $text = "✅ <b>Kursga yozilish tasdiqlandi!</b>\n"
                 ."━━━━━━━━━━━━━━━━━━━━\n\n"
@@ -124,7 +124,7 @@ class AdminCourseEnrollmentController extends Controller
         $enrollment->loadMissing('user', 'course');
         $student = $enrollment->user;
         if ($student && $student->telegram_chat_id) {
-            $courseTitle = $enrollment->course ? $enrollment->course->title : 'Noma\'lum kurs';
+            $courseTitle = htmlspecialchars($enrollment->course ? $enrollment->course->title : 'Noma\'lum kurs');
             $studentName = htmlspecialchars($student->buildNameFromParts() ?: $student->name);
             $text = "❌ <b>Kursga yozilish rad etildi</b>\n"
                 ."━━━━━━━━━━━━━━━━━━━━\n\n"

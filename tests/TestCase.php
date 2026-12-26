@@ -21,6 +21,9 @@ abstract class TestCase extends BaseTestCase
 
         // Testlarda rate limiting ni o'chirish — throttle cache ni tozalash
         $this->flushCache();
+
+        // Statik kesh oldingi testdan qolib ketmasin.
+        \App\Models\SiteSetting::clearRuntimeCache();
     }
 
     protected function flushCache(): void

@@ -24,12 +24,12 @@ class AdminContactMessageController extends Controller
             ->select('contact_messages.*')
             ->selectRaw("
                 CASE
-                    WHEN users.donation_rank = 'vip' AND (users.donation_rank_expires_at IS NULL OR users.donation_rank_expires_at > NOW()) THEN 3
-                    WHEN users.donation_rank = 'premium' AND (users.donation_rank_expires_at IS NULL OR users.donation_rank_expires_at > NOW()) THEN 2
-                    WHEN users.donation_rank = 'supporter' AND (users.donation_rank_expires_at IS NULL OR users.donation_rank_expires_at > NOW()) THEN 1
+                    WHEN users.donation_rank = 'vip' AND (users.donation_rank_expires_at IS NULL OR users.donation_rank_expires_at > ?) THEN 3
+                    WHEN users.donation_rank = 'premium' AND (users.donation_rank_expires_at IS NULL OR users.donation_rank_expires_at > ?) THEN 2
+                    WHEN users.donation_rank = 'supporter' AND (users.donation_rank_expires_at IS NULL OR users.donation_rank_expires_at > ?) THEN 1
                     ELSE 0
                 END as donor_priority
-            ")
+            ", [now(), now(), now()])
             ->with(['readBy:id,first_name,name', 'blockedBy:id,first_name,name', 'senderUser:id,name'])
             ->orderByDesc('donor_priority')
             ->orderByDesc('contact_messages.created_at');
@@ -96,9 +96,10 @@ class AdminContactMessageController extends Controller
             'blocked_by_user_id' => $request->user()->id,
         ]);
 
-        // Agar yuboruvchida foydalanuvchi akkaunti bo'lsa — uni ham bloklash
+        // Agar yuboruvchida foydalanuvchi akkaunti bo'lsa — uni ham bloklash.
+        // Formaga istalgan email yozish mumkin, shuning uchun faqat o'zidan past roldagi akkaunt bloklanadi.
         $senderUser = $contactMessage->senderUser;
-        if ($senderUser) {
+        if ($senderUser && $request->user()->canManage($senderUser)) {
             $duration = $validated['duration'] ?? '1d';
             $blockInfo = $senderUser->calculateBlockDuration($duration);
             $blockedUntil = $blockInfo['blocked_until'];
