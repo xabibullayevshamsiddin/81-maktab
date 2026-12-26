@@ -1948,7 +1948,13 @@
           return escapeAiHtml(text).replace(/\n/g, '<br>');
         }
         function formatAiMessageHtml(text) {
-          var safe = escapeAiHtml(text).replace(/\r\n?/g, '\n');
+          /* Toq bo'laklar — ``` ichidagi dastur kodi, bo'sh joylari saqlanadi */
+          return escapeAiHtml(text).replace(/\r\n?/g, '\n').split(/```[^\n`]*\n([\s\S]*?)(?:```|$)/).map(function (part, i) {
+            if (i % 2 === 0) return part.trim() ? formatAiProseHtml(part) : '';
+            return '<pre style="margin:8px 0;padding:10px;border-radius:8px;background:rgba(148,163,184,.16);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;"><code>' + part.replace(/\n$/, '') + '</code></pre>';
+          }).join('');
+        }
+        function formatAiProseHtml(safe) {
           safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong style="color:inherit;font-weight:700;">$1</strong>');
           safe = safe.replace(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" class="ai-response-link" target="_blank" rel="noopener noreferrer">$1</a>');
           var lines = safe.split('\n');
@@ -2149,11 +2155,12 @@
         function animateAiMessage(contentEl, text, meta) {
           if (!contentEl) return Promise.resolve();
           var fullText = String(text || '');
-          /* Reduced motion or empty → instant render */
-          if (!fullText.trim() || prefersReducedMotion) {
+          /* Reduced motion, empty, very long or with code → instant render */
+          if (!fullText.trim() || prefersReducedMotion || fullText.length > 1200 || fullText.indexOf('```') !== -1) {
             contentEl.innerHTML = formatAiMessageHtml(fullText);
             attachAiMeta(contentEl, meta);
-            scrollToBottom();
+            /* Javob boshidan o'qilsin */
+            messagesEl.scrollTop += contentEl.getBoundingClientRect().top - messagesEl.getBoundingClientRect().top - 12;
             return Promise.resolve();
           }
           /* Tune speed based on length */
@@ -2345,6 +2352,7 @@
               showAiComposeStatus('Yozmoqda...');
               return addMessage(backendError, true, null).then(function () {
                 resetAiComposeState();
+                if (!input.value) input.value = txt; /* uzun savolni qayta yozdirmaymiz */
               });
             }
             if (data && data.success) {
@@ -2371,6 +2379,7 @@
           .catch(function(err) {
             console.error('AI Fetch error:', err);
             resetAiComposeState();
+            if (!input.value) input.value = txt;
             addMessage("Aloqa biroz uzildi. Iltimos, xabaringizni qayta yuboring.", true, null);
           });
         });

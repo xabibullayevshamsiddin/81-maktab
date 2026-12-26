@@ -14,10 +14,13 @@ class AiResponseResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $source = (string) ($this['source'] ?? '');
+
         return [
             'success' => (bool) ($this['success'] ?? false),
             'text' => (string) ($this['text'] ?? ''),
-            'source' => (string) ($this['source'] ?? ''),
+            // Provayder nomi brauzerga chiqmaydi (bazada admin uchun saqlanadi)
+            'source' => str_starts_with($source, 'support_wizard') ? $source : 'ai',
             'actions' => array_values($this['actions'] ?? []),
             'feedback_enabled' => (bool) ($this['feedback_enabled'] ?? false),
             'clarification_requested' => (bool) ($this['clarification_requested'] ?? false),

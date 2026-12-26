@@ -17,6 +17,7 @@ use App\Models\SiteAnnouncement;
 use App\Models\SiteSetting;
 use App\Models\Teacher;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,22 @@ use Illuminate\Support\Str;
 
 class SiteContextIndexer
 {
+    /** Ixcham kontekst chegaralari (belgi): bepul provayder limitiga sig'ishi uchun. */
+    private const COMPACT_BOOK_CHARS = 9000;
+
+    private const COMPACT_DEEP_CHARS = 2500;
+
+    /** Bob raqami => savolda shu so'zlar bo'lsa, ixcham kontekstga birinchi bo'lib kiradi. */
+    private const CHAPTER_TOPICS = [
+        3 => 'yangilik|post|xabar|maqola|tadbir|news|новост',
+        4 => 'ustoz|qituvchi|domla|direktor|pedagog|teacher|учител|директор',
+        5 => 'kurs|garak|course|курс|круж',
+        6 => 'imtihon|test|sinov|exam|экзам|тест',
+        7 => 'taqvim|kalendar|sana|bayram|tadbir|qachon|calendar|when|календ|когда|праздн',
+        8 => 'sinf|taklif|oya|class|класс|предлож',
+        9 => 'llanma|qanday|video|guide|how|как|видео',
+    ];
+
     /** @var array<string, bool> */
     private array $tableExists = [];
 
@@ -144,25 +161,26 @@ class SiteContextIndexer
      * Saytni xuddi kitobni indekslagandek boblarga bo'lib jonli kontekst yig'ish.
      *
      * @param  array<int, array<string, mixed>>  $history
+     * @param  bool  $compact  faqat savolga aloqador boblar (provayder uzun so'rovni qabul qilmaganda)
      */
-    public function buildContext(string $query, ?User $user = null, array $history = []): string
+    public function buildContext(string $query, ?User $user = null, array $history = [], bool $compact = false): string
     {
         $publicHash = $this->publicFingerprint();
 
         $baseBookIndex = Cache::remember(
-            'ai:live_site_index:v1:'.$publicHash,
+            'ai:live_site_index:v2:'.$publicHash,
             now()->addMinutes(10),
             fn (): string => $this->compileBaseSiteBook()
         );
 
         $sections = [
             'JORIY SANA VA VAQT: '.now()->timezone(config('app.timezone', 'Asia/Tashkent'))->format('d.m.Y H:i').' (Toshkent vaqti)',
-            $baseBookIndex,
+            $compact ? $this->compactBook($baseBookIndex, $query, $history) : $baseBookIndex,
         ];
 
         $deepChapter = $this->compileQueryMatchedDeepContent($query, $history);
         if ($deepChapter !== '') {
-            $sections[] = $deepChapter;
+            $sections[] = $compact ? Str::limit($deepChapter, self::COMPACT_DEEP_CHARS) : $deepChapter;
         }
 
         if ($user) {
@@ -170,6 +188,35 @@ class SiteContextIndexer
         }
 
         return implode("\n\n", array_filter($sections));
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $history
+     */
+    private function compactBook(string $book, string $query, array $history): string
+    {
+        $text = mb_strtolower($query.' '.collect($history)->where('role', 'user')->take(-2)->pluck('text')->implode(' '));
+
+        $chapters = [];
+        foreach (preg_split('/\n\n(?==== \d+-BOB)/u', $book) ?: [] as $chapter) {
+            $chapters[(int) preg_replace('/\D.*/su', '', ltrim($chapter, '= '))] = $chapter;
+        }
+        $matched = array_filter(
+            array_keys(self::CHAPTER_TOPICS),
+            static fn (int $number): bool => (bool) preg_match('/'.self::CHAPTER_TOPICS[$number].'/u', $text)
+        );
+
+        $kept = [];
+        $room = self::COMPACT_BOOK_CHARS;
+        foreach (array_unique([...$matched, 1, 2]) as $number) {
+            if (isset($chapters[$number]) && $room >= 500) {
+                $kept[] = Str::limit($chapters[$number], $room);
+                $room -= mb_strlen($chapters[$number]);
+            }
+        }
+        $kept[] = "- Qolgan bo'limlar bu yerda qisqartirilgan. Ular so'ralsa, «yo'q» dema: tegishli sahifani ochib ko'rishni taklif qil.";
+
+        return implode("\n\n", $kept);
     }
 
     /**
@@ -316,7 +363,7 @@ class SiteContextIndexer
             '- Mening imtihon natijalarim: '.$this->safeRoute('profile.results.index', '/profile/natijalar'),
             '- Saqlanganlar (xatcho\'plar): '.$this->safeRoute('profile.bookmarks.index', '/profile/bookmarks'),
             '- Loyihani qo\'llab-quvvatlash (Donorlik imtiyozlari): '.$this->safeRoute('donation.index', '/donation').' va temalar ko\'rgazmasi: '.$this->safeRoute('donation.themes', '/donation/temalar'),
-            '- Donat qilish: tarifni tanlash, saytdagi karta rekvizitlariga to‘lov qilish va rasm/PDF chekni yuklash. Aktivatsiya kodi yoki Telegramga yozish talab qilinmaydi. Chek yuborilganda Gemini AI avtomatik tahlil qiladi; foydalanuvchi AI tekshiruvini o‘chira olmaydi. Tahlil tugagach admin bank tushumini tekshiradi va qaror beradi. AI donor huquqini o‘zi bermaydi. Arizalar: '.$this->safeRoute('donation.requests.index', '/donation/requests'),
+            '- Donat qilish: tarifni tanlash, saytdagi karta rekvizitlariga to‘lov qilish va rasm/PDF chekni yuklash. Aktivatsiya kodi yoki Telegramga yozish talab qilinmaydi. Chek yuborilganda AI avtomatik tahlil qiladi; foydalanuvchi AI tekshiruvini o‘chira olmaydi. Tahlil tugagach admin bank tushumini tekshiradi va qaror beradi. AI donor huquqini o‘zi bermaydi. Arizalar: '.$this->safeRoute('donation.requests.index', '/donation/requests'),
             '- Tizimga kirish va ro\'yxatdan o\'tish: email/telefon va parol yoki Google orqali amalga oshiriladi, Telegram bot (@maktab81_verify_bot) orqali telefon tasdiqlanadi va parolni tiklash mumkin.',
             '- Ota-ona va farzand bog\'lash: O\'quvchi o\'z profilidan 6 xonali maxsus oilaviy kod oladi, ota-ona esa o\'z profilidan shu kodni kiritib farzandini bog\'laydi (natijalar va bildirishnomalarni kuzatib boradi).',
             "- Donorlik darajalari (oylik narx): Supporter ({$supporterPrice} so'm — {$perks('supporter')}), Premium ({$premiumPrice} so'm — {$perks('premium')}), VIP ({$vipPrice} so'm — {$perks('vip')}). Har bir donorga: donor nishoni va rangli ism, profil ko'rinishini sozlash, chatda qo'shimcha stikerlar, natijalarni CSV yuklab olish, avatar 10 MB gacha. 3 oy va 1 yillik to'lovda chegirma bo'lishi mumkin. Oddiy foydalanuvchilar uchun kunlik AI limiti 30 ta so'rov.",
@@ -329,7 +376,7 @@ class SiteContextIndexer
     private function compileLivePostsChapter(): string
     {
         if (! $this->hasTable('posts')) {
-            return "=== 3-BOB: YANGILIKLAR ===\n- Yangiliklar jadvali mavjud emas.";
+            return "=== 3-BOB: YANGILIKLAR ===\n- Yangiliklar hozircha yo'q.";
         }
 
         $totalPosts = Post::query()->count();
@@ -338,7 +385,7 @@ class SiteContextIndexer
             : collect();
 
         $lines = [
-            '=== 3-BOB: SAYT YANGILIKLARI (JONLI BAZA) ===',
+            '=== 3-BOB: SAYT YANGILIKLARI ===',
             "- Saytdagi jami yangiliklar soni: {$totalPosts} ta (Barcha yangiliklar sahifasi: ".$this->safeRoute('post', '/post').')',
         ];
 
@@ -350,7 +397,7 @@ class SiteContextIndexer
         }
 
         if ($totalPosts === 0) {
-            $lines[] = "- Hozircha saytga birorta ham yangilik joylanmagan (bazada 0 ta yangilik bor). Yangi post qo'shilishi bilan shu yerda avtomatik ko'rinadi.";
+            $lines[] = "- Hozircha saytga birorta ham yangilik joylanmagan.";
 
             return implode("\n", $lines);
         }
@@ -398,7 +445,7 @@ class SiteContextIndexer
     private function compileLiveTeachersChapter(): string
     {
         if (! $this->hasTable('teachers')) {
-            return "=== 4-BOB: USTOZLAR ===\n- Ustozlar jadvali mavjud emas.";
+            return "=== 4-BOB: USTOZLAR ===\n- Ustozlar hozircha yo'q.";
         }
 
         $teachers = Teacher::query()
@@ -408,7 +455,7 @@ class SiteContextIndexer
             ->get();
 
         $lines = [
-            '=== 4-BOB: MAKTAB USTOZLARI KATALOGI (JONLI BAZA) ===',
+            '=== 4-BOB: MAKTAB USTOZLARI KATALOGI ===',
             '- Faol ustozlar: '.$teachers->count().' nafar (Ustozlar sahifasi: '.$this->safeRoute('teacher', '/teacher').')',
         ];
 
@@ -452,7 +499,7 @@ class SiteContextIndexer
     private function compileLiveCoursesChapter(): string
     {
         if (! $this->hasTable('courses')) {
-            return "=== 5-BOB: KURSLAR ===\n- Kurslar jadvali mavjud emas.";
+            return "=== 5-BOB: KURSLAR ===\n- Kurslar hozircha yo'q.";
         }
 
         $courses = Course::query()
@@ -465,7 +512,7 @@ class SiteContextIndexer
             ->get();
 
         $lines = [
-            '=== 5-BOB: O\'QUV KURSLARI VA TO\'GARAKLAR (JONLI BAZA) ===',
+            '=== 5-BOB: O\'QUV KURSLARI VA TO\'GARAKLAR ===',
             '- Faol (e\'lon qilingan) kurslar soni: '.$courses->count().' ta (Kurslar sahifasi: '.$this->safeRoute('courses', '/courses').')',
         ];
 
@@ -507,7 +554,7 @@ class SiteContextIndexer
     private function compileLiveExamsChapter(): string
     {
         if (! $this->hasTable('exams')) {
-            return "=== 6-BOB: IMTIHONLAR ===\n- Imtihonlar jadvali mavjud emas.";
+            return "=== 6-BOB: IMTIHONLAR ===\n- Imtihonlar hozircha yo'q.";
         }
 
         $exams = Exam::query()
@@ -517,7 +564,7 @@ class SiteContextIndexer
             ->get();
 
         $lines = [
-            '=== 6-BOB: ONLAYN IMTIHONLAR (JONLI BAZA) ===',
+            '=== 6-BOB: ONLAYN IMTIHONLAR ===',
             '- Faol imtihonlar soni: '.$exams->count().' ta (Imtihonlar sahifasi: '.$this->safeRoute('exam.index', '/exams').')',
         ];
 
@@ -552,14 +599,14 @@ class SiteContextIndexer
     private function compileLiveCalendarChapter(): string
     {
         if (! $this->hasTable('calendar_events')) {
-            return "=== 7-BOB: MAKTAB TAQVIMI ===\n- Taqvim jadvali mavjud emas.";
+            return "=== 7-BOB: MAKTAB TAQVIMI ===\n- Taqvim hozircha yo'q.";
         }
 
         $totalEvents = CalendarEvent::query()->count();
         $calendarUrl = $this->safeRoute('calendar', '/taqvim');
 
         $lines = [
-            '=== 7-BOB: MAKTAB TAQVIMI VA TADBIRLAR (JONLI BAZA) ===',
+            '=== 7-BOB: MAKTAB TAQVIMI VA TADBIRLAR ===',
             "- Jami taqvim yozuvlari: {$totalEvents} ta (Taqvim sahifasi: {$calendarUrl})",
         ];
 
@@ -653,10 +700,10 @@ class SiteContextIndexer
             foreach ($features as $feature) {
                 $lines[] = sprintf(
                     '  - "%s" [Holati: %s, Ovozlar: %d] — %s',
-                    $this->cleanText($feature->title, 100),
+                    $this->withoutLinks($this->cleanText($feature->title, 100)),
                     (string) $feature->status,
                     (int) ($feature->votes_count ?? 0),
-                    $this->cleanText((string) $feature->description, 150)
+                    $this->withoutLinks($this->cleanText((string) $feature->description, 150))
                 );
             }
         }
@@ -720,18 +767,9 @@ class SiteContextIndexer
         $deepLines = [];
 
         if ($this->hasTable('posts')) {
-            $matchedPosts = Post::query()
+            $matchedPosts = $this->matchKeywords(Post::query(), ['title', 'title_en', 'short_content', 'content'], $keywords)
                 ->with('category')
                 ->withCount(['comments', 'likes'])
-                ->where(function ($builder) use ($keywords): void {
-                    foreach ($keywords as $kw) {
-                        $like = '%'.addcslashes($kw, '%_\\').'%';
-                        $builder->orWhere('title', 'like', $like)
-                            ->orWhere('title_en', 'like', $like)
-                            ->orWhere('short_content', 'like', $like)
-                            ->orWhere('content', 'like', $like);
-                    }
-                })
                 ->latest('created_at')
                 ->limit(5)
                 ->get();
@@ -752,18 +790,8 @@ class SiteContextIndexer
         }
 
         if ($this->hasTable('teachers')) {
-            $matchedTeachers = Teacher::query()
+            $matchedTeachers = $this->matchKeywords(Teacher::query(), ['full_name', 'subject', 'lavozim', 'bio', 'achievements'], $keywords)
                 ->where('is_active', true)
-                ->where(function ($builder) use ($keywords): void {
-                    foreach ($keywords as $kw) {
-                        $like = '%'.addcslashes($kw, '%_\\').'%';
-                        $builder->orWhere('full_name', 'like', $like)
-                            ->orWhere('subject', 'like', $like)
-                            ->orWhere('lavozim', 'like', $like)
-                            ->orWhere('bio', 'like', $like)
-                            ->orWhere('achievements', 'like', $like);
-                    }
-                })
                 ->limit(5)
                 ->get();
 
@@ -788,17 +816,9 @@ class SiteContextIndexer
         }
 
         if ($this->hasTable('guides')) {
-            $matchedGuides = Guide::query()
+            $matchedGuides = $this->matchKeywords(Guide::query(), ['title', 'summary', 'body'], $keywords)
                 ->published()
                 ->with('category')
-                ->where(function ($builder) use ($keywords): void {
-                    foreach ($keywords as $kw) {
-                        $like = '%'.addcslashes($kw, '%_\\').'%';
-                        $builder->orWhere('title', 'like', $like)
-                            ->orWhere('summary', 'like', $like)
-                            ->orWhere('body', 'like', $like);
-                    }
-                })
                 ->orderBy('sort_order')
                 ->limit(3)
                 ->get();
@@ -823,7 +843,7 @@ class SiteContextIndexer
 
     private function compileUserChapter(User $user): string
     {
-        $displayName = trim((string) ($user->name ?: $user->buildNameFromParts()));
+        $displayName = $this->cleanText((string) ($user->name ?: $user->buildNameFromParts()), 80);
         $donorStatus = $user->isDonor()
             ? ($user->donorRankLabel() ?: (string) $user->donation_rank)
             : 'Oddiy foydalanuvchi';
@@ -913,9 +933,9 @@ class SiteContextIndexer
                             ->get();
 
                         if ($childResults->isNotEmpty()) {
-                            $resSummary = $childResults->map(static fn (Result $r) => sprintf(
+                            $resSummary = $childResults->map(fn (Result $r) => sprintf(
                                 '%s: %d/%d ball',
-                                $r->exam?->title ?? 'Imtihon',
+                                $this->cleanText($r->exam?->title ?? 'Imtihon', 90),
                                 (int) ($r->points_earned ?? $r->score ?? 0),
                                 (int) ($r->points_max ?? 0)
                             ))->implode('; ');
@@ -963,7 +983,7 @@ class SiteContextIndexer
                 continue;
             }
             $keywords[$word] = $word;
-            if (count($keywords) >= 7) {
+            if (count($keywords) >= 20) {
                 break;
             }
         }
@@ -1002,9 +1022,41 @@ class SiteContextIndexer
     private function cleanText(?string $value, int $limit = 300): string
     {
         $plain = html_entity_decode(strip_tags((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $plain = preg_replace('/\s+/u', ' ', trim($plain)) ?? '';
+        // Matn ichidagi soxta "==== BO'LIM ====" chegaralari modelni chalg'itmasin
+        $plain = preg_replace('/={3,}|\s+/u', ' ', $plain) ?? '';
 
-        return Str::limit($plain, $limit, '...');
+        return Str::limit(trim($plain), $limit, '...');
+    }
+
+    /** Istalgan foydalanuvchi yoza oladigan matn: undagi havolani yordamchi hech kimga tavsiya qilmasin. */
+    private function withoutLinks(string $text): string
+    {
+        return preg_replace('~(?:https?://|www\.|t\.me/)\S+~iu', '[havola]', $text) ?? '';
+    }
+
+    /**
+     * Kalit so'zlardan birortasi uchragan yozuvlar, ko'proq so'z mos kelgani birinchi.
+     * Birinchi ustun (sarlavha yoki ism) dagi moslik uch barobar kuchli.
+     *
+     * @param  array<int, string>  $columns
+     * @param  array<int, string>  $keywords
+     */
+    private function matchKeywords(Builder $query, array $columns, array $keywords): Builder
+    {
+        $wrap = $query->getQuery()->getGrammar()->wrap(...);
+        $anyColumn = '('.implode(' OR ', array_map(static fn (string $c): string => $wrap($c).' LIKE ?', $columns)).')';
+        $likes = array_map(static fn (string $keyword): string => '%'.addcslashes($keyword, '%_\\').'%', $keywords);
+        $bindings = $rankBindings = [];
+        foreach ($likes as $like) {
+            $perColumn = array_fill(0, count($columns), $like);
+            array_push($bindings, ...$perColumn);
+            array_push($rankBindings, ...$perColumn, ...[$like]);
+        }
+        $rank = "CASE WHEN {$anyColumn} THEN 1 ELSE 0 END + CASE WHEN {$wrap($columns[0])} LIKE ? THEN 2 ELSE 0 END";
+
+        return $query
+            ->whereRaw('('.implode(' OR ', array_fill(0, count($keywords), $anyColumn)).')', $bindings)
+            ->orderByRaw('('.implode(' + ', array_fill(0, count($keywords), $rank)).') DESC', $rankBindings);
     }
 
     private function hasTable(string $table): bool

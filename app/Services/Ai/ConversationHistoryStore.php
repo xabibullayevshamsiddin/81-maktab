@@ -8,6 +8,20 @@ use Illuminate\Support\Str;
 
 class ConversationHistoryStore
 {
+    public const MAX_TEXT_CHARS = 2400;
+
+    /** Uzun matnning boshi va oxirini saqlaydi: oxirgi savol yoki to'xtagan joy yo'qolmasin. */
+    public static function clip(string $text, int $limit): string
+    {
+        if (mb_strlen($text) <= $limit) {
+            return $text;
+        }
+
+        $head = intdiv($limit, 3);
+
+        return mb_substr($text, 0, $head)."\n…\n".mb_substr($text, -($limit - $head - 3));
+    }
+
     public function historyForUser(int $userId): array
     {
         $history = $this->cache()->get($this->key($userId), []);
@@ -29,7 +43,7 @@ class ConversationHistoryStore
 
                 return [
                     'role' => ($item['role'] ?? 'user') === 'assistant' ? 'assistant' : 'user',
-                    'text' => Str::limit($text, 700, ''),
+                    'text' => self::clip($text, self::MAX_TEXT_CHARS),
                     'source' => trim((string) ($item['source'] ?? '')),
                 ];
             })
@@ -50,7 +64,7 @@ class ConversationHistoryStore
         $history = $this->historyForUser($userId);
         $history[] = [
             'role' => 'user',
-            'text' => Str::limit(sanitize_plain_text($question), 500, ''),
+            'text' => self::clip(trim($question), self::MAX_TEXT_CHARS),
             'source' => 'user',
         ];
 
@@ -58,7 +72,7 @@ class ConversationHistoryStore
         if ($responseText !== '') {
             $history[] = [
                 'role' => 'assistant',
-                'text' => Str::limit(sanitize_plain_text($responseText), 700, ''),
+                'text' => self::clip($responseText, self::MAX_TEXT_CHARS),
                 'source' => $source,
             ];
         }

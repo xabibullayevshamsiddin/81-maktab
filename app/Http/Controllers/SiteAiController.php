@@ -72,7 +72,7 @@ class SiteAiController extends Controller
             'ai:answer:v3:user:%d:site:%s:message:%s:context:%s',
             (int) $user->id,
             $siteFingerprint,
-            sha1($normalizedMessage),
+            sha1($userMessage), // normallashtirilgan matn 255 belgida kesiladi
             sha1($historySignature)
         );
 
@@ -556,12 +556,24 @@ class SiteAiController extends Controller
     {
         $clean = trim((string) $text);
         $clean = str_replace(["\r\n", "\r"], "\n", $clean);
-        $clean = preg_replace("/[ \t]+/u", ' ', $clean) ?? $clean;
-        $clean = preg_replace("/\n{3,}/u", "\n\n", $clean) ?? $clean;
 
         if ($clean === '') {
             return "Kechirasiz, savolingizga javob tayyorlay olmadim. Iltimos, boshqacha qilib qayta yozing.";
         }
+
+        // Dastur kodi (``` orasi) o'zgarmaydi: bo'sh joylar ham muhim
+        $parts = preg_split('/(```.*?(?:```|\z))/su', $clean, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$clean];
+
+        return implode('', array_map(
+            fn (string $part): string => str_starts_with($part, '```') ? $part : $this->decorateProse($part),
+            $parts
+        ));
+    }
+
+    private function decorateProse(string $clean): string
+    {
+        $clean = preg_replace("/[ \t]+/u", ' ', $clean) ?? $clean;
+        $clean = preg_replace("/\n{3,}/u", "\n\n", $clean) ?? $clean;
 
         // Convert bare URLs to Markdown links without corrupting existing [label](url) links
         $clean = preg_replace_callback(
@@ -583,7 +595,7 @@ class SiteAiController extends Controller
             $clean
         ) ?? $clean;
 
-        return (string) $clean;
+        return $clean;
     }
 
 }
