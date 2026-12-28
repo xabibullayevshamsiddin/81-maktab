@@ -514,7 +514,7 @@ details.calendar-day-dtls[open] .calendar-day-activity-list > li:nth-child(n + 9
 /* Admin panel: jadval kartasi ichida */
 .admin-content .card-style.calendar-page {
   --text: #1e293b;
-  --muted: #64748b;
+  --muted: #475569;
   --surface: #fff;
   --primary: #0f3f78;
 }

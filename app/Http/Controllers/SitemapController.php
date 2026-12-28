@@ -26,11 +26,14 @@ class SitemapController extends Controller
                 ['route' => 'home', 'priority' => '1.0', 'freq' => 'daily'],
                 ['route' => 'about', 'priority' => '0.7', 'freq' => 'monthly'],
                 ['route' => 'courses', 'priority' => '0.9', 'freq' => 'weekly'],
+                ['route' => 'games.index', 'priority' => '0.8', 'freq' => 'daily'],
                 ['route' => 'post', 'priority' => '0.9', 'freq' => 'daily'],
                 ['route' => 'teacher', 'priority' => '0.8', 'freq' => 'weekly'],
                 ['route' => 'calendar', 'priority' => '0.6', 'freq' => 'weekly'],
                 ['route' => 'guides.index', 'priority' => '0.7', 'freq' => 'weekly'],
                 ['route' => 'contact', 'priority' => '0.5', 'freq' => 'monthly'],
+                ['route' => 'privacy-policy', 'priority' => '0.3', 'freq' => 'yearly'],
+                ['route' => 'terms', 'priority' => '0.3', 'freq' => 'yearly'],
             ];
 
             foreach ($staticRoutes as $item) {
@@ -39,6 +42,16 @@ class SitemapController extends Controller
                     'lastmod' => now()->toAtomString(),
                     'changefreq' => $item['freq'],
                     'priority' => $item['priority'],
+                ];
+            }
+
+            // Ichki interaktiv kimyo o'yinlari
+            foreach (['kimyo-laboratoriya', 'kimyo-davriy-jadval', 'kimyo-tenglama-ustasi', 'kimyo-molekula-yiguvchi'] as $chemSlug) {
+                $urls[] = [
+                    'loc' => route('games.show', $chemSlug),
+                    'lastmod' => now()->toAtomString(),
+                    'changefreq' => 'monthly',
+                    'priority' => '0.7',
                 ];
             }
 
@@ -126,7 +139,6 @@ class SitemapController extends Controller
             'Disallow: /register',
             'Disallow: /exam-session',
             'Disallow: /lang/',
-            'Disallow: /search',
             'Disallow: /cron/',
             'Disallow: /telegram/',
             '',

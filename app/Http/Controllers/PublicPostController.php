@@ -120,6 +120,15 @@ class PublicPostController extends Controller
 
         $posts = $postsQuery->paginate(9)->appends($request->query());
 
+        if ($posts->currentPage() > 1 && $posts->currentPage() > $posts->lastPage()) {
+            abort(404);
+        }
+
+        if ($posts->currentPage() > 1) {
+            SEOMeta::setTitle(__('public.layout.nav.posts').' — '.$posts->currentPage().'-sahifa');
+            SEOMeta::setCanonical($request->fullUrlWithQuery(['page' => $posts->currentPage()]));
+        }
+
         $likedPostIds = $this->likedPostIdsForUser($posts->pluck('id'));
         $bookmarkedPostIds = Bookmark::bookmarkedPostIdsForUser($request->user(), $posts->pluck('id'));
 
@@ -147,8 +156,8 @@ class PublicPostController extends Controller
 
     public function show(Post $post)
     {
-        // Increment views on each open.
-        $post->increment('views');
+        // Increment views without bumping updated_at (preserves real SEO dateModified).
+        Post::withoutTimestamps(fn () => $post->increment('views'));
 
         $post->load('category');
         $post->loadCount(['comments', 'likes']);
@@ -184,8 +193,13 @@ class PublicPostController extends Controller
         $postTitle = localized_model_value($post, 'title');
         SEOMeta::setTitle($postTitle);
         SEOMeta::setDescription(Str::limit(localized_model_value($post, 'short_content'), 160));
+        OpenGraph::setType('article');
         OpenGraph::setUrl(route('post.show', $post));
         OpenGraph::setTitle($postTitle);
+        OpenGraph::setArticle(array_filter([
+            'published_time' => optional($post->created_at)->toIso8601String(),
+            'modified_time' => optional($post->updated_at)->toIso8601String(),
+        ]));
         if ($post->image) {
             OpenGraph::addImage(seo_absolute_url(app_storage_asset($post->image)));
         }

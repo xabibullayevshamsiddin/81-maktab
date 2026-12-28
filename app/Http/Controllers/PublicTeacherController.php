@@ -65,6 +65,15 @@ class PublicTeacherController extends Controller
             ->paginate(12)
             ->appends(request()->query());
 
+        if ($teachers->currentPage() > 1 && $teachers->currentPage() > $teachers->lastPage()) {
+            abort(404);
+        }
+
+        if ($teachers->currentPage() > 1) {
+            \Artesaos\SEOTools\Facades\SEOMeta::setTitle(__('public.layout.nav.teachers').' — '.$teachers->currentPage().'-sahifa');
+            \Artesaos\SEOTools\Facades\SEOMeta::setCanonical($request->fullUrlWithQuery(['page' => $teachers->currentPage()]));
+        }
+
         // Collect all unique subjects for the filter dropdown (cached)
         $allSubjects = Cache::remember('teacher_all_subjects', now()->addMinutes(30), function () {
             return Teacher::query()

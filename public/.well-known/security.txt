@@ -1,0 +1,5 @@
+Contact: https://81-school.uz/contact
+Contact: mailto:info@81-school.uz
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: uz, ru, en
+Canonical: https://81-school.uz/.well-known/security.txt

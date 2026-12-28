@@ -11,9 +11,46 @@
   $courseDescription = localized_model_value($course, 'description');
   $coursePrice = $course->priceLabel();
   $courseDuration = localized_model_value($course, 'duration');
+  $courseDescPlain = trim(strip_tags((string) $courseDescription));
+  $courseSeoDescription = \Illuminate\Support\Str::limit(
+      $courseDescPlain !== ''
+          ? $courseDescPlain
+          : ($courseTitle.' kursi — 81-sonli IDUM. Ustoz: '.$teacherName.'. Davomiyligi: '.$courseDuration.'.'),
+      160
+  );
+  $courseUrl = route('courses.show', $course);
+  $courseSchemaJson = json_encode([
+      '@context' => 'https://schema.org',
+      '@graph' => [
+          array_filter([
+              '@type' => 'Course',
+              'name' => $courseTitle,
+              'description' => $courseSeoDescription,
+              'url' => $courseUrl,
+              'image' => seo_absolute_url($course->coverImageUrl()),
+              'provider' => [
+                  '@type' => 'School',
+                  'name' => '81-sonli IDUM',
+                  'url' => url('/'),
+              ],
+              'instructor' => $teacherName ? ['@type' => 'Person', 'name' => $teacherName] : null,
+          ], fn ($v) => $v !== null && $v !== ''),
+          [
+              '@type' => 'BreadcrumbList',
+              'itemListElement' => [
+                  ['@type' => 'ListItem', 'position' => 1, 'name' => '81-IDUM', 'item' => url('/')],
+                  ['@type' => 'ListItem', 'position' => 2, 'name' => __('public.layout.nav.courses'), 'item' => route('courses')],
+                  ['@type' => 'ListItem', 'position' => 3, 'name' => $courseTitle, 'item' => $courseUrl],
+              ],
+          ],
+      ],
+  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
 @endphp
 
-<x-layouts.main :title="$courseTitle.' | 81-IDUM'">
+<x-layouts.main :title="$courseTitle.' | 81-IDUM'" :description="$courseSeoDescription">
+  @push('seo')
+    <script type="application/ld+json">{!! $courseSchemaJson !!}</script>
+  @endpush
   <section class="news-hero course-details-page-hero">
     <div class="container">
       <div class="news-hero-content prime-reveal">

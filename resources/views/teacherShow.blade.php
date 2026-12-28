@@ -3,8 +3,50 @@
   $teacherLavozim = localized_model_value($teacher, 'lavozim');
   $teacherToifa = localized_model_value($teacher, 'toifa');
   $teacherAchievements = localized_model_value($teacher, 'achievements');
+  $teacherBioPlain = trim(strip_tags((string) localized_model_value($teacher, 'bio')));
+  $teacherMetaParts = array_filter([
+      $teacher->full_name,
+      $teacherLavozim ?: null,
+      $teacherSubject ? $teacherSubject.' fani o‘qituvchisi' : null,
+      $teacher->experience_years ? $teacher->experience_years.' yillik tajriba' : null,
+      $teacherToifa ?: null,
+      '81-sonli IDUM, Toshkent',
+  ]);
+  $teacherSeoDescription = \Illuminate\Support\Str::limit(
+      $teacherBioPlain !== '' ? ($teacher->full_name.' — '.$teacherBioPlain) : implode('. ', $teacherMetaParts).'.',
+      160
+  );
+  $teacherCanonicalUrl = route('teacher.show', $teacher);
+  $teacherImageUrl = $teacher->image ? seo_absolute_url(app_storage_asset($teacher->image)) : seo_absolute_url('temp/img/teacher-default.webp');
+  $teacherSchemaJson = json_encode([
+      '@context' => 'https://schema.org',
+      '@graph' => [
+          array_filter([
+              '@type' => 'Person',
+              '@id' => $teacherCanonicalUrl.'#person',
+              'name' => $teacher->full_name,
+              'jobTitle' => $teacherLavozim ?: ($teacherSubject ? $teacherSubject.' o‘qituvchisi' : 'O‘qituvchi'),
+              'description' => $teacherSeoDescription,
+              'image' => $teacherImageUrl,
+              'url' => $teacherCanonicalUrl,
+              'worksFor' => ['@type' => 'School', 'name' => '81-sonli IDUM', 'url' => url('/')],
+              'knowsAbout' => $teacherSubject ?: null,
+          ], fn ($v) => $v !== null && $v !== ''),
+          [
+              '@type' => 'BreadcrumbList',
+              'itemListElement' => [
+                  ['@type' => 'ListItem', 'position' => 1, 'name' => '81-IDUM', 'item' => url('/')],
+                  ['@type' => 'ListItem', 'position' => 2, 'name' => __('public.layout.nav.teachers'), 'item' => route('teacher')],
+                  ['@type' => 'ListItem', 'position' => 3, 'name' => $teacher->full_name, 'item' => $teacherCanonicalUrl],
+              ],
+          ],
+      ],
+  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
 @endphp
-<x-layouts.main title="81-IDUM | {{ $teacher->full_name }}">
+<x-layouts.main title="{{ $teacher->full_name }} | 81-IDUM" :description="$teacherSeoDescription">
+  @push('seo')
+    <script type="application/ld+json">{!! $teacherSchemaJson !!}</script>
+  @endpush
   <section class="news-hero" id="home">
     <div class="overlay"></div>
     <div class="container">

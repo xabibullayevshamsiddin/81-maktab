@@ -2,6 +2,7 @@
   "name": "81-IDUM Smart Maktab",
   "short_name": "81-Maktab",
   "description": "81-IDUM zamonaviy interaktiv o'quv platformasi. Yangiliklar, kurslar, imtihonlar va AI yordamchi.",
+  "id": "/",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
@@ -45,7 +46,7 @@
     {
       "name": "Imtihonlar",
       "short_name": "Imtihonlar",
-      "url": "/exam",
+      "url": "/exams",
       "description": "Imtihonlar sahifasi"
     },
     {

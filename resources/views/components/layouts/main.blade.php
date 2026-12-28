@@ -40,6 +40,9 @@
       if (filled($description)) {
           $seoMeta::setDescription($description);
       }
+      if (request()->routeIs('login', 'login.*', 'register', 'register.*', 'search', 'password.*')) {
+          $seoMeta::setRobots('noindex, follow');
+      }
       $seoDescription = (string) $seoMeta::getDescription();
       $seoCanonical = (string) $seoMeta::getCanonical();
       $ogHtml = \Artesaos\SEOTools\Facades\OpenGraph::generate();
@@ -353,9 +356,9 @@
 	        <div class="header-main header-main--offset" id="navbar">
           <a class="logo" href="{{ route('home') }}" aria-label="{{ __('public.layout.nav.home') }}">
             <picture>
-              <source srcset="{{ app_public_asset('temp/img/logo.webp') }}" type="image/webp">
+              <source srcset="{{ app_public_asset('temp/img/logo-96.webp') }}" type="image/webp">
               <img
-                src="{{ app_public_asset('temp/img/photo_2026-02-06_11-05-24-2.jpg') }}"
+                src="{{ app_public_asset('temp/img/logo-96.webp') }}"
                 alt="{{ __('public.layout.logo_alt') }}"
                 width="48"
                 height="48"
@@ -799,7 +802,7 @@
         <i class="fa-solid fa-xmark"></i>
       </button>
       <div class="image-lightbox-stage">
-        <img id="image-lightbox-img" class="image-lightbox-img" alt="" />
+        <img id="image-lightbox-img" class="image-lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" />
         <p id="image-lightbox-caption" class="image-lightbox-caption" hidden></p>
       </div>
     </div>
@@ -809,8 +812,8 @@
         <div class="footer-column footer-brand">
           <a href="{{ route('home') }}" class="footer-logo">
             <picture>
-              <source srcset="{{ app_public_asset('temp/img/logo.webp') }}" type="image/webp">
-              <img src="{{ app_public_asset('temp/img/photo_2026-02-06_11-05-24-2.jpg') }}" alt="{{ __('public.layout.logo_alt') }}" width="48" height="48" loading="lazy" decoding="async" />
+              <source srcset="{{ app_public_asset('temp/img/logo-96.webp') }}" type="image/webp">
+              <img src="{{ app_public_asset('temp/img/logo-96.webp') }}" alt="{{ __('public.layout.logo_alt') }}" width="48" height="48" loading="lazy" decoding="async" />
             </picture>
             <span>{{ __('public.layout.school_name') }}</span>
           </a>

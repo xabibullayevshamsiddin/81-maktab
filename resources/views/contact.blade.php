@@ -125,16 +125,17 @@
         </div>
 
         <div class="contact-form-wrap prime-reveal">
-          @auth
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
               <h2 style="margin:0;">{{ __('public.contact.form_title') }}</h2>
               <x-site-rule-items area="contact" />
             </div>
 
-            <div class="contact-auth-info">
-              <i class="fa-solid fa-user-check" style="margin-right:6px; color:var(--primary);"></i>
-              {!! __('public.contact.form_info', ['name' => '<strong>'.e(auth()->user()->name).'</strong>', 'phone' => e(auth()->user()->phone)]) !!}
-            </div>
+            @auth
+              <div class="contact-auth-info">
+                <i class="fa-solid fa-user-check" style="margin-right:6px; color:var(--primary);"></i>
+                {!! __('public.contact.form_info', ['name' => '<strong>'.e(auth()->user()->name).'</strong>', 'phone' => e(auth()->user()->phone)]) !!}
+              </div>
+            @endauth
 
             @php
               $maxMb = 2;
@@ -151,6 +152,35 @@
             @endphp
             <form class="contact-form" id="contact-form" method="post" action="{{ route('contact.store') }}" enctype="multipart/form-data">
               @csrf
+              @guest
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px;">
+                  <input
+                    type="text"
+                    name="name"
+                    value="{{ old('name') }}"
+                    placeholder="Ism va familiyangiz"
+                    autocomplete="name"
+                    required
+                  />
+                  <input
+                    type="tel"
+                    name="phone"
+                    value="{{ old('phone') }}"
+                    placeholder="+998 90 123 45 67"
+                    autocomplete="tel"
+                    required
+                  />
+                </div>
+                <input
+                  type="email"
+                  name="email"
+                  value="{{ old('email') }}"
+                  placeholder="Email manzilingiz (javob uchun)"
+                  autocomplete="email"
+                  required
+                  style="margin-bottom:12px;"
+                />
+              @endguest
               <textarea
                 id="shikoyat"
                 name="note"
@@ -213,19 +243,6 @@
               <button class="btn btn-prime" type="submit">{{ __('public.contact.submit') }}</button>
               <p id="form-message" class="form-message" aria-live="polite"></p>
             </form>
-          @else
-            <div class="contact-auth-prompt">
-              <div class="icon-wrap contact-auth-prompt-icon">
-                <i class="fa-solid fa-lock"></i>
-              </div>
-              <h2 class="contact-auth-prompt-title">{{ __('public.contact.guest_title') }}</h2>
-              <p class="contact-auth-prompt-text">{{ __('public.contact.guest_text') }}</p>
-              <a href="{{ route('login') }}" class="btn btn-prime">
-                <i class="fa-solid fa-right-to-bracket" style="margin-right:8px;"></i>
-                {{ __('public.contact.guest_login') }}
-              </a>
-            </div>
-          @endauth
         </div>
       </div>
     </div>

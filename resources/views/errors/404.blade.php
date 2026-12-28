@@ -193,6 +193,13 @@
             </svg>
             {{ __('public.errors.404_home') }}
         </a>
+        <nav aria-label="Tezkor havolalar" style="margin-top:22px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+            <a href="{{ url('/courses') }}" style="padding:8px 14px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;text-decoration:none;font-size:14px;">{{ __('public.layout.nav.courses') }}</a>
+            <a href="{{ url('/oyinlar') }}" style="padding:8px 14px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;text-decoration:none;font-size:14px;">{{ __('public.layout.nav.games') }}</a>
+            <a href="{{ url('/post') }}" style="padding:8px 14px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;text-decoration:none;font-size:14px;">{{ __('public.layout.nav.posts') }}</a>
+            <a href="{{ url('/teacher') }}" style="padding:8px 14px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;text-decoration:none;font-size:14px;">{{ __('public.layout.nav.teachers') }}</a>
+            <a href="{{ url('/contact') }}" style="padding:8px 14px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;text-decoration:none;font-size:14px;">{{ __('public.layout.nav.contact') }}</a>
+        </nav>
     </div>
 
     <script>

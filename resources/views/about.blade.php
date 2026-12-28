@@ -96,7 +96,7 @@
       <div class="container about-stats prime-stagger" id="about-stats-grid">
         @foreach($stats as $stat)
           <div class="about-stat-item">
-            <strong class="num-counter js-counter" data-counter="{{ preg_replace('/[^0-9]/', '', $stat['value']) }}" data-suffix="{{ preg_replace('/[0-9,\s]/', '', $stat['value']) }}">0</strong>
+            <strong class="num-counter js-counter" data-counter="{{ preg_replace('/[^0-9]/', '', $stat['value']) }}" data-suffix="{{ preg_replace('/[0-9,\s]/', '', $stat['value']) }}">{{ $stat['value'] }}</strong>
             <span>{{ $stat['label'] }}</span>
           </div>
         @endforeach
