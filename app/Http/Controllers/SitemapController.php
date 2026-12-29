@@ -25,6 +25,7 @@ class SitemapController extends Controller
             $staticRoutes = [
                 ['route' => 'home', 'priority' => '1.0', 'freq' => 'daily'],
                 ['route' => 'about', 'priority' => '0.7', 'freq' => 'monthly'],
+                ['route' => 'school.tour', 'priority' => '0.6', 'freq' => 'monthly'],
                 ['route' => 'courses', 'priority' => '0.9', 'freq' => 'weekly'],
                 ['route' => 'games.index', 'priority' => '0.8', 'freq' => 'daily'],
                 ['route' => 'post', 'priority' => '0.9', 'freq' => 'daily'],

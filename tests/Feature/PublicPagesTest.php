@@ -24,6 +24,7 @@ class PublicPagesTest extends TestCase
         return [
             'home' => ['home', '/'],
             'about' => ['about', '/about'],
+            'school tour' => ['school.tour', '/maktab-3d'],
             'login' => ['login', '/login'],
             'register' => ['register', '/register'],
             'courses' => ['courses', '/courses'],
@@ -45,6 +46,20 @@ class PublicPagesTest extends TestCase
 
         $this->get(route($routeName))
             ->assertOk();
+    }
+
+    public function test_school_tour_is_linked_translated_and_ships_its_files(): void
+    {
+        $this->get(route('about'))->assertSee(route('school.tour'));
+
+        foreach (['uz', 'ru', 'en'] as $locale) {
+            $this->withSession(['locale' => $locale])->get(route('school.tour'))->assertOk()
+                ->assertSee(trans('public.tour.places.gym', [], $locale))->assertDontSee('public.tour.');
+        }
+
+        foreach (['js/school-tour.js', 'css/school-tour.css', 'img/tour/mural.webp', 'img/tour/stage.webp', 'img/tour/eco.webp', 'img/tour/board.webp', 'img/tour/preview.jpg'] as $file) {
+            $this->assertFileExists(public_path('temp/'.$file));
+        }
     }
 
     public function test_homepage_renders_public_styles_without_index_php_in_asset_paths(): void

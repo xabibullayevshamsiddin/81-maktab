@@ -3,8 +3,9 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite build && npm run build:campus",
-        "build:campus": "vite build --config vite.campus.config.js && node scripts/build-campus-poster.mjs"
+        "build": "vite build && npm run build:campus && npm run build:tour",
+        "build:campus": "vite build --config vite.campus.config.js && node scripts/build-campus-poster.mjs",
+        "build:tour": "vite build --config vite.tour.config.js"
     },
     "devDependencies": {
         "alpinejs": "^3.15.8",

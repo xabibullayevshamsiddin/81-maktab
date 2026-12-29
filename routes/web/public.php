@@ -28,6 +28,7 @@ Route::get('media/{path}', [MediaController::class, 'show'])
 Route::middleware('page.lock')->group(function () {
 
 Route::get('about', [HomeController::class, 'about'])->name('about');
+Route::view('maktab-3d', 'school-tour')->name('school.tour');
 Route::get('search', [HomeController::class, 'globalSearch'])->name('search');
 Route::get('privacy-policy', [HomeController::class, 'privacyPolicy'])->name('privacy-policy');
 Route::get('terms', [HomeController::class, 'terms'])->name('terms');

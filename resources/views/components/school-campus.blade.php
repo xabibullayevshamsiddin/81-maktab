@@ -11,6 +11,7 @@
       <strong>81-IDUM</strong>
       <span>{{ __('public.about.campus_caption') }}</span>
     </div>
+    <a class="campus-enter" href="{{ route('school.tour') }}">{{ __('public.tour.enter') }}</a>
     <div class="campus-controls" data-campus-controls hidden role="group" aria-label="{{ __('public.about.campus_controls') }}">
       <button type="button" data-campus-turn="-1" aria-label="{{ __('public.about.campus_left') }}" title="{{ __('public.about.campus_left') }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <button type="button" data-campus-motion aria-pressed="false" aria-label="{{ __('public.about.campus_play') }}" title="{{ __('public.about.campus_play') }}"><i class="fa-solid fa-play" aria-hidden="true"></i></button>

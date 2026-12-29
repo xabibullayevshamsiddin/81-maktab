@@ -130,9 +130,11 @@ class SeoMetaTest extends TestCase
     {
         $robots = $this->get(route('robots'))->assertOk()->getContent();
 
-        foreach (['Disallow: /admin', 'Disallow: /lang/', 'Disallow: /search', 'Disallow: /cron/', 'Disallow: /telegram/'] as $line) {
+        foreach (['Disallow: /admin', 'Disallow: /lang/', 'Disallow: /cron/', 'Disallow: /telegram/'] as $line) {
             $this->assertStringContainsString($line, $robots);
         }
+        // Qidiruv sahifasi noindex bilan yopilgan; robot uni o'qiy olishi kerak.
+        $this->assertStringNotContainsString('Disallow: /search', $robots);
         $this->assertStringContainsString('Sitemap: ', $robots);
         $this->assertStringContainsString('Allow: /', $robots);
     }
