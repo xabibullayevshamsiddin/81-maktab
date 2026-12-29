@@ -202,7 +202,7 @@ return array_replace_recursive($fallback, [
         'canvas' => 'Трёхмерный вид школы',
         'back' => 'Назад',
         'places_label' => 'Места',
-        'places' => ['sky' => 'Сверху', 'yard' => 'Двор', 'foyer' => 'Фойе', 'gym' => 'Спортзал', 'hall' => 'Актовый зал', 'canteen' => 'Столовая', 'classroom' => 'Класс'],
+        'places' => ['sky' => 'Сверху', 'yard' => 'Двор', 'foyer' => 'Фойе', 'corridor' => 'Коридор', 'gym' => 'Спортзал', 'hall' => 'Актовый зал', 'canteen' => 'Столовая', 'classroom' => 'Класс'],
         'time_label' => 'Время суток',
         'times' => ['day' => 'День', 'dusk' => 'Закат', 'night' => 'Ночь'],
         'fullscreen' => 'На весь экран',

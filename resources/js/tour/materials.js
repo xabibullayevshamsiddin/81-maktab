@@ -78,8 +78,9 @@ const patterns = {
 export function createMaterials() {
     const m = {};
     const add = (name, options, { tile = 0, indoor = false, wall = false, age = null } = {}) => {
-        const { pattern, image, ...rest } = options;
-        if (image) { rest.map = photo(image); rest.normalMap = photo(`${image}-n`, { srgb: false }); }
+        const { pattern, image, flat, ...rest } = options;
+        if (image) rest.map = photo(image);
+        if (image && !flat) { rest.normalMap = photo(`${image}-n`, { srgb: false }); }
         if (pattern) rest.map = canvasTexture(256, 256, patterns[pattern], true);
         const material = new MeshStandardMaterial({ roughness: 0.85, metalness: 0, vertexColors: true, ...rest });
         material.name = name;
@@ -102,6 +103,8 @@ export function createMaterials() {
         ['stone', '#a9a59d', 0.8], ['metal', '#33454f', 0.45], ['pipe', '#7c2a31', 0.5], ['bench', '#8d5637', 0.7],
         ['clay', '#bd6a4f', 0.95], ['turfA', '#3f9250', 1], ['turfB', '#5bad66', 1], ['blueCourt', '#3a7fa6', 0.9], ['court', '#2f7a74', 0.9], ['white', '#ffffff', 0.6],
     ]) add(name, { color, roughness });
+    add('canopy', { color: '#5b4632', roughness: 0.25, transparent: true, opacity: 0.72, side: DoubleSide });
+    add('pvcPaint', { color: '#f4f7f7', roughness: 0.35 });
     // Indoors
     add('marble', { pattern: 'marble', roughness: 0.16 }, { tile: 1.2, indoor: true });
     add('redFloor', { color: '#97432c', roughness: 0.32 }, { indoor: true });
@@ -115,6 +118,17 @@ export function createMaterials() {
         ['iron', '#2b2623', 0.5], ['mat', '#b0304a', 0.9], ['plastic', '#fafcfb', 0.5],
         ['red', '#d5303c', 0.6], ['purple', '#7a4fa8', 0.6], ['blue', '#2d8fd0', 0.6], ['green', '#3aa05a', 0.6], ['yellow', '#f0bd35', 0.6],
     ]) add(name, { color, roughness }, { indoor: true, wall });
+    for (const [name, image, tile, roughness, color] of [['oak', 'oak', 1.1, 0.4, '#ffffff'], ['cherry', 'oak', 1.1, 0.4, '#b88d70'], ['barWood', 'oak', 0.9, 0.5, '#f0d3a2'], ['laminate', 'laminate', 1.5, 0.3, '#ffffff'], ['redWood', 'laminate', 1.6, 0.22, '#ffb489']]) add(name, { image, flat: true, color, roughness }, { tile, indoor: true });
+    for (const [name, color, roughness, wall] of [
+        ['cream2', '#f3dfc0', 0.85, true], ['tan', '#dcb98d', 0.85], ['tileGrey', '#cbc7bb', 0.16], ['stageTop', '#bdb5a0', 0.35], ['ceilingWarm', '#f1e4c9', 0.9], ['classLow', '#ead9b9', 0.85, true], ['lino', '#b58d62', 0.2], ['skirt', '#4a2a1c', 0.5],
+        ['gilt', '#c49a3c', 0.35], ['brassy', '#c7a24f', 0.3], ['granite', '#8d8982', 0.45], ['graniteDark', '#3b3a3a', 0.4], ['blush', '#ecd3cb', 0.95], ['cocoa', '#6d4a3a', 0.95], ['leafGreen', '#5fbf3f', 0.5],
+        ['gymWhite', '#eef0ea', 0.9, true], ['gymGreen', '#d3dcb4', 0.85, true], ['gymLime', '#eeefc6', 0.9, true], ['boardGreen', '#6fb63a', 0.45], ['magenta', '#a02a72', 0.8], ['pipeWhite', '#e8e9e4', 0.5], ['tambour', '#f2e2a8', 0.85, true], ['foyerBlue', '#d3e6e6', 0.85, true],
+    ]) add(name, { color, roughness }, { indoor: true, wall });
+    add('netting', { color: '#f4f4f0', transparent: true, opacity: 0.45, side: DoubleSide }, { indoor: true });
+    m.brass = new MeshStandardMaterial({ color: '#c8a24c', roughness: 0.25, metalness: 0.8 });
+    m.pvc = new MeshStandardMaterial({ color: '#f7f9f9', roughness: 0.35, emissive: '#ffffff', emissiveIntensity: 0.12 });
+    m.doorGlass = new MeshStandardMaterial({ color: '#cfe4ea', roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false, side: DoubleSide });
+    m.blush.side = m.cocoa.side = DoubleSide;
     m.curtain.side = DoubleSide;
     m.leaf.side = DoubleSide;
 

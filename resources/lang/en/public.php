@@ -200,7 +200,7 @@ return [
         'canvas' => 'Three-dimensional view of the school',
         'back' => 'Back',
         'places_label' => 'Places',
-        'places' => ['sky' => 'From above', 'yard' => 'Yard', 'foyer' => 'Foyer', 'gym' => 'Gym', 'hall' => 'Assembly hall', 'canteen' => 'Canteen', 'classroom' => 'Classroom'],
+        'places' => ['sky' => 'From above', 'yard' => 'Yard', 'foyer' => 'Foyer', 'corridor' => 'Corridor', 'gym' => 'Gym', 'hall' => 'Assembly hall', 'canteen' => 'Canteen', 'classroom' => 'Classroom'],
         'time_label' => 'Time of day',
         'times' => ['day' => 'Day', 'dusk' => 'Sunset', 'night' => 'Night'],
         'fullscreen' => 'Full screen',

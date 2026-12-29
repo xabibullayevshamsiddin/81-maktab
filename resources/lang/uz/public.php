@@ -200,7 +200,7 @@ return [
         'canvas' => 'Maktabning uch o‘lchamli ko‘rinishi',
         'back' => 'Orqaga',
         'places_label' => 'Joylar',
-        'places' => ['sky' => 'Tepadan', 'yard' => 'Hovli', 'foyer' => 'Foye', 'gym' => 'Sport zal', 'hall' => 'Faollar zali', 'canteen' => 'Oshxona', 'classroom' => 'Sinf'],
+        'places' => ['sky' => 'Tepadan', 'yard' => 'Hovli', 'foyer' => 'Foye', 'corridor' => 'Yo‘lak', 'gym' => 'Sport zal', 'hall' => 'Faollar zali', 'canteen' => 'Oshxona', 'classroom' => 'Sinf'],
         'time_label' => 'Kun vaqti',
         'times' => ['day' => 'Kunduzi', 'dusk' => 'Shom', 'night' => 'Tunda'],
         'fullscreen' => 'To‘liq ekran',

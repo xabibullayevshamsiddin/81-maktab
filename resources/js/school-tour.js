@@ -106,7 +106,7 @@ async function start(host) {
         composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }));
         bloom = new UnrealBloomPass(new Vector2(256, 256), 0.35, 0.55, 0.95);
         corners = new GTAOPass(scene, camera, 256, 256);
-        corners.updateGtaoMaterial({ radius: 0.75, distanceExponent: 1.2, thickness: 1.2, scale: 1.25, samples: 12 }); corners.updatePdMaterial({ radius: 9, rings: 2, samples: 16, normalPhi: 4 });
+        corners.updateGtaoMaterial({ radius: 0.75, distanceExponent: 1.2, thickness: 1.2, scale: 1, samples: 16 }); corners.updatePdMaterial({ radius: 9, rings: 2, samples: 16, normalPhi: 4 });
         composer.addPass(new RenderPass(scene, camera)); composer.addPass(corners); composer.addPass(bloom); composer.addPass(new OutputPass());
     }
 

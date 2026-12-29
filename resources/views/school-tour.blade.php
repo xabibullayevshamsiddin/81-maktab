@@ -1,6 +1,6 @@
 @php
   $asset = fn (string $path) => app_public_asset($path).'?v='.app_asset_version($path);
-  $places = ['sky', 'yard', 'foyer', 'gym', 'hall', 'canteen', 'classroom'];
+  $places = ['sky', 'yard', 'foyer', 'corridor', 'classroom', 'gym', 'hall', 'canteen'];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">

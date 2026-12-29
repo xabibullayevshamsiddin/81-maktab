@@ -3,7 +3,7 @@ import {
     InstancedMesh, Mesh, MeshStandardMaterial, Object3D, PlaneGeometry, Points, ShaderMaterial, Shape, SphereGeometry, Sprite, SpriteMaterial,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { annex, canteen, classroom, fountain, gallery, gate, insideParcel, parcel, pavilion, rear, strip, tall } from './layout.js';
+import { annex, canteen, fountain, gallery, gate, insideParcel, parcel, passage, pavilion, rear, rooms, strip, tall } from './layout.js';
 import { canvasTexture, drawingMaterial, random } from './materials.js';
 import { grassBlades, standing } from './nature.js';
 import { buildTown } from './town.js';
@@ -77,8 +77,35 @@ function ground(b) {
         };
         if (i) return run(0, length);
         run(0, gate[0] - ax); run(gate[1] - ax, length);
-        for (const x of gate) { b.box('facade', x - 0.5, x + 0.5, 0, 3, -46.5, -45.5); b.box('roof', x - 0.7, x + 0.7, 3, 3.2, -46.7, -45.3); }
+        streetGate(b);
     });
+}
+
+// Street gate: arched canopy on steel posts, the blue "81-MAKTAB" board, wrought leaves
+// draped in the flag colours, and the gatekeeper's lodge beside it.
+function streetGate(b) {
+    const [a, c] = gate, z = -46, mid = (a + c) / 2, half = (c - a) / 2;
+    for (const x of [a, c]) for (const dz of [-1.5, 1.5]) b.box('metal', x - 0.09, x + 0.09, 0, 4.3, z + dz - 0.09, z + dz + 0.09);
+    const arch = t => 4.25 + 1.25 * Math.sin(t * Math.PI); const sheet = [];
+    for (let i = 0; i < 14; i++) { const [x0, x1, y0, y1] = [a - 0.5 + (c - a + 1) * i / 14, a - 0.5 + (c - a + 1) * (i + 1) / 14, arch(i / 14), arch((i + 1) / 14)]; sheet.push([[x0, y0, z - 1.9], [x0, y0, z + 1.9], [x1, y1, z + 1.9]], [[x0, y0, z - 1.9], [x1, y1, z + 1.9], [x1, y1, z - 1.9]]); for (const dz of [-1.5, 0, 1.5]) { const g = new BoxGeometry(Math.hypot(x1 - x0, y1 - y0) + 0.04, 0.06, 0.06); g.rotateZ(Math.atan2(y1 - y0, x1 - x0)); g.translate((x0 + x1) / 2, (y0 + y1) / 2 - 0.06, z + dz); b.add('metal', g); } }
+    b.faces('canopy', sheet);
+    b.box('white', a - 0.2, c + 0.2, 4.0, 4.95, z - 1.72, z - 1.6);
+    const board = flip => drawingMaterial(1536, 160, (g, w, h) => { g.fillStyle = '#f6f8fa'; g.fillRect(0, 0, w, h); g.textAlign = 'center'; g.font = '900 138px Arial'; g.fillStyle = '#0c1f63'; g.fillText('81-MAKTAB', w / 2 + 5, 132); g.fillStyle = '#1f3fae'; g.fillText('81-MAKTAB', w / 2, 127); }, {});
+    b.picture(board(), 'x', z - 1.73, mid, 4.475, c - a + 0.4, 0.95, -1); b.picture(board(), 'x', z - 1.59, mid, 4.475, c - a + 0.4, 0.95, 1);
+    const iron = drawingMaterial(1024, 720, (g, w, h) => {
+        g.clearRect(0, 0, w, h); g.strokeStyle = '#15171b'; g.lineCap = 'round'; const top = x => 150 - 118 * Math.sin(x / w * Math.PI / 2);
+        g.lineWidth = 11; for (let x = 6; x <= w; x += 46) { g.beginPath(); g.moveTo(x, h); g.lineTo(x, top(x)); g.stroke(); }
+        g.lineWidth = 17; g.beginPath(); for (let x = 0; x <= w; x += 16) g.lineTo(x, top(x)); g.stroke(); for (const y of [218, 588, h - 9]) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } for (const x of [9, w - 9]) { g.beginPath(); g.moveTo(x, top(x)); g.lineTo(x, h); g.stroke(); }
+        g.lineWidth = 9; const curl = (x, y, r, s) => { g.beginPath(); for (let k = 0; k < 9.4; k += 0.3) { const q = r * (1 - k / 10.5); g.lineTo(x + s * Math.cos(k) * q, y + Math.sin(k) * q); } g.stroke(); };
+        for (let x = 52; x < w; x += 104) { curl(x - 24, 650, 40, 1); curl(x + 30, 650, 40, -1); curl(x, 180, 30, 1); }
+        // Ribbon in the colours of the flag
+        const band = (y, t, color) => { g.fillStyle = color; g.beginPath(); g.moveTo(0, y + 130); g.lineTo(w, y - 70); g.lineTo(w, y - 70 + t); g.lineTo(0, y + 130 + t); g.fill(); }; band(300, 46, '#2238b8'); band(346, 9, '#d02a3a'); band(355, 58, '#f3f1f7'); band(413, 9, '#d02a3a'); band(422, 46, '#1d7a35');
+    }, { transparent: true, alphaTest: 0.4, side: 2, roughness: 0.55 });
+    // Both leaves stand open into the yard
+    for (const [x, s] of [[a + 0.12, 1], [c - 0.12, -1]]) { const leaf = new Mesh(new PlaneGeometry(half - 0.15, 3), iron), turn = 1.32; leaf.scale.x = s; leaf.position.set(x + s * Math.cos(turn) * half / 2, 1.55, z + Math.sin(turn) * half / 2); leaf.rotation.y = -s * turn; leaf.castShadow = true; b.root.add(leaf); b.solid(Math.min(x, x + s * 1.1), Math.max(x, x + s * 1.1), z, z + half); }
+    // Lodge with the same mouldings as the school
+    const [lx, lz] = [c + 1.6, z + 0.6]; b.box('facade', lx, lx + 4.6, 0, 3.1, lz, lz + 3.6); b.box('plinth', lx - 0.05, lx + 4.65, 0, 0.5, lz - 0.05, lz + 3.65); b.hipRoof(lx, lx + 4.6, lz, lz + 3.6, 3.2, 1.25, 0.55); b.solid(lx, lx + 4.6, lz, lz + 3.6);
+    b.window('z', lx - 0.01, lz + 1.1, 1.75, 1.2, 1.35, -1, 'paneLit'); b.window('x', lz - 0.01, lx + 2.3, 1.75, 1.6, 1.4, -1, 'paneLit'); b.box('pvcPaint', lx - 0.05, lx, 0.05, 2.15, lz + 2.2, lz + 3.1); for (const x of [lx, lx + 4.4]) b.box('trim', x - 0.03, x + 0.23, 0.5, 3.1, lz - 0.08, lz);
 }
 
 const grow = (points, d) => {
@@ -88,16 +115,18 @@ const grow = (points, d) => {
 
 function mainBlock(b) {
     const R = rear;
-    const real = [28.4, 31.2, 34].map(c => ({ a: c - 0.85, b: c + 0.85, y0: 0.95, y1: 2.65, fill: 'window', out: -1 }));
-    b.wall('x', R.z0, R.x0, R.x1, { h: R.h, neg: 'facade', pos: 'wall', plinth: -1, openings: [{ a: 20, b: 23, y0: 0, y1: 2.6 }, ...real] });
-    b.wall('x', R.z1, R.x0, R.x1, { h: R.h, neg: 'beige', pos: 'facade', plinth: 1 });
-    b.wall('z', R.x0, R.z0, R.z1, { h: R.h, neg: 'facade', pos: 'wall', plinth: -1 });
-    b.wall('z', R.x1, R.z0, R.z1, { h: R.h, neg: 'wall', pos: 'facade', plinth: 1 });
+    // Ground-floor windows are real openings along the corridor and in the three open rooms.
+    const at = i => 1.6 + i * 2.99, hole = (i, out) => ({ a: at(i) - 0.85, b: at(i) + 0.85, y0: 0.95, y1: 2.65, fill: 'window', out });
+    const yardSide = i => i < 6 || (i > 8 && i < 21), gardenSide = i => rooms.some(r => at(i) > r.x0 && at(i) < r.x1), all = [...Array(25).keys()];
+    b.wall('x', R.z0, R.x0, R.x1, { h: R.h, neg: 'facade', pos: 'corridorWall', plinth: -1, openings: [{ a: passage[0], b: passage[1], y0: 0, y1: 2.7 }, ...all.filter(yardSide).map(i => hole(i, -1))] });
+    b.wall('x', R.z1, R.x0, R.x1, { h: R.h, neg: 'classWall', pos: 'facade', plinth: 1, openings: all.filter(gardenSide).map(i => hole(i, 1)) });
+    b.wall('z', R.x0, R.z0, R.z1, { h: R.h, neg: 'facade', pos: 'corridorWall', plinth: -1 });
+    b.wall('z', R.x1, R.z0, R.z1, { h: R.h, neg: 'corridorWall', pos: 'facade', plinth: 1 });
     for (let floor = 0; floor < 4; floor++) for (let i = 0; i < 25; i++) {
         const x = 1.6 + i * 2.99, y = 1.8 + floor * 3.3, lit = () => random() < 0.62 ? 'paneLit' : 'paneDark';
         const logo = x > 63.5 && x < 74 && floor < 4;
-        if (!logo && !(floor === 0 && x > 17.5 && x < 36.5)) b.window('x', -0.16, x, y, 1.7, 1.75, -1, lit());
-        b.window('x', R.z1 + 0.16, x, y, 1.7, 1.75, 1, lit());
+        if (!logo && !(floor === 0 && i < 21)) b.window('x', -0.16, x, y, 1.7, 1.75, -1, lit());
+        if (!(floor === 0 && gardenSide(i))) b.window('x', R.z1 + 0.16, x, y, 1.7, 1.75, 1, lit());
     }
     for (let floor = 1; floor < 4; floor++) for (const [at, out] of [[-0.16, -1], [R.x1 + 0.16, 1]]) b.window('z', at, 5.75, 1.8 + floor * 3.3, 1.7, 1.75, out, 'paneLit');
     for (const x of [0.2, 17.6, 36.8, 62.6, 74.8]) for (const z of [-0.24, R.z1 + 0.24]) b.cylinder('pipe', x, 0.2, R.h, z, 0.07, 0.07, 6);
@@ -130,10 +159,13 @@ function lowBlocks(b) {
     led(b, P.x0 - 3.8, P.x1 + 0.8, P.z0 - 1.1, P.z1 + 0.8, P.h - 0.1);
     // Entrance: open glazed doors, a step and pilasters
     b.box('stone', P.x1 + 0.15, P.x1 + 1.6, 0, 0.05, -17.6, -13.2);
-    for (const [z0, z1] of [[-17.3, -16.8], [-14, -13.5]]) b.box('trim', P.x1 + 0.1, P.x1 + 0.32, 0.55, 3.1, z0, z1);
+    for (const [z0, z1] of [[-17.12, -16.82], [-13.98, -13.68]]) b.box('trim', P.x1 + 0.1, P.x1 + 0.26, 0.55, 3.1, z0, z1);
     b.box('trim', P.x1 + 0.1, P.x1 + 0.4, 2.85, 3.15, -17.5, -13.3);
-    for (const z of [-16.85, -13.95]) { const s = z < -15 ? -1 : 1; b.window('x', z + s * 0.02, P.x1 + 0.85, 1.35, 1.25, 2.4, s, 'glass'); }
-    b.box('trim', P.x1 - 0.1, P.x1 + 0.1, 0, 2.7, -16.8, -16.7); b.box('trim', P.x1 - 0.1, P.x1 + 0.1, 0, 2.7, -14.1, -14);
+    const X = P.x1 + 0.15; b.box('trim', X, X + 0.34, 3.12, 3.22, -17.7, -13.1); b.box('trim', X, X + 0.16, 3.22, 3.3, -17.3, -13.5);
+    for (const [z0, z1] of [[-17.18, -16.8], [-14, -13.62]]) { b.box('trim', X, X + 0.26, 0, 0.62, z0, z1); b.box('trim', X, X + 0.26, 2.7, 2.86, z0, z1); }
+    // School plaque, relief, camera and the two bins seen beside the door
+    b.box('metal', X, X + 0.03, 1.75, 2.3, -12.95, -12.5); b.box('stone', X, X + 0.05, 2, 2.6, -18.3, -17.8); b.box('trim', X, X + 0.22, 2.95, 3.05, -12.7, -12.6);
+    for (const z of [-12.75, -18.05]) { b.box('metal', X + 0.35, X + 0.62, 0.1, 0.72, z - 0.13, z + 0.13); b.solid(X + 0.3, X + 0.7, z - 0.2, z + 0.2); }
 }
 
 function annexBlock(b) {

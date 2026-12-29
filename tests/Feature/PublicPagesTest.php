@@ -57,7 +57,7 @@ class PublicPagesTest extends TestCase
                 ->assertSee(trans('public.tour.places.gym', [], $locale))->assertDontSee('public.tour.');
         }
 
-        foreach (['js/school-tour.js', 'css/school-tour.css', 'img/tour/mural.webp', 'img/tour/stage.webp', 'img/tour/eco.webp', 'img/tour/board.webp', 'img/tour/preview.jpg', 'img/tour/sky-day.webp', 'img/tour/sky-dusk.webp', 'img/tour/sky-night.webp', 'img/tour/tree-round.webp', 'img/tour/tree-broad.webp', 'img/tour/tree-fir.webp', 'img/tour/bush.webp'] as $file) {
+        foreach (['js/school-tour.js', 'css/school-tour.css', 'img/tour/mural.webp', 'img/tour/eco.webp', 'img/tour/board.webp', 'img/tour/preview.jpg', 'img/tour/sky-day.webp', 'img/tour/sky-dusk.webp', 'img/tour/sky-night.webp', 'img/tour/tree-round.webp', 'img/tour/tree-broad.webp', 'img/tour/tree-fir.webp', 'img/tour/bush.webp', 'img/tour/plant.webp', 'img/tour/oak.webp', 'img/tour/laminate.webp', 'img/tour/walnut.webp'] as $file) {
             $this->assertFileExists(public_path('temp/'.$file));
         }
     }

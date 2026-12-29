@@ -4,6 +4,8 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const WALL = 0.3;
+// Walls painted in two bands: lower colour, upper colour, height of the line between them
+const BANDS = { corridorWall: ['beige', 'wall', 1.35], gymSide: ['gymGreen', 'gymWhite', 1.95], classWall: ['classLow', 'wall', 1.35] };
 
 // Collects static pieces by material and turns each material into one mesh.
 export class Builder {
@@ -28,6 +30,12 @@ export class Builder {
     }
 
     box(name, x0, x1, y0, y1, z0, z1) {
+        const band = BANDS[name];
+        if (band) {
+            if (y0 < band[2]) this.box(band[0], x0, x1, y0, Math.min(y1, band[2]), z0, z1);
+            if (y1 > band[2]) this.box(band[1], x0, x1, Math.max(y0, band[2]), y1, z0, z1);
+            return;
+        }
         const geometry = new BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
         geometry.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
         this.add(name, geometry);
@@ -63,7 +71,7 @@ export class Builder {
     }
 
     // A wall along X or Z made of two leaves, so each side has its own finish.
-    // Openings are { a, b, y0, y1, fill: 'window' | 'door' | undefined, out: -1 | 1 }.
+    // Openings are { a, b, y0, y1, fill: 'window' | undefined, out: -1 | 1 }.
     wall(axis, at, from, to, { base = 0, h, neg, pos, openings = [], plinth = 0 }) {
         const piece = (a, b, y0, y1) => {
             if (b - a < 0.01 || y1 - y0 < 0.01) return;
@@ -84,7 +92,6 @@ export class Builder {
             piece(o.a, o.b, o.y1, base + h);
             cursor = o.b;
             if (o.fill === 'window') this.window(axis, at + (o.out ?? 1) * WALL / 2, (o.a + o.b) / 2, (o.y0 + o.y1) / 2, o.b - o.a, o.y1 - o.y0, o.out ?? 1, 'glass');
-            if (o.fill === 'door') this.doorway(axis, at, o);
         }
         piece(cursor, to, base, base + h);
         if (plinth) {
@@ -96,12 +103,6 @@ export class Builder {
                 start = doors.find(o => o.a === end)?.b ?? to;
             }
         }
-    }
-
-    doorway(axis, at, { a, b, y1 }) {
-        const f = 0.09, d = 0.19;
-        const put = (p0, p1, y0, yy) => axis === 'x' ? this.box('wood', p0, p1, y0, yy, at - d, at + d) : this.box('wood', at - d, at + d, y0, yy, p0, p1);
-        put(a, a + f, 0, y1); put(b - f, b, 0, y1); put(a, b, y1 - f, y1);
     }
 
     // White frame with the moulded lintel and sill seen on the real facade.

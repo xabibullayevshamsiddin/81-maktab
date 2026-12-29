@@ -2,7 +2,7 @@ import {
     BufferAttribute, BufferGeometry, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, Mesh, MeshDepthMaterial,
     MeshLambertMaterial, MeshStandardMaterial, Object3D, RGBADepthPacking,
 } from 'three';
-import { photo, random } from './materials.js';
+import { glow, photo, random } from './materials.js';
 
 export const wind = { value: 0 };
 
@@ -25,9 +25,9 @@ const LOOK = /* glsl */`
     float cover = mix(one.a, two.a, vMix);
     diffuseColor = vec4(mix(one.rgb * one.a, two.rgb * two.a, vMix) / max(cover, 1e-3) * uTone * vShade, cover);`;
 
-export function standing(root, name, list, { height, card, tone = [1, 1, 1], shadow = true }) {
+export function standing(root, name, list, { height, card, tone = [1, 1, 1], shadow = true, indoor = false }) {
     const map = photo(name, { srgb: true, repeat: false });
-    const uniforms = { uSize: { value: [height, card] }, uWind: wind, uTone: { value: tone } };
+    const uniforms = { uSize: { value: [height, card] }, uWind: wind, uTone: { value: tone }, uGlow: glow };
     const patch = ortho => shader => {
         Object.assign(shader.uniforms, uniforms);
         shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n#define IS_ORTHO ${ortho ? 'true' : 'isOrthographic'}\n${PARS}`)
@@ -35,10 +35,11 @@ export function standing(root, name, list, { height, card, tone = [1, 1, 1], sha
             .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(toEye * 0.55 + side * corner.x * 1.8 + above * corner.y * 1.5 + vec3(0.0, 0.45, 0.0));')
             .replace('#include <begin_vertex>', 'vec3 transformed = cardPoint;');
         shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uTone; varying vec4 vCell; varying float vMix; varying float vShade;').replace('#include <map_fragment>', LOOK);
+        if (indoor) shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uGlow;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uGlow;');
     };
     const material = new MeshLambertMaterial({ map, alphaTest: 0.42, alphaToCoverage: true });
     material.shadowSide = DoubleSide;
-    material.onBeforeCompile = patch(false); material.customProgramCacheKey = () => 'card';
+    material.onBeforeCompile = patch(false); material.customProgramCacheKey = () => (indoor ? 'card-indoor' : 'card');
     const depth = new MeshDepthMaterial({ map, alphaTest: 0.5, depthPacking: RGBADepthPacking });
     depth.onBeforeCompile = patch(true); depth.customProgramCacheKey = () => 'card-depth';
 
