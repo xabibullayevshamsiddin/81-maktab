@@ -18,15 +18,14 @@
   <meta property="og:image" content="{{ url('temp/img/tour/preview.jpg') }}" />
   <link rel="icon" type="image/png" sizes="32x32" href="{{ $asset('temp/img/favicon-32.png') }}" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap" />
+  {{-- A slow font server must not hold up the scene. --}}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="{{ $asset('temp/css/school-tour.css') }}" />
 </head>
 <body>
   <main class="tour" data-tour data-state="loading" data-place="sky"
-        data-mural="{{ $asset('temp/img/tour/mural.webp') }}"
-        data-stage="{{ $asset('temp/img/tour/stage.webp') }}"
-        data-eco="{{ $asset('temp/img/tour/eco.webp') }}"
-        data-board="{{ $asset('temp/img/tour/board.webp') }}">
+        data-photos="{{ app_public_asset('temp/img/tour') }}"
+        data-version="{{ app_asset_version('temp/js/school-tour.js') }}">
     <canvas role="img" aria-label="{{ __('public.tour.canvas') }}"></canvas>
 
     <header class="tour-head">

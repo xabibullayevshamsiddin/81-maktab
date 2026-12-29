@@ -1,9 +1,45 @@
 import {
-    CanvasTexture, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader,
+    CanvasTexture, DoubleSide, LoadingManager, MeshBasicMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader,
 } from 'three';
 
 // Share of a surface's own colour that lamps and bounced light give it indoors.
 export const glow = { value: 0.3 };
+
+// Photographic surfaces (CC0, Poly Haven); each file is fetched once.
+const manager = new LoadingManager(), cache = new Map();
+let source = name => name;
+export const setPhotoSource = fn => { source = fn; };
+export function photo(name, { srgb = true, repeat = true } = {}) {
+    if (cache.has(name)) return cache.get(name);
+    const texture = new TextureLoader(manager).load(source(name));
+    if (srgb) texture.colorSpace = SRGBColorSpace;
+    if (repeat) texture.wrapS = texture.wrapT = RepeatWrapping;
+    texture.anisotropy = 8;
+    cache.set(name, texture);
+    return texture;
+}
+export const photosReady = () => new Promise(resolve => { manager.onLoad = resolve; setTimeout(resolve, 15000); });
+
+// Breaks up repetition with a second scale of the photo and slow tonal drift; walls also gather dirt low down.
+export function natural(material, kind = 'ground') {
+    material.onBeforeCompile = shader => {
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSpot = (modelMatrix * vec4(position, 1.0)).xyz;');
+        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+            varying vec3 vSpot;
+            float spotHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            float spotNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(spotHash(i), spotHash(i + vec2(1, 0)), f.x), mix(spotHash(i + vec2(0, 1)), spotHash(i + vec2(1, 1)), f.x), f.y); }`)
+            .replace('#include <map_fragment>', kind === 'stain' ? `#include <map_fragment>
+                vec2 along = vec2(vSpot.x + vSpot.z, vSpot.y);
+                diffuseColor.rgb *= 0.96 + 0.07 * spotNoise(along * 0.35) - 0.06 * spotNoise(vec2(along.x * 3.0, along.y * 0.25));
+                diffuseColor.rgb *= mix(vec3(0.74, 0.7, 0.64), vec3(1.0), smoothstep(0.1, 1.3, vSpot.y + spotNoise(along * 1.4) * 0.8));` : `
+                vec4 fine = texture2D(map, vMapUv), broad = texture2D(map, vMapUv.yx * 0.31 + 0.37);
+                float drift = spotNoise(vSpot.xz * 0.11);
+                diffuseColor *= mix(fine, broad, smoothstep(0.3, 0.75, drift) * 0.6);
+                diffuseColor.rgb *= 0.8 + 0.24 * spotNoise(vSpot.xz * 0.045) + 0.16 * spotNoise(vSpot.xz * 0.5);`);
+    };
+    material.customProgramCacheKey = () => `natural-${kind}`;
+    return material;
+}
 let seed = 81;
 export const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
@@ -18,24 +54,7 @@ export function canvasTexture(width, height, draw, repeat = false) {
     return texture;
 }
 
-function speckle(c, w, h, count, colors, size = 2) {
-    for (let i = 0; i < count; i++) {
-        c.fillStyle = colors[Math.floor(random() * colors.length)];
-        c.fillRect(random() * w, random() * h, size * random() + 0.5, size * random() + 0.5);
-    }
-}
-
 const patterns = {
-    asphalt: (c, w, h) => { c.fillStyle = '#8b847e'; c.fillRect(0, 0, w, h); speckle(c, w, h, 5000, ['#9b948d', '#7b746e', '#a39c94', '#716b66'], 3); },
-    grass: (c, w, h) => { c.fillStyle = '#587c3e'; c.fillRect(0, 0, w, h); speckle(c, w, h, 6000, ['#668c48', '#4c6e35', '#6f9650', '#456430'], 5); },
-    facade: (c, w, h) => { c.fillStyle = '#9fd2df'; c.fillRect(0, 0, w, h); speckle(c, w, h, 1800, ['#a8d8e4', '#97cad8'], 4); },
-    roof: (c, w, h) => {
-        c.fillStyle = '#8f2632'; c.fillRect(0, 0, w, h);
-        for (let x = 0; x < w; x += w / 4) {
-            c.fillStyle = '#a93b45'; c.fillRect(x, 0, w / 32, h);
-            c.fillStyle = '#6a1a24'; c.fillRect(x + w / 32, 0, w / 32, h);
-        }
-    },
     marble: (c, w, h) => {
         c.fillStyle = '#eeebe4'; c.fillRect(0, 0, w, h);
         for (let i = 0; i < 16; i++) {
@@ -45,13 +64,6 @@ const patterns = {
             c.stroke();
         }
         c.strokeStyle = '#a9a49b'; c.lineWidth = 2; c.strokeRect(0, 0, w, h);
-    },
-    parquet: (c, w, h) => {
-        for (let y = 0; y < 8; y++) for (let x = 0; x < 2; x++) {
-            c.fillStyle = ['#8c5a35', '#935f39', '#855432', '#9a6640'][Math.floor(random() * 4)];
-            c.fillRect((x + (y % 2) / 2) * w / 2, y * h / 8, w / 2 - 1, h / 8 - 1);
-            if (y % 2 && x) c.fillRect(0, y * h / 8, w / 4 - 1, h / 8 - 1);
-        }
     },
     brick: (c, w, h) => {
         c.fillStyle = '#d9dcc4'; c.fillRect(0, 0, w, h);
@@ -65,29 +77,35 @@ const patterns = {
 
 export function createMaterials() {
     const m = {};
-    const add = (name, options, { tile = 0, indoor = false, wall = false } = {}) => {
-        const { pattern, ...rest } = options;
+    const add = (name, options, { tile = 0, indoor = false, wall = false, age = null } = {}) => {
+        const { pattern, image, ...rest } = options;
+        if (image) { rest.map = photo(image); rest.normalMap = photo(`${image}-n`, { srgb: false }); }
         if (pattern) rest.map = canvasTexture(256, 256, patterns[pattern], true);
         const material = new MeshStandardMaterial({ roughness: 0.85, metalness: 0, vertexColors: true, ...rest });
         material.name = name;
         material.userData.tile = tile;
         if (indoor) lampLit(material, wall);
+        if (age) natural(material, age);
         m[name] = material;
     };
     // Outdoors
-    add('asphalt', { pattern: 'asphalt', roughness: 0.95 }, { tile: 6 });
-    add('grass', { pattern: 'grass', roughness: 1 }, { tile: 7 });
-    add('facade', { pattern: 'facade', roughness: 0.9 }, { tile: 5 });
-    add('roof', { pattern: 'roof', roughness: 0.45, metalness: 0.25, side: DoubleSide }, { tile: 1.6 });
+    add('asphalt', { image: 'asphalt', roughness: 0.95 }, { tile: 5, age: 'ground' });
+    add('grass', { image: 'grass', color: '#dfe2d2', roughness: 1 }, { tile: 3.4, age: 'ground' });
+    add('facade', { image: 'plaster', color: '#a5d9e6', roughness: 0.9 }, { tile: 4, age: 'stain' });
+    add('roof', { image: 'profile', color: '#a32a36', roughness: 0.5, metalness: 0.2, side: DoubleSide }, { tile: 1.5, age: 'ground' });
+    m.roof.normalScale.setScalar(2.5);
+    add('earth', { image: 'earth', roughness: 1 }, { tile: 6, age: 'ground' });
+    add('paving', { image: 'pavement', roughness: 0.92 }, { tile: 2.4, age: 'ground' });
+    add('tarmac', { image: 'asphalt', color: '#a9a9ad', roughness: 0.95 }, { tile: 6, age: 'ground' });
     for (const [name, color, roughness] of [
         ['plinth', '#8a4c38', 0.9], ['trim', '#f2f6f5', 0.7], ['cornice', '#c9d2d2', 0.5], ['curb', '#e9e8e2', 0.9], ['paint', '#f7f5ec', 0.8],
-        ['paving', '#cdbfb2', 0.9], ['stone', '#a9a59d', 0.8], ['metal', '#33454f', 0.45], ['pipe', '#7c2a31', 0.5], ['bench', '#8d5637', 0.7],
-        ['clay', '#bd6a4f', 0.95], ['turfA', '#3f9250', 1], ['turfB', '#5bad66', 1], ['blueCourt', '#3a7fa6', 0.9], ['court', '#2f7a74', 0.9], ['tarmac', '#55585c', 0.95], ['earth', '#a89f86', 1], ['white', '#ffffff', 0.6],
+        ['stone', '#a9a59d', 0.8], ['metal', '#33454f', 0.45], ['pipe', '#7c2a31', 0.5], ['bench', '#8d5637', 0.7],
+        ['clay', '#bd6a4f', 0.95], ['turfA', '#3f9250', 1], ['turfB', '#5bad66', 1], ['blueCourt', '#3a7fa6', 0.9], ['court', '#2f7a74', 0.9], ['white', '#ffffff', 0.6],
     ]) add(name, { color, roughness });
     // Indoors
     add('marble', { pattern: 'marble', roughness: 0.16 }, { tile: 1.2, indoor: true });
     add('redFloor', { color: '#97432c', roughness: 0.32 }, { indoor: true });
-    add('parquet', { pattern: 'parquet', roughness: 0.4 }, { tile: 1.6, indoor: true });
+    add('parquet', { image: 'parquet', roughness: 0.4 }, { tile: 1.8, indoor: true });
     add('gymWall', { pattern: 'brick' }, { tile: 1.6, indoor: true, wall: true });
     add('wallpaper', { pattern: 'wallpaper' }, { tile: 2.4, indoor: true, wall: true });
     for (const [name, color, roughness, wall] of [
@@ -128,11 +146,8 @@ export function lampLit(material, wall = false) {
     return material;
 }
 
-export function pictureMaterial(url) {
-    const map = new TextureLoader().load(url);
-    map.colorSpace = SRGBColorSpace;
-    map.anisotropy = 8;
-    return lampLit(new MeshStandardMaterial({ map, roughness: 0.6 }));
+export function pictureMaterial(name) {
+    return lampLit(new MeshStandardMaterial({ map: photo(name, { repeat: false }), roughness: 0.6 }));
 }
 
 export function drawingMaterial(width, height, draw, options = {}) {

@@ -1,6 +1,6 @@
 import {
-    ACESFilmicToneMapping, BackSide, CatmullRomCurve3, Color, DirectionalLight, FogExp2, HalfFloatType, HemisphereLight, MathUtils, Mesh, PCFShadowMap,
-    PerspectiveCamera, PMREMGenerator, PointLight, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
+    ACESFilmicToneMapping, BackSide, CatmullRomCurve3, Color, DirectionalLight, FogExp2, HalfFloatType, HemisphereLight, LinearFilter, MathUtils, Mesh, PCFShadowMap,
+    PerspectiveCamera, PMREMGenerator, PointLight, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -11,15 +11,17 @@ import { Builder } from './tour/build.js';
 import { buildExterior } from './tour/exterior.js';
 import { buildInterior } from './tour/interior.js';
 import { edges, fountain, insideParcel, nodes, places, zoneAt } from './tour/layout.js';
-import { createMaterials, glow } from './tour/materials.js';
+import { createMaterials, glow, photo, photosReady, setPhotoSource } from './tour/materials.js';
+import { wind } from './tour/nature.js';
 
 const host = document.querySelector('[data-tour]');
 if (host) start(host).catch(error => { console.error(error); host.dataset.state = 'failed'; });
 
+// `turn` lines the photographed sun up with the light; `gain` is the photo's brightness.
 const TIMES = {
-    day: { top: '#3f8fd6', low: '#cfe2ea', sun: '#fff3dc', sunPower: 3.4, fill: 1.05, skyFill: '#dcefff', groundFill: '#a89c84', fog: '#cfe2ea', density: 0.0021, glow: 0.47, night: 0, dir: [38, 62, -52], exposure: 0.92, env: 0.5, cloud: 1 },
-    dusk: { top: '#37508c', low: '#ffb27a', sun: '#ff9b55', sunPower: 3, fill: 0.95, skyFill: '#ffd3b4', groundFill: '#6b5a66', fog: '#e0a88c', density: 0.0027, glow: 0.46, night: 0.55, dir: [-70, 22, -34], exposure: 0.95, env: 0.6, cloud: 0.8 },
-    night: { top: '#060d24', low: '#1b2c50', sun: '#a9c2ff', sunPower: 0.8, fill: 0.6, skyFill: '#7f9fe0', groundFill: '#2a2c3c', fog: '#121d38', density: 0.003, glow: 0.46, night: 1, dir: [40, 60, -40], exposure: 1.05, env: 0.35, cloud: 0.12 },
+    day: { sun: '#fff1d8', sunPower: 4.2, fill: 0.75, skyFill: '#cfe2f7', groundFill: '#8d8468', fog: '#b4c4d6', density: 0.0018, glow: 0.47, night: 0, dir: [38, 71, -52], exposure: 0.92, env: 0.75, gain: 1.7, sunAt: 0.595 },
+    dusk: { sun: '#ffa45e', sunPower: 2.6, fill: 0.55, skyFill: '#c9b4d6', groundFill: '#5b4a4c', fog: '#b58f7f', density: 0.0024, glow: 0.46, night: 0.6, dir: [-90, 20, -30], exposure: 1.15, env: 0.75, gain: 1.5, sunAt: 0.601 },
+    night: { sun: '#a9c2ff', sunPower: 1.15, fill: 0.95, skyFill: '#8fabdf', groundFill: '#3a3c4c', fog: '#1f3050', density: 0.0024, glow: 0.46, night: 1, dir: [40, 60, -40], exposure: 1.05, env: 0.9, gain: 0.8, sunAt: 0.6 },
 };
 
 async function start(host) {
@@ -34,7 +36,7 @@ async function start(host) {
     let ratio = Math.min(devicePixelRatio || 1, touch ? 1.5 : 1.75);
     renderer.setPixelRatio(ratio);
 
-    const scene = new Scene(), camera = new PerspectiveCamera(58, 1, 0.08, 900);
+    const scene = new Scene(), camera = new PerspectiveCamera(58, 1, 0.08, 1500);
     camera.rotation.order = 'YXZ';
     scene.fog = new FogExp2('#cfe2ea', 0.002);
     const sky = createSky();
@@ -42,9 +44,11 @@ async function start(host) {
 
     // Let the loading screen paint before the heavy work starts.
     await new Promise(resolve => setTimeout(resolve, 30));
+    setPhotoSource(name => `${host.dataset.photos}/${name}.webp?v=${host.dataset.version}`);
+    const pictures = photosReady();
     const builder = new Builder(createMaterials());
     const live = buildExterior(builder);
-    buildInterior(builder, { mural: host.dataset.mural, stage: host.dataset.stage, eco: host.dataset.eco, board: host.dataset.board });
+    buildInterior(builder);
     scene.add(builder.finish());
     const { m, colliders } = builder;
 
@@ -60,37 +64,44 @@ async function start(host) {
 
     // Day, dusk and night
     const pmrem = new PMREMGenerator(renderer), environments = {};
-    const state = {}; const colors = ['top', 'low', 'sun', 'skyFill', 'groundFill', 'fog'];
-    let from = null, target = 'day', blend = 1;
+    const state = {}; const colors = ['sun', 'skyFill', 'groundFill', 'fog'];
+    let from = null, target = 'day', shown = null, blend = 1;
+    const skies = {};
+    const skyPhoto = name => skies[name] ??= new TextureLoader().loadAsync(`${host.dataset.photos}/sky-${name}.webp?v=${host.dataset.version}`).then(t => { t.colorSpace = SRGBColorSpace; t.wrapS = RepeatWrapping; t.generateMipmaps = false; t.minFilter = LinearFilter; return t; });
+    const turnOf = name => TIMES[name].sunAt - (Math.atan2(TIMES[name].dir[2], TIMES[name].dir[0]) / (Math.PI * 2) + 0.5);
     const mix = (a, b, t) => { const out = {}; for (const key in a) out[key] = colors.includes(key) ? a[key].clone().lerp(b[key], t) : key === 'dir' ? a.dir.clone().lerp(b.dir, t) : MathUtils.lerp(a[key], b[key], t); return out; };
     const parsed = Object.fromEntries(Object.entries(TIMES).map(([name, v]) => [name, Object.fromEntries(Object.entries(v).map(([k, x]) => [k, colors.includes(k) ? new Color(x) : k === 'dir' ? new Vector3(...x) : x]))]));
     function applyTime(v) {
         Object.assign(state, v);
-        const u = sky.material.uniforms; u.uTop.value.copy(v.top); u.uLow.value.copy(v.low); u.uSun.value.copy(v.sun); u.uDir.value.copy(v.dir).normalize(); u.uNight.value = v.night; u.uCloud.value = v.cloud;
+        sky.material.uniforms.uGain.value = v.gain; sky.material.uniforms.uHaze.value.copy(v.fog);
         scene.fog.color.copy(v.fog); scene.fog.density = v.density;
         sun.color.copy(v.sun); sun.intensity = v.sunPower; sun.position.copy(v.dir).normalize().multiplyScalar(115).add(sun.target.position);
         fill.color.copy(v.skyFill); fill.groundColor.copy(v.groundFill); fill.intensity = v.fill;
         renderer.toneMappingExposure = v.exposure; scene.environmentIntensity = v.env; glow.value = v.glow;
         m.paneLit.emissiveIntensity = v.night * 1.15; m.streetLamp.emissiveIntensity = v.night * 3; m.led.emissiveIntensity = v.night * 2.4; m.letters.emissiveIntensity = v.night * 1.7;
-        live.neighbourGlass.emissiveIntensity = v.night * 0.9; builder.windowsFar.material.uniforms.uNight.value = v.night; live.water.uniforms.uNight.value = v.night; live.pool.emissiveIntensity = v.night * 0.8;
+        live.neighbourGlass.emissiveIntensity = v.night * 0.9; live.houseLight.emissiveIntensity = v.night * 1.2; live.water.uniforms.uNight.value = v.night; live.pool.emissiveIntensity = v.night * 0.8;
         live.glows.forEach(([material, strength]) => { material.opacity = v.night * strength; material.visible = v.night > 0.02; });
         doorLight.intensity = v.night * 45; waterLight.intensity = v.night * 60;
     }
-    function setTime(name, instant = false) {
-        from = instant || !state.top ? null : { ...state }; target = name; blend = from ? 0 : 1;
+    async function setTime(name, instant = false) {
+        target = name;
         host.querySelectorAll('[data-time]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.time === name)));
         host.dataset.time = name;
+        const panorama = await skyPhoto(name), u = sky.material.uniforms;
+        if (target !== name) return;
+        u.uFrom.value = shown ? await skyPhoto(shown) : panorama; u.uTurn.value.set(turnOf(shown ?? name), turnOf(name)); u.uTo.value = panorama;
+        from = instant || !shown ? null : { ...state }; blend = from ? 0 : 1; u.uMix.value = blend; shown = name;
         if (!from) settle();
     }
     function settle() {
-        applyTime(parsed[target]);
-        if (!environments[target]) { const only = new Scene(); only.add(sky); environments[target] = pmrem.fromScene(only, 0.03, 0.1, 900).texture; scene.add(sky); }
-        scene.environment = environments[target];
+        applyTime(parsed[shown]);
+        if (!environments[shown]) { const only = new Scene(); only.add(sky); environments[shown] = pmrem.fromScene(only, 0.02, 0.1, 1500).texture; scene.add(sky); }
+        scene.environment = environments[shown];
         renderer.shadowMap.needsUpdate = true;
     }
 
     // Bloom gives lamps and lettering their halo after dark; phones go without it.
-    let composer = null, bloom = null, corners = null;
+    let composer = null, bloom = null, corners = null, shading = true;
     if (!touch) {
         composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }));
         bloom = new UnrealBloomPass(new Vector2(256, 256), 0.35, 0.55, 0.95);
@@ -100,7 +111,7 @@ async function start(host) {
     }
 
     // ---- Movement -------------------------------------------------------
-    const orbit = { yaw: 0.72, pitch: 0.44, distance: 106, tYaw: 0.72, tPitch: 0.44, tDistance: 106, idle: 0 }, centre = new Vector3(36, 2, -6);
+    const orbit = { yaw: 0.72, pitch: 0.33, distance: 108, tYaw: 0.72, tPitch: 0.33, tDistance: 108, idle: 0 }, centre = new Vector3(36, 7, -6);
     let mode = 'orbit', flight = null, yaw = 0, pitch = 0, current = 'sky';
     const keys = new Set(), stick = { x: 0, y: 0 }, velocity = new Vector2();
     const wide = () => MathUtils.clamp(1.45 / camera.aspect, 1, 1.75);
@@ -118,7 +129,7 @@ async function start(host) {
         if (name === 'sky') {
             if (mode === 'orbit') return;
             const outside = !zoneAt(camera.position.x, camera.position.z), path = outside ? [] : route(nearest(camera.position), 'gate');
-            orbit.yaw = orbit.tYaw = 0.72; orbit.pitch = orbit.tPitch = 0.44; orbit.distance = orbit.tDistance = 106;
+            orbit.yaw = orbit.tYaw = 0.72; orbit.pitch = orbit.tPitch = 0.33; orbit.distance = orbit.tDistance = 108;
             return fly([...path.map(n => new Vector3(...nodes[n])), orbitPosition()], centre, 'orbit');
         }
         const { node, stop, look } = places[name], end = new Vector3(...(stop ?? nodes[node]));
@@ -222,7 +233,7 @@ async function start(host) {
     function tick(now) {
         frame = 0; if (document.hidden) { last = 0; return; }
         const raw = last ? (now - last) / 1000 : 0.016, dt = Math.min(raw, 0.05); last = now; time += dt;
-        if (blend < 1) { blend = Math.min(1, blend + dt / 1.6); applyTime(mix(from, parsed[target], blend * blend * (3 - 2 * blend))); if (blend === 1) settle(); }
+        if (blend < 1) { blend = Math.min(1, blend + dt / 1.6); const k = blend * blend * (3 - 2 * blend); sky.material.uniforms.uMix.value = k; applyTime(mix(from, parsed[shown], k)); if (blend === 1) settle(); }
         if (mode === 'orbit') orbitStep(dt); else if (mode === 'fly') flyStep(dt); else if (mode === 'walk') walkStep(dt);
         camera.rotation.set(pitch, yaw, 0); sky.position.copy(camera.position);
         const zone = zoneAt(camera.position.x, camera.position.z);
@@ -231,11 +242,13 @@ async function start(host) {
         roomLight.intensity += ((zone && camera.position.y < 6 ? (zone === 'gym' || zone === 'hall' ? 34 : 9) : 0) - roomLight.intensity) * (1 - Math.exp(-dt * 5));
         live.water.uniforms.uTime.value = time; if (!calm) { live.wave(time); live.drive(dt); }
         if (state.night > 0.1) waterLight.color.setHSL((time * 0.06) % 1, 0.8, 0.6);
-        sky.material.uniforms.uTime.value = time;
+        wind.value = calm ? 0 : time;
+        // Corner shading belongs to rooms; photographed trees outside would confuse it.
+        if (corners) corners.enabled = shading && Boolean(zone);
         if (composer && (corners.enabled || state.night > 0.3)) { bloom.enabled = state.night > 0.3; bloom.strength = 0.42 * state.night; composer.render(dt); } else renderer.render(scene, camera);
         // Slower devices trade corner shading, then sharpness, then bloom, for smooth movement.
         slow = raw > 0.034 && raw < 0.4 ? slow + raw : Math.max(0, slow - raw * 0.7);
-        if (slow > 2.2) { slow = 0; if (corners?.enabled) corners.enabled = false; else if (ratio > 0.8) { ratio = Math.max(0.75, ratio * 0.8); resize(); } else composer = null; }
+        if (slow > 2.2) { slow = 0; if (corners?.enabled) shading = false; else if (ratio > 0.8) { ratio = Math.max(0.75, ratio * 0.8); resize(); } else composer = null; }
         request();
     }
     const request = () => { if (!frame) frame = requestAnimationFrame(tick); };
@@ -245,10 +258,11 @@ async function start(host) {
     // #gym or #gym-night opens the tour in that room.
     const [hashPlace, hashTime] = location.hash.slice(1).split('-');
     const hour = new Date().getHours();
-    setTime(TIMES[hashTime] ? hashTime : hour >= 20 || hour < 6 ? 'night' : hour >= 17 ? 'dusk' : 'day', true);
+    await setTime(TIMES[hashTime] ? hashTime : hour >= 20 || hour < 6 ? 'night' : hour >= 17 ? 'dusk' : 'day', true);
     orbitStep(0);
     if (places[hashPlace]) { const { node, stop, look } = places[hashPlace]; camera.position.set(...(stop ?? nodes[node])); [yaw, pitch] = aim(camera.position, new Vector3(...look)); mode = 'walk'; setPlace(hashPlace); } else setPlace('sky');
     camera.rotation.set(pitch, yaw, 0);
+    await pictures;
     await renderer.compileAsync(scene, camera);
     renderer.info.autoReset = true;
     host.dataset.state = 'ready';
@@ -256,20 +270,16 @@ async function start(host) {
     request();
 }
 
+// A photographed sky (upper half of an equirectangular panorama) that melts into the haze at the horizon.
 function createSky() {
-    return new Mesh(new SphereGeometry(700, 32, 20), new ShaderMaterial({
+    return new Mesh(new SphereGeometry(1300, 32, 20), new ShaderMaterial({
         side: BackSide, depthWrite: false, fog: false,
-        uniforms: { uTop: { value: new Color() }, uLow: { value: new Color() }, uSun: { value: new Color() }, uDir: { value: new Vector3(0, 1, 0) }, uNight: { value: 0 }, uCloud: { value: 1 }, uTime: { value: 0 } },
+        uniforms: { uFrom: { value: null }, uTo: { value: null }, uMix: { value: 1 }, uTurn: { value: new Vector2() }, uGain: { value: 1 }, uHaze: { value: new Color() } },
         vertexShader: 'varying vec3 vDir; void main(){ vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-        fragmentShader: `varying vec3 vDir; uniform vec3 uTop,uLow,uSun,uDir; uniform float uNight,uCloud,uTime;
-            float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-            float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
-            float fbm(vec2 p){ float v=0.,a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=.5; } return v; }
-            void main(){ vec3 d=normalize(vDir); float h=max(d.y,0.); vec3 c=mix(uLow,uTop,pow(smoothstep(0.,.75,h),.6));
-              float s=max(dot(d,uDir),0.); c+=uSun*(pow(s,900.)*mix(6.,1.2,uNight)+pow(s,9.)*.16*(1.-uNight*.7));
-              if(h>.02){ vec2 q=d.xz/(d.y+.12); float n=smoothstep(.5,.82,fbm(q*2.4+uTime*.006)); c=mix(c,mix(vec3(1.),uSun*.55+uLow*.5,uNight),n*uCloud*.85*smoothstep(.02,.2,h));
-                vec2 g=floor(q*70.); float star=step(.9965,hash(g))*smoothstep(.45,.1,length(fract(q*70.)-.5)); c+=star*uNight*uNight*.9; }
-              gl_FragColor=vec4(c,1.); 
+        fragmentShader: `varying vec3 vDir; uniform sampler2D uFrom, uTo; uniform float uMix, uGain; uniform vec2 uTurn; uniform vec3 uHaze;
+            vec3 look(sampler2D sky, vec3 d, float turn){ return texture2D(sky, vec2(atan(d.z,d.x)/6.2831853+.5+turn, 1.-(.5-asin(d.y)/3.14159265)/.53)).rgb; }
+            void main(){ vec3 d=normalize(vDir); d.y=max(d.y,-.06); vec3 c=mix(look(uFrom,d,uTurn.x),look(uTo,d,uTurn.y),uMix)*uGain;
+              gl_FragColor=vec4(mix(uHaze,c,smoothstep(-.015,.06,d.y)),1.);
               #include <tonemapping_fragment>
               #include <colorspace_fragment>
             }`,

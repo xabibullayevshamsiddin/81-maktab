@@ -5,7 +5,15 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { annex, canteen, classroom, fountain, gallery, gate, insideParcel, parcel, pavilion, rear, strip, tall } from './layout.js';
 import { canvasTexture, drawingMaterial, random } from './materials.js';
+import { grassBlades, standing } from './nature.js';
+import { buildTown } from './town.js';
 import { addSchoolSign } from '../campus-sign.js';
+
+// Real height of each photographed plant and the size of its card, in metres
+const SPECIES = {
+    round: { height: 4.801, card: 6.612, tone: [0.95, 1.12, 0.72] }, broad: { height: 3.655, card: 6.822, tone: [0.98, 1.1, 0.8] },
+    fir: { height: 19.157, card: 19.779, tone: [1.35, 1.6, 1.4] }, bush: { height: 0.87, card: 3.132, tone: [1.15, 1.35, 0.85] },
+};
 
 export function buildExterior(b) {
     ground(b);
@@ -15,9 +23,9 @@ export function buildExterior(b) {
     signs(b);
     yard(b);
     sports(b);
-    trees(b);
-    town(b);
-    return { ...water(b), ...flag(b), ...traffic(b), glows: b.glows, neighbourGlass: b.neighbourGlass };
+    trees(b, buildTown(b));
+    grassBlades(b.root, lawns, matchMedia('(pointer: coarse)').matches ? 5000 : 16000);
+    return { ...water(b), ...flag(b), ...traffic(b), glows: b.glows, neighbourGlass: b.neighbourGlass, houseLight: b.houseLight };
 }
 
 const bare = (b, name) => { const m = b.m[name].clone(); m.vertexColors = false; return m; };
@@ -46,7 +54,7 @@ export const lawns = [
 ];
 
 function ground(b) {
-    const disk = new CylinderGeometry(690, 690, 0.2, 64); disk.translate(20, -0.16, 0); b.add('earth', disk);
+    const disk = new CylinderGeometry(900, 900, 0.2, 64); disk.translate(20, -0.16, 0); b.add('earth', disk);
     patch(b, 'asphalt', parcel, 0, 3);
     lawns.forEach(points => { patch(b, 'curb', grow(points, 0.22), 0.09, 2); patch(b, 'grass', points, 0.13, 2); });
     // Streets: along the north side, the diagonal in the south-west and the one in the east
@@ -182,12 +190,12 @@ function yard(b) {
     bench(38, -8.6, Math.PI); bench(44, -8.9, Math.PI); bench(63, -10, -2.2); bench(33, -8, Math.PI); bench(62.6, -20.5, -1.2);
     // Street lamps: emissive heads with soft halos instead of real lights
     b.glows = [];
-    const map = glowTexture();
+    const map = glowTexture(), spill = canvasTexture(128, 128, c => { c.fillStyle = '#000'; c.fillRect(0, 0, 128, 128); const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 1], [0.15, 0.72], [0.35, 0.36], [0.6, 0.12], [0.8, 0.03], [1, 0]].forEach(([at, a]) => g.addColorStop(at, `rgba(255,255,255,${a})`)); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
     const lamp = (px, pz) => {
         b.cylinder('metal', px, 0, 4.4, pz, 0.09, 0.05, 8);
         const head = new Mesh(new SphereGeometry(0.24, 12, 8), b.m.streetLamp); head.position.set(px, 4.55, pz); b.root.add(head);
         halo(px, 4.55, pz, '#ffcf87', 2.6, 0.5);
-        const pool = new Mesh(new PlaneGeometry(13, 13), new SpriteMaterialLike(map, '#ffb765')); pool.rotation.x = -Math.PI / 2; pool.position.set(px, 0.2, pz); b.root.add(pool); b.glows.push([pool.material, 0.07]);
+        const pool = new Mesh(new PlaneGeometry(17, 17), new SpriteMaterialLike(spill, '#ffb765')); pool.rotation.x = -Math.PI / 2; pool.position.set(px, 0.2, pz); b.root.add(pool); b.glows.push([pool.material, 0.55]);
     };
     const halo = (px, py, pz, color, size, strength = 0.75) => { const s = new Sprite(new SpriteMaterial({ map, color, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false })); s.position.set(px, py, pz); s.scale.setScalar(size); b.root.add(s); b.glows.push([s.material, strength]); };
     for (const [px, pz] of [[62.2, -39], [48.4, -26.5], [64.2, -20.5], [47, -8.6], [60, -5.6], [30.5, -8.3], [31, -19.6], [80, -1.8], [-8, -3], [-12, 15], [24, 20], [22, 30], [76, 33], [-24, -21], [90, -26]]) lamp(px, pz);
@@ -196,13 +204,11 @@ function yard(b) {
     const spots = []; for (let x0 = 26; x0 < 46; x0 += 1.35) spots.push([x0, -6.4 + Math.sin(x0) * 0.35]); for (let z0 = -9.5; z0 < -1; z0 += 1.3) spots.push([26.2, z0]);
     for (let i = 0; i < 46; i++) { const [px, pz] = [62.8 + (i % 23) * 1.7, i < 23 ? -44.3 : -2.2 - random()]; if (pz < -40 || px > 80) spots.push([px, pz]); }
     for (let pz = -43; pz < -24; pz += 1.7) spots.push([45.4, pz]);
-    const parts = []; for (let i = 0; i < 6; i++) { const g = new IcosahedronGeometry(0.34, 1); g.translate(Math.cos(i * 2.2) * 0.28, 0.35 + (i % 3) * 0.17, Math.sin(i * 2.2) * 0.28); parts.push(g); }
-    const bushes = b.instances(mergeGeometries(parts), new MeshStandardMaterial({ color: '#ffffff', roughness: 1, flatShading: true }), spots.map(([px, pz]) => [[px, 0.05, pz], random() * 6, 0.65 + random() * 0.75]));
-    spots.forEach((_, i) => bushes.setColorAt(i, new Color(['#4f8442', '#6b9a48', '#7c6a35', '#5c8b3e', '#8a4d3a'][Math.floor(random() * 5)])));
+    standing(b.root, 'bush', spots.map(([x, z]) => ({ x, z, y: 0.05, s: 0.38 + random() * 0.3 })), SPECIES.bush);
 }
 
 class SpriteMaterialLike extends MeshStandardMaterial {
-    constructor(map, color) { super({ color: '#000000', emissive: color, emissiveMap: map, alphaMap: map, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }); }
+    constructor(map, color) { super({ color: '#000000', emissive: color, emissiveMap: map, roughness: 1, envMapIntensity: 0, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }); }
 }
 
 function sports(b) {
@@ -229,51 +235,19 @@ function sports(b) {
 
 function ring(b, x, z, r) { for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, g = new BoxGeometry(r * 0.17, 0.08, 0.12); g.rotateY(-a - Math.PI / 2); g.translate(x + Math.cos(a) * r, 0.16, z + Math.sin(a) * r); b.add('paint', g); } }
 
-function trees(b) {
-    const soft = new MeshStandardMaterial({ color: '#ffffff', roughness: 1, flatShading: true }), bark = new MeshStandardMaterial({ color: '#5c4a3b', roughness: 1 });
-    const crown = []; for (let i = 0; i < 9; i++) { const g = new IcosahedronGeometry(1.15 + (i % 3) * 0.25, 1); g.translate(Math.cos(i * 2.4) * (i ? 1.25 : 0), 3.6 + (i % 4) * 0.72, Math.sin(i * 2.4) * (i ? 1.25 : 0)); crown.push(g); }
-    crown.forEach(jitter);
-    const pine = []; for (let i = 0; i < 46; i++) { const t = i / 45, r = (1 - t) * 1.75 + 0.1, a = i * 2.4, g = new ConeGeometry(0.85 * (1 - t * 0.6), 1.15, 6, 1); g.scale(1.25, 0.8, 1); g.rotateZ(-0.35); g.translate(r, 0, 0); g.rotateY(a); g.translate(0, 1.9 + t * 9, 0); jitter(g); pine.push(g); }
-    const trunk = new CylinderGeometry(0.1, 0.24, 6, 7); trunk.translate(0, 3, 0);
-    const leafy = [], conifer = [[[50.3, 0, -12.6], 1, 1.12], [[59.6, 0, -19.4], 2, 1.28], [[60.6, 0, -11.4], 4, 0.95], [[64.8, 0, -41], 1, 1.05], [[65.5, 0, -34], 3, 1.2], [[29.5, 0, -4.4], 2, 0.42], [[37, 0, -3.4], 2, 0.5]];
-    const put = (x, z, s = 0.8 + random() * 0.55) => leafy.push([[x, 0, z], random() * 6.3, s, s * (0.9 + random() * 0.3), s]);
+function trees(b, town) {
+    const leafy = [...town], conifer = [[50.3, -12.6, 1.12], [59.6, -19.4, 1.28], [60.6, -11.4, 0.95], [73, -40, 1.05], [71, -32, 1.2], [29.5, -4.4, 0.42], [37, -3.4, 0.5], [101, -30, 1.1], [99, -12, 0.9], [-50, -14, 1.1]].map(([x, z, s]) => ({ x, z, s: s * 0.72, y: -3.4 * s }));
+    const put = (x, z, s = 1.35 + random() * 0.8) => leafy.push({ x, z, s });
     const free = (x, z) => !(x > -24 && x < 78 && z > -41 && z < 13) && !(x > -11 && x < 30 && z > 22 && z < 53) && !(x > 25 && x < 101 && z > 33 && z < 66) && !(x > -52 && x < -18 && z > -41 && z < -21);
-    for (let i = 0; i < 420 && leafy.length < 120; i++) { const x = -54 + random() * 157, z = -44 + random() * 112; if (insideParcel(x, z) < 2.5 || !free(x, z) || (x > 48 && x < 63 && z < -8) || (z > -44 && z < -40 && x < 45) || Math.hypot(x - 80, z + 42) < 13) continue; if (leafy.every(([p]) => Math.hypot(p[0] - x, p[2] - z) > 4)) put(x, z); }
-    for (let x = 24; x < 76; x += 4.8) put(x + random() * 2, 16 + random() * 8); for (const [x, z] of [[-13, -30], [-9, -22], [-14, -15], [-10, -10], [42, -3.6], [31.5, -2.9]]) put(x, z, z > -5 ? 0.55 : 0.95);
-    for (let x = -45; x < 47; x += 6.2) put(x, -48.8, 0.95 + random() * 0.3); for (let x = 66; x < 104; x += 6) put(x, -48.8);
-    for (let i = 0; i < 160; i++) { const a = random() * 6.3, d = 95 + random() * 170, x = 25 + Math.cos(a) * d, z = Math.sin(a) * d; if (insideParcel(x, z) < -20 && Math.abs(z + 57.5) > 9 && Math.abs(x - 116) > 9) put(x, z, 0.8 + random() * 0.8); }
-    const palette = ['#3f7331', '#4d8239', '#396a2f', '#5a8c40', '#33622c'];
-    const color = (item, list, colors) => list.forEach((_, i) => item.setColorAt(i, new Color(colors[i % colors.length]).multiplyScalar(0.85 + random() * 0.3)));
-    color(b.instances(mergeGeometries(crown), soft, leafy), leafy, palette); color(b.instances(mergeGeometries(pine), soft, conifer), conifer, ['#244a33', '#2d573a']);
-    b.instances(trunk, bark, [...leafy, ...conifer]);
-}
-
-function jitter(geometry) { const p = geometry.attributes.position; for (let i = 0; i < p.count; i++) { const k = Math.sin(p.getX(i) * 12.9 + p.getY(i) * 78.2 + p.getZ(i) * 37.7) * 0.09; p.setXYZ(i, p.getX(i) * (1 + k * 0.5), p.getY(i) + k, p.getZ(i) * (1 + k * 0.5)); } geometry.computeVertexNormals(); }
-
-function town(b) {
-    const homes = [], roofs = [], flats = [];
-    for (let x = -230; x < 270; x += 15) for (let z = -230; z < 240; z += 14) {
-        const px = x + (random() - 0.5) * 5, pz = z + (random() - 0.5) * 4;
-        const south = (px + 49.5) * Math.sin(1.05) - (pz - 34) * Math.cos(1.05);
-        if (insideParcel(px, pz) > -13 || Math.abs(pz + 57.5) < 14 || Math.abs(px - 116) < 13 || Math.abs(south) < 11 || Math.hypot(px - 20, pz) > 235 || random() < 0.12) continue;
-        const [w, d, h] = [8 + random() * 5, 7 + random() * 4, 3 + random() * 1.6], a = (random() - 0.5) * 0.12;
-        homes.push([[px, h / 2, pz], a, w, h, d]); roofs.push([[px, h + 0.75, pz], a, w * 1.08, 1.5, d * 1.08]);
-    }
-    for (const [x, z, a] of [[-75, -95, 0], [-20, -108, 0.1], [45, -98, 0], [170, 70, 1.4], [-140, -60, 1.5]]) flats.push([[x, 13.5, z], a, 46, 27, 12]);
-    const wall = b.instances(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: '#ffffff', roughness: 1 }), homes, { cast: false });
-    homes.forEach((_, i) => wall.setColorAt(i, new Color(['#e3dccd', '#d8cdbb', '#ebe6da', '#cfc6b8', '#dcd5cb'][i % 5])));
-    const g = new BufferGeometry(), r = [[-0.5, -0.5, -0.5], [0.5, -0.5, -0.5], [0.5, -0.5, 0.5], [-0.5, -0.5, 0.5], [-0.22, 0.5, 0], [0.22, 0.5, 0]];
-    const f = [[0, 4, 1], [1, 4, 5], [1, 5, 2], [2, 5, 3], [3, 5, 4], [3, 4, 0]].flat().flatMap(i => r[i]); g.setAttribute('position', new BufferAttribute(new Float32Array(f), 3)); g.computeVertexNormals();
-    const roof = b.instances(g, new MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 }), roofs, { cast: false });
-    roofs.forEach((_, i) => roof.setColorAt(i, new Color(['#9a9791', '#a8a49c', '#8f3f38', '#b1aca2', '#7d7b78', '#a5564a', '#5e6f78'][Math.floor(random() * 7)])));
-    const grid = lit => (c, w, h) => { c.fillStyle = lit ? '#000' : '#d9d2c5'; c.fillRect(0, 0, w, h); for (let y = 0; y < 9; y++) for (let x = 0; x < 16; x++) { c.fillStyle = lit ? (random() < 0.42 ? ['#ffcf80', '#ffe3b0', '#bcd8ff'][Math.floor(random() * 3)] : '#000') : '#5f7580'; c.fillRect(x * w / 16 + 7, y * h / 9 + 8, w / 16 - 14, h / 9 - 15); } };
-    b.neighbourGlass = new MeshStandardMaterial({ map: canvasTexture(512, 256, grid(false)), emissiveMap: canvasTexture(512, 256, grid(true)), emissive: '#ffffff', emissiveIntensity: 0, roughness: 0.9 });
-    b.instances(new BoxGeometry(1, 1, 1), b.neighbourGlass, flats, { cast: false });
-    // Lit windows of the houses, visible only after dark
-    const dots = new Float32Array(homes.length * 9); homes.forEach(([p, , w, , d], i) => { for (let k = 0; k < 3; k++) dots.set([p[0] + (k - 1) * w * 0.3, 1.7, p[2] + (k % 2 ? 1 : -1) * (d / 2 + 0.1)], i * 9 + k * 3); });
-    const points = new BufferGeometry(); points.setAttribute('position', new BufferAttribute(dots, 3));
-    b.windowsFar = new Points(points, new ShaderMaterial({ uniforms: { uNight: { value: 0 } }, transparent: true, depthWrite: false, blending: AdditiveBlending, vertexShader: 'varying float vA; uniform float uNight; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); vA=uNight*(fract(position.x*7.31+position.z*3.17)>.35?1.:0.); gl_PointSize=clamp(420./-m.z,1.5,9.); gl_Position=projectionMatrix*m; }', fragmentShader: 'varying float vA; void main(){ if(vA<.01) discard; gl_FragColor=vec4(1.,.76,.42,vA*(1.-smoothstep(.2,.5,length(gl_PointCoord-.5)))); }' }));
-    b.root.add(b.windowsFar);
+    const own = [];
+    for (let i = 0; i < 520 && own.length < 125; i++) { const x = -54 + random() * 157, z = -44 + random() * 112; if (insideParcel(x, z) < 2.5 || !free(x, z) || (x > 48 && x < 63 && z < -8) || (z > -44 && z < -40 && x < 45) || Math.hypot(x - 80, z + 42) < 13) continue; if (own.every(p => Math.hypot(p[0] - x, p[1] - z) > 4)) { own.push([x, z]); put(x, z); } }
+    for (let x = 24; x < 76; x += 4.8) put(x + random() * 2, 16 + random() * 8); for (const [x, z] of [[-13, -30], [-9, -22], [-14, -15], [-10, -10]]) put(x, z); for (const [x, z] of [[42, -3.6], [31.5, -2.9]]) put(x, z, 0.8);
+    // Plane trees along both sides of the street and the lanes
+    for (let x = -330; x < 360; x += 7.5) for (const z of [-49.4, -66.2]) if (!(x > 44 && x < 68) && Math.abs(x - 116) > 9 && random() < 0.86) put(x + random() * 2, z, 1.5 + random() * 0.7);
+    for (let z = -330; z < 330; z += 9) for (const x of [109.5, 122.5]) if (Math.abs(z + 57.5) > 13 && random() < 0.7) put(x, z + random() * 3, 1.3 + random() * 0.6);
+    for (let i = 0; i < 900; i++) { const a = random() * 6.3, d = 330 + random() * 260; leafy.push({ x: 25 + Math.cos(a) * d, z: Math.sin(a) * d, s: 1.6 + random() * 1.4 }); }
+    const [round, broad] = [leafy.filter((_, i) => i % 5 < 3), leafy.filter((_, i) => i % 5 >= 3)];
+    standing(b.root, 'tree-round', round, SPECIES.round); standing(b.root, 'tree-broad', broad, SPECIES.broad); standing(b.root, 'tree-fir', conifer, SPECIES.fir);
 }
 
 function water(b) {
@@ -309,8 +283,10 @@ function flag(b) {
 }
 
 function traffic(b) {
-    const body = mergeGeometries([[4.2, 0.62, 1.75, 0, 0.62], [2.3, 0.55, 1.55, -0.15, 1.16]].map(([w, h, d, x, y]) => { const g = new BoxGeometry(w, h, d); g.translate(x, y, 0); return g; }));
-    const cars = new InstancedMesh(body, new MeshStandardMaterial({ color: '#ffffff', roughness: 0.3, metalness: 0.35 }), 10), lights = new InstancedMesh(mergeGeometries([-0.6, 0.6].map(z => { const g = new BoxGeometry(0.1, 0.18, 0.34); g.translate(2.1, 0.68, z); return g; })), b.m.streetLamp, 10);
+    const part = (geometry, shade, x, y, z = 0) => { geometry = geometry.index ? geometry.toNonIndexed() : geometry; geometry.translate(x, y, z); geometry.setAttribute('color', new BufferAttribute(new Float32Array(geometry.attributes.position.count * 3).fill(shade), 3)); return geometry; };
+    const cabin = new BoxGeometry(2.5, 0.56, 1.6), roof = cabin.attributes.position; for (let i = 0; i < roof.count; i++) if (roof.getY(i) > 0) { roof.setX(i, roof.getX(i) * 0.68); roof.setZ(i, roof.getZ(i) * 0.84); } cabin.computeVertexNormals();
+    const body = mergeGeometries([part(new BoxGeometry(4.3, 0.5, 1.76), 1, 0, 0.62), part(new BoxGeometry(4.1, 0.2, 1.66), 0.9, 0, 0.93), part(cabin, 0.06, -0.15, 1.28), part(new BoxGeometry(1.62, 0.05, 1.34), 1, -0.15, 1.57), ...[-1.35, 1.35].flatMap(x => [-0.82, 0.82].map(z => { const w = new CylinderGeometry(0.32, 0.32, 0.2, 14); w.rotateX(Math.PI / 2); return part(w, 0.03, x, 0.32, z); }))]);
+    const cars = new InstancedMesh(body, new MeshStandardMaterial({ color: '#ffffff', roughness: 0.3, metalness: 0.3, vertexColors: true }), 10), lights = new InstancedMesh(mergeGeometries([-0.6, 0.6].map(z => { const g = new BoxGeometry(0.1, 0.18, 0.34); g.translate(2.1, 0.68, z); return g; })), b.m.streetLamp, 10);
     const list = Array.from({ length: 10 }, (_, i) => ({ s: i % 2 ? 1 : -1, x: -230 + i * 52, v: 8 + (i * 7 % 5) }));
     list.forEach((_, i) => cars.setColorAt(i, new Color(['#f3f3f0', '#f3f3f0', '#2c3440', '#9fa8ad', '#b63a35'][i % 5]))); cars.frustumCulled = lights.frustumCulled = false; b.root.add(cars, lights);
     const dummy = new Object3D();

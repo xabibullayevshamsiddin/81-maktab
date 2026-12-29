@@ -7,11 +7,11 @@ const windows = (list, width, y0, y1, out) => list.map(c => ({ a: c - width / 2,
 const door = (a, b, y1 = 2.5) => ({ a, b, y0: 0, y1, fill: 'door' });
 const shape = parts => mergeGeometries(parts.map(([w, h, d, x, y, z]) => { const g = new BoxGeometry(w, h, d); g.translate(x, y, z); return g; }));
 
-export function buildInterior(b, images) {
+export function buildInterior(b) {
     walls(b);
-    foyer(b, images);
+    foyer(b);
     gym(b);
-    hall(b, images);
+    hall(b);
     canteen(b);
     stairwell(b);
     classroom(b);
@@ -73,12 +73,12 @@ function skirting(b, r, name = 'black', h = 0.3) {
     return h;
 }
 
-function foyer(b, images) {
-    b.picture(pictureMaterial(images.board), 'z', C.x1 + 0.17, -9.4, 1.75, 6.9, 2.55, 1);
+function foyer(b) {
+    b.picture(pictureMaterial('board'), 'z', C.x1 + 0.17, -9.4, 1.75, 6.9, 2.55, 1);
     b.box('black', C.x1 + 0.15, C.x1 + 0.2, 0.04, 0.45, C.z0 + 0.2, -0.2);
     b.box('black', C.x1 + 0.15, C.x1 + 1.05, 0.04, 0.052, C.z0 + 0.2, -0.2);
-    b.picture(pictureMaterial(images.mural), 'z', S.x0 + 0.17, -21.75, 1.78, 5.9, 2.95, 1);
-    b.picture(pictureMaterial(images.eco), 'x', P.z0 + 0.17, 26.5, 1.75, 3.4, 2.75, 1);
+    b.picture(pictureMaterial('mural'), 'z', S.x0 + 0.17, -21.75, 1.78, 5.9, 2.95, 1);
+    b.picture(pictureMaterial('eco'), 'x', P.z0 + 0.17, 26.5, 1.75, 3.4, 2.75, 1);
     skirting(b, S);
 
     // The painted steppe beside the writers' wall
@@ -170,11 +170,11 @@ function drape(b, x, z, y0, y1, width, alongZ, pinch = 0) {
     g.translate(x, (y0 + y1) / 2, z); b.add('curtain', g);
 }
 
-function hall(b, images) {
+function hall(b) {
     const x = hallX + 0.15, edge = 26.6;
     b.box('wood', x, edge, 0.04, 1, B.z0 + 0.15, B.z1 - 0.15); b.box('desk', x, edge, 1, 1.02, B.z0 + 0.15, B.z1 - 0.15); b.solid(x, edge, B.z0, B.z1);
     b.box('wall', 26.2, 26.5, 5.4, 6.7, B.z0 + 0.15, B.z1 - 0.15); b.box('wall', 26.2, 26.5, 1, 6.7, B.z0 + 0.15, -37.9); b.box('wall', 26.2, 26.5, 1, 6.7, -26.6, B.z1 - 0.15);
-    b.picture(pictureMaterial(images.stage), 'z', x + 0.2, -32.25, 3, 6.4, 3.3, 1);
+    b.picture(pictureMaterial('stage'), 'z', x + 0.2, -32.25, 3, 6.4, 3.3, 1);
     drape(b, 25.9, -36.7, 1.02, 5.6, 2.6, true); drape(b, 25.9, -27.8, 1.02, 5.6, 2.6, true);
     for (let i = 0; i < 3; i++) for (const z of [-38.6, -26.3]) b.box('wood', edge, edge + 0.9 - i * 0.3, 0.04 + i * 0.32, 0.36 + i * 0.32, z - 0.6, z + 0.6);
     b.solid(edge, 27.5, -39.3, -38); b.solid(edge, 27.5, -26.9, -25.7);
