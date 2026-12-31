@@ -36,6 +36,25 @@ class BlockingRulesTest extends TestCase
         $this->assertSame($super->password, $super->fresh()->password);
     }
 
+    public function test_teacher_cannot_block_or_unblock_accounts_from_chat(): void
+    {
+        $student = $this->userAs(User::ROLE_USER);
+        $blocked = $this->userAs(User::ROLE_USER, ['is_active' => false, 'is_blocked' => true]);
+
+        $this->actingAs($this->userAs(User::ROLE_TEACHER));
+        $this->postJson(route('chat.user.deactivate', $student), self::BLOCK)->assertForbidden();
+        $this->postJson(route('chat.user.activate', $blocked))->assertForbidden();
+        $this->postJson(route('chat.block', $student), self::BLOCK)->assertForbidden();
+        $this->assertNotBlocked($student);
+        $this->assertTrue((bool) $blocked->fresh()->is_blocked);
+
+        $this->actingAs($this->userAs(User::ROLE_ADMIN));
+        $this->postJson(route('chat.user.deactivate', $student), self::BLOCK)->assertOk();
+        $this->assertTrue($student->fresh()->isCurrentlyBlocked());
+        $this->postJson(route('chat.user.activate', $student))->assertOk();
+        $this->assertNotBlocked($student);
+    }
+
     /** Aloqa formasiga istalgan email yozish mumkin: soxta xat orqali rahbarni bloklab bo'lmasin. */
     public function test_blocking_a_contact_message_does_not_block_staff_whose_email_was_typed(): void
     {

@@ -366,7 +366,8 @@ class ChatController extends Controller
 
     private function canControlUserFromChatPreview(User $viewer, User $target): bool
     {
-        if ((int) $viewer->id === (int) $target->id) {
+        // Lavozim darajasi yetarli emas: ustoz ham o'quvchidan yuqori, lekin akkaunt bloklash uning ishi emas.
+        if ((int) $viewer->id === (int) $target->id || ! ($viewer->isAdmin() || $viewer->isModerator())) {
             return false;
         }
 
