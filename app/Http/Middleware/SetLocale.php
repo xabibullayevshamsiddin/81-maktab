@@ -19,7 +19,8 @@ class SetLocale
         }
 
         app()->setLocale($locale);
-        Carbon::setLocale($locale);
+        // Carbon'dagi 'uz' kirillcha ("3 соат аввал"), sayt esa lotin yozuvida.
+        Carbon::setLocale($locale === 'uz' ? 'uz_Latn' : $locale);
 
         return $next($request);
     }

@@ -44,7 +44,7 @@
     align-items: start;
   }
   @media (max-width: 991px) {
-    .tchat-layout { grid-template-columns: 1fr; }
+    .tchat-layout { grid-template-columns: minmax(0, 1fr); }
   }
 
   /* Dedicated chat page gets a taller, roomier message viewport */

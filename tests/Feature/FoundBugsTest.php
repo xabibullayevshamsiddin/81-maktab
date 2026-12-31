@@ -115,6 +115,12 @@ class FoundBugsTest extends TestCase
         $this->get(route('search', ['q' => 'oddiy']))->assertOk()->assertSee('oddiy');
     }
 
+    public function test_dates_are_latin_and_teacher_sees_no_raw_tags(): void
+    {
+        $this->actingAs($this->userAs(User::ROLE_TEACHER))->get(route('profile.exams.create'))->assertOk()->assertDontSee('&lt;strong&gt;', false);
+        $this->assertSame('3 soat avval', now()->subHours(3)->diffForHumans());
+    }
+
     public function test_every_text_key_and_route_name_used_in_code_exists(): void
     {
         $missing = [];

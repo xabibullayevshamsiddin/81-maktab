@@ -23,7 +23,7 @@
       <form action="{{ route('admin.settings.page-locks.lock') }}" method="POST">
         @csrf
 
-        <div style="display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:12px;align-items:end;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;align-items:end;">
           <div class="input-style-1">
             <label>Sahifa</label>
             <select name="page" class="form-control" style="padding:10px 12px;border-radius:8px;" required>

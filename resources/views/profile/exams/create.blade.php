@@ -13,7 +13,7 @@
   <div class="col-lg-12">
     <div class="exam-public-card mb-30">
       <h6 class="mb-10">{{ __('cabinet.exams.create_title') }}</h6>
-      <p class="exam-create-lead mb-24">{{ __('cabinet.exams.create_lead') }}</p>
+      <p class="exam-create-lead mb-24">{!! __('cabinet.exams.create_lead') !!}</p>
       <form method="POST" action="{{ route('profile.exams.store') }}" enctype="multipart/form-data">
         @csrf
         @include('profile.exams.partials.form', ['exam' => null])

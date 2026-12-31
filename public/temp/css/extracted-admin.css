@@ -331,6 +331,12 @@ body::after {
 }
 
 /* ======== Main Wrapper & Header ======== */
+/* Konteynersiz qo'yilgan qator bootstrap manfiy chetidan ekrandan chiqib ketmasin */
+.main-wrapper > .row {
+  margin-inline: 0;
+  padding-inline: clamp(0px, 2vw, 28px);
+}
+
 .main-wrapper {
   margin-left: 256px;
   transition: all 0.4s ease;

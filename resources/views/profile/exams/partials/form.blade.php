@@ -139,7 +139,7 @@
   </p>
 @else
   <p class="exam-form-hint mb-20">
-    {{ __('cabinet.form.step1_hint') }}
+    {!! __('cabinet.form.step1_hint') !!}
   </p>
 @endif
 
