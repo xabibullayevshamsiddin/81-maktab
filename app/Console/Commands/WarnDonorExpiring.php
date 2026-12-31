@@ -75,11 +75,11 @@ class WarnDonorExpiring extends Command
 
         // Matn yaratish
         $message = "⚠️ <b>Donor maqomingiz tugayapti!</b>\n\n"
-            . "Hurmatli {$user->name},\n\n"
+            . "Hurmatli ".e($user->name).",\n\n"
             . "Sizning <b>{$rankLabel}</b> maqomingiz <b>{$daysText}</b>dan keyin tugaydi.\n"
             . "Tugash sanasi: " . $expiresAt->format('d.m.Y H:i') . "\n\n"
-            . "Davom ettirish uchun: " . route('donate') . "\n\n"
-            . "Maqomingiz tugagandan keyin barcha imtiyozlar o\'chadi.";
+            . "Davom ettirish uchun: " . route('donation.index') . "\n\n"
+            . "Maqomingiz tugagandan keyin barcha imtiyozlar o'chadi.";
 
         $inAppNotified = false;
         $telegramNotified = false;
@@ -91,7 +91,7 @@ class WarnDonorExpiring extends Command
                 'type' => 'warning',
                 'title' => "Donor maqomingiz {$daysText}dan keyin tugaydi",
                 'body' => "{$rankLabel} maqomingiz {$expiresAt->format('d.m.Y')} da tugaydi. Davom ettirish uchun to'lovni yangilang.",
-                'link' => route('donate'),
+                'link' => route('donation.index'),
             ]);
             $inAppNotified = true;
         } catch (\Throwable $e) {

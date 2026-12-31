@@ -16,4 +16,4 @@
   </div>
 </div>
 </div></div></div>
-</x-loyouts.main>
+</x-layouts.main>

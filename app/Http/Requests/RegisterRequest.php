@@ -80,6 +80,12 @@ class RegisterRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        foreach (['contact', 'auth_method', 'phone', 'email'] as $field) {
+            if (is_array($this->input($field))) {
+                $this->merge([$field => null]);
+            }
+        }
+
         $contactProvided = $this->exists('contact');
         $contact = trim((string) $this->input('contact', ''));
         $method = $this->resolvedAuthMethod();

@@ -36,6 +36,7 @@ return array_replace_recursive($fallback, [
         'chat_clear' => 'Очистить чат',
         'chat_delete_all' => 'Удалить все сообщения',
         'full_screen' => 'Полный экран',
+        'exit_full_screen' => 'Выйти из полноэкранного режима',
         'expand' => 'Развернуть',
         'close' => 'Закрыть',
         'send' => 'Отправить',

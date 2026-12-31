@@ -200,7 +200,7 @@ class AdminSettingsController extends Controller
             'message'    => ['required', 'string', 'min:1', 'max:4000'],
             'audience'   => [$sendTelegram ? 'required' : 'nullable', 'string', 'in:all,teachers,donors,students'],
             'site_style' => ['nullable', 'string', 'in:info,warning,urgent'],
-            'link_url'   => ['nullable', 'url', 'max:500'],
+            'link_url'   => ['nullable', 'url', 'max:255'],
             'link_label' => ['nullable', 'string', 'max:100'],
         ], [
             'message.required'  => 'Xabar matni kiritilishi shart.',
@@ -223,7 +223,7 @@ class AdminSettingsController extends Controller
             $query = match ($audience) {
                 'teachers' => $query->whereHas('roleRelation', fn($q) => $q->where('name', 'teacher')),
                 'donors'   => $query->activeDonors(),
-                'students' => $query->whereHas('roleRelation', fn($q) => $q->where('name', 'student')),
+                'students' => $query->where('is_parent', false)->whereHas('roleRelation', fn($q) => $q->where('name', User::ROLE_USER)),
                 default    => $query,
             };
 

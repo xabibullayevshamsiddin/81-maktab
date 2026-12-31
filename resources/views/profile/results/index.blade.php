@@ -11,8 +11,8 @@
     $summaryFailed = (int) ($resultSummary->failed_count ?? 0);
     $summaryPending = max($summaryTotal - $summaryPassed - $summaryFailed, 0);
     $summaryPassRate = $summaryTotal > 0 ? round($summaryPassed / $summaryTotal * 100) : 0;
-    $summaryAverage = $resultSummary->average_points !== null ? round((float) $resultSummary->average_points, 1) : null;
-    $summaryBest = $resultSummary->best_points !== null ? round((float) $resultSummary->best_points, 1) : null;
+    $summaryAverage = $resultSummary?->average_points !== null ? round((float) $resultSummary->average_points, 1) : null;
+    $summaryBest = $resultSummary?->best_points !== null ? round((float) $resultSummary->best_points, 1) : null;
 @endphp
 
 <div class="container exam-public-container" style="padding-top: 0;">

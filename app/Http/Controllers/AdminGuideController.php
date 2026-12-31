@@ -161,7 +161,7 @@ class AdminGuideController extends Controller
                 'string',
                 'max:500',
                 function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (filled($value) && ! filter_var($this->normalizeUrl((string) $value), FILTER_VALIDATE_URL)) {
+                    if (is_string($value) && filled($value) && ! filter_var($this->normalizeUrl($value), FILTER_VALIDATE_URL)) {
                         $fail("Video havolasi noto'g'ri. To'liq manzil kiriting (https://...).");
                     }
                 },
@@ -171,7 +171,7 @@ class AdminGuideController extends Controller
                 'string',
                 'max:12',
                 function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (filled($value) && GuideChapters::parseDuration((string) $value) === null) {
+                    if (is_string($value) && filled($value) && GuideChapters::parseDuration($value) === null) {
                         $fail("Davomiylik formati: 5:30 yoki 1:02:03.");
                     }
                 },

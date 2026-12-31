@@ -34,6 +34,7 @@ return [
         'chat_clear' => 'Chatni tozalash',
         'chat_delete_all' => 'Barcha xabarlarni o‘chirish',
         'full_screen' => 'To‘liq ekran',
+        'exit_full_screen' => 'To‘liq ekrandan chiqish',
         'expand' => 'Kengaytirish',
         'close' => 'Yopish',
         'send' => 'Yuborish',

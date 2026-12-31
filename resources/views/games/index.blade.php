@@ -67,7 +67,7 @@
     </div>
   </section>
 
-  <main class="games-page" id="site-content">
+  <main class="games-page">
     <section class="container">
       {{-- Fanlar (Kategoriyalar) va Jamoaviy rejim bo'yicha tezkor filtr --}}
       @if(!empty($categories) || ($teamGamesCount ?? 0) > 0)

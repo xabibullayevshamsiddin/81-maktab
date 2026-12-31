@@ -14,8 +14,8 @@ class UpdateCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:100', 'unique:categories,name,'.$this->category->id],
-            'name_en' => ['nullable', 'string', 'max:100', 'unique:categories,name_en,'.$this->category->id],
+            'name' => ['required', 'string', 'max:100', 'unique:categories,name,'.$this->route('category')->id],
+            'name_en' => ['nullable', 'string', 'max:100', 'unique:categories,name_en,'.$this->route('category')->id],
         ];
     }
 

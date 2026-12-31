@@ -4,7 +4,7 @@
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/chemistry-games.css') }}?v={{ app_asset_version('temp/css/chemistry-games.css') }}" />
   @endpush
 
-  <main class="game-play-page chem-play-page" id="site-content">
+  <main class="game-play-page chem-play-page">
     <div class="container">
       {{-- Yuqori navigatsiya va tezkor boshqaruv --}}
       <div class="game-play-header chem-play-header">

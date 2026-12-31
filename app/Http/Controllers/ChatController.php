@@ -237,8 +237,12 @@ class ChatController extends Controller
             return response()->json(['ok' => false, 'error' => 'O‘zingizni bloklab bo‘lmaydi.'], 422);
         }
 
-        $duration = $request->input('duration', '1d');
-        $reason   = $request->input('reason', 'Chat preview orqali bloklandi');
+        $validated = $request->validate([
+            'duration' => ['nullable', 'string', 'in:1h,1d,1w,1m,forever'],
+            'reason'   => ['nullable', 'string', 'max:500'],
+        ]);
+        $duration = $validated['duration'] ?? '1d';
+        $reason   = $validated['reason'] ?? 'Chat preview orqali bloklandi';
 
         $blockInfo = $user->calculateBlockDuration($duration);
         $blockedUntil = $blockInfo['blocked_until'];

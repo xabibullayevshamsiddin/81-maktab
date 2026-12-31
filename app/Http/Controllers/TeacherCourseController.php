@@ -56,9 +56,9 @@ class TeacherCourseController extends Controller
             'teacher_id' => [$isAdmin ? 'required' : 'nullable', 'integer', 'exists:teachers,id'],
             'title' => ['required', 'string', 'max:255'],
             'title_en' => ['nullable', 'string', 'max:255'],
-            'price' => ['nullable', 'string', 'max:255', 'regex:/\d/'],
+            'price' => ['nullable', 'string', 'max:100', 'regex:/\d/'],
             'price_en' => ['nullable', 'string', 'max:255'],
-            'duration' => ['nullable', 'string', 'max:255'],
+            'duration' => ['required', 'string', 'max:120'],
             'duration_en' => ['nullable', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'description_en' => ['nullable', 'string'],
@@ -69,6 +69,7 @@ class TeacherCourseController extends Controller
             'title.required' => 'Kurs sarlavhasini yozing.',
             'title.max' => 'Sarlavha 255 belgidan oshmasligi kerak.',
             'description.required' => 'Kurs haqida qisqacha yozing.',
+            'duration.required' => 'Kurs davomiyligini yozing (masalan: 3 oy).',
             'start_date.required' => 'Kurs qachon boshlanishini kiriting.',
             'start_date.date' => 'Boshlanish sanasi noto‘g‘ri formatda.',
             'teacher_id.required' => 'Ustozni tanlang.',
@@ -227,9 +228,9 @@ class TeacherCourseController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'title_en' => ['nullable', 'string', 'max:255'],
-            'price' => ['nullable', 'string', 'max:255', 'regex:/\d/'],
+            'price' => ['nullable', 'string', 'max:100', 'regex:/\d/'],
             'price_en' => ['nullable', 'string', 'max:255'],
-            'duration' => ['nullable', 'string', 'max:255'],
+            'duration' => ['required', 'string', 'max:120'],
             'duration_en' => ['nullable', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'description_en' => ['nullable', 'string'],
@@ -240,6 +241,7 @@ class TeacherCourseController extends Controller
             'title.required' => 'Kurs sarlavhasini yozing.',
             'title.max' => 'Sarlavha 255 belgidan oshmasligi kerak.',
             'description.required' => 'Kurs haqida qisqacha yozing.',
+            'duration.required' => 'Kurs davomiyligini yozing (masalan: 3 oy).',
             'start_date.required' => 'Kurs qachon boshlanishini kiriting.',
             'start_date.date' => 'Boshlanish sanasi noto‘g‘ri formatda.',
             'max_enrollments.integer' => 'Limit raqam bo‘lishi kerak.',
@@ -251,7 +253,7 @@ class TeacherCourseController extends Controller
 
         if ($isAdmin) {
             $request->validate(['teacher_id' => ['nullable', 'integer', 'exists:teachers,id']]);
-            $teacherId = isset($validated['teacher_id']) ? (int) $validated['teacher_id'] : null;
+            $teacherId = $request->has('teacher_id') ? ($request->integer('teacher_id') ?: null) : ((int) $course->teacher_id ?: null);
         } else {
             $teacherId = (int) $course->teacher_id ?: null;
         }

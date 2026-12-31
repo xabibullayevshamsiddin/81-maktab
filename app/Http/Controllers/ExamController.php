@@ -347,7 +347,8 @@ class ExamController extends Controller
     public function reportViolation(Request $request, Result $result): JsonResponse
     {
         $this->authorizeResult($request, $result);
-        $reason = Str::limit((string) $request->input('reason', 'generic'), 80, '');
+        $reason = $request->input('reason');
+        $reason = Str::limit(is_string($reason) ? $reason : 'generic', 80, '');
 
         if ($result->status !== 'started') {
             return response()->json([

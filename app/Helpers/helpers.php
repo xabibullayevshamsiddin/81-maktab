@@ -746,9 +746,9 @@ if (! function_exists('school_grade_validation_message')) {
 }
 
 if (! function_exists('normalize_school_grade')) {
-    function normalize_school_grade(?string $grade): ?string
+    function normalize_school_grade(mixed $grade): ?string
     {
-        if ($grade === null) {
+        if (! is_scalar($grade)) {
             return null;
         }
 

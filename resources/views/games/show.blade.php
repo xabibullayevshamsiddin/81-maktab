@@ -3,7 +3,7 @@
     <link rel="stylesheet" href="{{ app_public_asset('temp/css/games-public.css') }}?v={{ app_asset_version('temp/css/games-public.css') }}" />
   @endpush
 
-  <main class="game-play-page" id="site-content">
+  <main class="game-play-page">
     <div class="container">
       <div class="game-play-header">
         <div>

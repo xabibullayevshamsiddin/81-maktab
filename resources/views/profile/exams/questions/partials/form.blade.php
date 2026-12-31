@@ -7,6 +7,10 @@
     : 'A';
   $currentImageUrl = old('existing_question_image', $question->image_url ?? null);
   $currentType = old('question_type', $question->question_type ?? 'multiple_choice');
+  // Importdan kelgan savollarda E/F javoblar bo'lishi mumkin — ular ham tahrirlanadi.
+  $optionLabels = collect(['A', 'B', 'C', 'D'])->merge($currentOptions->keys())->unique()->sort()->values()->all();
+  $currentVariant = old('variant', $question->variant ?? null);
+  $examVariants = isset($exam) ? $exam->variantNumbers() : [];
 @endphp
 
 @if ($errors->any())

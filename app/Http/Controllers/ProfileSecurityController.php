@@ -38,7 +38,7 @@ class ProfileSecurityController extends Controller
 
         $validated = $request->validateWithBag('emailChange', [
             'email' => ['required', 'email:rfc', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'current_password' => ['required', 'current_password'],
+            'current_password' => ['bail', 'required', 'string', 'current_password'],
         ], [
             'email.required' => 'Yangi email manzilini kiriting.',
             'email.email' => 'To‘g‘ri email manzil kiriting.',
@@ -119,7 +119,7 @@ class ProfileSecurityController extends Controller
 
         $validated = $request->validateWithBag('twoFactor', [
             'method' => ['required', Rule::in([TwoFactorService::METHOD_TELEGRAM, TwoFactorService::METHOD_EMAIL])],
-            'current_password' => ['required', 'current_password'],
+            'current_password' => ['bail', 'required', 'string', 'current_password'],
         ], [
             'current_password.required' => 'Joriy parolingizni kiriting.',
             'current_password.current_password' => 'Joriy parol noto‘g‘ri.',
@@ -207,7 +207,7 @@ class ProfileSecurityController extends Controller
     {
         $user = $request->user();
 
-        $request->validateWithBag('twoFactor', ['current_password' => ['required', 'current_password']], [
+        $request->validateWithBag('twoFactor', ['current_password' => ['bail', 'required', 'string', 'current_password']], [
             'current_password.required' => 'Joriy parolingizni kiriting.',
             'current_password.current_password' => 'Joriy parol noto‘g‘ri.',
         ]);

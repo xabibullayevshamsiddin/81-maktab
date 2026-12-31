@@ -34,6 +34,7 @@ return [
         'chat_clear' => 'Clear chat',
         'chat_delete_all' => 'Delete all messages',
         'full_screen' => 'Full screen',
+        'exit_full_screen' => 'Exit full screen',
         'expand' => 'Expand',
         'close' => 'Close',
         'send' => 'Send',
